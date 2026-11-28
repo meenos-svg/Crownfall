@@ -179,3 +179,12 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Speed Up finishes it (hourglass or 100 gold); finishing on its own works too
 - [ ] Crop Rotation etc. raise the harvest numbers; Masonry/Drill Doctrine shorten timers; Cartography shortens march ETAs
 - [ ] Weapon Forging raises attack power on raids and rallies; Dragonlore raises dragon damage
+
+## Watchtower and scouting (SQL part 23)
+- [ ] The tall tower on the east wall now has a "Watchtower Lv.1" label; tapping it shows Info, Upgrade, Speed Up and Reports
+- [ ] Upgrading it shows scaffolding over the tower
+- [ ] Info lists what scouts can see and the level that unlocks each part
+- [ ] On the Realm map, an enemy castle shows "Scout • N Gold"; allies, your own castle and shielded castles don't
+- [ ] Scouting takes the gold and opens a report; Watchtower Lv 1 shows only keep/power/alliance, the rest is locked
+- [ ] Higher levels add rough then exact resources, army size, troops by type, buildings, research, activity
+- [ ] The scouted lord sees "X scouted you" in their own Reports list

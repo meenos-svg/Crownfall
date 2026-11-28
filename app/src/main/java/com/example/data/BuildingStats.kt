@@ -18,6 +18,9 @@ object BuildingStats {
         BuildingType.ALLIANCE_HALL -> "Where your banners meet your allies'. A grand hall adds to your power and standing in the realm."
         BuildingType.ACADEMY -> "Scholars study new methods of farming, building and war. Each level lets you research one level " +
             "deeper and unlocks new branches: Advanced at level 5, Superior at level 10."
+        BuildingType.WATCHTOWER -> "Lookouts watch the roads and your scouts slip into other lords' castles. The higher the tower, " +
+            "the more a scout report reveals: resources, army size, troops by type, buildings, research and what they're working on. " +
+            "A lord with a taller tower than yours hides some of it."
         BuildingType.DRILL -> "Drill sergeants push recruits through in bigger groups. Upgrade to train more troops in one batch."
         BuildingType.FARM -> "Grows the Food that feeds your armies on the march. Upgrade to harvest more every hour."
         BuildingType.LUMBER -> "Fells darkwood Timber for buildings and siege engines. Upgrade to harvest more every hour."
@@ -48,6 +51,7 @@ object BuildingStats {
         BuildingType.BARRACKS, BuildingType.STABLES, BuildingType.ARCHERY, BuildingType.SIEGE -> listOf("Training Speed")
         BuildingType.DRILL -> listOf("Troops per Batch")
         BuildingType.ACADEMY -> listOf("Max Research Level")
+        BuildingType.WATCHTOWER -> listOf("Intel Level")
         BuildingType.FARM, BuildingType.LUMBER, BuildingType.QUARRY, BuildingType.MINT -> listOf("Per Hour")
         BuildingType.ALLIANCE_HALL -> emptyList()
     }
@@ -58,6 +62,7 @@ object BuildingStats {
         BuildingType.BARRACKS, BuildingType.STABLES, BuildingType.ARCHERY, BuildingType.SIEGE -> listOf(trainSpeedPct(level))
         BuildingType.DRILL -> listOf(GameCatalog.trainBatchCap(level))
         BuildingType.ACADEMY -> listOf(level.coerceAtMost(ResearchType.MAX_LEVEL))
+        BuildingType.WATCHTOWER -> listOf(level)
         BuildingType.FARM, BuildingType.LUMBER, BuildingType.QUARRY, BuildingType.MINT -> listOf(hourly(type, level))
         BuildingType.ALLIANCE_HALL -> emptyList()
     }
@@ -65,7 +70,7 @@ object BuildingStats {
     fun format(type: BuildingType, column: Int, v: Long): String = when {
         type in setOf(BuildingType.BARRACKS, BuildingType.STABLES, BuildingType.ARCHERY, BuildingType.SIEGE) -> "+$v%"
         type == BuildingType.KEEP && column == 1 -> "$v"
-        type == BuildingType.ACADEMY -> "$v"
+        type == BuildingType.ACADEMY || type == BuildingType.WATCHTOWER -> "$v"
         else -> "+" + "%,d".format(v)
     }
 
@@ -79,7 +84,7 @@ object BuildingStats {
             BuildingBonus(
                 name,
                 format(type, i, now[i]),
-                gain?.let { if ((type == BuildingType.KEEP && i == 1) || type == BuildingType.ACADEMY) "+$it" else format(type, i, it) }
+                gain?.let { if ((type == BuildingType.KEEP && i == 1) || type == BuildingType.ACADEMY || type == BuildingType.WATCHTOWER) "+$it" else format(type, i, it) }
             )
         }.toMutableList()
         when (type) {
@@ -88,6 +93,9 @@ object BuildingStats {
             BuildingType.ACADEMY -> {
                 list += BuildingBonus("Advanced Research", if (level >= 5) "Unlocked" else "Unlocks at Lv 5", null)
                 list += BuildingBonus("Superior Research", if (level >= 10) "Unlocked" else "Unlocks at Lv 10", null)
+            }
+            BuildingType.WATCHTOWER -> Scouting.TIERS.forEach { t ->
+                list += BuildingBonus("Scouts see: ${t.label}", if (level >= t.level) "Unlocked" else "Unlocks at Lv ${t.level}", null)
             }
             else -> Unit
         }
@@ -116,6 +124,7 @@ object BuildingStats {
             BuildingType.QUARRY -> "quarry"
             BuildingType.DRILL -> "drill"
             BuildingType.ACADEMY -> "academy"
+            BuildingType.WATCHTOWER -> return "file:///android_asset/citadel/painted/watchtower.webp"
             BuildingType.MINT -> "mint"
         }
         return "file:///android_asset/citadel/painted/${name}_$stage.webp"

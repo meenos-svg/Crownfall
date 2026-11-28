@@ -32,6 +32,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Home
@@ -225,7 +226,8 @@ fun RealmMapScreen(
     dragons: List<Dragon> = emptyList(),
     onStrikeDragon: (Dragon, Army) -> Unit = { _, _ -> },
     onRallyDragon: (Dragon) -> Unit = {},
-    onLoadDragonBoard: suspend (String) -> DragonBoard? = { null }
+    onLoadDragonBoard: suspend (String) -> DragonBoard? = { null },
+    onScoutCastle: (targetId: String, targetName: String) -> Unit = { _, _ -> }
 ) {
     val homeRealmId = homeEmpire.homeRealmId
     val shownRealmId = viewedRealmId.ifBlank { homeRealmId }
@@ -1114,6 +1116,26 @@ fun RealmMapScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         color = if (isShielded) ArcaneEmerald else WeatheredAsh
                     )
+                }
+
+                if (target is MapTarget.PlayerCastle && !isOwnCastle && !isAllyCastle && !isShielded) {
+                    val scoutCost = com.example.data.Scouting.cost(target.kingdom.keepLevel)
+                    OutlinedButton(
+                        onClick = {
+                            onScoutCastle(target.kingdom.ownerUid, target.name)
+                            selectedTarget = null
+                        },
+                        enabled = empire.gold >= scoutCost,
+                        border = BorderStroke(1.dp, CrownGold),
+                        modifier = Modifier.fillMaxWidth().testTag("scout_castle_button")
+                    ) {
+                        Icon(Icons.Filled.Visibility, contentDescription = null, tint = CrownGold)
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            "Scout • ${formatCompact(scoutCost)} Gold • Watchtower Lv ${empire.watchtowerLevel}",
+                            color = CrownGold
+                        )
+                    }
                 }
 
                 if (!isOwnCastle && !isAllyCastle && !isShielded) {

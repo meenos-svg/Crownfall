@@ -61,6 +61,10 @@ enum class BuildingType(
         "academyLevel", "Research Academy", "Scholars research permanent boosts for your estate and armies.",
         BuildingCategory.CORE_MILITARY, 240, 260, 240, 180, 18
     ),
+    WATCHTOWER(
+        "watchtowerLevel", "Watchtower", "Sends scouts to spy on other castles. Higher levels reveal more in scout reports.",
+        BuildingCategory.CORE_MILITARY, 200, 260, 280, 120, 16
+    ),
     DRILL(
         "drillLevel", "Drill Grounds", "Drills recruits in bigger batches: +50 troops per training batch each level.",
         BuildingCategory.CORE_MILITARY, 260, 240, 200, 120, 16

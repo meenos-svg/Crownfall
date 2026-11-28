@@ -134,7 +134,7 @@ private class CitadelDioramaBridge(
     @JavascriptInterface
     fun onBuildingAction(rawKey: String?, action: String?) {
         val building = rawKey?.let { BuildingType.fromRaw(it) } ?: return
-        val act = action?.takeIf { it in setOf("INFO", "UPGRADE", "SPEEDUP", "RECRUIT", "RESEARCH") } ?: return
+        val act = action?.takeIf { it in setOf("INFO", "UPGRADE", "SPEEDUP", "RECRUIT", "RESEARCH", "REPORTS") } ?: return
         mainHandler.post { onBuildingActionCallback(building, act) }
     }
 
@@ -215,7 +215,8 @@ fun CitadelScreen(
     onTrainTroops: (TroopType, Long) -> Unit,
     onSpeedupTraining: () -> Unit,
     onStartResearch: (ResearchType) -> Unit = {},
-    onSpeedupResearch: () -> Unit = {}
+    onSpeedupResearch: () -> Unit = {},
+    onOpenScoutReports: () -> Unit = {}
 ) {
     val scope = rememberCoroutineScope()
     var selectedBuilding by remember { mutableStateOf<BuildingType?>(null) }
@@ -244,6 +245,7 @@ fun CitadelScreen(
             }
             "INFO" -> { infoBuilding = bType }
             "RESEARCH" -> { researchOpen = true }
+            "REPORTS" -> onOpenScoutReports()
             else -> { selectedBuilding = bType }   // RECRUIT opens the building's panel
         }
         Unit
@@ -541,6 +543,7 @@ fun CitadelScreen(
             onTrainTroops = onTrainTroops,
             onSpeedupTraining = onSpeedupTraining,
             onOpenResearch = { selectedBuilding = null; researchOpen = true },
+            onOpenScoutReports = { selectedBuilding = null; onOpenScoutReports() },
             onCollectSingleResource = { resType ->
                 onCollectSingleResource(resType) { harvested ->
                     pushHarvestPopup(resType, harvested)
@@ -580,6 +583,7 @@ private fun buildDioramaStateJson(
             put("canUpgrade", canUpgrade)
             put("trains", GameCatalog.troopTypesFor(bType).isNotEmpty())
             put("researches", bType == BuildingType.ACADEMY)
+            put("scouts", bType == BuildingType.WATCHTOWER)
             put("isResearching", bType == BuildingType.ACADEMY && empire.activeResearchKey.isNotBlank() && empire.activeResearchEndsAtMs > nowEpochMs)
             put(
                 "isTraining",

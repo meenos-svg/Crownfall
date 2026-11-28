@@ -210,6 +210,24 @@ class EmpireRepository(
         "Research complete: ${type.title} Lv ${Research.level(after, type)}!"
     }
 
+    // ---------------------------------------------------------------- scouting
+
+    /** Sends scouts to another lord's castle and returns the report. */
+    suspend fun scoutCastle(targetId: String): Result<ScoutReport> = supabaseResult {
+        val id = client.postgrest.rpc("scout_castle", buildJsonObject { put("p_target", targetId) })
+            .decodeAs<String>()
+        runCatching { refreshOwnEmpire() }
+        client.from("scout_reports").select { filter { eq("id", id) } }.decodeSingle<ScoutReport>()
+    }
+
+    /** Your newest scout reports, plus reports from lords who scouted you. */
+    suspend fun scoutReports(): Result<List<ScoutReport>> = supabaseResult {
+        client.from("scout_reports").select {
+            order("created_at", Order.DESCENDING)
+            limit(40)
+        }.decodeList<ScoutReport>()
+    }
+
     // ---------------------------------------------------------------- lord & keep
 
     suspend fun renameLord(newName: String): Result<Unit> = supabaseResult {

@@ -33,6 +33,8 @@
     DRILL: { label: "Drill Grounds", x: 285, y: 1250, sprites: ["drill_1.webp", "drill_2.webp", "drill_3.webp", "drill_4.webp"], w: [180, 200, 215, 230] },
     // Placeholder art (recoloured Alliance Hall) until the painted Research Academy arrives.
     ACADEMY: { label: "Research Academy", x: 1318, y: 1530, sprites: ["academy_1.webp", "academy_2.webp", "academy_3.webp", "academy_4.webp"], w: [190, 220, 235, 250] },
+    // Painted into the map itself (the tall tower on the east wall): no sprite, just a tap area.
+    WATCHTOWER: { label: "Watchtower", x: 1785, y: 852, r: 70, box: [1712, 600, 150, 255], scaffold: [1785, 866, 240] },
     MINT: { label: "Gold Mint", x: 1520, y: 1370, sprites: ["mint_1.webp", "mint_2.webp", "mint_3.webp", "mint_4.webp"], w: [190, 200, 210, 230], resource: "GOLD" }
   };
   var KEYS = Object.keys(BUILDINGS);
@@ -87,6 +89,11 @@
              '<circle cx="29" cy="16" r="4" fill="#e7b98f"/><path d="M23 34c0-7 3-11 6-11s6 4 6 11z" fill="#5f6f8c"/><path d="M24 13h10l-1.5-4h-7z" fill="#3a2a18"/>' +
              '<circle cx="20" cy="14" r="4.6" fill="#f0c49a"/><path d="M13 36c0-8 3.5-12 7-12s7 4 7 12z" fill="#2f5aa8"/><path d="M14 11h12l-2-5h-8z" fill="#2a1d10"/></g></svg>'
   };
+  ICONS.REPORTS = '<svg viewBox="0 0 40 40"><g transform="rotate(-35 20 20)">' +
+    '<rect x="3" y="16" width="12" height="8" rx="1.5" fill="#8a5a2b" stroke="#3a210c" stroke-width="1.2"/>' +
+    '<rect x="14" y="14.5" width="12" height="11" rx="1.5" fill="#c99a3d" stroke="#3a210c" stroke-width="1.2"/>' +
+    '<rect x="25" y="13" width="11" height="14" rx="2" fill="#e6c25a" stroke="#3a210c" stroke-width="1.2"/>' +
+    '<ellipse cx="36" cy="20" rx="1.8" ry="6" fill="#9fd7ff" stroke="#3a210c" stroke-width="1"/></g></svg>';
   ICONS.RESEARCH = '<svg viewBox="0 0 40 40"><path d="M6 9c5-2 10-2 14 1v24c-4-3-9-3-14-1z" fill="#6b2a2a" stroke="#2b0f0f" stroke-width="1.2"/>' +
     '<path d="M34 9c-5-2-10-2-14 1v24c4-3 9-3 14-1z" fill="#7d3232" stroke="#2b0f0f" stroke-width="1.2"/>' +
     '<path d="M8 11c4-1.5 8-1.5 11 .8v20c-3-2-7-2.3-11-1z" fill="#f2e3bf"/><path d="M32 11c-4-1.5-8-1.5-11 .8v20c3-2 7-2.3 11-1z" fill="#efdcb0"/>' +
@@ -103,6 +110,7 @@
     var busy = d.isUpgrading || d.isTraining || d.isResearching;
     list.push({ action: "SPEEDUP", label: "Speed Up", cls: busy ? "" : "", off: !busy });
     if (d.trains) list.push({ action: "RECRUIT", label: d.isTraining ? "Training" : "Recruit", cls: "red" });
+    if (d.scouts) list.push({ action: "REPORTS", label: "Reports", cls: "" });
     if (d.researches) list.push({ action: "RESEARCH", label: d.isResearching ? "Researching" : "Research", cls: "" });
     return list;
   }
@@ -142,20 +150,20 @@
       menuAnchor.appendChild(menuEl);
       scaledEls.push({ el: menuEl, base: "translate(-50%, 0)", origin: "50% 0" });
     }
-    if (menuKey && nodes[menuKey] && nodes[menuKey].sprite) nodes[menuKey].sprite.classList.remove("selected");
+    if (menuKey && nodes[menuKey]) (nodes[menuKey].sprite || nodes[menuKey].hit).classList.remove("selected");
     menuKey = key;
     // the bubbles open just below the building, over its name label
     menuAnchor.style.left = b.x + "px";
     menuAnchor.style.top = (b.y - 6) + "px";
     menuAnchor.style.display = "block";
-    if (n.sprite) n.sprite.classList.add("selected");
+    (n.sprite || n.hit).classList.add("selected");
     KEYS.forEach(function (k) { if (nodes[k] && nodes[k].pill) nodes[k].pill.classList.toggle("menu-open", k === key); });
     renderMenu();
     applyCam();
   }
 
   function hideMenu() {
-    if (menuKey && nodes[menuKey] && nodes[menuKey].sprite) nodes[menuKey].sprite.classList.remove("selected");
+    if (menuKey && nodes[menuKey]) (nodes[menuKey].sprite || nodes[menuKey].hit).classList.remove("selected");
     menuKey = null;
     KEYS.forEach(function (k) { if (nodes[k] && nodes[k].pill) nodes[k].pill.classList.remove("menu-open"); });
     if (menuAnchor) menuAnchor.style.display = "none";
@@ -199,10 +207,12 @@
     } else {
       var hit = document.createElement("div");
       hit.className = "hit";
-      hit.style.left = (b.x - b.r) + "px";
-      hit.style.top = (b.y - b.r * 1.3) + "px";
-      hit.style.width = (b.r * 2) + "px";
-      hit.style.height = (b.r * 1.6) + "px";
+      var hb = b.box || [b.x - b.r, b.y - b.r * 1.3, b.r * 2, b.r * 1.6];
+      hit.style.left = hb[0] + "px";
+      hit.style.top = hb[1] + "px";
+      hit.style.width = hb[2] + "px";
+      hit.style.height = hb[3] + "px";
+      if (b.box) hit.style.borderRadius = "18px";
       hit.addEventListener("click", function (ev) { ev.stopPropagation(); tapBuilding(key); });
       spriteLayer.appendChild(hit);
       node.hit = hit;

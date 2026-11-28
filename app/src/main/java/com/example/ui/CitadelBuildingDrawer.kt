@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.Castle
 import androidx.compose.material.icons.filled.Construction
 import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.School
+import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.Forest
 import androidx.compose.material.icons.filled.Grass
 import androidx.compose.material.icons.filled.Groups
@@ -110,7 +111,8 @@ fun CitadelBuildingDrawer(
     onTrainTroops: (TroopType, Long) -> Unit,
     onSpeedupTraining: () -> Unit,
     onCollectSingleResource: (ResourceType) -> Unit,
-    onOpenResearch: () -> Unit = {}
+    onOpenResearch: () -> Unit = {},
+    onOpenScoutReports: () -> Unit = {}
 ) {
     BackHandler(onBack = onDismiss)
 
@@ -285,6 +287,16 @@ fun CitadelBuildingDrawer(
                         text = if (empire.activeResearchKey.isNotBlank()) "Open Research (in progress)" else "Open Research",
                         icon = Icons.Filled.School,
                         onClick = onOpenResearch,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+
+                building == BuildingType.WATCHTOWER -> {
+                    WatchtowerSection(empire = empire)
+                    GildedButton(
+                        text = "Scout Reports",
+                        icon = Icons.Filled.Visibility,
+                        onClick = onOpenScoutReports,
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -788,6 +800,7 @@ internal fun buildingDrawerIcon(type: BuildingType): ImageVector = when (type) {
     BuildingType.ALLIANCE_HALL -> Icons.Filled.Groups
     BuildingType.DRILL -> Icons.Filled.FitnessCenter
     BuildingType.ACADEMY -> Icons.Filled.School
+    BuildingType.WATCHTOWER -> Icons.Filled.Visibility
     BuildingType.FARM -> Icons.Filled.Agriculture
     BuildingType.LUMBER -> Icons.Filled.Forest
     BuildingType.QUARRY -> Icons.Filled.Hardware
@@ -806,4 +819,24 @@ internal fun resourceAccentColor(type: ResourceType): Color = when (type) {
     ResourceType.TIMBER -> TimberMoss
     ResourceType.STONE -> StoneSilver
     ResourceType.GOLD -> GoldCoin
+}
+
+/** What this lord's scouts can see at the current Watchtower level. */
+@Composable
+private fun WatchtowerSection(empire: PlayerEmpire) {
+    val lv = empire.watchtowerLevel
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text("Your scouts can see:", style = MaterialTheme.typography.titleSmall, color = ParchmentIvory)
+        com.example.data.Scouting.TIERS.forEach { t ->
+            val open = lv >= t.level
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(if (open) "✓" else "🔒", color = if (open) ArcaneEmerald else WeatheredAsh, modifier = Modifier.width(26.dp))
+                Text(t.label, style = MaterialTheme.typography.bodyMedium, color = if (open) ParchmentIvory else WeatheredAsh,
+                    modifier = Modifier.weight(1f))
+                if (!open) Text("Lv ${t.level}", style = MaterialTheme.typography.labelMedium, color = WeatheredAsh)
+            }
+        }
+        Text("Scout enemy castles from the Realm map. A lord with a taller tower hides some of their secrets.",
+            style = MaterialTheme.typography.bodySmall, color = WeatheredAsh)
+    }
 }

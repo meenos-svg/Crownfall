@@ -38,6 +38,7 @@ import com.example.data.LeaderboardAlliance
 import com.example.data.Dragon
 import com.example.data.DragonBoard
 import com.example.data.DragonRepository
+import com.example.data.ScoutReport
 import com.example.data.Realm
 import com.example.data.VisitorCamp
 import com.example.data.MarchStillMarching
@@ -566,6 +567,36 @@ class CrownfallViewModel(
             empireRepository.completeResearch(emp, useSpeedup = true)
                 .onSuccess { postMessage(it) }
                 .onFailure { postMessage(it.localizedMessage ?: "Speedup failed.") }
+        }
+    }
+
+    // ---------------------------------------------------------------- scouting
+
+    private val _scoutReports = MutableStateFlow<List<ScoutReport>>(emptyList())
+    val scoutReports: StateFlow<List<ScoutReport>> = _scoutReports.asStateFlow()
+
+    /** The report on screen (a fresh one opens by itself after scouting). */
+    private val _openScoutReport = MutableStateFlow<ScoutReport?>(null)
+    val openScoutReport: StateFlow<ScoutReport?> = _openScoutReport.asStateFlow()
+
+    fun showScoutReport(report: ScoutReport?) { _openScoutReport.value = report }
+
+    fun loadScoutReports() {
+        viewModelScope.launch {
+            empireRepository.scoutReports()
+                .onSuccess { _scoutReports.value = it }
+                .onFailure { Log.w(TAG, "Scout reports failed", it) }
+        }
+    }
+
+    fun scoutCastle(targetId: String, targetName: String) {
+        runAction {
+            empireRepository.scoutCastle(targetId)
+                .onSuccess { r ->
+                    _openScoutReport.value = r
+                    _scoutReports.value = listOf(r) + _scoutReports.value.filter { it.id != r.id }
+                }
+                .onFailure { postMessage(it.localizedMessage ?: "Your scouts couldn't reach $targetName.") }
         }
     }
 

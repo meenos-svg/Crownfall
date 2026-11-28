@@ -183,6 +183,25 @@ fun CrownfallMainShell(
             onDismiss = { profileUid = null }
         )
     }
+    // Watchtower: the list of scout reports, and the report on screen
+    val scoutReports by viewModel.scoutReports.collectAsStateWithLifecycle()
+    val openScoutReport by viewModel.openScoutReport.collectAsStateWithLifecycle()
+    var scoutReportsOpen by remember { mutableStateOf(false) }
+    if (scoutReportsOpen && empire != null) {
+        ScoutReportsScreen(
+            reports = scoutReports,
+            myUid = viewModel.currentUserId,
+            watchtowerLevel = empire.watchtowerLevel,
+            nowEpochMs = nowEpochMs,
+            onRefresh = viewModel::loadScoutReports,
+            onOpen = { viewModel.showScoutReport(it) },
+            onDismiss = { scoutReportsOpen = false }
+        )
+    }
+    openScoutReport?.let { rep ->
+        ScoutReportDialog(report = rep, myUid = viewModel.currentUserId, nowEpochMs = nowEpochMs,
+            onDismiss = { viewModel.showScoutReport(null) })
+    }
     val pickerContext = LocalContext.current
     val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) viewModel.uploadAvatar(pickerContext, uri)
@@ -359,7 +378,8 @@ fun CrownfallMainShell(
                                         onTrainTroops = viewModel::trainTroops,
                                         onSpeedupTraining = viewModel::speedupTraining,
                                         onStartResearch = viewModel::startResearch,
-                                        onSpeedupResearch = viewModel::speedupResearch
+                                        onSpeedupResearch = viewModel::speedupResearch,
+                                        onOpenScoutReports = { scoutReportsOpen = true }
                                     )
 
                                     1 -> RealmMapScreen(
@@ -397,7 +417,8 @@ fun CrownfallMainShell(
                                         dragons = dragons,
                                         onStrikeDragon = viewModel::strikeDragon,
                                         onRallyDragon = viewModel::rallyDragon,
-                                        onLoadDragonBoard = viewModel::loadDragonBoard
+                                        onLoadDragonBoard = viewModel::loadDragonBoard,
+                                        onScoutCastle = viewModel::scoutCastle
                                     )
 
                                     2 -> AllianceScreen(

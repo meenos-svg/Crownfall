@@ -35,4 +35,4 @@ jobs:
           } > .env
 
       - name: Run unit tests
-        run: ./gradlew testDebugUnitTest --stacktrace
+        run: gradle testDebugUnitTest --stacktrace

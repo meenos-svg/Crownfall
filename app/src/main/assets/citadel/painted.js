@@ -75,6 +75,7 @@
     RECRUIT: '<svg viewBox="0 0 24 24"><path d="M4 3l9 9-1.5 1.5-9-9V3zm16 0v1.5l-9 9L9.5 12l9-9zM6 15l3 3-2.5 2.5L5 20l-1.5 1.5-1-1L4 19l-.5-1.5zm12 0l2.5 2.5L20 19l1.5 1.5-1 1L19 20l-1.5.5L15 18z"/></svg>'
   };
   var lastData = {};
+  var stateSeen = false;   // the first update only sets things up; bursts play on later changes
   var menuKey = null;
   var menuAnchor = null, menuEl = null;
 
@@ -250,7 +251,22 @@
   KEYS.forEach(function (k) { setStage(k, 1); });
 
   // ------------------------------------------------------------------ construction
-  // While a building upgrades: painted scaffolding round it, billowing dust and the odd hammer spark.
+  // While a building upgrades: animated scaffolding with billowing dust; when it finishes, a dust burst.
+
+  // The scaffold animation: a 512x288 clip whose scaffold spans 19%..79% across and stands on 92% down.
+  function scaffoldBox(key, b, n) {
+    var w = parseFloat(n.sprite && n.sprite.style.width) || (b.r || 80) * 2;
+    var sw = w * (key === "KEEP" ? 0.62 : 1.08);
+    var fw = sw / 0.6, fh = fw * 288 / 512;
+    return { left: b.x - fw * 0.49, top: b.y + sw * 0.04 - fh * 0.924, w: fw, h: fh };
+  }
+
+  function placeBox(el, box) {
+    el.style.left = box.left + "px";
+    el.style.top = box.top + "px";
+    el.style.width = box.w + "px";
+    el.style.height = box.h + "px";
+  }
 
   function setConstruction(key, on) {
     var b = BUILDINGS[key], n = nodes[key];
@@ -261,41 +277,31 @@
       return;
     }
     if (n.buildFx) return;
-    var w = parseFloat(n.sprite && n.sprite.style.width) || (b.r || 80) * 2;
-    var top = (typeof n.peakY === "number") ? n.peakY : b.y - w * 0.8;
-    var h = b.y - top;
-    var els = [];
-    // painted scaffolding wrapped round the building, with its dust clouds billowing on top
-    var sw = w * (key === "KEEP" ? 0.62 : 1.08);
-    var sh = sw * 0.8;                                   // the scaffold picture is 900 x 720
-    var sc = document.createElement("div");
+    var sc = document.createElement("img");
     sc.className = "scaffold";
-    sc.style.left = (b.x - sw / 2) + "px";
-    sc.style.top = (b.y + sw * 0.06 - sh) + "px";
-    sc.style.width = sw + "px";
-    sc.style.height = sh + "px";
-    sc.innerHTML = '<img class="scaffold-frame" alt="" src="' + ASSET + 'scaffold.webp">' +
-                   '<img class="scaffold-dust" alt="" src="' + ASSET + 'scaffold_dust.webp">';
+    sc.alt = "";
+    sc.src = ASSET + "scaffold_loop.webp";
+    placeBox(sc, scaffoldBox(key, b, n));
     fxLayer.appendChild(sc);
-    els.push(sc);
-    // dust puffs rolling off the base and sides
-    for (var i = 0; i < 6; i++) {
-      var fx0 = (i / 5) - 0.5;
-      els.push(fx("dust", b.x + fx0 * w * 0.9, b.y - 6 - (i % 3) * h * 0.18, {
-        "--dx": (fx0 * 40).toFixed(0) + "px",
-        "animation-delay": (-(i * 0.37)).toFixed(2) + "s",
-        "animation-duration": (2.2 + (i % 4) * 0.35).toFixed(2) + "s"
-      }));
-    }
-    // hammer sparks up on the scaffold
-    for (var k = 0; k < 4; k++) {
-      els.push(fx("spark", b.x + (k - 1.5) * w * 0.2, top + h * (0.42 + (k % 2) * 0.22), {
-        "--dx": (k % 2 ? -7 : 7) + "px",
-        "animation-delay": (-(k * 0.43)).toFixed(2) + "s"
-      }));
-    }
-    n.buildFx = els;
+    n.buildFx = [sc];
   }
+
+  // Upgrade finished: the scaffold shakes apart in a burst of dust and the new building shows through.
+  function playBuildBurst(key) {
+    var b = BUILDINGS[key], n = nodes[key];
+    if (!n) return;
+    var box = scaffoldBox(key, b, n);
+    setConstruction(key, false);
+    var burst = document.createElement("img");
+    burst.className = "scaffold";
+    burst.alt = "";
+    burst.src = ASSET + "scaffold_burst.webp?t=" + Date.now();   // fresh copy so the clip plays from the start
+    placeBox(burst, box);
+    fxLayer.appendChild(burst);
+    setTimeout(function () { burst.classList.add("fade-out"); }, 1700);
+    setTimeout(function () { if (burst.parentNode) burst.parentNode.removeChild(burst); }, 2450);
+  }
+
 
   // ------------------------------------------------------------------ ambient life
 
@@ -521,6 +527,8 @@
           n.buildSpan.style.display = "none";
           n.upSpan.style.display = can ? "inline-flex" : "none";
         }
+        if (n.wasUpgrading && !upg && stateSeen) playBuildBurst(key);
+        n.wasUpgrading = upg;
         if (upg && n.sprite && !n.img.complete) {
           n.img.addEventListener("load", function () { setConstruction(key, Boolean((lastData[key] || {}).isUpgrading)); }, { once: true });
         } else {
@@ -547,6 +555,7 @@
         }
       });
       if (menuKey) renderMenu();
+      stateSeen = true;
     },
     hideMenu: function () { hideMenu(); },
     zoomIn: function () { target = { z: Math.min(maxZ, cam.z * 1.25) }; },

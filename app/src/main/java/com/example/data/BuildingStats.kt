@@ -1,0 +1,113 @@
+package com.example.data
+
+/** One line of a building's bonuses: what it gives now, and what the next level adds. */
+data class BuildingBonus(val label: String, val now: String, val nextGain: String?)
+
+/** What each building actually does at each level. Numbers match the server's rules. */
+object BuildingStats {
+    const val MAX_LEVEL = 25L
+
+    fun description(type: BuildingType): String = when (type) {
+        BuildingType.KEEP -> "The seat of your power. The Keep's walls add to your kingdom's defence, its level caps how high every " +
+            "other building can rise, and at level 5 its mage towers begin training Emberveil Mages."
+        BuildingType.BARRACKS -> "Trains Oathsworn Infantry, the backbone of any army, and from level 3 the Ironwall Pikemen who break " +
+            "cavalry charges. Upgrade to train faster."
+        BuildingType.STABLES -> "Trains Dread Lancers, fast cavalry that cut down archers and mages. Upgrade to train faster."
+        BuildingType.ARCHERY -> "Trains Ashbowmen, who rain arrows on infantry and pikemen. Upgrade to train faster."
+        BuildingType.SIEGE -> "Forges Iron Trebuchets that batter walls and wound the Red Dragon. Upgrade to build them faster."
+        BuildingType.ALLIANCE_HALL -> "Where your banners meet your allies'. A grand hall adds to your power and standing in the realm."
+        BuildingType.DRILL -> "Drill sergeants push recruits through in bigger groups. Upgrade to train more troops in one batch."
+        BuildingType.FARM -> "Grows the Food that feeds your armies on the march. Upgrade to harvest more every hour."
+        BuildingType.LUMBER -> "Fells darkwood Timber for buildings and siege engines. Upgrade to harvest more every hour."
+        BuildingType.QUARRY -> "Cuts the Stone that raises walls and keeps. Upgrade to harvest more every hour."
+        BuildingType.MINT -> "Strikes the Gold that pays for elite troops and research. Upgrade to harvest more every hour."
+    }
+
+    /** Power this building is worth at a level (same weights as the server's power formula). */
+    fun power(type: BuildingType, level: Long): Long = level * when (type) {
+        BuildingType.KEEP -> 450L
+        BuildingType.FARM, BuildingType.LUMBER, BuildingType.QUARRY, BuildingType.MINT -> 110L
+        else -> 160L
+    }
+
+    private fun trainSpeedPct(level: Long): Long = ((level - 1) * 4L).coerceIn(0L, 55L)
+
+    private fun hourly(type: BuildingType, level: Long): Long = when (type) {
+        BuildingType.FARM -> 360L + level * 220L
+        BuildingType.LUMBER -> 340L + level * 210L
+        BuildingType.QUARRY -> 280L + level * 185L
+        BuildingType.MINT -> 180L + level * 135L
+        else -> 0L
+    }
+
+    /** Column names for the level table (Power is always added last). */
+    fun columns(type: BuildingType): List<String> = when (type) {
+        BuildingType.KEEP -> listOf("Wall Defence", "Max Building Level")
+        BuildingType.BARRACKS, BuildingType.STABLES, BuildingType.ARCHERY, BuildingType.SIEGE -> listOf("Training Speed")
+        BuildingType.DRILL -> listOf("Troops per Batch")
+        BuildingType.FARM, BuildingType.LUMBER, BuildingType.QUARRY, BuildingType.MINT -> listOf("Per Hour")
+        BuildingType.ALLIANCE_HALL -> emptyList()
+    }
+
+    /** The raw numbers for each column at a level. */
+    fun values(type: BuildingType, level: Long): List<Long> = when (type) {
+        BuildingType.KEEP -> listOf(level * 60L, (level + 1L).coerceAtMost(MAX_LEVEL))
+        BuildingType.BARRACKS, BuildingType.STABLES, BuildingType.ARCHERY, BuildingType.SIEGE -> listOf(trainSpeedPct(level))
+        BuildingType.DRILL -> listOf(GameCatalog.trainBatchCap(level))
+        BuildingType.FARM, BuildingType.LUMBER, BuildingType.QUARRY, BuildingType.MINT -> listOf(hourly(type, level))
+        BuildingType.ALLIANCE_HALL -> emptyList()
+    }
+
+    fun format(type: BuildingType, column: Int, v: Long): String = when {
+        type in setOf(BuildingType.BARRACKS, BuildingType.STABLES, BuildingType.ARCHERY, BuildingType.SIEGE) -> "+$v%"
+        type == BuildingType.KEEP && column == 1 -> "$v"
+        else -> "+" + "%,d".format(v)
+    }
+
+    /** Bonuses at the current level, each with what the next level adds. */
+    fun bonuses(type: BuildingType, level: Long): List<BuildingBonus> {
+        val cols = columns(type)
+        val now = values(type, level)
+        val next = if (level < MAX_LEVEL) values(type, level + 1) else null
+        val list = cols.mapIndexed { i, name ->
+            val gain = next?.let { it[i] - now[i] }?.takeIf { it > 0 }
+            BuildingBonus(
+                name,
+                format(type, i, now[i]),
+                gain?.let { if (type == BuildingType.KEEP && i == 1) "+$it" else format(type, i, it) }
+            )
+        }.toMutableList()
+        when (type) {
+            BuildingType.BARRACKS -> list += BuildingBonus("Ironwall Pikemen", if (level >= 3) "Unlocked" else "Unlocks at Lv 3", null)
+            BuildingType.KEEP -> list += BuildingBonus("Emberveil Mages", if (level >= 5) "Unlocked" else "Unlocks at Lv 5", null)
+            else -> Unit
+        }
+        val p = power(type, level)
+        list += BuildingBonus("Power", "%,d".format(p), if (level < MAX_LEVEL) "+" + "%,d".format(power(type, level + 1) - p) else null)
+        return list
+    }
+
+    /** Picture used for the building at its current look (stage 1..4 like the citadel map). */
+    fun spriteAsset(type: BuildingType, level: Long): String {
+        val stage = when {
+            level >= 15 -> 4
+            level >= 10 -> 3
+            level >= 5 -> 2
+            else -> 1
+        }
+        val name = when (type) {
+            BuildingType.KEEP -> "castle"
+            BuildingType.ALLIANCE_HALL -> "hall"
+            BuildingType.BARRACKS -> "barracks"
+            BuildingType.ARCHERY -> "archery"
+            BuildingType.SIEGE -> "siege"
+            BuildingType.STABLES -> "stables"
+            BuildingType.FARM -> "farm"
+            BuildingType.LUMBER -> "lumber"
+            BuildingType.QUARRY -> "quarry"
+            BuildingType.DRILL -> "drill"
+            BuildingType.MINT -> "mint"
+        }
+        return "file:///android_asset/citadel/painted/${name}_$stage.webp"
+    }
+}

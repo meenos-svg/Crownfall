@@ -17,20 +17,20 @@
   // World coordinates are background pixels. `x, y` is the ground point under the
   // building (bottom-centre of its picture); `w` is the picture width per stage.
   var BUILDINGS = {
-    KEEP: { label: "Obsidian Keep", x: 1030, y: 790, sprites: ["keep_1.webp", "keep_2.webp", "keep_3.webp", "keep_4.webp"], w: [360, 400, 420, 440], flames: [[0.33, 0.25], [0.62, 0.25], [0.45, 0.33]] },
-    ALLIANCE_HALL: { label: "Alliance Hall", x: 640, y: 1010, sprites: ["hall_1.webp", "hall_2.webp", "hall_3.webp", "hall_4.webp"], w: [190, 220, 235, 250] },
-    BARRACKS: { label: "War Barracks", x: 1395, y: 1085, sprites: ["barracks_1.webp", "barracks_2.webp", "barracks_3.webp", "barracks_4.webp"], w: [210, 245, 265, 285] },
-    ARCHERY: { label: "Ashbow Range", x: 730, y: 1255, sprites: ["archery_1.webp", "archery_2.webp", "archery_3.webp", "archery_4.webp"], w: [180, 230, 240, 250] },
-    SIEGE: { label: "Siege Foundry", x: 880, y: 1440, sprites: ["siege_1.webp", "siege_2.webp", "siege_3.webp", "siege_4.webp"], w: [165, 195, 220, 220],
+    KEEP: { label: "Obsidian Keep", x: 1020, y: 820, sprites: ["keep_1.webp", "keep_2.webp", "keep_3.webp", "keep_4.webp"], w: [360, 400, 420, 440], flames: [[0.33, 0.25], [0.62, 0.25], [0.45, 0.33]] },
+    ALLIANCE_HALL: { label: "Alliance Hall", x: 640, y: 930, sprites: ["hall_1.webp", "hall_2.webp", "hall_3.webp", "hall_4.webp"], w: [190, 220, 235, 250] },
+    BARRACKS: { label: "War Barracks", x: 1400, y: 1010, sprites: ["barracks_1.webp", "barracks_2.webp", "barracks_3.webp", "barracks_4.webp"], w: [210, 245, 265, 285] },
+    ARCHERY: { label: "Ashbow Range", x: 600, y: 1140, sprites: ["archery_1.webp", "archery_2.webp", "archery_3.webp", "archery_4.webp"], w: [180, 230, 240, 250] },
+    SIEGE: { label: "Siege Foundry", x: 850, y: 1185, sprites: ["siege_1.webp", "siege_2.webp", "siege_3.webp", "siege_4.webp"], w: [165, 195, 220, 220],
       smoke: [[[0.48, 0.03]], [[0.52, 0.02]], [[0.59, 0.03], [0.61, 0.15], [0.74, 0.15]], [[0.59, 0.03], [0.61, 0.15], [0.74, 0.15]]] },
-    STABLES: { label: "Dread Stables", x: 1150, y: 1330, sprites: ["stables_1.webp", "stables_2.webp", "stables_3.webp", "stables_4.webp"], w: [250, 250, 265, 275] },
-    FARM: { label: "Farmstead", x: 1800, y: 1390, sprites: ["farm_1.webp", "farm_2.webp", "farm_3.webp", "farm_4.webp"], w: [300, 300, 300, 300], resource: "FOOD" },
-    LUMBER: { label: "Timber Mill", x: 1640, y: 1790, sprites: ["lumber_1.webp", "lumber_2.webp", "lumber_3.webp", "lumber_4.webp"], w: [200, 240, 260, 280], resource: "TIMBER" },
-    QUARRY: { label: "Quarry", x: 1720, y: 900, sprites: ["quarry_1.webp", "quarry_2.webp", "quarry_3.webp", "quarry_4.webp"], w: [220, 230, 240, 250], resource: "STONE" },
+    STABLES: { label: "Dread Stables", x: 1120, y: 1330, sprites: ["stables_1.webp", "stables_2.webp", "stables_3.webp", "stables_4.webp"], w: [250, 250, 265, 275] },
+    FARM: { label: "Farmstead", x: 1700, y: 1590, sprites: ["farm_1.webp", "farm_2.webp", "farm_3.webp", "farm_4.webp"], w: [300, 300, 300, 300], resource: "FOOD" },
+    LUMBER: { label: "Timber Mill", x: 650, y: 1570, sprites: ["lumber_1.webp", "lumber_2.webp", "lumber_3.webp", "lumber_4.webp"], w: [200, 240, 260, 280], resource: "TIMBER" },
+    QUARRY: { label: "Quarry", x: 1500, y: 600, sprites: ["quarry_1.webp", "quarry_2.webp", "quarry_3.webp", "quarry_4.webp"], w: [220, 230, 240, 250], resource: "STONE" },
     // Placeholder art (recoloured barracks) until the painted Drill Grounds arrive.
-    // The south-west village (around x 560, y 1600) is kept clear for the courtyard.
-    DRILL: { label: "Drill Grounds", x: 230, y: 1300, sprites: ["drill_1.webp", "drill_2.webp", "drill_3.webp", "drill_4.webp"], w: [180, 200, 215, 230] },
-    MINT: { label: "Gold Mint", x: 1520, y: 1470, sprites: ["mint_1.webp", "mint_2.webp", "mint_3.webp", "mint_4.webp"], w: [190, 200, 210, 230], resource: "GOLD" }
+    // The round plaza in front of the Keep (around x 1020, y 940) is kept clear for the courtyard.
+    DRILL: { label: "Drill Grounds", x: 285, y: 1250, sprites: ["drill_1.webp", "drill_2.webp", "drill_3.webp", "drill_4.webp"], w: [180, 200, 215, 230] },
+    MINT: { label: "Gold Mint", x: 1560, y: 1340, sprites: ["mint_1.webp", "mint_2.webp", "mint_3.webp", "mint_4.webp"], w: [190, 200, 210, 230], resource: "GOLD" }
   };
   var KEYS = Object.keys(BUILDINGS);
   var DOT = { FOOD: "#e8b04a", TIMBER: "#6fae5c", STONE: "#b8b6ae", GOLD: "#ffd95c" };
@@ -208,15 +208,15 @@
     }
   });
   // a few village hearths
-  [[330, 1380], [1180, 1600], [1700, 1050], [560, 1640]].forEach(function (v, vi) {
+  [[330, 1380], [1700, 1050], [560, 1640]].forEach(function (v, vi) {
     for (var k = 0; k < 3; k++) fx("smoke chimney", v[0] - 12, v[1] - 14, { "animation-delay": (-(k * 2.3 + vi)) + "s" });
   });
   // drifting cloud wisps around the sky palace
   [[620, 300, 260, 80], [860, 380, 220, 70], [700, 160, 200, 60]].forEach(function (c, i) {
     fx("wisp", c[0], c[1], { width: c[2] + "px", height: c[3] + "px", "animation-delay": (-i * 7) + "s" });
   });
-  // sparkles on the fountain, rivers and lakes
-  [[1020, 930], [1000, 950], [1760, 500], [1900, 470], [1930, 1120], [160, 1700], [300, 1760], [1700, 1780], [1820, 1860], [1100, 1990]].forEach(function (p, i) {
+  // sparkles on the rivers and lakes
+  [[1760, 500], [1900, 470], [1930, 1120], [160, 1700], [300, 1760], [1700, 1780], [1820, 1860], [1100, 1990]].forEach(function (p, i) {
     fx("sparkle", p[0], p[1], { "animation-delay": (i * 0.53) + "s" });
   });
   // a flock of birds crossing now and then

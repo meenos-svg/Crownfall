@@ -131,3 +131,14 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Tap it: it shows the current batch size (250 at Lv 1) and the next level's
 - [ ] Upgrade it: the training slider in the Barracks, Stables etc. now goes higher (+50 per level)
 - [ ] Training a big batch works and the server doesn't cut it back to 250
+
+## Notifications (phone-side)
+- [ ] Your own Lord profile has a SETTINGS section with a Notifications switch and 4 alert types
+- [ ] Turning Notifications on asks for permission (Android 13+); "Allow notifications" shows if you refused
+- [ ] Start training, close the app: "Troops ready" arrives when the timer ends
+- [ ] Start an upgrade, close the app: "Upgrade complete" arrives on time
+- [ ] Send a raid, close the app: about 40 s after arrival you get "Victory at …" / "Defeat at …"
+- [ ] Have someone (or an AI lord) attack you while the app is closed: "Your kingdom is under attack!" within ~15 min
+- [ ] An alliance mate calls a War Rally while you're away: you get a rally alert
+- [ ] A dragon landing in your realm sends an alert
+- [ ] Turning a type off stops that alert; no alerts pop while the game is open on screen

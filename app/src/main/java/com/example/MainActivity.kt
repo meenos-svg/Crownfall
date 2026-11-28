@@ -17,6 +17,7 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.example.data.SupabaseProvider
+import com.example.notify.Notifier
 import com.example.ui.AuthScreen
 import com.example.ui.CrownfallMainShell
 import com.example.ui.theme.CrownGold
@@ -38,6 +39,16 @@ class MainActivity : ComponentActivity() {
                 CrownfallRoot()
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        Notifier.appInForeground = true
+    }
+
+    override fun onPause() {
+        Notifier.appInForeground = false
+        super.onPause()
     }
 }
 

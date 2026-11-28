@@ -6,7 +6,7 @@
  * level up (4 stages); buildings without pictures yet use a tap zone on the painted
  * background. Speaks the same API as the old 3D diorama so the Kotlin side is unchanged:
  *   window.CrownfallDiorama.updateState / zoomIn / zoomOut / recenter / showHarvestPopup
- *   window.CrownfallBridge.onBuildingTapped / onHarvestTapped / onDioramaReady
+ *   window.CrownfallBridge.onBuildingAction(key, INFO|UPGRADE|SPEEDUP|RECRUIT) / onHarvestTapped / onDioramaReady
  */
 (function () {
   "use strict";
@@ -53,9 +53,86 @@
   var dragged = false;
   function tapBuilding(key) {
     if (dragged) return;
-    if (window.CrownfallBridge && typeof window.CrownfallBridge.onBuildingTapped === "function") {
-      window.CrownfallBridge.onBuildingTapped(String(key));
+    if (menuKey === key) { hideMenu(); return; }
+    showMenu(key);
+  }
+  function sendAction(key, action) {
+    var bridge = window.CrownfallBridge;
+    if (bridge && typeof bridge.onBuildingAction === "function") {
+      bridge.onBuildingAction(String(key), String(action));
+    } else if (bridge && typeof bridge.onBuildingTapped === "function") {
+      bridge.onBuildingTapped(String(key));   // older app: just open the panel
     }
+  }
+
+  // ------------------------------------------------------------------ action bubbles
+  // Tapping a building pops bubbles above it: Info, Upgrade, Speed Up, and Recruit for troop buildings.
+
+  var ICONS = {
+    INFO: '<svg viewBox="0 0 24 24"><path d="M11 10h2v8h-2zM12 5.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"/></svg>',
+    UPGRADE: '<svg viewBox="0 0 24 24"><path d="M12 4l7 8h-4.5v8h-5v-8H5z"/></svg>',
+    SPEEDUP: '<svg viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>',
+    RECRUIT: '<svg viewBox="0 0 24 24"><path d="M4 3l9 9-1.5 1.5-9-9V3zm16 0v1.5l-9 9L9.5 12l9-9zM6 15l3 3-2.5 2.5L5 20l-1.5 1.5-1-1L4 19l-.5-1.5zm12 0l2.5 2.5L20 19l1.5 1.5-1 1L19 20l-1.5.5L15 18z"/></svg>'
+  };
+  var lastData = {};
+  var menuKey = null;
+  var menuAnchor = null, menuEl = null;
+
+  function menuButtons(key) {
+    var d = lastData[key] || {};
+    var list = [{ action: "INFO", label: "Info", cls: "blue" }];
+    list.push({ action: "UPGRADE", label: d.isUpgrading ? "Upgrading" : "Upgrade", cls: d.canUpgrade && !d.isUpgrading ? "green" : "", off: !!d.isUpgrading });
+    var busy = d.isUpgrading || d.isTraining;
+    list.push({ action: "SPEEDUP", label: "Speed Up", cls: busy ? "" : "", off: !busy });
+    if (d.trains) list.push({ action: "RECRUIT", label: d.isTraining ? "Training" : "Recruit", cls: "red" });
+    return list;
+  }
+
+  function renderMenu() {
+    if (!menuEl || !menuKey) return;
+    var key = menuKey;
+    menuEl.innerHTML = "";
+    menuButtons(key).forEach(function (bt) {
+      var el = document.createElement("div");
+      el.className = "action-btn " + (bt.cls || "") + (bt.off ? " off" : "");
+      el.innerHTML = '<div class="orb">' + ICONS[bt.action] + '</div><div class="cap">' + bt.label + '</div>';
+      el.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        if (dragged || bt.off) return;
+        hideMenu();
+        sendAction(key, bt.action);
+      });
+      menuEl.appendChild(el);
+    });
+  }
+
+  function showMenu(key) {
+    var b = BUILDINGS[key], n = nodes[key];
+    if (!b || !n) return;
+    if (!menuAnchor) {
+      menuAnchor = document.createElement("div");
+      menuAnchor.className = "anchor";
+      labelLayer.appendChild(menuAnchor);
+      menuEl = document.createElement("div");
+      menuEl.className = "action-menu";
+      menuAnchor.appendChild(menuEl);
+      scaledEls.push({ el: menuEl, base: "translate(-50%, -100%)", origin: "50% 100%" });
+    }
+    if (menuKey && nodes[menuKey] && nodes[menuKey].sprite) nodes[menuKey].sprite.classList.remove("selected");
+    menuKey = key;
+    var top = (typeof n.peakY === "number") ? n.peakY + 30 : b.y - (b.r || 80) * 1.3;
+    menuAnchor.style.left = b.x + "px";
+    menuAnchor.style.top = Math.max(60, top) + "px";
+    menuAnchor.style.display = "block";
+    if (n.sprite) n.sprite.classList.add("selected");
+    renderMenu();
+    applyCam();
+  }
+
+  function hideMenu() {
+    if (menuKey && nodes[menuKey] && nodes[menuKey].sprite) nodes[menuKey].sprite.classList.remove("selected");
+    menuKey = null;
+    if (menuAnchor) menuAnchor.style.display = "none";
   }
   function tapHarvest(res) {
     if (dragged) return;
@@ -343,6 +420,7 @@
     if (dragged) setTimeout(function () { dragged = false; }, 60);
   }
   viewport.addEventListener("pointerup", endPointer);
+  viewport.addEventListener("click", function () { if (!dragged) hideMenu(); });
   viewport.addEventListener("pointercancel", endPointer);
   viewport.addEventListener("wheel", function (ev) {
     ev.preventDefault();
@@ -378,7 +456,8 @@
       KEYS.forEach(function (key) {
         var n = nodes[key], data = bmap[key];
         if (!n || !data) return;
-        var isSel = selected === key;
+        lastData[key] = data;
+        var isSel = selected === key || menuKey === key;
         var upg = Boolean(data.isUpgrading);
         var can = Boolean(data.canUpgrade);
         n.pill.classList.toggle("selected", isSel);
@@ -413,7 +492,9 @@
           }
         }
       });
+      if (menuKey) renderMenu();
     },
+    hideMenu: function () { hideMenu(); },
     zoomIn: function () { target = { z: Math.min(maxZ, cam.z * 1.25) }; },
     zoomOut: function () { target = { z: Math.max(minZ, cam.z * 0.8) }; },
     recenter: function () { vel.x = vel.y = 0; target = null; recenter(); },

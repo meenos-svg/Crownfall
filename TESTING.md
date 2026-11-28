@@ -152,3 +152,10 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Members tab: rank badges R1–R5, online dot, "seen 2h ago", sort by Rank/Power/Active/Given
 - [ ] Tap a member: aid given, research, rallies, dragon damage; R4/R5 can set R1–R3
 - [ ] Rankings tab lists top alliances (all realms / my realm), yours highlighted
+
+## Building action bubbles
+- [ ] Tap a building: bubbles pop above it (Info, Upgrade, Speed Up, plus Recruit on Barracks/Stables/Range/Foundry/Keep)
+- [ ] Tap the same building or empty ground: the bubbles close
+- [ ] Upgrade starts the upgrade straight away (green when you can afford it); if you can't, it opens the panel to show why
+- [ ] Speed Up is dim unless that building is upgrading or training; when lit it speeds that timer
+- [ ] Info and Recruit open the building's panel

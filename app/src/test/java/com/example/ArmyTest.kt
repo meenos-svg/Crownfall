@@ -48,4 +48,12 @@ class ArmyTest {
         assertEquals(listOf(TroopType.INFANTRY, TroopType.PIKEMEN), GameCatalog.troopTypesFor(BuildingType.BARRACKS))
         assertEquals(listOf(TroopType.MAGES), GameCatalog.troopTypesFor(BuildingType.KEEP))
     }
+
+    @Test
+    fun `drill grounds add 50 troops per batch each level`() {
+        // Same as cf_train_batch_cap in supabase/20_drill_grounds.sql
+        assertEquals(250L, GameCatalog.trainBatchCap(PlayerEmpire(drillLevel = 1L)))
+        assertEquals(700L, GameCatalog.trainBatchCap(PlayerEmpire(drillLevel = 10L)))
+        assertEquals(1450L, GameCatalog.trainBatchCap(PlayerEmpire(drillLevel = 25L)))
+    }
 }

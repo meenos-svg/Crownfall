@@ -125,3 +125,9 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Send only Pikemen or only Mages on a raid: it marches (no "select at least 1 troop" error)
 - [ ] Battle reports show "Army mix +X%" or "-X%" (e.g. Pikemen into a cavalry-heavy lord = big plus)
 - [ ] Recalled marches, rallies and expeditions bring Pikemen and Mages home
+
+## Drill Grounds (SQL part 20)
+- [ ] A new teal building, "Drill Grounds", stands in the citadel left of the Ashbow Range (placeholder art)
+- [ ] Tap it: it shows the current batch size (250 at Lv 1) and the next level's
+- [ ] Upgrade it: the training slider in the Barracks, Stables etc. now goes higher (+50 per level)
+- [ ] Training a big batch works and the server doesn't cut it back to 250

@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Agriculture
 import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Castle
 import androidx.compose.material.icons.filled.Construction
+import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.Forest
 import androidx.compose.material.icons.filled.Grass
 import androidx.compose.material.icons.filled.Groups
@@ -271,6 +272,10 @@ fun CitadelBuildingDrawer(
                     KeepDominionOverviewSection(empire = empire, nowEpochMs = nowEpochMs)
                 }
 
+                building == BuildingType.DRILL -> {
+                    DrillGroundsSection(empire = empire)
+                }
+
                 building == BuildingType.ALLIANCE_HALL -> {
                     AllianceHallOverviewSection(empire = empire, alliance = alliance)
                 }
@@ -360,7 +365,8 @@ private fun MilitaryTrainingSection(
     onSpeedupTraining: () -> Unit
 ) {
     var sliderValue by remember(troop) { mutableFloatStateOf(25f) }
-    val qty = (sliderValue.roundToLong() / 5L * 5L).coerceIn(5L, 250L)
+    val batchCap = GameCatalog.trainBatchCap(empire)
+    val qty = (sliderValue.roundToLong() / 5L * 5L).coerceIn(5L, batchCap)
     val cost = GameCatalog.trainingCost(troop, qty)
     val durationMs = GameCatalog.trainingDurationMs(troop, qty, empire.buildingLevel(troop.building))
     val isTrainingThis = empire.activeTrainKey == troop.name && empire.activeTrainEndsAtMs > nowEpochMs
@@ -432,7 +438,7 @@ private fun MilitaryTrainingSection(
             Slider(
                 value = sliderValue,
                 onValueChange = { sliderValue = it },
-                valueRange = 5f..250f,
+                valueRange = 5f..batchCap.toFloat(),
                 colors = SliderDefaults.colors(
                     thumbColor = CrownGold,
                     activeTrackColor = WarCrimson,
@@ -469,6 +475,32 @@ private fun MilitaryTrainingSection(
                     .testTag("drawer_train_button")
             )
         }
+    }
+}
+
+@Composable
+private fun DrillGroundsSection(empire: PlayerEmpire) {
+    val now = GameCatalog.trainBatchCap(empire)
+    val next = GameCatalog.trainBatchCap(empire.drillLevel + 1L)
+    ObsidianCard(highlightBorder = WarCrimson.copy(alpha = 0.65f)) {
+        Text("Training batch size", style = MaterialTheme.typography.titleMedium, color = ParchmentIvory)
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = "Up to ${formatCompact(now)} troops per batch",
+            style = MonoStatStyle,
+            color = GildedHighlight
+        )
+        Text(
+            text = if (empire.drillLevel < 25L) "Next level: ${formatCompact(next)} per batch" else "Maximum level reached",
+            style = MaterialTheme.typography.bodySmall,
+            color = WeatheredAsh
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = "Applies to every unit: Infantry, Cavalry, Archers, Siege, Pikemen and Mages.",
+            style = MaterialTheme.typography.bodySmall,
+            color = WeatheredAsh
+        )
     }
 }
 
@@ -741,6 +773,7 @@ internal fun buildingDrawerIcon(type: BuildingType): ImageVector = when (type) {
     BuildingType.ARCHERY -> Icons.Filled.MyLocation
     BuildingType.SIEGE -> Icons.Filled.LocalFireDepartment
     BuildingType.ALLIANCE_HALL -> Icons.Filled.Groups
+    BuildingType.DRILL -> Icons.Filled.FitnessCenter
     BuildingType.FARM -> Icons.Filled.Agriculture
     BuildingType.LUMBER -> Icons.Filled.Forest
     BuildingType.QUARRY -> Icons.Filled.Hardware

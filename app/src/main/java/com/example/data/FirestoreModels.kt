@@ -30,6 +30,7 @@ data class PlayerEmpire(
     val archeryLevel: Long = 1L,
     val siegeLevel: Long = 1L,
     val allianceHallLevel: Long = 1L,
+    val drillLevel: Long = 1L,
     val farmLevel: Long = 1L,
     val lumberLevel: Long = 1L,
     val quarryLevel: Long = 1L,
@@ -63,6 +64,7 @@ data class PlayerEmpire(
         BuildingType.ARCHERY -> archeryLevel
         BuildingType.SIEGE -> siegeLevel
         BuildingType.ALLIANCE_HALL -> allianceHallLevel
+        BuildingType.DRILL -> drillLevel
         BuildingType.FARM -> farmLevel
         BuildingType.LUMBER -> lumberLevel
         BuildingType.QUARRY -> quarryLevel
@@ -84,7 +86,7 @@ data class PlayerEmpire(
 
     fun computeTotalPower(): Long {
         val buildingScore = (keepLevel * 450L) +
-            (barracksLevel + stablesLevel + archeryLevel + siegeLevel + allianceHallLevel) * 160L +
+            (barracksLevel + stablesLevel + archeryLevel + siegeLevel + allianceHallLevel + drillLevel) * 160L +
             (farmLevel + lumberLevel + quarryLevel + mintLevel) * 110L
         return buildingScore + garrisonPower() + honor
     }

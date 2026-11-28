@@ -57,6 +57,10 @@ enum class BuildingType(
         "allianceHallLevel", "Alliance Hall", "Expands rally capacity and war council diplomacy.",
         BuildingCategory.CORE_MILITARY, 200, 240, 220, 140, 18
     ),
+    ACADEMY(
+        "academyLevel", "Research Academy", "Scholars research permanent boosts for your estate and armies.",
+        BuildingCategory.CORE_MILITARY, 240, 260, 240, 180, 18
+    ),
     DRILL(
         "drillLevel", "Drill Grounds", "Drills recruits in bigger batches: +50 troops per training batch each level.",
         BuildingCategory.CORE_MILITARY, 260, 240, 200, 120, 16
@@ -211,8 +215,8 @@ object GameCatalog {
         )
     }
 
-    fun upgradeDurationMs(type: BuildingType, currentLevel: Long): Long {
-        val sec = (type.baseDurationSec * (1.0 + (currentLevel - 1) * 0.45)).roundToLong()
+    fun upgradeDurationMs(type: BuildingType, currentLevel: Long, masonryPct: Long = 0L): Long {
+        val sec = (type.baseDurationSec * (1.0 + (currentLevel - 1) * 0.45) * (1.0 - masonryPct / 100.0)).roundToLong()
             .coerceIn(10L, 180L)
         return sec * 1000L
     }
@@ -224,19 +228,20 @@ object GameCatalog {
         gold = type.goldCost * qty
     )
 
-    fun trainingDurationMs(type: TroopType, qty: Long, buildingLevel: Long): Long {
-        val speedFactor = (1.0 - (buildingLevel - 1) * 0.04).coerceAtLeast(0.45)
-        val rawSec = (qty * type.trainSecPerUnit * 0.65 * speedFactor).roundToLong().coerceIn(8L, 120L)
+    fun trainingDurationMs(type: TroopType, qty: Long, buildingLevel: Long, drillPct: Long = 0L): Long {
+        val speedFactor = (1.0 - (buildingLevel - 1) * 0.04).coerceAtLeast(0.45) * (1.0 - drillPct / 100.0)
+        val rawSec = (qty * type.trainSecPerUnit * 0.65 * speedFactor).roundToLong().coerceIn(8L, 180L)
         return rawSec * 1000L
     }
 
     fun hourlyRates(empire: PlayerEmpire, alliance: Alliance?): ResourceCost {
-        val yieldMultiplier = 1.0 + ((alliance?.techYieldLevel ?: 0L) * 0.08)
+        val y = 1.0 + ((alliance?.techYieldLevel ?: 0L) * 0.08)
+        fun r(t: ResearchType) = y + Research.bonusPct(empire, t) / 100.0   // research adds on top, like the server
         return ResourceCost(
-            food = ((360L + empire.farmLevel * 220L) * yieldMultiplier).roundToLong(),
-            timber = ((340L + empire.lumberLevel * 210L) * yieldMultiplier).roundToLong(),
-            stone = ((280L + empire.quarryLevel * 185L) * yieldMultiplier).roundToLong(),
-            gold = ((180L + empire.mintLevel * 135L) * yieldMultiplier).roundToLong()
+            food = ((360L + empire.farmLevel * 220L) * r(ResearchType.FOOD_YIELD)).roundToLong(),
+            timber = ((340L + empire.lumberLevel * 210L) * r(ResearchType.TIMBER_YIELD)).roundToLong(),
+            stone = ((280L + empire.quarryLevel * 185L) * r(ResearchType.STONE_YIELD)).roundToLong(),
+            gold = ((180L + empire.mintLevel * 135L) * r(ResearchType.GOLD_YIELD)).roundToLong()
         )
     }
 
@@ -316,10 +321,11 @@ object GameCatalog {
         fromY: Long,
         toX: Long,
         toY: Long,
-        alliance: Alliance?
+        alliance: Alliance?,
+        cartographyPct: Long = 0L
     ): Long {
         val dist = hypot((toX - fromX).toDouble(), (toY - fromY).toDouble())
-        val speedBonus = 1.0 - ((alliance?.techMarchLevel ?: 0L) * 0.05).coerceAtMost(0.5)
+        val speedBonus = 1.0 - ((alliance?.techMarchLevel ?: 0L) * 0.05 + cartographyPct / 100.0).coerceAtMost(0.6)
         val seconds = ((10.0 + dist * 0.45) * speedBonus).roundToLong().coerceIn(8L, 45L)
         return seconds * 1000L
     }

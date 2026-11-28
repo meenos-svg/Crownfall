@@ -31,6 +31,8 @@
     // Placeholder art (recoloured barracks) until the painted Drill Grounds arrive.
     // The round plaza in front of the Keep (around x 970, y 940) is kept clear for the courtyard.
     DRILL: { label: "Drill Grounds", x: 285, y: 1250, sprites: ["drill_1.webp", "drill_2.webp", "drill_3.webp", "drill_4.webp"], w: [180, 200, 215, 230] },
+    // Placeholder art (recoloured Alliance Hall) until the painted Research Academy arrives.
+    ACADEMY: { label: "Research Academy", x: 1318, y: 1530, sprites: ["academy_1.webp", "academy_2.webp", "academy_3.webp", "academy_4.webp"], w: [190, 220, 235, 250] },
     MINT: { label: "Gold Mint", x: 1520, y: 1370, sprites: ["mint_1.webp", "mint_2.webp", "mint_3.webp", "mint_4.webp"], w: [190, 200, 210, 230], resource: "GOLD" }
   };
   var KEYS = Object.keys(BUILDINGS);
@@ -85,6 +87,10 @@
              '<circle cx="29" cy="16" r="4" fill="#e7b98f"/><path d="M23 34c0-7 3-11 6-11s6 4 6 11z" fill="#5f6f8c"/><path d="M24 13h10l-1.5-4h-7z" fill="#3a2a18"/>' +
              '<circle cx="20" cy="14" r="4.6" fill="#f0c49a"/><path d="M13 36c0-8 3.5-12 7-12s7 4 7 12z" fill="#2f5aa8"/><path d="M14 11h12l-2-5h-8z" fill="#2a1d10"/></g></svg>'
   };
+  ICONS.RESEARCH = '<svg viewBox="0 0 40 40"><path d="M6 9c5-2 10-2 14 1v24c-4-3-9-3-14-1z" fill="#6b2a2a" stroke="#2b0f0f" stroke-width="1.2"/>' +
+    '<path d="M34 9c-5-2-10-2-14 1v24c4-3 9-3 14-1z" fill="#7d3232" stroke="#2b0f0f" stroke-width="1.2"/>' +
+    '<path d="M8 11c4-1.5 8-1.5 11 .8v20c-3-2-7-2.3-11-1z" fill="#f2e3bf"/><path d="M32 11c-4-1.5-8-1.5-11 .8v20c3-2 7-2.3 11-1z" fill="#efdcb0"/>' +
+    '<path d="M11 16h6M11 20h6M23 16h6M23 20h6" stroke="#9a7c4a" stroke-width="1.2"/><circle cx="31" cy="7" r="3.5" fill="#ffd34d" stroke="#8a5a00"/></svg>';
   var lastData = {};
   var stateSeen = false;   // the first update only sets things up; bursts play on later changes
   var menuKey = null;
@@ -94,9 +100,10 @@
     var d = lastData[key] || {};
     var list = [{ action: "INFO", label: "Info", cls: "blue" }];
     list.push({ action: "UPGRADE", label: d.isUpgrading ? "Upgrading" : "Upgrade", cls: d.canUpgrade && !d.isUpgrading ? "green" : "", off: !!d.isUpgrading });
-    var busy = d.isUpgrading || d.isTraining;
+    var busy = d.isUpgrading || d.isTraining || d.isResearching;
     list.push({ action: "SPEEDUP", label: "Speed Up", cls: busy ? "" : "", off: !busy });
     if (d.trains) list.push({ action: "RECRUIT", label: d.isTraining ? "Training" : "Recruit", cls: "red" });
+    if (d.researches) list.push({ action: "RESEARCH", label: d.isResearching ? "Researching" : "Research", cls: "" });
     return list;
   }
 

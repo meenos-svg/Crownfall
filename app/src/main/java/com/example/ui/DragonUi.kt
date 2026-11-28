@@ -37,6 +37,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.data.Research
+import com.example.data.ResearchType
 import com.example.data.Alliance
 import com.example.data.Army
 import com.example.data.Dragon
@@ -84,12 +86,13 @@ fun DragonSheet(
         }
     }
 
-    val travelMs = GameCatalog.marchDurationMs(empire.coordX, empire.coordY, dragon.coordX, dragon.coordY, alliance)
+    val travelMs = GameCatalog.marchDurationMs(empire.coordX, empire.coordY, dragon.coordX, dragon.coordY, alliance, Research.bonusPct(empire, ResearchType.CARTOGRAPHY))
     var army by remember(dragon.id) { mutableStateOf(Army.of(empire).scaled(0.5f)) }
     val sendSiege = army.siege
     val sentPower = army.power
     // Same as the server: power plus 12 per siege engine, before attack tech and the ±10% roll.
-    val estDamage = (sentPower + sendSiege * 12).coerceAtMost(dragon.hp)
+    val researchMult = 1.0 + (Research.bonusPct(empire, ResearchType.WEAPON_FORGING) + Research.bonusPct(empire, ResearchType.DRAGONLORE)) / 100.0
+    val estDamage = ((sentPower * researchMult).toLong() + sendSiege * 12).coerceAtMost(dragon.hp)
     val burnedUnits = (army.units * dragon.burnPercent / 100.0).roundToLong()
 
     ModalBottomSheet(

@@ -43,6 +43,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.data.Research
+import com.example.data.ResearchType
 import com.example.data.Alliance
 import com.example.data.Army
 import com.example.data.AlliancePact
@@ -91,7 +93,7 @@ fun StrongholdSheet(
     val canCommand = isOurs && (empire.allianceRole == "LEADER" || empire.allianceRole == "OFFICER")
     val myGarrison = stronghold.garrisonOf(empire.userId)
     val travelMs = GameCatalog.marchDurationMs(
-        empire.coordX, empire.coordY, stronghold.coordX, stronghold.coordY, alliance
+        empire.coordX, empire.coordY, stronghold.coordX, stronghold.coordY, alliance, Research.bonusPct(empire, ResearchType.CARTOGRAPHY)
     )
 
     var army by remember(stronghold.id) { mutableStateOf(Army.of(empire).scaled(0.5f)) }
@@ -438,7 +440,7 @@ fun LandmarkSheet(
     onWithdraw: () -> Unit
 ) {
     val myGarrison = landmark.garrisonOf(empire.userId)
-    val travelMs = GameCatalog.marchDurationMs(empire.coordX, empire.coordY, landmark.coordX, landmark.coordY, alliance)
+    val travelMs = GameCatalog.marchDurationMs(empire.coordX, empire.coordY, landmark.coordX, landmark.coordY, alliance, Research.bonusPct(empire, ResearchType.CARTOGRAPHY))
     var army by remember(landmark.id) { mutableStateOf(Army.of(empire).scaled(0.5f)) }
     val sendSiege = army.siege
     val sentPower = army.power

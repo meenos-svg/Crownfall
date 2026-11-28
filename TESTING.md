@@ -170,3 +170,12 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Tap a building → Info: a full screen opens with its picture, Lv x/25, what it does and its BONUSES at your level (green = what the next level adds)
 - [ ] MORE INFO opens a parchment chart of all 25 levels with your current level highlighted
 - [ ] Back / ✕ closes it
+
+## Research Academy (SQL part 22)
+- [ ] A purple Research Academy stands on the east plot between the Gold Mint and the Farmstead (placeholder art)
+- [ ] Tap it: bubbles include Research; it opens the Research screen with Basic / Advanced / Superior tiers
+- [ ] Advanced shows "Unlocks at Academy Lv 5", Superior "Lv 10"; you can't research past the Academy's level
+- [ ] Tap a research: effect now and next (green), cost, time; Research starts it and a blue timer pill appears
+- [ ] Speed Up finishes it (hourglass or 100 gold); finishing on its own works too
+- [ ] Crop Rotation etc. raise the harvest numbers; Masonry/Drill Doctrine shorten timers; Cartography shortens march ETAs
+- [ ] Weapon Forging raises attack power on raids and rallies; Dragonlore raises dragon damage

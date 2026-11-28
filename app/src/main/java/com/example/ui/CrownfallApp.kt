@@ -357,7 +357,9 @@ fun CrownfallMainShell(
                                         onUpgradeBuilding = viewModel::upgradeBuilding,
                                         onSpeedupBuilding = viewModel::speedupBuilding,
                                         onTrainTroops = viewModel::trainTroops,
-                                        onSpeedupTraining = viewModel::speedupTraining
+                                        onSpeedupTraining = viewModel::speedupTraining,
+                                        onStartResearch = viewModel::startResearch,
+                                        onSpeedupResearch = viewModel::speedupResearch
                                     )
 
                                     1 -> RealmMapScreen(

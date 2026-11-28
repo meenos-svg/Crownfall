@@ -181,7 +181,7 @@ class EmpireRepository(
             "start_troop_training",
             buildJsonObject {
                 put("p_troop", type.name)
-                put("p_qty", qty.coerceIn(1L, 500L).toInt())
+                put("p_qty", qty.coerceIn(1L, GameCatalog.trainBatchCap(empire)).toInt())
             }
         )
         Unit
@@ -194,6 +194,20 @@ class EmpireRepository(
         val qty = current.activeTrainQty
         act("complete_troop_training", buildJsonObject { put("p_use_speedup", useSpeedup) })
         "+$qty ${type.displayName} joined your garrison!"
+    }
+
+    // ---------------------------------------------------------------- research
+
+    suspend fun startResearch(type: ResearchType): Result<Unit> = supabaseResult {
+        act("start_research", buildJsonObject { put("p_key", type.name) })
+        Unit
+    }
+
+    suspend fun completeResearch(empire: PlayerEmpire, useSpeedup: Boolean): Result<String> = supabaseResult {
+        val type = ResearchType.fromRaw((empireFlow.value ?: empire).activeResearchKey)
+            ?: throw IllegalStateException("No research under way.")
+        val after = act("complete_research", buildJsonObject { put("p_use_speedup", useSpeedup) })
+        "Research complete: ${type.title} Lv ${Research.level(after, type)}!"
     }
 
     // ---------------------------------------------------------------- lord & keep

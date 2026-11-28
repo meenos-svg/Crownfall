@@ -36,6 +36,8 @@ data class PlayerRow(
     val cavalry: Long = 0,
     val archers: Long = 0,
     val siege: Long = 0,
+    val pikemen: Long = 0,
+    val mages: Long = 0,
     @SerialName("build_key") val buildKey: String? = null,
     @SerialName("build_ends_at") val buildEndsAt: String? = null,
     @SerialName("train_key") val trainKey: String? = null,
@@ -82,6 +84,8 @@ fun PlayerRow.toEmpire(): PlayerEmpire = PlayerEmpire(
     cavalry = cavalry,
     archers = archers,
     siege = siege,
+    pikemen = pikemen,
+    mages = mages,
     activeBuildKey = buildKey.orEmpty(),
     activeBuildEndsAtMs = buildEndsAt.toEpochMs(),
     activeTrainKey = trainKey.orEmpty(),
@@ -108,7 +112,9 @@ fun PlayerRow.toKingdom(): RealmKingdom = RealmKingdom(
     garrisonPower = infantry * TroopType.INFANTRY.power +
         cavalry * TroopType.CAVALRY.power +
         archers * TroopType.ARCHERS.power +
-        siege * TroopType.SIEGE.power,
+        siege * TroopType.SIEGE.power +
+        pikemen * TroopType.PIKEMEN.power +
+        mages * TroopType.MAGES.power,
     coordX = (posX / SERVER_MAP_SCALE).toLong(),
     coordY = (posY / SERVER_MAP_SCALE).toLong(),
     allianceId = allianceId.orEmpty(),

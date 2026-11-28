@@ -44,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.Alliance
+import com.example.data.Army
 import com.example.data.AlliancePact
 import com.example.data.Landmark
 import com.example.data.GameCatalog
@@ -77,11 +78,11 @@ fun StrongholdSheet(
     alliance: Alliance?,
     isPactAlly: Boolean,
     onDismiss: () -> Unit,
-    onReinforce: (Long, Long, Long, Long) -> Unit,
+    onReinforce: (Army) -> Unit,
     onWithdraw: () -> Unit,
     onCallForAid: (String) -> Unit,
     onEndCallForAid: () -> Unit,
-    onSiege: (Long, Long, Long, Long) -> Unit,
+    onSiege: (Army) -> Unit,
     onRally: () -> Unit
 ) {
     val isOurs = empire.allianceId.isNotBlank() && stronghold.allianceId == empire.allianceId
@@ -93,14 +94,10 @@ fun StrongholdSheet(
         empire.coordX, empire.coordY, stronghold.coordX, stronghold.coordY, alliance
     )
 
-    var troopShare by remember(stronghold.id) { mutableFloatStateOf(0.5f) }
+    var army by remember(stronghold.id) { mutableStateOf(Army.of(empire).scaled(0.5f)) }
     var aidText by remember(stronghold.id) { mutableStateOf("") }
-    val sendInf = (empire.infantry * troopShare).roundToLong()
-    val sendCav = (empire.cavalry * troopShare).roundToLong()
-    val sendArc = (empire.archers * troopShare).roundToLong()
-    val sendSiege = (empire.siege * troopShare).roundToLong()
-    val sentPower = sendInf * TroopType.INFANTRY.power + sendCav * TroopType.CAVALRY.power +
-        sendArc * TroopType.ARCHERS.power + sendSiege * TroopType.SIEGE.power
+    val sendSiege = army.siege
+    val sentPower = army.power
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -189,20 +186,7 @@ fun StrongholdSheet(
             }
 
             if (canReinforce || canAttack) {
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("Troops to send", style = MaterialTheme.typography.titleSmall, color = ParchmentIvory)
-                    Text("${(troopShare * 100).toInt()}% (PWR ${formatCompact(sentPower)})", style = MonoStatStyle, color = GildedHighlight)
-                }
-                Slider(
-                    value = troopShare,
-                    onValueChange = { troopShare = it },
-                    valueRange = 0.1f..1.0f,
-                    colors = SliderDefaults.colors(
-                        thumbColor = CrownGold,
-                        activeTrackColor = if (canReinforce) RoyalAzure else WarCrimson,
-                        inactiveTrackColor = BurnishedCharcoal
-                    )
-                )
+                ArmyPicker(home = Army.of(empire), army = army, onChange = { army = it }, accent = if (canReinforce) RoyalAzure else WarCrimson)
             }
 
             if (canReinforce) {
@@ -210,7 +194,7 @@ fun StrongholdSheet(
                     text = if (isOurs || isPactAlly) "Reinforce garrison" else "Send relief troops",
                     icon = Icons.Filled.Shield,
                     enabled = sentPower > 0L,
-                    onClick = { onReinforce(sendInf, sendCav, sendArc, sendSiege) },
+                    onClick = { onReinforce(army) },
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -221,7 +205,7 @@ fun StrongholdSheet(
                         text = "Siege",
                         icon = Icons.Filled.Whatshot,
                         enabled = sentPower > 0L,
-                        onClick = { onSiege(sendInf, sendCav, sendArc, sendSiege) },
+                        onClick = { onSiege(army) },
                         modifier = Modifier.weight(1f)
                     )
                     GildedButton(
@@ -449,19 +433,15 @@ fun LandmarkSheet(
     alliance: Alliance?,
     isFriendly: Boolean,
     onDismiss: () -> Unit,
-    onAttack: (Long, Long, Long, Long) -> Unit,
-    onReinforce: (Long, Long, Long, Long) -> Unit,
+    onAttack: (Army) -> Unit,
+    onReinforce: (Army) -> Unit,
     onWithdraw: () -> Unit
 ) {
     val myGarrison = landmark.garrisonOf(empire.userId)
     val travelMs = GameCatalog.marchDurationMs(empire.coordX, empire.coordY, landmark.coordX, landmark.coordY, alliance)
-    var troopShare by remember(landmark.id) { mutableFloatStateOf(0.5f) }
-    val sendInf = (empire.infantry * troopShare).roundToLong()
-    val sendCav = (empire.cavalry * troopShare).roundToLong()
-    val sendArc = (empire.archers * troopShare).roundToLong()
-    val sendSiege = (empire.siege * troopShare).roundToLong()
-    val sentPower = sendInf * TroopType.INFANTRY.power + sendCav * TroopType.CAVALRY.power +
-        sendArc * TroopType.ARCHERS.power + sendSiege * TroopType.SIEGE.power
+    var army by remember(landmark.id) { mutableStateOf(Army.of(empire).scaled(0.5f)) }
+    val sendSiege = army.siege
+    val sentPower = army.power
     val payout = if (landmark.resource == null) "${formatCompact(landmark.yieldPerHour)} alliance tech XP / hour"
     else "${formatCompact(landmark.yieldPerHour)} ${landmark.resource.displayName} / hour, shared by the garrison"
 
@@ -521,27 +501,14 @@ fun LandmarkSheet(
                 }
             }
 
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("Troops to send", style = MaterialTheme.typography.titleSmall, color = ParchmentIvory)
-                Text("${(troopShare * 100).toInt()}% (PWR ${formatCompact(sentPower)})", style = MonoStatStyle, color = GildedHighlight)
-            }
-            Slider(
-                value = troopShare,
-                onValueChange = { troopShare = it },
-                valueRange = 0.1f..1.0f,
-                colors = SliderDefaults.colors(
-                    thumbColor = CrownGold,
-                    activeTrackColor = if (isFriendly) RoyalAzure else WarCrimson,
-                    inactiveTrackColor = BurnishedCharcoal
-                )
-            )
+            ArmyPicker(home = Army.of(empire), army = army, onChange = { army = it }, accent = if (isFriendly) RoyalAzure else WarCrimson)
 
             if (isFriendly) {
                 GildedButton(
                     text = "Reinforce garrison",
                     icon = Icons.Filled.Shield,
                     enabled = sentPower > 0L,
-                    onClick = { onReinforce(sendInf, sendCav, sendArc, sendSiege) },
+                    onClick = { onReinforce(army) },
                     modifier = Modifier.fillMaxWidth()
                 )
             } else {
@@ -549,7 +516,7 @@ fun LandmarkSheet(
                     text = if (landmark.isHeld) "Attack and seize it" else "Defeat the guardians",
                     icon = Icons.Filled.Whatshot,
                     enabled = sentPower > 0L && alliance != null,
-                    onClick = { onAttack(sendInf, sendCav, sendArc, sendSiege) },
+                    onClick = { onAttack(army) },
                     modifier = Modifier.fillMaxWidth()
                 )
                 if (alliance == null) {

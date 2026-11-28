@@ -22,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -29,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.data.Army
 import com.example.data.PlayerEmpire
 import com.example.data.Realm
 import com.example.data.TroopType
@@ -138,16 +140,11 @@ fun ExpeditionDialog(
     y: Long,
     realmName: String,
     homeEmpire: PlayerEmpire,
-    onConfirm: (Long, Long, Long, Long) -> Unit,
+    onConfirm: (Army) -> Unit,
     onDismiss: () -> Unit
 ) {
-    var share by remember { mutableFloatStateOf(0.5f) }
-    val inf = (homeEmpire.infantry * share).roundToLong()
-    val cav = (homeEmpire.cavalry * share).roundToLong()
-    val arc = (homeEmpire.archers * share).roundToLong()
-    val sg = (homeEmpire.siege * share).roundToLong()
-    val power = inf * TroopType.INFANTRY.power + cav * TroopType.CAVALRY.power +
-        arc * TroopType.ARCHERS.power + sg * TroopType.SIEGE.power
+    var army by remember { mutableStateOf(Army.of(homeEmpire).scaled(0.5f)) }
+    val power = army.power
     val travelSec = (90L - homeEmpire.waygateLevelOrOne() * 4L).coerceAtLeast(30L)
 
     AlertDialog(
@@ -163,30 +160,12 @@ fun ExpeditionDialog(
                     style = MaterialTheme.typography.bodySmall,
                     color = ParchmentIvory
                 )
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("Troops", style = MaterialTheme.typography.titleSmall, color = ParchmentIvory)
-                    Text("${(share * 100).toInt()}% (PWR ${formatCompact(power)})", style = MonoStatStyle, color = GildedHighlight)
-                }
-                Slider(
-                    value = share,
-                    onValueChange = { share = it },
-                    valueRange = 0.1f..1.0f,
-                    colors = SliderDefaults.colors(
-                        thumbColor = CrownGold,
-                        activeTrackColor = RoyalAzure,
-                        inactiveTrackColor = BurnishedCharcoal
-                    )
-                )
-                Text(
-                    "${formatCompact(inf)} infantry • ${formatCompact(cav)} cavalry • ${formatCompact(arc)} archers • ${formatCompact(sg)} siege",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = WeatheredAsh
-                )
+                ArmyPicker(home = Army.of(homeEmpire), army = army, onChange = { army = it }, accent = RoyalAzure)
                 Spacer(Modifier.height(2.dp))
             }
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(inf, cav, arc, sg) }, enabled = power > 0L) {
+            TextButton(onClick = { onConfirm(army) }, enabled = power > 0L) {
                 Text("March", color = CrownGold)
             }
         },

@@ -90,24 +90,44 @@ enum class TroopType(
     val timberCost: Long,
     val stoneCost: Long,
     val goldCost: Long,
-    val trainSecPerUnit: Long
+    val trainSecPerUnit: Long,
+    /** Building (and level) needed before this unit can be trained; null = available from the start. */
+    val unlockBuilding: BuildingType? = null,
+    val unlockLevel: Long = 1L
 ) {
     INFANTRY(
-        "infantry", "Oathsworn Infantry", "Strong vs Cavalry",
+        "infantry", "Oathsworn Infantry", "Strong vs Cavalry & Mages • weak to Archers",
         BuildingType.BARRACKS, 10L, 12L, 8L, 4L, 3L, 1L
     ),
     CAVALRY(
-        "cavalry", "Dread Lancers", "Strong vs Archers",
+        "cavalry", "Dread Lancers", "Strong vs Archers & Mages • weak to Pikemen",
         BuildingType.STABLES, 16L, 18L, 10L, 6L, 8L, 1L
     ),
     ARCHERS(
-        "archers", "Ashbowmen", "Strong vs Infantry",
+        "archers", "Ashbowmen", "Strong vs Infantry & Pikemen • weak to Cavalry",
         BuildingType.ARCHERY, 12L, 10L, 14L, 4L, 5L, 1L
     ),
     SIEGE(
         "siege", "Iron Trebuchets", "Bonus vs Keeps & Bastions",
         BuildingType.SIEGE, 30L, 14L, 28L, 24L, 16L, 2L
+    ),
+    PIKEMEN(
+        "pikemen", "Ironwall Pikemen", "Crushes Cavalry • weak to Archers & Mages",
+        BuildingType.BARRACKS, 11L, 11L, 14L, 6L, 4L, 1L,
+        unlockBuilding = BuildingType.BARRACKS, unlockLevel = 3L
+    ),
+    MAGES(
+        "mages", "Emberveil Mages", "Burns Infantry & Pikemen • weak to Cavalry",
+        BuildingType.KEEP, 22L, 16L, 6L, 10L, 24L, 2L,
+        unlockBuilding = BuildingType.KEEP, unlockLevel = 5L
     );
+
+    fun isUnlocked(empire: PlayerEmpire): Boolean =
+        unlockBuilding == null || empire.buildingLevel(unlockBuilding) >= unlockLevel
+
+    val unlockText: String
+        get() = unlockBuilding?.let { "Unlocks at ${it.displayName} Lv $unlockLevel" } ?: ""
+
 
     companion object {
         fun fromRaw(raw: String): TroopType? =
@@ -231,13 +251,9 @@ object GameCatalog {
         ResourceType.GOLD -> BuildingType.MINT
     }
 
-    fun troopTypeFor(building: BuildingType): TroopType? = when (building) {
-        BuildingType.BARRACKS -> TroopType.INFANTRY
-        BuildingType.STABLES -> TroopType.CAVALRY
-        BuildingType.ARCHERY -> TroopType.ARCHERS
-        BuildingType.SIEGE -> TroopType.SIEGE
-        else -> null
-    }
+    /** Every unit a building trains (the Barracks trains Infantry and Pikemen, the Keep trains Mages). */
+    fun troopTypesFor(building: BuildingType): List<TroopType> =
+        TroopType.entries.filter { it.building == building }
 
     fun canUpgradeBuilding(empire: PlayerEmpire, type: BuildingType): Boolean {
         if (empire.activeBuildKey.isNotBlank()) return false

@@ -38,6 +38,8 @@ data class PlayerEmpire(
     val cavalry: Long = 30L,
     val archers: Long = 50L,
     val siege: Long = 8L,
+    val pikemen: Long = 0L,
+    val mages: Long = 0L,
     val activeBuildKey: String = "",
     val activeBuildEndsAtMs: Long = 0L,
     val activeTrainKey: String = "",
@@ -72,15 +74,13 @@ data class PlayerEmpire(
         TroopType.CAVALRY -> cavalry
         TroopType.ARCHERS -> archers
         TroopType.SIEGE -> siege
+        TroopType.PIKEMEN -> pikemen
+        TroopType.MAGES -> mages
     }
 
-    fun totalTroops(): Long = infantry + cavalry + archers + siege
+    fun totalTroops(): Long = TroopType.entries.sumOf { troopCount(it) }
 
-    fun garrisonPower(): Long =
-        infantry * TroopType.INFANTRY.power +
-            cavalry * TroopType.CAVALRY.power +
-            archers * TroopType.ARCHERS.power +
-            siege * TroopType.SIEGE.power
+    fun garrisonPower(): Long = TroopType.entries.sumOf { troopCount(it) * it.power }
 
     fun computeTotalPower(): Long {
         val buildingScore = (keepLevel * 450L) +
@@ -432,6 +432,8 @@ data class BattleLog(
     val lootTimber: Long = 0L,
     val lootStone: Long = 0L,
     val lootGold: Long = 0L,
+    /** How much your army mix helped (+) or hurt (-) you in this battle, in percent. */
+    val counterPct: Int = 0,
     val allianceId: String = "",
     @ServerTimestamp val createdAt: Timestamp? = null
 ) {

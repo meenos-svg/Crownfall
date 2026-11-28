@@ -336,10 +336,7 @@ class AllianceRepository(
 
     /** Sends every troop at home; the server checks the counts. */
     private fun allHomeTroops(empire: PlayerEmpire) = buildJsonObject {
-        put("p_infantry", empire.infantry)
-        put("p_cavalry", empire.cavalry)
-        put("p_archers", empire.archers)
-        put("p_siege", empire.siege)
+        put("p_troops", Army.of(empire).toJson())
     }
 
     suspend fun launchRally(

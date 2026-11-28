@@ -456,7 +456,12 @@ private fun BattleLogCard(log: BattleLog) {
         }
         Spacer(Modifier.height(6.dp))
         Text(
-            text = "ATK ${formatCompact(log.attackerPower)} vs DEF ${formatCompact(log.defenderPower)} • Losses: ${log.troopsLost}",
+            text = "ATK ${formatCompact(log.attackerPower)} vs DEF ${formatCompact(log.defenderPower)} • Losses: ${log.troopsLost}" +
+                when {
+                    log.counterPct > 0 -> " • Army mix +${log.counterPct}%"
+                    log.counterPct < 0 -> " • Army mix ${log.counterPct}%"
+                    else -> ""
+                },
             style = MonoStatStyle,
             color = WeatheredAsh
         )

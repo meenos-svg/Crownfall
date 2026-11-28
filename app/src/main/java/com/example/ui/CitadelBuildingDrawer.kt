@@ -2,6 +2,7 @@ package com.example.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -49,6 +50,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -214,19 +216,45 @@ fun CitadelBuildingDrawer(
             }
 
             // Contextual Section (Troop Training / Economy Harvest / Keep Garrison / Alliance Council)
-            val troopType = GameCatalog.troopTypeFor(building)
+            val troopTypes = GameCatalog.troopTypesFor(building)
             val resourceType = GameCatalog.resourceTypeFor(building)
 
-            when {
-                troopType != null -> {
-                    MilitaryTrainingSection(
-                        troop = troopType,
-                        empire = empire,
-                        nowEpochMs = nowEpochMs,
-                        onTrainTroops = onTrainTroops,
-                        onSpeedupTraining = onSpeedupTraining
-                    )
+            if (troopTypes.isNotEmpty()) {
+                var picked by remember(building) {
+                    // Open on whatever is training here, else the first unit.
+                    mutableStateOf(troopTypes.firstOrNull { it.name == empire.activeTrainKey } ?: troopTypes.first())
                 }
+                if (troopTypes.size > 1) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        troopTypes.forEach { t ->
+                            val on = t == picked
+                            Surface(
+                                color = if (on) WarCrimson.copy(alpha = 0.25f) else BurnishedCharcoal,
+                                border = BorderStroke(1.dp, if (on) CrownGold else SubtleSteelBorder),
+                                shape = RoundedCornerShape(8.dp),
+                                modifier = Modifier.clickable { picked = t }
+                            ) {
+                                Text(
+                                    t.displayName + if (t.isUnlocked(empire)) "" else "  🔒",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = if (on) CrownGold else ParchmentIvory,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+                MilitaryTrainingSection(
+                    troop = picked,
+                    empire = empire,
+                    nowEpochMs = nowEpochMs,
+                    onTrainTroops = onTrainTroops,
+                    onSpeedupTraining = onSpeedupTraining
+                )
+            }
+
+            when {
+                troopTypes.isNotEmpty() && building != BuildingType.KEEP -> Unit
 
                 resourceType != null -> {
                     EconomyProductionSection(
@@ -337,7 +365,8 @@ private fun MilitaryTrainingSection(
     val durationMs = GameCatalog.trainingDurationMs(troop, qty, empire.buildingLevel(troop.building))
     val isTrainingThis = empire.activeTrainKey == troop.name && empire.activeTrainEndsAtMs > nowEpochMs
     val otherTrainingBusy = empire.activeTrainKey.isNotBlank() && empire.activeTrainKey != troop.name
-    val canTrain = !isTrainingThis && !otherTrainingBusy && cost.canAfford(empire)
+    val unlocked = troop.isUnlocked(empire)
+    val canTrain = unlocked && !isTrainingThis && !otherTrainingBusy && cost.canAfford(empire)
 
     ObsidianCard(highlightBorder = WarCrimson.copy(alpha = 0.65f)) {
         Row(
@@ -413,6 +442,14 @@ private fun MilitaryTrainingSection(
             )
             ResourceCostRow(cost = cost, empire = empire)
             Spacer(Modifier.height(10.dp))
+            if (!unlocked) {
+                Text(
+                    text = troop.unlockText,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = EmberCrimson
+                )
+                Spacer(Modifier.height(6.dp))
+            }
             if (otherTrainingBusy) {
                 val activeTroop = TroopType.fromRaw(empire.activeTrainKey)?.displayName ?: "Troops"
                 Text(
@@ -565,6 +602,14 @@ private fun KeepDominionOverviewSection(empire: PlayerEmpire, nowEpochMs: Long) 
         ) {
             GarrisonMiniChip("Archers", empire.archers, Modifier.weight(1f))
             GarrisonMiniChip("Siege", empire.siege, Modifier.weight(1f))
+        }
+        Spacer(Modifier.height(6.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            GarrisonMiniChip("Pikemen", empire.pikemen, Modifier.weight(1f))
+            GarrisonMiniChip("Mages", empire.mages, Modifier.weight(1f))
         }
     }
 }

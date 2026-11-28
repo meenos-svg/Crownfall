@@ -8,8 +8,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -63,7 +61,6 @@ private val Green = Color(0xFF5BE38F)
 private val Red = Color(0xFFFF6B5E)
 
 /** The Research Academy's research screen: three tiers of research, the current research and its timer. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ResearchScreen(
     empire: PlayerEmpire,
@@ -146,13 +143,13 @@ fun ResearchScreen(
                             color = if (locked) Red else Green, fontSize = 13.sp, textAlign = TextAlign.Center,
                             modifier = Modifier.fillMaxWidth()
                         )
-                        FlowRow(
-                            horizontalArrangement = Arrangement.SpaceEvenly,
-                            verticalArrangement = Arrangement.spacedBy(10.dp),
-                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
-                        ) {
-                            ResearchType.entries.filter { it.tier == tier }.forEach { r ->
-                                ResearchNode(r, empire, locked, active == r) { picked = r }
+                        // plain rows of three
+                        ResearchType.entries.filter { it.tier == tier }.chunked(3).forEach { rowItems ->
+                            Row(
+                                Modifier.fillMaxWidth().padding(top = 10.dp),
+                                horizontalArrangement = Arrangement.SpaceEvenly
+                            ) {
+                                rowItems.forEach { r -> ResearchNode(r, empire, locked, active == r) { picked = r } }
                             }
                         }
                     }

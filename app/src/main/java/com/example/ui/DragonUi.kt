@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.Alliance
+import com.example.data.Army
 import com.example.data.Dragon
 import com.example.data.DragonBoard
 import com.example.data.GameCatalog
@@ -69,7 +70,7 @@ fun DragonSheet(
     visiting: Boolean,
     nowEpochMs: Long,
     onDismiss: () -> Unit,
-    onStrike: (Long, Long, Long, Long) -> Unit,
+    onStrike: (Army) -> Unit,
     onRally: () -> Unit,
     onLoadBoard: suspend (String) -> DragonBoard?,
     onViewProfile: (String) -> Unit
@@ -84,16 +85,12 @@ fun DragonSheet(
     }
 
     val travelMs = GameCatalog.marchDurationMs(empire.coordX, empire.coordY, dragon.coordX, dragon.coordY, alliance)
-    var troopShare by remember(dragon.id) { mutableFloatStateOf(0.5f) }
-    val sendInf = (empire.infantry * troopShare).roundToLong()
-    val sendCav = (empire.cavalry * troopShare).roundToLong()
-    val sendArc = (empire.archers * troopShare).roundToLong()
-    val sendSiege = (empire.siege * troopShare).roundToLong()
-    val sentPower = sendInf * TroopType.INFANTRY.power + sendCav * TroopType.CAVALRY.power +
-        sendArc * TroopType.ARCHERS.power + sendSiege * TroopType.SIEGE.power
+    var army by remember(dragon.id) { mutableStateOf(Army.of(empire).scaled(0.5f)) }
+    val sendSiege = army.siege
+    val sentPower = army.power
     // Same as the server: power plus 12 per siege engine, before attack tech and the ±10% roll.
     val estDamage = (sentPower + sendSiege * 12).coerceAtMost(dragon.hp)
-    val burnedUnits = ((sendInf + sendCav + sendArc + sendSiege) * dragon.burnPercent / 100.0).roundToLong()
+    val burnedUnits = (army.units * dragon.burnPercent / 100.0).roundToLong()
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -144,20 +141,7 @@ fun DragonSheet(
                     style = MaterialTheme.typography.bodySmall, color = EmberCrimson)
             }
 
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("Troops to send", style = MaterialTheme.typography.titleSmall, color = ParchmentIvory)
-                Text("${(troopShare * 100).toInt()}% (PWR ${formatCompact(sentPower)})", style = MonoStatStyle, color = GildedHighlight)
-            }
-            Slider(
-                value = troopShare,
-                onValueChange = { troopShare = it },
-                valueRange = 0.1f..1.0f,
-                colors = SliderDefaults.colors(
-                    thumbColor = CrownGold,
-                    activeTrackColor = WarCrimson,
-                    inactiveTrackColor = BurnishedCharcoal
-                )
-            )
+            ArmyPicker(home = Army.of(empire), army = army, onChange = { army = it }, accent = WarCrimson)
             Text("~${formatCompact(estDamage)} damage • ~${formatCompact(burnedUnits)} troops burned",
                 style = MonoStatStyle, color = WeatheredAsh)
 
@@ -165,7 +149,7 @@ fun DragonSheet(
                 text = "Strike the dragon",
                 icon = Icons.Filled.Whatshot,
                 enabled = sentPower > 0L,
-                onClick = { onStrike(sendInf, sendCav, sendArc, sendSiege) },
+                onClick = { onStrike(army) },
                 modifier = Modifier.fillMaxWidth()
             )
             if (alliance != null && !visiting) {

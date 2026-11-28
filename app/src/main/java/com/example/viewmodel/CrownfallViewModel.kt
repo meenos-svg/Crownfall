@@ -28,6 +28,7 @@ import com.example.data.LordProfile
 import com.example.data.ProfileRepository
 import com.example.data.Landmark
 import com.example.data.LandmarkRepository
+import com.example.data.Army
 import com.example.data.Dragon
 import com.example.data.DragonBoard
 import com.example.data.DragonRepository
@@ -223,15 +224,17 @@ class CrownfallViewModel(
             cavalry = if (ready) here!!.cavalry else 0L,
             archers = if (ready) here!!.archers else 0L,
             siege = if (ready) here!!.siege else 0L,
+            pikemen = if (ready) here!!.pikemen else 0L,
+            mages = if (ready) here!!.mages else 0L,
             coordX = here?.coordX ?: 50L,
             coordY = here?.coordY ?: 50L
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), null)
 
-    fun sendExpedition(x: Long, y: Long, infantry: Long, cavalry: Long, archers: Long, siege: Long) {
+    fun sendExpedition(x: Long, y: Long, army: Army) {
         val realm = _viewedRealmId.value ?: return
         runAction {
-            expeditionRepository.sendExpedition(realm, x, y, infantry, cavalry, archers, siege)
+            expeditionRepository.sendExpedition(realm, x, y, army)
                 .onSuccess { postMessage("Expedition marching through the Waygate!") }
                 .onFailure { postMessage(it.localizedMessage ?: "Could not send the expedition.") }
         }
@@ -252,18 +255,16 @@ class CrownfallViewModel(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), emptyList())
 
-    fun attackLandmark(landmark: Landmark, infantry: Long, cavalry: Long, archers: Long, siege: Long) {
+    fun attackLandmark(landmark: Landmark, army: Army) {
         if (currentAlliance.value == null) {
             postMessage("Join an alliance to capture and hold landmarks.")
             return
         }
-        dispatchMarch("RAID", "LANDMARK", landmark.id, landmark.name, landmark.coordX, landmark.coordY,
-            infantry, cavalry, archers, siege)
+        dispatchMarch("RAID", "LANDMARK", landmark.id, landmark.name, landmark.coordX, landmark.coordY, army)
     }
 
-    fun reinforceLandmark(landmark: Landmark, infantry: Long, cavalry: Long, archers: Long, siege: Long) {
-        dispatchMarch("REINFORCE", "LANDMARK", landmark.id, landmark.name, landmark.coordX, landmark.coordY,
-            infantry, cavalry, archers, siege)
+    fun reinforceLandmark(landmark: Landmark, army: Army) {
+        dispatchMarch("REINFORCE", "LANDMARK", landmark.id, landmark.name, landmark.coordX, landmark.coordY, army)
     }
 
     val dragons: StateFlow<List<Dragon>> = dragonRepository.observeDragons()
@@ -273,9 +274,8 @@ class CrownfallViewModel(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), emptyList())
 
-    fun strikeDragon(dragon: Dragon, infantry: Long, cavalry: Long, archers: Long, siege: Long) {
-        dispatchMarch("RAID", "DRAGON", dragon.id, dragon.name, dragon.coordX, dragon.coordY,
-            infantry, cavalry, archers, siege)
+    fun strikeDragon(dragon: Dragon, army: Army) {
+        dispatchMarch("RAID", "DRAGON", dragon.id, dragon.name, dragon.coordX, dragon.coordY, army)
     }
 
     fun rallyDragon(dragon: Dragon) {
@@ -485,10 +485,7 @@ class CrownfallViewModel(
         targetName: String,
         toX: Long,
         toY: Long,
-        infantry: Long,
-        cavalry: Long,
-        archers: Long,
-        siege: Long
+        army: Army
     ) {
         val emp = currentEmpireOrWarn() ?: return
         runAction {
@@ -501,10 +498,7 @@ class CrownfallViewModel(
                 targetName = targetName,
                 toX = toX,
                 toY = toY,
-                infantrySent = infantry,
-                cavalrySent = cavalry,
-                archersSent = archers,
-                siegeSent = siege,
+                army = army,
                 fromCamp = isVisiting()
             ).onSuccess {
                 postMessage("Army marching on $targetName ($toX, $toY)!")
@@ -774,10 +768,10 @@ class CrownfallViewModel(
         }
     }
 
-    fun reinforceStronghold(stronghold: Stronghold, infantry: Long, cavalry: Long, archers: Long, siege: Long) {
+    fun reinforceStronghold(stronghold: Stronghold, army: Army) {
         dispatchMarch(
             "REINFORCE", "STRONGHOLD", stronghold.id, stronghold.displayName,
-            stronghold.coordX, stronghold.coordY, infantry, cavalry, archers, siege
+            stronghold.coordX, stronghold.coordY, army
         )
     }
 

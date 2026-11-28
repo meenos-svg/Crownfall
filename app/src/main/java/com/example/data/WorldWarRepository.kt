@@ -73,6 +73,7 @@ private data class BattleRow(
     @SerialName("loot_timber") val lootTimber: Long = 0,
     @SerialName("loot_stone") val lootStone: Long = 0,
     @SerialName("loot_gold") val lootGold: Long = 0,
+    @SerialName("counter_pct") val counterPct: Int = 0,
     @SerialName("created_at") val createdAt: String? = null,
     val att: TagOnly? = null,
     val def: TagOnly? = null
@@ -158,21 +159,15 @@ class WorldWarRepository(
         targetName: String,
         toX: Long,
         toY: Long,
-        infantrySent: Long,
-        cavalrySent: Long,
-        archersSent: Long,
-        siegeSent: Long,
+        army: Army,
         fromCamp: Boolean = false
     ): Result<Unit> = supabaseResult {
         client.postgrest.rpc("dispatch_march", buildJsonObject {
             put("p_type", marchType)
             put("p_target_type", targetType)
             put("p_target_id", targetId)
-            put("p_infantry", infantrySent)
-            put("p_cavalry", cavalrySent)
-            put("p_archers", archersSent)
-            put("p_siege", siegeSent)
-            if (fromCamp) put("p_from_camp", true)
+            put("p_troops", army.toJson())
+            put("p_from_camp", fromCamp)
         })
         GameSignals.poke()
     }
@@ -243,6 +238,7 @@ private fun BattleRow.toBattleLog(me: String): BattleLog {
         lootTimber = if (iDefended) 0L else lootTimber,
         lootStone = if (iDefended) 0L else lootStone,
         lootGold = if (iDefended) 0L else lootGold,
+        counterPct = if (iDefended) -counterPct else counterPct,
         allianceId = attackerAllianceId.orEmpty(),
         createdAt = createdAt.toTimestamp()
     )

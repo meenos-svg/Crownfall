@@ -26,6 +26,8 @@ data class VisitorCamp(
     val cavalry: Long,
     val archers: Long,
     val siege: Long,
+    val pikemen: Long = 0L,
+    val mages: Long = 0L,
     val troopPower: Long,
     val status: String,          // TRAVELING, CAMPED or RETURNING
     val arrivesAtEpochMs: Long
@@ -86,6 +88,8 @@ class ExpeditionRepository {
                     cavalry = n("cavalry"),
                     archers = n("archers"),
                     siege = n("siege"),
+                    pikemen = n("pikemen"),
+                    mages = n("mages"),
                     troopPower = c.troopPower,
                     status = c.status,
                     arrivesAtEpochMs = c.arrivesAt.toEpochMs()
@@ -95,16 +99,13 @@ class ExpeditionRepository {
 
     suspend fun sendExpedition(
         realmId: String, x: Long, y: Long,
-        infantry: Long, cavalry: Long, archers: Long, siege: Long
+        army: Army
     ): Result<Unit> = supabaseResult {
         client.postgrest.rpc("send_expedition", buildJsonObject {
             put("p_realm", realmId)
             put("p_x", x)
             put("p_y", y)
-            put("p_infantry", infantry)
-            put("p_cavalry", cavalry)
-            put("p_archers", archers)
-            put("p_siege", siege)
+            put("p_troops", army.toJson())
         })
         GameSignals.poke()
     }

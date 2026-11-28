@@ -77,6 +77,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.example.data.Alliance
+import com.example.data.Army
 import com.example.data.GameCatalog
 import com.example.data.PlayerEmpire
 import com.example.data.RealmKingdom
@@ -188,10 +189,7 @@ fun RealmMapScreen(
         targetName: String,
         toX: Long,
         toY: Long,
-        infantry: Long,
-        cavalry: Long,
-        archers: Long,
-        siege: Long
+        army: Army
     ) -> Unit,
     onRecallMarch: (WorldMarch) -> Unit,
     onResolveMarch: (WorldMarch) -> Unit,
@@ -206,7 +204,7 @@ fun RealmMapScreen(
     strongholds: List<Stronghold> = emptyList(),
     pactAllianceIds: Set<String> = emptySet(),
     onFoundStronghold: (x: Long, y: Long) -> Unit = { _, _ -> },
-    onReinforceStronghold: (Stronghold, Long, Long, Long, Long) -> Unit = { _, _, _, _, _ -> },
+    onReinforceStronghold: (Stronghold, Army) -> Unit = { _, _ -> },
     onWithdrawGarrison: (Stronghold) -> Unit = {},
     onCallForAid: (String) -> Unit = {},
     onEndCallForAid: () -> Unit = {},
@@ -215,15 +213,15 @@ fun RealmMapScreen(
     homeEmpire: PlayerEmpire = empire,
     camps: List<VisitorCamp> = emptyList(),
     onSelectRealm: (String) -> Unit = {},
-    onSendExpedition: (Long, Long, Long, Long, Long, Long) -> Unit = { _, _, _, _, _, _ -> },
+    onSendExpedition: (Long, Long, Army) -> Unit = { _, _, _ -> },
     onRecallCamp: () -> Unit = {},
     landmarks: List<Landmark> = emptyList(),
-    onAttackLandmark: (Landmark, Long, Long, Long, Long) -> Unit = { _, _, _, _, _ -> },
-    onReinforceLandmark: (Landmark, Long, Long, Long, Long) -> Unit = { _, _, _, _, _ -> },
+    onAttackLandmark: (Landmark, Army) -> Unit = { _, _ -> },
+    onReinforceLandmark: (Landmark, Army) -> Unit = { _, _ -> },
     onWithdrawLandmark: (Landmark) -> Unit = {},
     onViewProfile: (String) -> Unit = {},
     dragons: List<Dragon> = emptyList(),
-    onStrikeDragon: (Dragon, Long, Long, Long, Long) -> Unit = { _, _, _, _, _ -> },
+    onStrikeDragon: (Dragon, Army) -> Unit = { _, _ -> },
     onRallyDragon: (Dragon) -> Unit = {},
     onLoadDragonBoard: suspend (String) -> DragonBoard? = { null }
 ) {
@@ -934,12 +932,12 @@ fun RealmMapScreen(
             alliance = alliance,
             isPactAlly = live.allianceId in pactAllianceIds,
             onDismiss = { selectedTarget = null },
-            onReinforce = { i, c, a, sg -> onReinforceStronghold(live, i, c, a, sg); selectedTarget = null },
+            onReinforce = { army -> onReinforceStronghold(live, army); selectedTarget = null },
             onWithdraw = { onWithdrawGarrison(live); selectedTarget = null },
             onCallForAid = { msg -> onCallForAid(msg); selectedTarget = null },
             onEndCallForAid = { onEndCallForAid(); selectedTarget = null },
-            onSiege = { i, c, a, sg ->
-                onDispatchMarch("RAID", "STRONGHOLD", live.id, live.displayName, live.coordX, live.coordY, i, c, a, sg)
+            onSiege = { army ->
+                onDispatchMarch("RAID", "STRONGHOLD", live.id, live.displayName, live.coordX, live.coordY, army)
                 selectedTarget = null
             },
             onRally = {
@@ -959,7 +957,7 @@ fun RealmMapScreen(
                 visiting = visiting,
                 nowEpochMs = nowEpochMs,
                 onDismiss = { selectedTarget = null },
-                onStrike = { i, c, a, sg -> onStrikeDragon(live, i, c, a, sg); selectedTarget = null },
+                onStrike = { army -> onStrikeDragon(live, army); selectedTarget = null },
                 onRally = { onRallyDragon(live); selectedTarget = null },
                 onLoadBoard = onLoadDragonBoard,
                 onViewProfile = { uid -> selectedTarget = null; onViewProfile(uid) }
@@ -977,8 +975,8 @@ fun RealmMapScreen(
             alliance = alliance,
             isFriendly = friendly,
             onDismiss = { selectedTarget = null },
-            onAttack = { i, c, a, sg -> onAttackLandmark(live, i, c, a, sg); selectedTarget = null },
-            onReinforce = { i, c, a, sg -> onReinforceLandmark(live, i, c, a, sg); selectedTarget = null },
+            onAttack = { army -> onAttackLandmark(live, army); selectedTarget = null },
+            onReinforce = { army -> onReinforceLandmark(live, army); selectedTarget = null },
             onWithdraw = { onWithdrawLandmark(live); selectedTarget = null }
         )
     }
@@ -989,7 +987,7 @@ fun RealmMapScreen(
             y = ey,
             realmName = realms.firstOrNull { it.id == shownRealmId }?.name ?: "this realm",
             homeEmpire = homeEmpire,
-            onConfirm = { i, c, a, sg -> onSendExpedition(ex, ey, i, c, a, sg); expeditionSpot = null },
+            onConfirm = { army -> onSendExpedition(ex, ey, army); expeditionSpot = null },
             onDismiss = { expeditionSpot = null }
         )
     }
@@ -1018,15 +1016,9 @@ fun RealmMapScreen(
             empire.coordX, empire.coordY, target.coordX, target.coordY, alliance
         )
 
-        var troopShare by remember(target) { mutableFloatStateOf(0.65f) }
-        val sendInf = (empire.infantry * troopShare).roundToLong()
-        val sendCav = (empire.cavalry * troopShare).roundToLong()
-        val sendArc = (empire.archers * troopShare).roundToLong()
-        val sendSiege = (empire.siege * troopShare).roundToLong()
-        val sentPower = sendInf * TroopType.INFANTRY.power +
-            sendCav * TroopType.CAVALRY.power +
-            sendArc * TroopType.ARCHERS.power +
-            sendSiege * TroopType.SIEGE.power
+        var army by remember(target) { mutableStateOf(Army.of(empire).scaled(0.65f)) }
+        val sendSiege = army.siege
+        val sentPower = army.power
 
         ModalBottomSheet(
             onDismissRequest = { selectedTarget = null },
@@ -1123,26 +1115,9 @@ fun RealmMapScreen(
                 }
 
                 if (!isOwnCastle && !isAllyCastle && !isShielded) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text("Commit Garrison", style = MaterialTheme.typography.titleSmall, color = ParchmentIvory)
-                        Text(
-                            "${(troopShare * 100).toInt()}% (PWR ${formatCompact(sentPower)})",
-                            style = MonoStatStyle,
-                            color = GildedHighlight
-                        )
-                    }
-                    Slider(
-                        value = troopShare,
-                        onValueChange = { troopShare = it },
-                        valueRange = 0.1f..1.0f,
-                        colors = SliderDefaults.colors(
-                            thumbColor = CrownGold,
-                            activeTrackColor = if (isResource) ArcaneEmerald else WarCrimson,
-                            inactiveTrackColor = BurnishedCharcoal
-                        )
+                    ArmyPicker(
+                        home = Army.of(empire), army = army, onChange = { army = it },
+                        accent = if (isResource) ArcaneEmerald else WarCrimson
                     )
 
                     Row(
@@ -1158,7 +1133,7 @@ fun RealmMapScreen(
                                     onDispatchMarch(
                                         "GATHER", "RESOURCE", target.id, target.name,
                                         target.coordX, target.coordY,
-                                        sendInf, sendCav, sendArc, sendSiege
+                                        army
                                     )
                                     selectedTarget = null
                                 },
@@ -1180,7 +1155,7 @@ fun RealmMapScreen(
                                     onDispatchMarch(
                                         "RAID", tType, target.id, target.name,
                                         target.coordX, target.coordY,
-                                        sendInf, sendCav, sendArc, sendSiege
+                                        army
                                     )
                                     selectedTarget = null
                                 },

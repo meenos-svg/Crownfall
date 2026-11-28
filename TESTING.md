@@ -116,3 +116,12 @@ Most need a second Google account (a friend or a second phone).
 - [ ] The leaderboard lists lords and alliances by damage; tapping a lord opens their profile
 - [ ] Kill it: everyone who hit it gets resources by share, the killer gets bonus gold, and the alliance chat announces it
 - [ ] After a kill, the map says when the next dragon lands (2 hours later, one level higher)
+
+## New troops & army mix (SQL part 19)
+- [ ] Barracks shows two tabs, Oathsworn Infantry and Ironwall Pikemen; Pikemen are locked (🔒) until Barracks Lv 3
+- [ ] Keep shows Emberveil Mages, locked until Keep Lv 5; once unlocked you can train them
+- [ ] The Keep's garrison chips show Pikemen and Mages
+- [ ] Every march sheet has one slider per troop type plus All / Half / None
+- [ ] Send only Pikemen or only Mages on a raid: it marches (no "select at least 1 troop" error)
+- [ ] Battle reports show "Army mix +X%" or "-X%" (e.g. Pikemen into a cavalry-heavy lord = big plus)
+- [ ] Recalled marches, rallies and expeditions bring Pikemen and Mages home

@@ -76,6 +76,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import com.example.data.Research
+import com.example.data.ResearchType
 import com.example.data.Alliance
 import com.example.data.Army
 import com.example.data.GameCatalog
@@ -1013,7 +1015,7 @@ fun RealmMapScreen(
             empire.allianceId.isNotBlank() &&
             target.kingdom.allianceId == empire.allianceId
         val travelMs = GameCatalog.marchDurationMs(
-            empire.coordX, empire.coordY, target.coordX, target.coordY, alliance
+            empire.coordX, empire.coordY, target.coordX, target.coordY, alliance, Research.bonusPct(empire, ResearchType.CARTOGRAPHY)
         )
 
         var army by remember(target) { mutableStateOf(Army.of(empire).scaled(0.65f)) }

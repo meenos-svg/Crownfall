@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.CenterFocusStrong
 import androidx.compose.material.icons.filled.Construction
+import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.SportsMartialArts
 import androidx.compose.material.icons.filled.TrendingUp
@@ -69,6 +70,7 @@ import com.example.data.PlayerEmpire
 import com.example.data.ResourceCost
 import com.example.data.ResourceType
 import com.example.data.TroopType
+import com.example.data.ResearchType
 import com.example.data.formatCompact
 import com.example.data.formatCountdown
 import com.example.ui.theme.BasaltSlate
@@ -132,7 +134,7 @@ private class CitadelDioramaBridge(
     @JavascriptInterface
     fun onBuildingAction(rawKey: String?, action: String?) {
         val building = rawKey?.let { BuildingType.fromRaw(it) } ?: return
-        val act = action?.takeIf { it in setOf("INFO", "UPGRADE", "SPEEDUP", "RECRUIT") } ?: return
+        val act = action?.takeIf { it in setOf("INFO", "UPGRADE", "SPEEDUP", "RECRUIT", "RESEARCH") } ?: return
         mainHandler.post { onBuildingActionCallback(building, act) }
     }
 
@@ -211,11 +213,14 @@ fun CitadelScreen(
     onUpgradeBuilding: (BuildingType) -> Unit,
     onSpeedupBuilding: () -> Unit,
     onTrainTroops: (TroopType, Long) -> Unit,
-    onSpeedupTraining: () -> Unit
+    onSpeedupTraining: () -> Unit,
+    onStartResearch: (ResearchType) -> Unit = {},
+    onSpeedupResearch: () -> Unit = {}
 ) {
     val scope = rememberCoroutineScope()
     var selectedBuilding by remember { mutableStateOf<BuildingType?>(null) }
     var infoBuilding by remember { mutableStateOf<BuildingType?>(null) }
+    var researchOpen by remember { mutableStateOf(false) }
     var dioramaReady by remember { mutableStateOf(false) }
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
 
@@ -234,9 +239,11 @@ fun CitadelScreen(
             "SPEEDUP" -> {
                 if (upgradingThis) onSpeedupBuilding()
                 else if (trainingHere) onSpeedupTraining()
+                else if (bType == BuildingType.ACADEMY && empire.activeResearchKey.isNotBlank()) onSpeedupResearch()
                 else { selectedBuilding = bType }
             }
             "INFO" -> { infoBuilding = bType }
+            "RESEARCH" -> { researchOpen = true }
             else -> { selectedBuilding = bType }   // RECRUIT opens the building's panel
         }
         Unit
@@ -363,8 +370,10 @@ fun CitadelScreen(
         // 2. Top-Left Floating Queue Timer Pills (Construction & Training)
         val buildRemaining = (empire.activeBuildEndsAtMs - nowEpochMs).coerceAtLeast(0L)
         val trainRemaining = (empire.activeTrainEndsAtMs - nowEpochMs).coerceAtLeast(0L)
+        val researchRemaining = (empire.activeResearchEndsAtMs - nowEpochMs).coerceAtLeast(0L)
         if ((empire.activeBuildKey.isNotBlank() && buildRemaining > 0L) ||
-            (empire.activeTrainKey.isNotBlank() && trainRemaining > 0L)
+            (empire.activeTrainKey.isNotBlank() && trainRemaining > 0L) ||
+            (empire.activeResearchKey.isNotBlank() && researchRemaining > 0L)
         ) {
             Column(
                 modifier = Modifier
@@ -394,6 +403,18 @@ fun CitadelScreen(
                         onBodyClick = { if (tType != null) selectedBuilding = tType.building },
                         onSpeedupClick = onSpeedupTraining,
                         speedupTag = "courtyard_queue_train_speedup"
+                    )
+                }
+                if (empire.activeResearchKey.isNotBlank() && researchRemaining > 0L) {
+                    val rType = ResearchType.fromRaw(empire.activeResearchKey)
+                    FloatingQueuePill(
+                        icon = Icons.Filled.School,
+                        title = rType?.title ?: "Research",
+                        countdown = formatCountdown(researchRemaining),
+                        accentColor = Color(0xFF3FA0E8),
+                        onBodyClick = { researchOpen = true },
+                        onSpeedupClick = onSpeedupResearch,
+                        speedupTag = "courtyard_queue_research_speedup"
                     )
                 }
             }
@@ -495,6 +516,15 @@ fun CitadelScreen(
     }
 
     infoBuilding?.let { b -> BuildingInfoScreen(building = b, empire = empire, onDismiss = { infoBuilding = null }) }
+    if (researchOpen) {
+        ResearchScreen(
+            empire = empire,
+            nowEpochMs = nowEpochMs,
+            onStart = onStartResearch,
+            onSpeedup = onSpeedupResearch,
+            onDismiss = { researchOpen = false }
+        )
+    }
 
     // 5. Contextual Native Material 3 Slide-Up Building Drawer
     val openBuilding = selectedBuilding
@@ -510,6 +540,7 @@ fun CitadelScreen(
             onSpeedupBuilding = onSpeedupBuilding,
             onTrainTroops = onTrainTroops,
             onSpeedupTraining = onSpeedupTraining,
+            onOpenResearch = { selectedBuilding = null; researchOpen = true },
             onCollectSingleResource = { resType ->
                 onCollectSingleResource(resType) { harvested ->
                     pushHarvestPopup(resType, harvested)
@@ -548,6 +579,8 @@ private fun buildDioramaStateJson(
             put("countdown", if (isUpgrading) formatCountdown(remainingMs) else "")
             put("canUpgrade", canUpgrade)
             put("trains", GameCatalog.troopTypesFor(bType).isNotEmpty())
+            put("researches", bType == BuildingType.ACADEMY)
+            put("isResearching", bType == BuildingType.ACADEMY && empire.activeResearchKey.isNotBlank() && empire.activeResearchEndsAtMs > nowEpochMs)
             put(
                 "isTraining",
                 TroopType.entries.firstOrNull { it.name == empire.activeTrainKey }?.building == bType &&

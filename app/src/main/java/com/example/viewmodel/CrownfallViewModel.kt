@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.Alliance
+import com.example.data.ResearchType
 import com.example.data.AllianceInvite
 import com.example.data.AllianceMessage
 import com.example.data.AllianceRally
@@ -88,6 +89,7 @@ class CrownfallViewModel(
 
     private var completingBuild = false
     private var completingTrain = false
+    private var completingResearch = false
     private val resolvingMarchIds = mutableSetOf<String>()
 
     val empireState: StateFlow<UiState<PlayerEmpire>> = empireRepository.observeEmpire(currentUserId)
@@ -438,6 +440,17 @@ class CrownfallViewModel(
             }
         }
 
+        if (emp.activeResearchKey.isNotBlank() && emp.activeResearchEndsAtMs in 1..now && !completingResearch) {
+            completingResearch = true
+            viewModelScope.launch {
+                try {
+                    empireRepository.completeResearch(emp, useSpeedup = false).onSuccess { postMessage(it) }
+                } finally {
+                    completingResearch = false
+                }
+            }
+        }
+
         if (emp.activeTrainKey.isNotBlank() && emp.activeTrainEndsAtMs in 1..now && !completingTrain) {
             completingTrain = true
             viewModelScope.launch {
@@ -534,6 +547,23 @@ class CrownfallViewModel(
         val emp = currentEmpireOrWarn() ?: return
         runAction {
             empireRepository.completeBuildingUpgrade(emp, useSpeedup = true)
+                .onSuccess { postMessage(it) }
+                .onFailure { postMessage(it.localizedMessage ?: "Speedup failed.") }
+        }
+    }
+
+    fun startResearch(type: ResearchType) {
+        runAction {
+            empireRepository.startResearch(type)
+                .onSuccess { postMessage("Your scholars begin researching ${type.title}.") }
+                .onFailure { postMessage(it.localizedMessage ?: "Research failed.") }
+        }
+    }
+
+    fun speedupResearch() {
+        val emp = currentEmpireOrWarn() ?: return
+        runAction {
+            empireRepository.completeResearch(emp, useSpeedup = true)
                 .onSuccess { postMessage(it) }
                 .onFailure { postMessage(it.localizedMessage ?: "Speedup failed.") }
         }

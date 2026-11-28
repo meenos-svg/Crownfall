@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.Castle
 import androidx.compose.material.icons.filled.Construction
 import androidx.compose.material.icons.filled.FitnessCenter
+import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Forest
 import androidx.compose.material.icons.filled.Grass
 import androidx.compose.material.icons.filled.Groups
@@ -63,6 +64,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.data.Research
+import com.example.data.ResearchType
 import com.example.data.Alliance
 import com.example.data.BuildingType
 import com.example.data.GameCatalog
@@ -106,14 +109,15 @@ fun CitadelBuildingDrawer(
     onSpeedupBuilding: () -> Unit,
     onTrainTroops: (TroopType, Long) -> Unit,
     onSpeedupTraining: () -> Unit,
-    onCollectSingleResource: (ResourceType) -> Unit
+    onCollectSingleResource: (ResourceType) -> Unit,
+    onOpenResearch: () -> Unit = {}
 ) {
     BackHandler(onBack = onDismiss)
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val level = empire.buildingLevel(building)
     val cost = GameCatalog.upgradeCost(building, level)
-    val durationMs = GameCatalog.upgradeDurationMs(building, level)
+    val durationMs = GameCatalog.upgradeDurationMs(building, level, Research.bonusPct(empire, ResearchType.MASONRY))
     val isUpgradingThis = empire.activeBuildKey == building.name && empire.activeBuildEndsAtMs > nowEpochMs
     val otherBuildBusy = empire.activeBuildKey.isNotBlank() && empire.activeBuildKey != building.name
     val requiresKeep = building != BuildingType.KEEP && level >= empire.keepLevel + 2L
@@ -276,6 +280,15 @@ fun CitadelBuildingDrawer(
                     DrillGroundsSection(empire = empire)
                 }
 
+                building == BuildingType.ACADEMY -> {
+                    GildedButton(
+                        text = if (empire.activeResearchKey.isNotBlank()) "Open Research (in progress)" else "Open Research",
+                        icon = Icons.Filled.School,
+                        onClick = onOpenResearch,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+
                 building == BuildingType.ALLIANCE_HALL -> {
                     AllianceHallOverviewSection(empire = empire, alliance = alliance)
                 }
@@ -368,7 +381,7 @@ private fun MilitaryTrainingSection(
     val batchCap = GameCatalog.trainBatchCap(empire)
     val qty = (sliderValue.roundToLong() / 5L * 5L).coerceIn(5L, batchCap)
     val cost = GameCatalog.trainingCost(troop, qty)
-    val durationMs = GameCatalog.trainingDurationMs(troop, qty, empire.buildingLevel(troop.building))
+    val durationMs = GameCatalog.trainingDurationMs(troop, qty, empire.buildingLevel(troop.building), Research.bonusPct(empire, ResearchType.DRILL_DOCTRINE))
     val isTrainingThis = empire.activeTrainKey == troop.name && empire.activeTrainEndsAtMs > nowEpochMs
     val otherTrainingBusy = empire.activeTrainKey.isNotBlank() && empire.activeTrainKey != troop.name
     val unlocked = troop.isUnlocked(empire)
@@ -774,6 +787,7 @@ internal fun buildingDrawerIcon(type: BuildingType): ImageVector = when (type) {
     BuildingType.SIEGE -> Icons.Filled.LocalFireDepartment
     BuildingType.ALLIANCE_HALL -> Icons.Filled.Groups
     BuildingType.DRILL -> Icons.Filled.FitnessCenter
+    BuildingType.ACADEMY -> Icons.Filled.School
     BuildingType.FARM -> Icons.Filled.Agriculture
     BuildingType.LUMBER -> Icons.Filled.Forest
     BuildingType.QUARRY -> Icons.Filled.Hardware

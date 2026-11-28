@@ -31,6 +31,11 @@ data class PlayerEmpire(
     val siegeLevel: Long = 1L,
     val allianceHallLevel: Long = 1L,
     val drillLevel: Long = 1L,
+    val academyLevel: Long = 1L,
+    /** Research levels by key, e.g. FOOD_YIELD -> 3. */
+    val research: Map<String, Long> = emptyMap(),
+    val activeResearchKey: String = "",
+    val activeResearchEndsAtMs: Long = 0L,
     val farmLevel: Long = 1L,
     val lumberLevel: Long = 1L,
     val quarryLevel: Long = 1L,
@@ -65,6 +70,7 @@ data class PlayerEmpire(
         BuildingType.SIEGE -> siegeLevel
         BuildingType.ALLIANCE_HALL -> allianceHallLevel
         BuildingType.DRILL -> drillLevel
+        BuildingType.ACADEMY -> academyLevel
         BuildingType.FARM -> farmLevel
         BuildingType.LUMBER -> lumberLevel
         BuildingType.QUARRY -> quarryLevel
@@ -86,7 +92,7 @@ data class PlayerEmpire(
 
     fun computeTotalPower(): Long {
         val buildingScore = (keepLevel * 450L) +
-            (barracksLevel + stablesLevel + archeryLevel + siegeLevel + allianceHallLevel + drillLevel) * 160L +
+            (barracksLevel + stablesLevel + archeryLevel + siegeLevel + allianceHallLevel + drillLevel + academyLevel) * 160L +
             (farmLevel + lumberLevel + quarryLevel + mintLevel) * 110L
         return buildingScore + garrisonPower() + honor
     }

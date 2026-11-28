@@ -16,6 +16,8 @@ object BuildingStats {
         BuildingType.ARCHERY -> "Trains Ashbowmen, who rain arrows on infantry and pikemen. Upgrade to train faster."
         BuildingType.SIEGE -> "Forges Iron Trebuchets that batter walls and wound the Red Dragon. Upgrade to build them faster."
         BuildingType.ALLIANCE_HALL -> "Where your banners meet your allies'. A grand hall adds to your power and standing in the realm."
+        BuildingType.ACADEMY -> "Scholars study new methods of farming, building and war. Each level lets you research one level " +
+            "deeper and unlocks new branches: Advanced at level 5, Superior at level 10."
         BuildingType.DRILL -> "Drill sergeants push recruits through in bigger groups. Upgrade to train more troops in one batch."
         BuildingType.FARM -> "Grows the Food that feeds your armies on the march. Upgrade to harvest more every hour."
         BuildingType.LUMBER -> "Fells darkwood Timber for buildings and siege engines. Upgrade to harvest more every hour."
@@ -45,6 +47,7 @@ object BuildingStats {
         BuildingType.KEEP -> listOf("Wall Defence", "Max Building Level")
         BuildingType.BARRACKS, BuildingType.STABLES, BuildingType.ARCHERY, BuildingType.SIEGE -> listOf("Training Speed")
         BuildingType.DRILL -> listOf("Troops per Batch")
+        BuildingType.ACADEMY -> listOf("Max Research Level")
         BuildingType.FARM, BuildingType.LUMBER, BuildingType.QUARRY, BuildingType.MINT -> listOf("Per Hour")
         BuildingType.ALLIANCE_HALL -> emptyList()
     }
@@ -54,6 +57,7 @@ object BuildingStats {
         BuildingType.KEEP -> listOf(level * 60L, (level + 1L).coerceAtMost(MAX_LEVEL))
         BuildingType.BARRACKS, BuildingType.STABLES, BuildingType.ARCHERY, BuildingType.SIEGE -> listOf(trainSpeedPct(level))
         BuildingType.DRILL -> listOf(GameCatalog.trainBatchCap(level))
+        BuildingType.ACADEMY -> listOf(level.coerceAtMost(ResearchType.MAX_LEVEL))
         BuildingType.FARM, BuildingType.LUMBER, BuildingType.QUARRY, BuildingType.MINT -> listOf(hourly(type, level))
         BuildingType.ALLIANCE_HALL -> emptyList()
     }
@@ -61,6 +65,7 @@ object BuildingStats {
     fun format(type: BuildingType, column: Int, v: Long): String = when {
         type in setOf(BuildingType.BARRACKS, BuildingType.STABLES, BuildingType.ARCHERY, BuildingType.SIEGE) -> "+$v%"
         type == BuildingType.KEEP && column == 1 -> "$v"
+        type == BuildingType.ACADEMY -> "$v"
         else -> "+" + "%,d".format(v)
     }
 
@@ -74,12 +79,16 @@ object BuildingStats {
             BuildingBonus(
                 name,
                 format(type, i, now[i]),
-                gain?.let { if (type == BuildingType.KEEP && i == 1) "+$it" else format(type, i, it) }
+                gain?.let { if ((type == BuildingType.KEEP && i == 1) || type == BuildingType.ACADEMY) "+$it" else format(type, i, it) }
             )
         }.toMutableList()
         when (type) {
             BuildingType.BARRACKS -> list += BuildingBonus("Ironwall Pikemen", if (level >= 3) "Unlocked" else "Unlocks at Lv 3", null)
             BuildingType.KEEP -> list += BuildingBonus("Emberveil Mages", if (level >= 5) "Unlocked" else "Unlocks at Lv 5", null)
+            BuildingType.ACADEMY -> {
+                list += BuildingBonus("Advanced Research", if (level >= 5) "Unlocked" else "Unlocks at Lv 5", null)
+                list += BuildingBonus("Superior Research", if (level >= 10) "Unlocked" else "Unlocks at Lv 10", null)
+            }
             else -> Unit
         }
         val p = power(type, level)
@@ -106,6 +115,7 @@ object BuildingStats {
             BuildingType.LUMBER -> "lumber"
             BuildingType.QUARRY -> "quarry"
             BuildingType.DRILL -> "drill"
+            BuildingType.ACADEMY -> "academy"
             BuildingType.MINT -> "mint"
         }
         return "file:///android_asset/citadel/painted/${name}_$stage.webp"

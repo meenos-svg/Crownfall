@@ -116,6 +116,7 @@ private val ALLOWED_CDN_HOSTS = setOf(
 
 private class CitadelDioramaBridge(
     private val onBuildingTappedCallback: (BuildingType) -> Unit,
+    private val onBuildingActionCallback: (BuildingType, String) -> Unit,
     private val onHarvestTappedCallback: (ResourceType) -> Unit,
     private val onDioramaReadyCallback: () -> Unit
 ) {
@@ -125,6 +126,14 @@ private class CitadelDioramaBridge(
     fun onBuildingTapped(rawKey: String?) {
         val building = rawKey?.let { BuildingType.fromRaw(it) } ?: return
         mainHandler.post { onBuildingTappedCallback(building) }
+    }
+
+    /** A bubble above a building was tapped: INFO, UPGRADE, SPEEDUP or RECRUIT. */
+    @JavascriptInterface
+    fun onBuildingAction(rawKey: String?, action: String?) {
+        val building = rawKey?.let { BuildingType.fromRaw(it) } ?: return
+        val act = action?.takeIf { it in setOf("INFO", "UPGRADE", "SPEEDUP", "RECRUIT") } ?: return
+        mainHandler.post { onBuildingActionCallback(building, act) }
     }
 
     @JavascriptInterface
@@ -211,6 +220,26 @@ fun CitadelScreen(
 
     val latestCollectSingle by rememberUpdatedState(onCollectSingleResource)
 
+    // What each bubble does. Kept fresh so it always sees the latest empire state.
+    val latestBuildingAction by rememberUpdatedState { bType: BuildingType, action: String ->
+        val now = System.currentTimeMillis()
+        val upgradingThis = empire.activeBuildKey == bType.name && empire.activeBuildEndsAtMs > now
+        val trainingHere = TroopType.entries.firstOrNull { it.name == empire.activeTrainKey }?.building == bType &&
+            empire.activeTrainEndsAtMs > now
+        when (action) {
+            "UPGRADE" -> {
+                if (GameCatalog.canUpgradeBuilding(empire, bType)) onUpgradeBuilding(bType) else { selectedBuilding = bType }
+            }
+            "SPEEDUP" -> {
+                if (upgradingThis) onSpeedupBuilding()
+                else if (trainingHere) onSpeedupTraining()
+                else { selectedBuilding = bType }
+            }
+            else -> { selectedBuilding = bType }   // INFO and RECRUIT open the building's panel
+        }
+        Unit
+    }
+
     fun pushHarvestPopup(resourceType: ResourceType, amount: Long) {
         if (amount <= 0L) return
         val wv = webViewRef ?: return
@@ -226,6 +255,9 @@ fun CitadelScreen(
         CitadelDioramaBridge(
             onBuildingTappedCallback = { bType ->
                 selectedBuilding = bType
+            },
+            onBuildingActionCallback = { bType, action ->
+                latestBuildingAction(bType, action)
             },
             onHarvestTappedCallback = { resType ->
                 latestCollectSingle(resType) { harvested ->
@@ -511,6 +543,12 @@ private fun buildDioramaStateJson(
             put("isUpgrading", isUpgrading)
             put("countdown", if (isUpgrading) formatCountdown(remainingMs) else "")
             put("canUpgrade", canUpgrade)
+            put("trains", GameCatalog.troopTypesFor(bType).isNotEmpty())
+            put(
+                "isTraining",
+                TroopType.entries.firstOrNull { it.name == empire.activeTrainKey }?.building == bType &&
+                    empire.activeTrainEndsAtMs > nowEpochMs
+            )
             put("pendingAmount", pending)
             put("pendingFormatted", formatCompact(pending))
         }

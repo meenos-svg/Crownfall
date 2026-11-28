@@ -37,6 +37,22 @@
       border-radius: 50%; background: rgba(46, 158, 107, 0.28); color: #4ce39c; font-size: 9px; font-weight: 900; line-height: 1; }
     .pill-build-icon { color: #f2d272; font-size: 10px; font-weight: 700; }
 
+
+    /* building action bubbles */
+    .action-menu { position: absolute; left: 0; top: 0; transform: translate(-50%, -100%); pointer-events: auto;
+      display: flex; gap: 10px; align-items: flex-end; padding-bottom: 6px; animation: menuPop 0.16s ease-out; }
+    .action-btn { display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
+    .action-btn .orb { width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle at 35% 30%, #3a3328 0%, #16130f 70%); border: 2px solid #d4af37;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6), 0 0 10px rgba(212, 175, 55, 0.35) inset; }
+    .action-btn .orb svg { width: 24px; height: 24px; fill: #f2d272; }
+    .action-btn .cap { color: #f4efe6; font-size: 10px; font-weight: 700; text-shadow: 0 1px 2px #000, 0 0 4px #000; white-space: nowrap; }
+    .action-btn.green .orb { border-color: #4ce39c; } .action-btn.green .orb svg { fill: #4ce39c; }
+    .action-btn.red .orb { border-color: #e2453c; } .action-btn.red .orb svg { fill: #ff7a6b; }
+    .action-btn.blue .orb { border-color: #6aa8ff; } .action-btn.blue .orb svg { fill: #9cc6ff; }
+    .action-btn.off { opacity: 0.42; }
+    .action-btn:active .orb { transform: scale(0.92); }
+    @keyframes menuPop { from { opacity: 0; margin-top: 8px; } to { opacity: 1; margin-top: 0; } }
     .harvest-bubble { position: absolute; left: 0; top: 0; transform: translate(-50%, -100%); pointer-events: auto;
       display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 999px;
       background: linear-gradient(135deg, #b8871c 0%, #e5be4b 52%, #fae084 100%); border: 1.5px solid #fff3c2;

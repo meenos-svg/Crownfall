@@ -3,7 +3,7 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `20` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `21` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -33,3 +33,4 @@ throwaway project, never on the live game.
 | 18 | Red Dragon world boss |
 | 19 | Pikemen and Mages, battle counters (army mix) |
 | 20 | Drill Grounds: bigger training batches |
+| 21 | Alliance hub: ranks, join requests, settings, announcement, overview, members, rankings |

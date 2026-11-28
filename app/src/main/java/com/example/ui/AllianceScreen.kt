@@ -1,5 +1,13 @@
 package com.example.ui
 
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.EmojiEvents
+import com.example.data.AllianceApplication
+import com.example.data.AllianceMemberInfo
+import com.example.data.AllianceOverview
+import com.example.data.LeaderboardAlliance
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -109,7 +117,18 @@ fun AllianceScreen(
     onProposePact: (Alliance) -> Unit = {},
     onRespondPact: (AlliancePact, Boolean) -> Unit = { _, _ -> },
     onEndPact: (AlliancePact) -> Unit = {},
-    onViewProfile: (String) -> Unit = {}
+    onViewProfile: (String) -> Unit = {},
+    overview: AllianceOverview? = null,
+    members: List<AllianceMemberInfo> = emptyList(),
+    applications: List<AllianceApplication> = emptyList(),
+    myApplications: List<AllianceApplication> = emptyList(),
+    onUpdateSettings: (String, String, String, Boolean) -> Unit = { _, _, _, _ -> },
+    onSetAnnouncement: (String) -> Unit = {},
+    onSetRank: (String, Int) -> Unit = { _, _ -> },
+    onApply: (Alliance, String) -> Unit = { _, _ -> },
+    onCancelApplication: (AllianceApplication) -> Unit = {},
+    onRespondApplication: (AllianceApplication, Boolean) -> Unit = { _, _ -> },
+    onLoadLeaderboard: suspend (String?) -> List<LeaderboardAlliance> = { emptyList() }
 ) {
     if (currentAlliance == null) {
         AllianceDirectoryView(
@@ -117,10 +136,32 @@ fun AllianceScreen(
             myInvites = myInvites,
             onCreateAlliance = onCreateAlliance,
             onJoinAlliance = onJoinAlliance,
-            onDeclineInvite = onDeclineInvite
+            onDeclineInvite = onDeclineInvite,
+            myApplications = myApplications,
+            onApply = onApply,
+            onCancelApplication = onCancelApplication
         )
     } else {
-        var subTab by remember { mutableIntStateOf(0) } // 0 Chat, 1 Rallies, 2 Aid & Tech, 3 Roster, 4 Pacts
+        // 0 Home, 1 Chat, 2 Rallies, 3 Aid & Tech, 4 Members, 5 Pacts, 6 Rankings
+        var subTab by remember { mutableIntStateOf(0) }
+        val myRank = members.firstOrNull { it.id == empire.userId }?.rank
+            ?: when (currentAlliance.roleOf(empire.userId)) { "LEADER" -> 5; "OFFICER" -> 4; else -> 1 }
+        var showSettings by remember { mutableStateOf(false) }
+        var showAnnouncement by remember { mutableStateOf(false) }
+        if (showSettings && overview != null) {
+            AllianceSettingsDialog(
+                overview = overview,
+                onSave = { n, m, c, o -> onUpdateSettings(n, m, c, o); showSettings = false },
+                onDismiss = { showSettings = false }
+            )
+        }
+        if (showAnnouncement) {
+            AnnouncementDialog(
+                current = overview?.announcement.orEmpty(),
+                onSave = { onSetAnnouncement(it); showAnnouncement = false },
+                onDismiss = { showAnnouncement = false }
+            )
+        }
 
         Column(modifier = Modifier.fillMaxSize()) {
             // Compact Alliance Banner Header
@@ -169,7 +210,7 @@ fun AllianceScreen(
                             overflow = TextOverflow.Ellipsis
                         )
                         Text(
-                            text = "${currentAlliance.memberCount}/30 Lords • PWR ${formatCompact(currentAlliance.totalPower)} • Rank: ${currentAlliance.roleOf(empire.userId)}",
+                            text = "${currentAlliance.memberCount}/30 Lords • PWR ${formatCompact(currentAlliance.totalPower)} • You: R$myRank",
                             style = MaterialTheme.typography.labelMedium,
                             color = WeatheredAsh
                         )
@@ -177,29 +218,48 @@ fun AllianceScreen(
                 }
             }
 
-            // 4 Sub-Tab Segmented Row
+            // Sub-tabs (scroll sideways)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
                     .padding(horizontal = 14.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                AllianceSubTabChip(subTab == 0, "Chat", Icons.Filled.Chat, { subTab = 0 }, Modifier.weight(1f).testTag("alliance_tab_chat"))
-                AllianceSubTabChip(subTab == 1, "Rallies", Icons.Filled.Whatshot, { subTab = 1 }, Modifier.weight(1f).testTag("alliance_tab_rallies"))
-                AllianceSubTabChip(subTab == 2, "Aid/Tech", Icons.Filled.Science, { subTab = 2 }, Modifier.weight(1f).testTag("alliance_tab_tech"))
-                AllianceSubTabChip(subTab == 3, "Roster", Icons.Filled.Groups, { subTab = 3 }, Modifier.weight(1f).testTag("alliance_tab_roster"))
-                AllianceSubTabChip(subTab == 4, "Pacts", Icons.Filled.Handshake, { subTab = 4 }, Modifier.weight(1f).testTag("alliance_tab_pacts"))
+                AllianceSubTabChip(subTab == 0, "Home", Icons.Filled.Home, { subTab = 0 }, Modifier.testTag("alliance_tab_home"))
+                AllianceSubTabChip(subTab == 1, "Chat", Icons.Filled.Chat, { subTab = 1 }, Modifier.testTag("alliance_tab_chat"))
+                AllianceSubTabChip(subTab == 2, "Rallies", Icons.Filled.Whatshot, { subTab = 2 }, Modifier.testTag("alliance_tab_rallies"))
+                AllianceSubTabChip(subTab == 3, "Aid/Tech", Icons.Filled.Science, { subTab = 3 }, Modifier.testTag("alliance_tab_tech"))
+                AllianceSubTabChip(
+                    subTab == 4,
+                    if (myRank >= 4 && applications.isNotEmpty()) "Members (${applications.size})" else "Members",
+                    Icons.Filled.Groups, { subTab = 4 }, Modifier.testTag("alliance_tab_roster")
+                )
+                AllianceSubTabChip(subTab == 5, "Pacts", Icons.Filled.Handshake, { subTab = 5 }, Modifier.testTag("alliance_tab_pacts"))
+                AllianceSubTabChip(subTab == 6, "Rankings", Icons.Filled.EmojiEvents, { subTab = 6 }, Modifier.testTag("alliance_tab_rankings"))
             }
 
             Spacer(Modifier.height(6.dp))
 
             when (subTab) {
-                0 -> AllianceChatPanel(
+                0 -> AllianceHomePanel(
+                    overview = overview,
+                    myRank = myRank,
+                    nowEpochMs = nowEpochMs,
+                    onEditSettings = { showSettings = true },
+                    onEditAnnouncement = { showAnnouncement = true }
+                )
+                1 -> AllianceChatPanel(
                     messages = messages,
                     currentUserId = empire.userId,
-                    onSendMessage = onSendMessage
+                    onSendMessage = onSendMessage,
+                    members = members,
+                    overview = overview,
+                    myRank = myRank,
+                    nowEpochMs = nowEpochMs,
+                    onEditAnnouncement = { showAnnouncement = true }
                 )
-                1 -> AllianceRalliesPanel(
+                2 -> AllianceRalliesPanel(
                     empire = empire,
                     rallies = rallies,
                     nowEpochMs = nowEpochMs,
@@ -207,7 +267,7 @@ fun AllianceScreen(
                     onJoinRally = onJoinRally,
                     onResolveRally = onResolveRally
                 )
-                2 -> AllianceAidAndTechPanel(
+                3 -> AllianceAidAndTechPanel(
                     empire = empire,
                     alliance = currentAlliance,
                     aidRequests = aidRequests,
@@ -215,18 +275,37 @@ fun AllianceScreen(
                     onDonateAid = onDonateAid,
                     onContributeTech = onContributeTech
                 )
-                3 -> AllianceRosterPanel(
-                    empire = empire,
-                    alliance = currentAlliance,
-                    kingdoms = kingdoms,
-                    onInviteLord = onInviteLord,
-                    onToggleOfficer = onToggleOfficer,
-                    onTransferLeadership = onTransferLeadership,
-                    onKickMember = onKickMember,
-                    onLeaveOrDisband = onLeaveOrDisband,
-                    onViewProfile = onViewProfile
-                )
-                4 -> AlliancePactsPanel(
+                4 -> if (members.isEmpty()) {
+                    AllianceRosterPanel(
+                        empire = empire,
+                        alliance = currentAlliance,
+                        kingdoms = kingdoms,
+                        onInviteLord = onInviteLord,
+                        onToggleOfficer = onToggleOfficer,
+                        onTransferLeadership = onTransferLeadership,
+                        onKickMember = onKickMember,
+                        onLeaveOrDisband = onLeaveOrDisband,
+                        onViewProfile = onViewProfile
+                    )
+                } else {
+                    AllianceMembersPanel(
+                        empire = empire,
+                        members = members,
+                        applications = applications,
+                        kingdoms = kingdoms,
+                        allianceTag = currentAlliance.tag,
+                        nowEpochMs = nowEpochMs,
+                        onInviteLord = onInviteLord,
+                        onToggleOfficer = onToggleOfficer,
+                        onTransferLeadership = onTransferLeadership,
+                        onKickMember = onKickMember,
+                        onSetRank = onSetRank,
+                        onRespondApplication = onRespondApplication,
+                        onLeaveOrDisband = onLeaveOrDisband,
+                        onViewProfile = onViewProfile
+                    )
+                }
+                5 -> AlliancePactsPanel(
                     empire = empire,
                     alliance = currentAlliance,
                     allAlliances = allAlliances,
@@ -235,6 +314,11 @@ fun AllianceScreen(
                     onProposePact = onProposePact,
                     onRespondPact = onRespondPact,
                     onEndPact = onEndPact
+                )
+                6 -> AllianceLeaderboardPanel(
+                    myAllianceId = currentAlliance.id,
+                    myRealmId = currentAlliance.realmId,
+                    onLoad = onLoadLeaderboard
                 )
             }
         }
@@ -267,12 +351,16 @@ private fun AllianceSubTabChip(
 
 @Composable
 private fun AllianceDirectoryView(
+    myApplications: List<AllianceApplication>,
+    onApply: (Alliance, String) -> Unit,
+    onCancelApplication: (AllianceApplication) -> Unit,
     allAlliances: List<Alliance>,
     myInvites: List<AllianceInvite>,
     onCreateAlliance: (String, String, String, String, Boolean) -> Unit,
     onJoinAlliance: (Alliance, AllianceInvite?) -> Unit,
     onDeclineInvite: (AllianceInvite) -> Unit
 ) {
+    var applyTarget by remember { mutableStateOf<Alliance?>(null) }
     var showCreateDialog by remember { mutableStateOf(false) }
 
     LazyColumn(
@@ -416,16 +504,18 @@ private fun AllianceDirectoryView(
                                 modifier = Modifier.testTag("join_alliance_${alliance.tag}")
                             )
                         } else {
-                            Surface(
-                                color = ObsidianVoid,
-                                border = BorderStroke(1.dp, EtchedSteel),
-                                shape = RoundedCornerShape(8.dp)
-                            ) {
-                                Text(
-                                    "Invite Only",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = WeatheredAsh,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                            val pending = myApplications.firstOrNull { it.allianceId == alliance.id }
+                            if (pending != null) {
+                                OutlinedButton(
+                                    onClick = { onCancelApplication(pending) },
+                                    border = BorderStroke(1.dp, EtchedSteel)
+                                ) {
+                                    Text("Requested ✕", style = MaterialTheme.typography.labelSmall, color = WeatheredAsh)
+                                }
+                            } else {
+                                GildedButton(
+                                    text = "Ask to join",
+                                    onClick = { applyTarget = alliance }
                                 )
                             }
                         }
@@ -433,6 +523,32 @@ private fun AllianceDirectoryView(
                 }
             }
         }
+    }
+
+    applyTarget?.let { target ->
+        var note by remember(target.id) { mutableStateOf("") }
+        AlertDialog(
+            onDismissRequest = { applyTarget = null },
+            containerColor = ForgedIron,
+            title = { Text("Ask to join [${target.tag}]", color = CrownGold) },
+            text = {
+                Column {
+                    Text("Their R4 and R5 officers will see your request.", color = WeatheredAsh,
+                        style = MaterialTheme.typography.bodySmall)
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = note,
+                        onValueChange = { if (it.length <= 200) note = it },
+                        placeholder = { Text("A few words (optional)") },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { onApply(target, note.trim()); applyTarget = null }) { Text("Send request", color = CrownGold) }
+            },
+            dismissButton = { TextButton(onClick = { applyTarget = null }) { Text("Cancel", color = WeatheredAsh) } }
+        )
     }
 
     if (showCreateDialog) {

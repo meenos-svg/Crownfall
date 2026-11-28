@@ -29,6 +29,11 @@ import com.example.data.ProfileRepository
 import com.example.data.Landmark
 import com.example.data.LandmarkRepository
 import com.example.data.Army
+import com.example.data.AllianceApplication
+import com.example.data.AllianceHubRepository
+import com.example.data.AllianceMemberInfo
+import com.example.data.AllianceOverview
+import com.example.data.LeaderboardAlliance
 import com.example.data.Dragon
 import com.example.data.DragonBoard
 import com.example.data.DragonRepository
@@ -65,7 +70,8 @@ class CrownfallViewModel(
     private val expeditionRepository: ExpeditionRepository = ExpeditionRepository(),
     private val landmarkRepository: LandmarkRepository = LandmarkRepository(),
     private val dragonRepository: DragonRepository = DragonRepository(),
-    private val profileRepository: ProfileRepository = ProfileRepository()
+    private val profileRepository: ProfileRepository = ProfileRepository(),
+    private val allianceHub: AllianceHubRepository = AllianceHubRepository()
 ) : ViewModel() {
 
     private val _nowEpochMs = MutableStateFlow(System.currentTimeMillis())
@@ -148,6 +154,79 @@ class CrownfallViewModel(
     private val verifiedAllianceId = currentAlliance
         .map { it?.id.orEmpty() }
         .distinctUntilChanged()
+
+    val allianceOverview: StateFlow<AllianceOverview?> = verifiedAllianceId
+        .flatMapLatest { aid ->
+            if (aid.isBlank()) flowOf(null)
+            else allianceHub.observeOverview(aid).catch { Log.w(TAG, "overview failed", it); emit(null) }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), null)
+
+    val allianceMembers: StateFlow<List<AllianceMemberInfo>> = verifiedAllianceId
+        .flatMapLatest { aid ->
+            if (aid.isBlank()) flowOf(emptyList())
+            else allianceHub.observeMembers(aid).catch { Log.w(TAG, "members failed", it); emit(emptyList()) }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), emptyList())
+
+    /** Join requests waiting on your alliance. */
+    val allianceApplications: StateFlow<List<AllianceApplication>> = verifiedAllianceId
+        .flatMapLatest { aid ->
+            if (aid.isBlank()) flowOf(emptyList())
+            else allianceHub.observeApplications(aid).catch { Log.w(TAG, "applications failed", it); emit(emptyList()) }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), emptyList())
+
+    /** Your own waiting requests (when you're not in an alliance). */
+    val myApplications: StateFlow<List<AllianceApplication>> = verifiedAllianceId
+        .flatMapLatest { aid ->
+            if (aid.isNotBlank()) flowOf(emptyList())
+            else allianceHub.observeMyApplications(currentUserId).catch { Log.w(TAG, "my applications failed", it); emit(emptyList()) }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), emptyList())
+
+    suspend fun loadLeaderboard(realmId: String?): List<LeaderboardAlliance> =
+        allianceHub.leaderboard(realmId).onFailure { postMessage(it.localizedMessage ?: "Couldn't load rankings.") }
+            .getOrDefault(emptyList())
+
+    fun updateAllianceSettings(name: String, motto: String, crest: String, openJoin: Boolean) = runAction {
+        allianceHub.updateAlliance(name, motto, crest, openJoin)
+            .onSuccess { postMessage("Alliance settings saved.") }
+            .onFailure { postMessage(it.localizedMessage ?: "Couldn't save settings.") }
+    }
+
+    fun setAllianceAnnouncement(text: String) = runAction {
+        allianceHub.setAnnouncement(text)
+            .onSuccess { postMessage(if (text.isBlank()) "Announcement removed." else "Announcement pinned.") }
+            .onFailure { postMessage(it.localizedMessage ?: "Couldn't pin the announcement.") }
+    }
+
+    fun setMemberRank(playerId: String, rank: Int) = runAction {
+        allianceHub.setMemberRank(playerId, rank)
+            .onSuccess { postMessage("Rank set to R$rank.") }
+            .onFailure { postMessage(it.localizedMessage ?: "Couldn't change rank.") }
+    }
+
+    fun applyToAlliance(alliance: Alliance, message: String) = runAction {
+        allianceHub.apply(alliance.id, message)
+            .onSuccess { postMessage("Request sent to [${alliance.tag}]. Their officers will answer.") }
+            .onFailure { postMessage(it.localizedMessage ?: "Couldn't send the request.") }
+    }
+
+    fun cancelApplication(application: AllianceApplication) = runAction {
+        allianceHub.cancelApplication(application.id)
+            .onSuccess { postMessage("Request withdrawn.") }
+            .onFailure { postMessage(it.localizedMessage ?: "Couldn't withdraw.") }
+    }
+
+    fun respondApplication(application: AllianceApplication, accept: Boolean) = runAction {
+        allianceHub.respond(application.id, accept)
+            .onSuccess {
+                val who = application.players?.username ?: "The lord"
+                postMessage(if (accept) "$who has joined the alliance!" else "Request declined.")
+            }
+            .onFailure { postMessage(it.localizedMessage ?: "Couldn't answer the request.") }
+    }
 
     val allianceMessages: StateFlow<List<AllianceMessage>> = verifiedAllianceId
         .flatMapLatest { aid ->

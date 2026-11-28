@@ -142,3 +142,13 @@ Most need a second Google account (a friend or a second phone).
 - [ ] An alliance mate calls a War Rally while you're away: you get a rally alert
 - [ ] A dragon landing in your realm sends an alert
 - [ ] Turning a type off stops that alert; no alerts pop while the game is open on screen
+
+## Alliance hub (SQL part 21)
+- [ ] Alliance screen opens on a new Home tab: stats, territory, recent battles; tabs scroll sideways
+- [ ] R4/R5 can pin an announcement; it shows on Home and at the top of Chat; R1–R3 can't
+- [ ] Chat shows avatars, your messages on the right, joins/research as small gold lines, rallies/aid as banners
+- [ ] Leader: Home → Settings changes name, motto, crest colour and open/ask-to-join
+- [ ] With "ask to join" on, a lord outside sees "Ask to join"; the request appears in Members for R4/R5 with Accept/Decline
+- [ ] Members tab: rank badges R1–R5, online dot, "seen 2h ago", sort by Rank/Power/Active/Given
+- [ ] Tap a member: aid given, research, rallies, dragon damage; R4/R5 can set R1–R3
+- [ ] Rankings tab lists top alliances (all realms / my realm), yours highlighted

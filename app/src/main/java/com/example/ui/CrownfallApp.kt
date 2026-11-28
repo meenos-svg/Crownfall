@@ -136,6 +136,10 @@ fun CrownfallMainShell(
     val mapEmpire by viewModel.mapEmpire.collectAsStateWithLifecycle()
     val landmarks by viewModel.landmarks.collectAsStateWithLifecycle()
     val dragons by viewModel.dragons.collectAsStateWithLifecycle()
+    val allianceOverview by viewModel.allianceOverview.collectAsStateWithLifecycle()
+    val allianceMembers by viewModel.allianceMembers.collectAsStateWithLifecycle()
+    val allianceApplications by viewModel.allianceApplications.collectAsStateWithLifecycle()
+    val myApplications by viewModel.myApplications.collectAsStateWithLifecycle()
     val nowEpochMs by viewModel.nowEpochMs.collectAsStateWithLifecycle()
     val perResourceLastHarvestMs by viewModel.perResourceLastHarvestMs.collectAsStateWithLifecycle()
     val snackbarMsg by viewModel.snackbarMessage.collectAsStateWithLifecycle()
@@ -426,7 +430,18 @@ fun CrownfallMainShell(
                                         onProposePact = viewModel::proposePact,
                                         onRespondPact = viewModel::respondPact,
                                         onEndPact = viewModel::endPact,
-                                        onViewProfile = { profileUid = it }
+                                        onViewProfile = { profileUid = it },
+                                        overview = allianceOverview,
+                                        members = allianceMembers,
+                                        applications = allianceApplications,
+                                        myApplications = myApplications,
+                                        onUpdateSettings = viewModel::updateAllianceSettings,
+                                        onSetAnnouncement = viewModel::setAllianceAnnouncement,
+                                        onSetRank = viewModel::setMemberRank,
+                                        onApply = viewModel::applyToAlliance,
+                                        onCancelApplication = viewModel::cancelApplication,
+                                        onRespondApplication = viewModel::respondApplication,
+                                        onLoadLeaderboard = viewModel::loadLeaderboard
                                     )
 
                                     else -> WarRoomScreen(

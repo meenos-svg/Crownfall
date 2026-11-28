@@ -159,3 +159,9 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Upgrade starts the upgrade straight away (green when you can afford it); if you can't, it opens the panel to show why
 - [ ] Speed Up is dim unless that building is upgrading or training; when lit it speeds that timer
 - [ ] Info and Recruit open the building's panel
+
+## Construction effects
+- [ ] While a building upgrades, timber scaffolding stands in front of it, dust puffs roll off its base and little hammer sparks flash
+- [ ] When the upgrade finishes (or is sped up) the scaffolding and dust disappear
+- [ ] The scaffolding is animated (dust swirls round it) while upgrading
+- [ ] When the upgrade finishes, the scaffold shakes apart in a dust burst that fades to reveal the upgraded building

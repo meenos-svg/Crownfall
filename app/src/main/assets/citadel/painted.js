@@ -17,7 +17,8 @@
   // World coordinates are background pixels. `x, y` is the ground point under the
   // building (bottom-centre of its picture); `w` is the picture width per stage.
   var BUILDINGS = {
-    KEEP: { label: "Obsidian Keep", x: 1313, y: 895, sprites: ["castle_1.webp", "castle_2.webp", "castle_3.webp", "castle_4.webp"], w: [705, 705, 705, 705], flames: [[0.142, 0.739], [0.284, 0.84], [0.652, 0.739], [0.582, 0.655]] },
+    KEEP: { label: "Obsidian Keep", x: 1313, y: 895, sprites: ["castle_1.webp", "castle_2.webp", "castle_3.webp", "castle_4.webp"], w: [705, 705, 705, 705], flames: [[0.142, 0.739], [0.284, 0.84], [0.652, 0.739], [0.582, 0.655]],
+      scaffold: [1295, 760, 720] },
     ALLIANCE_HALL: { label: "Alliance Hall", x: 600, y: 930, sprites: ["hall_1.webp", "hall_2.webp", "hall_3.webp", "hall_4.webp"], w: [190, 220, 235, 250] },
     BARRACKS: { label: "War Barracks", x: 1500, y: 1080, sprites: ["barracks_1.webp", "barracks_2.webp", "barracks_3.webp", "barracks_4.webp"], w: [210, 245, 265, 285] },
     ARCHERY: { label: "Ashbow Range", x: 600, y: 1140, sprites: ["archery_1.webp", "archery_2.webp", "archery_3.webp", "archery_4.webp"], w: [180, 230, 240, 250] },
@@ -256,9 +257,10 @@
   // The scaffold animation: a 512x288 clip whose scaffold spans 19%..79% across and stands on 92% down.
   function scaffoldBox(key, b, n) {
     var w = parseFloat(n.sprite && n.sprite.style.width) || (b.r || 80) * 2;
-    var sw = w * (key === "KEEP" ? 0.62 : 1.08);
+    var cx = b.x, base = b.y, sw = w * 1.08;
+    if (b.scaffold) { cx = b.scaffold[0]; base = b.scaffold[1]; sw = b.scaffold[2]; }
     var fw = sw / 0.6, fh = fw * 288 / 512;
-    return { left: b.x - fw * 0.49, top: b.y + sw * 0.04 - fh * 0.924, w: fw, h: fh };
+    return { left: cx - fw * 0.49, top: base + sw * 0.04 - fh * 0.924, w: fw, h: fh };
   }
 
   function placeBox(el, box) {

@@ -76,9 +76,15 @@ import com.example.ui.theme.WeatheredAsh
 fun AllianceChatPanel(
     messages: List<AllianceMessage>,
     currentUserId: String,
-    onSendMessage: (String) -> Unit
+    onSendMessage: (String) -> Unit,
+    members: List<com.example.data.AllianceMemberInfo> = emptyList(),
+    overview: com.example.data.AllianceOverview? = null,
+    myRank: Int = 1,
+    nowEpochMs: Long = 0L,
+    onEditAnnouncement: () -> Unit = {}
 ) {
     var draft by remember { mutableStateOf("") }
+    val byId = remember(members) { members.associateBy { it.id } }
 
     Column(modifier = Modifier.fillMaxSize()) {
         LazyColumn(
@@ -88,6 +94,11 @@ fun AllianceChatPanel(
             contentPadding = PaddingValues(14.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            if (overview != null && (overview.announcement.isNotBlank() || myRank >= 4)) {
+                item(key = "pinned") {
+                    AnnouncementCard(overview, canEdit = myRank >= 4, nowEpochMs = nowEpochMs, onEdit = onEditAnnouncement)
+                }
+            }
             if (messages.isEmpty()) {
                 item {
                     ObsidianCard {
@@ -101,41 +112,11 @@ fun AllianceChatPanel(
             } else {
                 items(messages, key = { it.id }) { msg ->
                     val isMine = msg.senderUid == currentUserId
-                    val accent = when (msg.messageType) {
-                        "RALLY" -> EmberCrimson
-                        "AID" -> ArcaneEmerald
-                        "SYSTEM" -> CrownGold
-                        else -> if (isMine) CrownGold else EtchedSteel
-                    }
-                    ObsidianCard(highlightBorder = accent.copy(alpha = 0.65f)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                RoleRankTag(msg.senderRole)
-                                Spacer(Modifier.width(6.dp))
-                                Text(
-                                    text = msg.senderName,
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = if (isMine) GildedHighlight else ParchmentIvory
-                                )
-                            }
-                            if (msg.messageType != "CHAT") {
-                                Text(
-                                    text = msg.messageType,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = accent
-                                )
-                            }
-                        }
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            text = msg.body,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = ParchmentIvory
-                        )
+                    when (msg.messageType) {
+                        "SYSTEM" -> SystemLine(msg.body, CrownGold, "◆")
+                        "RALLY" -> EventBanner(msg.body, EmberCrimson, "⚔")
+                        "AID" -> EventBanner(msg.body, ArcaneEmerald, "✚")
+                        else -> ChatBubble(msg, isMine, byId[msg.senderUid])
                     }
                 }
             }
@@ -182,6 +163,79 @@ fun AllianceChatPanel(
                 ) {
                     Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Send alliance message")
                 }
+            }
+        }
+    }
+}
+
+/** A quiet one-line note: joins, research, settings changes. */
+@Composable
+private fun SystemLine(body: String, color: androidx.compose.ui.graphics.Color, mark: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            "$mark  $body",
+            style = MaterialTheme.typography.bodySmall,
+            color = color.copy(alpha = 0.85f),
+            fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+        )
+    }
+}
+
+/** A loud banner for rallies and aid requests. */
+@Composable
+private fun EventBanner(body: String, color: androidx.compose.ui.graphics.Color, mark: String) {
+    Surface(
+        color = color.copy(alpha = 0.14f),
+        border = BorderStroke(1.dp, color.copy(alpha = 0.7f)),
+        shape = RoundedCornerShape(10.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(mark, style = MaterialTheme.typography.titleMedium, color = color)
+            Spacer(Modifier.width(10.dp))
+            Text(body, style = MaterialTheme.typography.bodyMedium, color = ParchmentIvory, fontWeight = FontWeight.SemiBold)
+        }
+    }
+}
+
+/** A chat message with the sender's avatar; yours sit on the right. */
+@Composable
+private fun ChatBubble(msg: AllianceMessage, isMine: Boolean, member: com.example.data.AllianceMemberInfo?) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = if (isMine) Arrangement.End else Arrangement.Start,
+        verticalAlignment = Alignment.Top
+    ) {
+        if (!isMine) {
+            LordAvatar(avatar = member?.avatar ?: "crest:1", avatarUrl = member?.avatarUrl, size = 34.dp)
+            Spacer(Modifier.width(8.dp))
+        }
+        Surface(
+            color = if (isMine) CrownGold.copy(alpha = 0.16f) else ForgedIron,
+            border = BorderStroke(1.dp, if (isMine) CrownGold.copy(alpha = 0.6f) else EtchedSteel),
+            shape = RoundedCornerShape(
+                topStart = if (isMine) 12.dp else 2.dp, topEnd = if (isMine) 2.dp else 12.dp,
+                bottomStart = 12.dp, bottomEnd = 12.dp
+            ),
+            modifier = Modifier.fillMaxWidth(0.82f)
+        ) {
+            Column(Modifier.padding(horizontal = 10.dp, vertical = 7.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    RankBadge(member?.rank ?: when (msg.senderRole) { "LEADER" -> 5; "OFFICER" -> 4; else -> 1 })
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = if (isMine) "You" else msg.senderName,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = if (isMine) GildedHighlight else ParchmentIvory
+                    )
+                }
+                Spacer(Modifier.height(2.dp))
+                Text(msg.body, style = MaterialTheme.typography.bodyMedium, color = ParchmentIvory)
             }
         }
     }

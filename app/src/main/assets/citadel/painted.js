@@ -17,7 +17,7 @@
   // World coordinates are background pixels. `x, y` is the ground point under the
   // building (bottom-centre of its picture); `w` is the picture width per stage.
   var BUILDINGS = {
-    KEEP: { label: "Obsidian Keep", x: 1235, y: 760, sprites: ["keep_1.webp", "keep_2.webp", "keep_3.webp", "keep_4.webp"], w: [504, 560, 588, 616], flames: [[0.33, 0.25], [0.62, 0.25], [0.45, 0.33]] },
+    KEEP: { label: "Obsidian Keep", x: 1250, y: 755, sprites: ["keep_1.webp", "keep_2.webp", "keep_3.webp", "keep_4.webp"], w: [504, 560, 588, 616], flames: [[0.33, 0.25], [0.62, 0.25], [0.45, 0.33]] },
     ALLIANCE_HALL: { label: "Alliance Hall", x: 600, y: 930, sprites: ["hall_1.webp", "hall_2.webp", "hall_3.webp", "hall_4.webp"], w: [190, 220, 235, 250] },
     BARRACKS: { label: "War Barracks", x: 1500, y: 1080, sprites: ["barracks_1.webp", "barracks_2.webp", "barracks_3.webp", "barracks_4.webp"], w: [210, 245, 265, 285] },
     ARCHERY: { label: "Ashbow Range", x: 600, y: 1140, sprites: ["archery_1.webp", "archery_2.webp", "archery_3.webp", "archery_4.webp"], w: [180, 230, 240, 250] },

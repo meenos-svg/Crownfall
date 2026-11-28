@@ -38,6 +38,23 @@
     .pill-build-icon { color: #f2d272; font-size: 10px; font-weight: 700; }
 
 
+
+    /* construction: scaffolding + dust while a building upgrades */
+    .scaffold { position: absolute; pointer-events: none; }
+    .scaffold svg { width: 100%; height: 100%; overflow: visible; }
+    .dust { position: absolute; width: 72px; height: 52px; margin: -26px 0 0 -36px; border-radius: 50%; pointer-events: none;
+      background: radial-gradient(ellipse at center, rgba(226, 208, 176, 0.9) 0%, rgba(200, 180, 146, 0.5) 45%, rgba(180, 160, 128, 0) 72%);
+      filter: blur(2px); opacity: 0; animation: dustPuff 2.6s ease-out infinite; }
+    @keyframes dustPuff {
+      0% { opacity: 0; transform: translate(0, 0) scale(0.35); }
+      18% { opacity: 1; }
+      100% { opacity: 0; transform: translate(var(--dx, 0px), -38px) scale(1.7); } }
+    .spark { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #ffd27a; pointer-events: none;
+      box-shadow: 0 0 6px 2px rgba(255, 190, 90, 0.8); opacity: 0; animation: sparkHit 1.4s ease-out infinite; }
+    @keyframes sparkHit {
+      0%, 70% { opacity: 0; transform: translate(0, 0); }
+      74% { opacity: 1; }
+      100% { opacity: 0; transform: translate(var(--dx, 6px), -14px); } }
     /* building action bubbles */
     .action-menu { position: absolute; left: 0; top: 0; transform: translate(-50%, -100%); pointer-events: auto;
       display: flex; gap: 10px; align-items: flex-end; padding-bottom: 6px; animation: menuPop 0.16s ease-out; }

@@ -233,6 +233,7 @@
         }
       });
       if (n.bubbleAnchor) n.bubbleAnchor.style.top = (b.y - h + 10) + "px";
+      if (n.buildFx) { setConstruction(key, false); setConstruction(key, true); }   // resize scaffolding to the new picture
     };
     n.img.src = ASSET + b.sprites[idx];
     n.stage = stage;
@@ -247,6 +248,71 @@
   }
 
   KEYS.forEach(function (k) { setStage(k, 1); });
+
+  // ------------------------------------------------------------------ construction
+  // While a building upgrades: timber scaffolding in front of it, dust puffs and the odd hammer spark.
+
+  function scaffoldSvg() {
+    var wood = "#8a6337", dark = "#4a3219", s = "";
+    var poles = [6, 28, 50, 72, 94];
+    poles.forEach(function (x) {
+      s += '<rect x="' + (x - 2.2) + '" y="14" width="4.4" height="86" fill="' + wood + '" stroke="' + dark + '" stroke-width="0.9"/>';
+    });
+    [40, 64, 88].forEach(function (y) {
+      s += '<rect x="1" y="' + (y - 2.6) + '" width="98" height="5.2" fill="#a07a48" stroke="' + dark + '" stroke-width="0.9"/>';
+    });
+    for (var i = 0; i < poles.length - 1; i++) {
+      var x1 = poles[i], x2 = poles[i + 1];
+      var top = i % 2 ? 40 : 64, bot = i % 2 ? 64 : 88;
+      s += '<line x1="' + x1 + '" y1="' + top + '" x2="' + x2 + '" y2="' + bot + '" stroke="' + dark + '" stroke-width="2.6"/>';
+    }
+    // a hanging rope and bucket for a bit of life
+    s += '<line x1="61" y1="18" x2="61" y2="52" stroke="#c9b48a" stroke-width="0.6"/>';
+    s += '<rect x="58.5" y="52" width="5" height="4" rx="1" fill="#6b4a26"/>';
+    return '<svg viewBox="0 0 100 100" preserveAspectRatio="none">' + s + '</svg>';
+  }
+
+  function setConstruction(key, on) {
+    var b = BUILDINGS[key], n = nodes[key];
+    if (!n) return;
+    if (!on) {
+      (n.buildFx || []).forEach(function (el) { if (el.parentNode) el.parentNode.removeChild(el); });
+      n.buildFx = null;
+      return;
+    }
+    if (n.buildFx) return;
+    var w = parseFloat(n.sprite && n.sprite.style.width) || (b.r || 80) * 2;
+    var top = (typeof n.peakY === "number") ? n.peakY : b.y - w * 0.8;
+    var h = b.y - top;
+    var els = [];
+    // scaffolding covers the lower two thirds of the building's front
+    var sc = document.createElement("div");
+    sc.className = "scaffold";
+    sc.style.left = (b.x - w * 0.42) + "px";
+    sc.style.top = (top + h * 0.3) + "px";
+    sc.style.width = (w * 0.84) + "px";
+    sc.style.height = (h * 0.68) + "px";
+    sc.innerHTML = scaffoldSvg();
+    fxLayer.appendChild(sc);
+    els.push(sc);
+    // dust puffs rolling off the base and sides
+    for (var i = 0; i < 12; i++) {
+      var fx0 = (i / 11) - 0.5;
+      els.push(fx("dust", b.x + fx0 * w * 0.9, b.y - 6 - (i % 3) * h * 0.18, {
+        "--dx": (fx0 * 40).toFixed(0) + "px",
+        "animation-delay": (-(i * 0.37)).toFixed(2) + "s",
+        "animation-duration": (2.2 + (i % 4) * 0.35).toFixed(2) + "s"
+      }));
+    }
+    // hammer sparks up on the scaffold
+    for (var k = 0; k < 4; k++) {
+      els.push(fx("spark", b.x + (k - 1.5) * w * 0.2, top + h * (0.42 + (k % 2) * 0.22), {
+        "--dx": (k % 2 ? -7 : 7) + "px",
+        "animation-delay": (-(k * 0.43)).toFixed(2) + "s"
+      }));
+    }
+    n.buildFx = els;
+  }
 
   // ------------------------------------------------------------------ ambient life
 
@@ -471,6 +537,11 @@
           n.levelSpan.textContent = "Lv." + (Number(data.level) || 1);
           n.buildSpan.style.display = "none";
           n.upSpan.style.display = can ? "inline-flex" : "none";
+        }
+        if (upg && n.sprite && !n.img.complete) {
+          n.img.addEventListener("load", function () { setConstruction(key, Boolean((lastData[key] || {}).isUpgrading)); }, { once: true });
+        } else {
+          setConstruction(key, upg);
         }
         if (n.sprite) {
           n.sprite.classList.toggle("selected", isSel);

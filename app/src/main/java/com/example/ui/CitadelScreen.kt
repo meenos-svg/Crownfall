@@ -215,6 +215,7 @@ fun CitadelScreen(
 ) {
     val scope = rememberCoroutineScope()
     var selectedBuilding by remember { mutableStateOf<BuildingType?>(null) }
+    var infoBuilding by remember { mutableStateOf<BuildingType?>(null) }
     var dioramaReady by remember { mutableStateOf(false) }
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
 
@@ -235,7 +236,8 @@ fun CitadelScreen(
                 else if (trainingHere) onSpeedupTraining()
                 else { selectedBuilding = bType }
             }
-            else -> { selectedBuilding = bType }   // INFO and RECRUIT open the building's panel
+            "INFO" -> { infoBuilding = bType }
+            else -> { selectedBuilding = bType }   // RECRUIT opens the building's panel
         }
         Unit
     }
@@ -491,6 +493,8 @@ fun CitadelScreen(
             )
         }
     }
+
+    infoBuilding?.let { b -> BuildingInfoScreen(building = b, empire = empire, onDismiss = { infoBuilding = null }) }
 
     // 5. Contextual Native Material 3 Slide-Up Building Drawer
     val openBuilding = selectedBuilding

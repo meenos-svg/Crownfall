@@ -165,3 +165,8 @@ Most need a second Google account (a friend or a second phone).
 - [ ] When the upgrade finishes (or is sped up) the scaffolding and dust disappear
 - [ ] The scaffolding is animated (dust swirls round it) while upgrading
 - [ ] When the upgrade finishes, the scaffold shakes apart in a dust burst that fades to reveal the upgraded building
+
+## Building info
+- [ ] Tap a building → Info: a full screen opens with its picture, Lv x/25, what it does and its BONUSES at your level (green = what the next level adds)
+- [ ] MORE INFO opens a parchment chart of all 25 levels with your current level highlighted
+- [ ] Back / ✕ closes it

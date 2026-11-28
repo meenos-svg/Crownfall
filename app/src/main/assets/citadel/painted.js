@@ -31,8 +31,8 @@
     // Placeholder art (recoloured barracks) until the painted Drill Grounds arrive.
     // The round plaza in front of the Keep (around x 970, y 940) is kept clear for the courtyard.
     DRILL: { label: "Drill Grounds", x: 285, y: 1250, sprites: ["drill_1.webp", "drill_2.webp", "drill_3.webp", "drill_4.webp"], w: [180, 200, 215, 230] },
-    // Placeholder art (recoloured Alliance Hall) until the painted Research Academy arrives.
-    ACADEMY: { label: "Research Academy", x: 1318, y: 1530, sprites: ["academy_1.webp", "academy_2.webp", "academy_3.webp", "academy_4.webp"], w: [190, 220, 235, 250] },
+    // On the grassy plot by the north wall, up and right of the Alliance Hall.
+    ACADEMY: { label: "Research Academy", x: 835, y: 812, sprites: ["academy_1.webp", "academy_2.webp", "academy_3.webp", "academy_4.webp"], w: [200, 205, 210, 215] },
     // Painted into the map itself (the tall tower on the east wall): no sprite, just a tap area.
     WATCHTOWER: { label: "Watchtower", x: 1785, y: 852, r: 70, box: [1712, 600, 150, 255], scaffold: [1785, 866, 240] },
     MINT: { label: "Gold Mint", x: 1520, y: 1370, sprites: ["mint_1.webp", "mint_2.webp", "mint_3.webp", "mint_4.webp"], w: [190, 200, 210, 230], resource: "GOLD" }

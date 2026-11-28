@@ -172,7 +172,7 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Back / ✕ closes it
 
 ## Research Academy (SQL part 22)
-- [ ] A purple Research Academy stands on the east plot between the Gold Mint and the Farmstead (placeholder art)
+- [ ] The painted Research Academy stands on the grassy plot by the north wall (4 looks: Lv 1, 5, 10, 15)
 - [ ] Tap it: bubbles include Research; it opens the Research screen with Basic / Advanced / Superior tiers
 - [ ] Advanced shows "Unlocks at Academy Lv 5", Superior "Lv 10"; you can't research past the Academy's level
 - [ ] Tap a research: effect now and next (green), cost, time; Research starts it and a blue timer pill appears

@@ -57,6 +57,10 @@ enum class BuildingType(
         "allianceHallLevel", "Alliance Hall", "Expands rally capacity and war council diplomacy.",
         BuildingCategory.CORE_MILITARY, 200, 240, 220, 140, 18
     ),
+    DRILL(
+        "drillLevel", "Drill Grounds", "Drills recruits in bigger batches: +50 troops per training batch each level.",
+        BuildingCategory.CORE_MILITARY, 260, 240, 200, 120, 16
+    ),
     FARM(
         "farmLevel", "Ashen Farmstead", "Produces hourly Food rations to sustain marches and armies.",
         BuildingCategory.ECONOMY, 120, 180, 120, 40, 12
@@ -243,6 +247,11 @@ object GameCatalog {
         BuildingType.MINT -> ResourceType.GOLD
         else -> null
     }
+
+    /** Most troops one training batch can hold; grows with the Drill Grounds. Same as cf_train_batch_cap. */
+    fun trainBatchCap(empire: PlayerEmpire): Long = trainBatchCap(empire.drillLevel)
+
+    fun trainBatchCap(drillLevel: Long): Long = 200L + 50L * drillLevel.coerceAtLeast(1L)
 
     fun economyBuildingFor(resourceType: ResourceType): BuildingType = when (resourceType) {
         ResourceType.FOOD -> BuildingType.FARM

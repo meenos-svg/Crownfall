@@ -28,6 +28,7 @@
       display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px;
       background: rgba(14, 15, 22, 0.88); border: 1px solid rgba(212, 175, 55, 0.48);
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45); white-space: nowrap; cursor: pointer; }
+    .building-pill.menu-open { visibility: hidden; }
     .building-pill.selected { border-color: #f2d272; box-shadow: 0 0 12px rgba(242, 210, 114, 0.55); }
     .building-pill.upgradeable { border-color: rgba(46, 158, 107, 0.92); }
     .building-pill.upgrading { border-color: #d4af37; }
@@ -56,20 +57,22 @@
       74% { opacity: 1; }
       100% { opacity: 0; transform: translate(var(--dx, 6px), -14px); } }
     /* building action bubbles */
-    .action-menu { position: absolute; left: 0; top: 0; transform: translate(-50%, -100%); pointer-events: auto;
-      display: flex; gap: 10px; align-items: flex-end; padding-bottom: 6px; animation: menuPop 0.16s ease-out; }
-    .action-btn { display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
-    .action-btn .orb { width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-      background: radial-gradient(circle at 35% 30%, #3a3328 0%, #16130f 70%); border: 2px solid #d4af37;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6), 0 0 10px rgba(212, 175, 55, 0.35) inset; }
-    .action-btn .orb svg { width: 24px; height: 24px; fill: #f2d272; }
-    .action-btn .cap { color: #f4efe6; font-size: 10px; font-weight: 700; text-shadow: 0 1px 2px #000, 0 0 4px #000; white-space: nowrap; }
-    .action-btn.green .orb { border-color: #4ce39c; } .action-btn.green .orb svg { fill: #4ce39c; }
-    .action-btn.red .orb { border-color: #e2453c; } .action-btn.red .orb svg { fill: #ff7a6b; }
-    .action-btn.blue .orb { border-color: #6aa8ff; } .action-btn.blue .orb svg { fill: #9cc6ff; }
-    .action-btn.off { opacity: 0.42; }
+    .action-menu { position: absolute; left: 0; top: 0; transform: translate(-50%, 0); pointer-events: auto;
+      display: flex; gap: 6px; align-items: flex-start; padding-top: 4px; animation: menuPop 0.18s ease-out; }
+    .action-btn { display: flex; flex-direction: column; align-items: center; cursor: pointer; width: 66px; }
+    .action-btn .orb { position: relative; width: 58px; height: 58px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle at 38% 30%, #5a4026 0%, #2a1d10 62%, #140d06 100%);
+      border: 3px solid #c9a14a; box-shadow: 0 0 0 1.5px #3b2a12, 0 5px 12px rgba(0, 0, 0, 0.7), inset 0 0 10px rgba(0, 0, 0, 0.7); }
+    .action-btn .orb svg { width: 36px; height: 36px; overflow: visible; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.6)); }
+    .action-btn .cap { margin-top: -6px; padding: 1px 7px; border-radius: 6px; background: rgba(10, 8, 6, 0.72);
+      color: #f6efe0; font-size: 11px; font-weight: 700; text-shadow: 0 1px 2px #000; white-space: nowrap; }
+    .action-btn .badge { position: absolute; right: -2px; bottom: 2px; width: 18px; height: 18px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 900; line-height: 1; }
+    .action-btn .badge.plus { background: #e9b93c; color: #3b2706; box-shadow: 0 1px 3px #000; }
+    .action-btn .badge.up { background: #2fbf6c; color: #fff; box-shadow: 0 1px 3px #000; }
+    .action-btn.off { filter: grayscale(0.9) brightness(0.65); }
     .action-btn:active .orb { transform: scale(0.92); }
-    @keyframes menuPop { from { opacity: 0; margin-top: 8px; } to { opacity: 1; margin-top: 0; } }
+    @keyframes menuPop { from { opacity: 0; transform: translate(-50%, -10px); } to { opacity: 1; } }
     .harvest-bubble { position: absolute; left: 0; top: 0; transform: translate(-50%, -100%); pointer-events: auto;
       display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 999px;
       background: linear-gradient(135deg, #b8871c 0%, #e5be4b 52%, #fae084 100%); border: 1.5px solid #fff3c2;

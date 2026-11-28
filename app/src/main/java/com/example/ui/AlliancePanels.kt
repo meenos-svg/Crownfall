@@ -226,7 +226,7 @@ private fun ChatBubble(msg: AllianceMessage, isMine: Boolean, member: com.exampl
         ) {
             Column(Modifier.padding(horizontal = 10.dp, vertical = 7.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    RankBadge(member?.rank ?: when (msg.senderRole) { "LEADER" -> 5; "OFFICER" -> 4; else -> 1 })
+                    AllianceRankBadge(member?.rank ?: when (msg.senderRole) { "LEADER" -> 5; "OFFICER" -> 4; else -> 1 })
                     Spacer(Modifier.width(6.dp))
                     Text(
                         text = if (isMine) "You" else msg.senderName,

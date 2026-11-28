@@ -91,7 +91,7 @@ fun agoText(epochMs: Long, nowMs: Long): String {
 
 /** R5 leader, R4 officer, R3-R1 members. */
 @Composable
-fun RankBadge(rank: Int) {
+fun AllianceRankBadge(rank: Int) {
     val color = when (rank) {
         5 -> CrownGold
         4 -> GildedHighlight
@@ -459,7 +459,7 @@ fun AllianceMembersPanel(
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            RankBadge(m.rank)
+                            AllianceRankBadge(m.rank)
                             Spacer(Modifier.width(6.dp))
                             Text(m.name + if (isMe) " (you)" else "", style = MaterialTheme.typography.titleSmall,
                                 color = if (isMe) GildedHighlight else ParchmentIvory, maxLines = 1, overflow = TextOverflow.Ellipsis)

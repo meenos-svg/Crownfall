@@ -1,0 +1,51 @@
+package com.example
+
+import com.example.data.Army
+import com.example.data.GameCatalog
+import com.example.data.BuildingType
+import com.example.data.PlayerEmpire
+import com.example.data.TroopType
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class ArmyTest {
+
+    @Test
+    fun `power matches the server's unit values`() {
+        // Same numbers as cf_unit_power in supabase/19_troops.sql
+        val army = Army(infantry = 1, cavalry = 1, archers = 1, siege = 1, pikemen = 1, mages = 1)
+        assertEquals(10L + 16 + 12 + 30 + 11 + 22, army.power)
+        assertEquals(6L, army.units)
+    }
+
+    @Test
+    fun `scaling keeps the mix`() {
+        val half = Army(infantry = 100, pikemen = 40, mages = 10).scaled(0.5f)
+        assertEquals(Army(infantry = 50, pikemen = 20, mages = 5), half)
+    }
+
+    @Test
+    fun `json carries every troop type`() {
+        val json = Army(pikemen = 3, mages = 2).toJson()
+        assertEquals(setOf("infantry", "cavalry", "archers", "siege", "pikemen", "mages"), json.keys)
+    }
+
+    @Test
+    fun `new units unlock at the right levels`() {
+        val young = PlayerEmpire(barracksLevel = 2L, keepLevel = 4L)
+        val grown = PlayerEmpire(barracksLevel = 3L, keepLevel = 5L)
+        assertFalse(TroopType.PIKEMEN.isUnlocked(young))
+        assertFalse(TroopType.MAGES.isUnlocked(young))
+        assertTrue(TroopType.PIKEMEN.isUnlocked(grown))
+        assertTrue(TroopType.MAGES.isUnlocked(grown))
+        assertTrue(TroopType.INFANTRY.isUnlocked(young))
+    }
+
+    @Test
+    fun `barracks trains infantry and pikemen, keep trains mages`() {
+        assertEquals(listOf(TroopType.INFANTRY, TroopType.PIKEMEN), GameCatalog.troopTypesFor(BuildingType.BARRACKS))
+        assertEquals(listOf(TroopType.MAGES), GameCatalog.troopTypesFor(BuildingType.KEEP))
+    }
+}

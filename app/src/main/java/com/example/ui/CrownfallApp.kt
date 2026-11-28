@@ -65,6 +65,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.R
 import com.example.auth.signOutUser
+import com.example.notify.AlertTimers
 import com.example.data.AllianceRepository
 import com.example.data.EmpireRepository
 import com.example.data.UiState
@@ -156,6 +157,7 @@ fun CrownfallMainShell(
     }
 
     val empire = (empireState as? UiState.Success)?.data
+    AlertTimers(empire = empire, marches = marches, myUid = viewModel.currentUserId)
     var showAvatarPicker by remember { mutableStateOf(false) }
     var profileUid by remember { mutableStateOf<String?>(null) }
     profileUid?.let { uid ->

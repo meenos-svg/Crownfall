@@ -226,6 +226,9 @@ fun LordProfileSheet(
                             onClick = onChangeAvatar,
                             modifier = Modifier.fillMaxWidth()
                         )
+                        Spacer(Modifier.height(4.dp))
+                        Text("SETTINGS", style = MaterialTheme.typography.labelMedium, color = CrownGold)
+                        NotificationSettings()
                     } else if (canInvite && profile.allianceTag.isNullOrBlank() && !profile.isBot) {
                         GildedButton(
                             text = "Invite to alliance",

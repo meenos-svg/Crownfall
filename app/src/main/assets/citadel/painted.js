@@ -69,10 +69,20 @@
   // Tapping a building pops bubbles above it: Info, Upgrade, Speed Up, and Recruit for troop buildings.
 
   var ICONS = {
-    INFO: '<svg viewBox="0 0 24 24"><path d="M11 10h2v8h-2zM12 5.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"/></svg>',
-    UPGRADE: '<svg viewBox="0 0 24 24"><path d="M12 4l7 8h-4.5v8h-5v-8H5z"/></svg>',
-    SPEEDUP: '<svg viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>',
-    RECRUIT: '<svg viewBox="0 0 24 24"><path d="M4 3l9 9-1.5 1.5-9-9V3zm16 0v1.5l-9 9L9.5 12l9-9zM6 15l3 3-2.5 2.5L5 20l-1.5 1.5-1-1L4 19l-.5-1.5zm12 0l2.5 2.5L20 19l1.5 1.5-1 1L19 20l-1.5.5L15 18z"/></svg>'
+    // rolled parchment with a red wax seal
+    INFO: '<svg viewBox="0 0 40 40"><path d="M9 6h20a3 3 0 0 1 3 3v22a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3V9" fill="#efe0b8" stroke="#8a6a35" stroke-width="1.5"/>' +
+          '<path d="M13 12h14M13 16h14M13 20h10" stroke="#9a7c4a" stroke-width="1.6"/><circle cx="26" cy="27" r="5" fill="#b3261e" stroke="#6e1410" stroke-width="1.2"/>' +
+          '<path d="M24 25l4 4M28 25l-4 4" stroke="#e8a59c" stroke-width="1"/></svg>',
+    // war hammer
+    UPGRADE: '<svg viewBox="0 0 40 40"><rect x="17.5" y="15" width="5" height="21" rx="1.5" fill="#8a5a2b" stroke="#4a2e12" stroke-width="1"/>' +
+             '<rect x="8" y="6" width="24" height="11" rx="2" fill="#c8ccd2" stroke="#5c6168" stroke-width="1.4"/><rect x="8" y="6" width="24" height="4" fill="#eef0f3"/></svg>',
+    // lightning bolt
+    SPEEDUP: '<svg viewBox="0 0 40 40"><path d="M23 3L9 22h9l-3 15 16-21h-9z" fill="#ffd34d" stroke="#8a5a00" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+    // three soldiers
+    RECRUIT: '<svg viewBox="0 0 40 40"><g stroke="#2b1a0b" stroke-width="1">' +
+             '<circle cx="11" cy="16" r="4" fill="#e7b98f"/><path d="M5 34c0-7 3-11 6-11s6 4 6 11z" fill="#5f6f8c"/><path d="M6 13h10l-1.5-4h-7z" fill="#3a2a18"/>' +
+             '<circle cx="29" cy="16" r="4" fill="#e7b98f"/><path d="M23 34c0-7 3-11 6-11s6 4 6 11z" fill="#5f6f8c"/><path d="M24 13h10l-1.5-4h-7z" fill="#3a2a18"/>' +
+             '<circle cx="20" cy="14" r="4.6" fill="#f0c49a"/><path d="M13 36c0-8 3.5-12 7-12s7 4 7 12z" fill="#2f5aa8"/><path d="M14 11h12l-2-5h-8z" fill="#2a1d10"/></g></svg>'
   };
   var lastData = {};
   var stateSeen = false;   // the first update only sets things up; bursts play on later changes
@@ -93,10 +103,15 @@
     if (!menuEl || !menuKey) return;
     var key = menuKey;
     menuEl.innerHTML = "";
-    menuButtons(key).forEach(function (bt) {
+    var list = menuButtons(key), mid = (list.length - 1) / 2;
+    list.forEach(function (bt, i) { bt.dip = Math.round((mid - Math.abs(i - mid)) * 14); });   // gentle arc, lowest in the middle
+    list.forEach(function (bt) {
       var el = document.createElement("div");
       el.className = "action-btn " + (bt.cls || "") + (bt.off ? " off" : "");
-      el.innerHTML = '<div class="orb">' + ICONS[bt.action] + '</div><div class="cap">' + bt.label + '</div>';
+      var badge = bt.action === "UPGRADE" && !bt.off ? '<div class="badge up">&#8679;</div>'
+                : bt.action === "RECRUIT" ? '<div class="badge plus">+</div>' : '';
+      el.innerHTML = '<div class="orb">' + ICONS[bt.action] + badge + '</div><div class="cap">' + bt.label + '</div>';
+      el.style.marginTop = bt.dip + "px";
       el.addEventListener("click", function (ev) {
         ev.stopPropagation();
         if (dragged || bt.off) return;
@@ -117,15 +132,16 @@
       menuEl = document.createElement("div");
       menuEl.className = "action-menu";
       menuAnchor.appendChild(menuEl);
-      scaledEls.push({ el: menuEl, base: "translate(-50%, -100%)", origin: "50% 100%" });
+      scaledEls.push({ el: menuEl, base: "translate(-50%, 0)", origin: "50% 0" });
     }
     if (menuKey && nodes[menuKey] && nodes[menuKey].sprite) nodes[menuKey].sprite.classList.remove("selected");
     menuKey = key;
-    var top = (typeof n.peakY === "number") ? n.peakY + 30 : b.y - (b.r || 80) * 1.3;
+    // the bubbles open just below the building, over its name label
     menuAnchor.style.left = b.x + "px";
-    menuAnchor.style.top = Math.max(60, top) + "px";
+    menuAnchor.style.top = (b.y - 6) + "px";
     menuAnchor.style.display = "block";
     if (n.sprite) n.sprite.classList.add("selected");
+    KEYS.forEach(function (k) { if (nodes[k] && nodes[k].pill) nodes[k].pill.classList.toggle("menu-open", k === key); });
     renderMenu();
     applyCam();
   }
@@ -133,6 +149,7 @@
   function hideMenu() {
     if (menuKey && nodes[menuKey] && nodes[menuKey].sprite) nodes[menuKey].sprite.classList.remove("selected");
     menuKey = null;
+    KEYS.forEach(function (k) { if (nodes[k] && nodes[k].pill) nodes[k].pill.classList.remove("menu-open"); });
     if (menuAnchor) menuAnchor.style.display = "none";
   }
   function tapHarvest(res) {

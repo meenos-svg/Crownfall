@@ -232,6 +232,10 @@ class EmpireRepository(
         act("promote_troops", buildJsonObject { put("p_troop", type.name) }); Unit
     }
 
+    suspend fun forgeGear(slot: GearSlot): Result<Unit> = supabaseResult {
+        act("forge_gear", buildJsonObject { put("p_slot", slot.name) }); Unit
+    }
+
     // ---------------------------------------------------------------- scouting
 
     /** Sends scouts to another lord's castle and returns the report. */

@@ -3,7 +3,7 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `26` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `27` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -39,3 +39,4 @@ throwaway project, never on the live game.
 | 24 | Daily quests, daily chest, 7-day login calendar |
 | 25 | From Iron Crown: Field Hospital (wounded troops), Castle Wall and traps |
 | 26 | From Iron Crown: troop tiers T1–T5 (promotion, tiered power and training cost) |
+| 27 | From Iron Crown: lord gear (6 slots, Common to Sovereign) and the Forge |

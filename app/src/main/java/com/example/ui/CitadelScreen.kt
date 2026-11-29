@@ -220,6 +220,7 @@ fun CitadelScreen(
     onOpenQuests: () -> Unit = {},
     onHealWounded: () -> Unit = {},
     onPromoteTroops: (TroopType) -> Unit = {},
+    onForgeGear: (com.example.data.GearSlot) -> Unit = {},
     onBuildTraps: (com.example.data.TrapType, Long) -> Unit = { _, _ -> }
 ) {
     val scope = rememberCoroutineScope()
@@ -557,6 +558,7 @@ fun CitadelScreen(
             onOpenScoutReports = { selectedBuilding = null; onOpenScoutReports() },
             onHealWounded = onHealWounded,
             onPromoteTroops = onPromoteTroops,
+            onForgeGear = onForgeGear,
             onBuildTraps = onBuildTraps,
             onCollectSingleResource = { resType ->
                 onCollectSingleResource(resType) { harvested ->

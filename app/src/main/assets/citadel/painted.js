@@ -39,6 +39,8 @@
     HOSPITAL: { label: "Field Hospital", x: 1316, y: 1545, sprites: ["hospital_1.webp", "hospital_2.webp", "hospital_3.webp", "hospital_4.webp"], w: [170, 180, 190, 200] },
     // The front gate tower painted into the map: no sprite, just a tap area.
     WALL: { label: "Castle Wall", x: 1200, y: 1702, r: 60, box: [1140, 1478, 122, 226], scaffold: [1200, 1712, 220] },
+    // From Iron Crown. Placeholder art (steel-toned siege foundry) on the plot between the Hospital and the Farmstead.
+    FORGE: { label: "Forge", x: 1462, y: 1655, sprites: ["forge_1.webp", "forge_2.webp", "forge_3.webp", "forge_4.webp"], w: [180, 190, 200, 210] },
     MINT: { label: "Gold Mint", x: 1520, y: 1370, sprites: ["mint_1.webp", "mint_2.webp", "mint_3.webp", "mint_4.webp"], w: [190, 200, 210, 230], resource: "GOLD" }
   };
   var KEYS = Object.keys(BUILDINGS);

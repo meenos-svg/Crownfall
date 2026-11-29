@@ -404,6 +404,7 @@ fun CrownfallMainShell(
                                         onOpenQuests = { questsOpen = true },
                                         onHealWounded = viewModel::healWounded,
                                         onPromoteTroops = viewModel::promoteTroops,
+                                        onForgeGear = viewModel::forgeGear,
                                         onBuildTraps = viewModel::buildTraps
                                     )
 

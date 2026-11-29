@@ -208,3 +208,10 @@ Most need a second Google account (a friend or a second phone).
 - [ ] The tier box says what the next tier gives and costs; Promote is blocked until the building reaches Lv 5 / 10 / 15 / 20
 - [ ] Promoting raises your power right away; training that troop then costs 40% more per tier
 - [ ] Armies you send hit harder with higher tiers (attack power in battle reports goes up)
+
+## Iron Crown wave 3: gear and the Forge (SQL part 27)
+- [ ] A Forge (steel-toned placeholder) stands on the plot between the Hospital and the Farmstead
+- [ ] Its drawer lists 6 gear slots with rarity colours; Forge Common weapon at Forge Lv 1, helm at 2 … talisman at 6
+- [ ] Refining to Rare/Epic/Legendary/Sovereign needs Forge +4 levels per step and costs ×1.65 each time
+- [ ] Gear bonus line shows attack / defence / vs-strongholds %; power goes up after forging
+- [ ] Attacks hit harder with attack gear; castle defence is stronger with helm/armor

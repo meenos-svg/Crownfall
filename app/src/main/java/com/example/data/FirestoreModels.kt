@@ -35,6 +35,9 @@ data class PlayerEmpire(
     val watchtowerLevel: Long = 1L,
     val hospitalLevel: Long = 1L,
     val wallLevel: Long = 1L,
+    val forgeLevel: Long = 1L,
+    /** Lord gear rarity per slot (WEAPON -> 2 means Rare). Missing = Unforged. */
+    val gear: Map<String, Long> = emptyMap(),
     /** Wounded troops waiting in the Field Hospital, by troop key (infantry, cavalry, ...). */
     val wounded: Map<String, Long> = emptyMap(),
     /** Traps on the Castle Wall, by TrapType name. */
@@ -90,6 +93,7 @@ data class PlayerEmpire(
         BuildingType.WATCHTOWER -> watchtowerLevel
         BuildingType.HOSPITAL -> hospitalLevel
         BuildingType.WALL -> wallLevel
+        BuildingType.FORGE -> forgeLevel
         BuildingType.FARM -> farmLevel
         BuildingType.LUMBER -> lumberLevel
         BuildingType.QUARRY -> quarryLevel
@@ -111,9 +115,9 @@ data class PlayerEmpire(
 
     fun computeTotalPower(): Long {
         val buildingScore = (keepLevel * 450L) +
-            (barracksLevel + stablesLevel + archeryLevel + siegeLevel + allianceHallLevel + drillLevel + academyLevel + watchtowerLevel + hospitalLevel + wallLevel) * 160L +
+            (barracksLevel + stablesLevel + archeryLevel + siegeLevel + allianceHallLevel + drillLevel + academyLevel + watchtowerLevel + hospitalLevel + wallLevel + forgeLevel) * 160L +
             (farmLevel + lumberLevel + quarryLevel + mintLevel) * 110L
-        return buildingScore + garrisonPower() + Fortifications.trapPower(this) + honor
+        return buildingScore + garrisonPower() + Fortifications.trapPower(this) + Gear.power(this) + honor
     }
 
     fun toCreateMap(): Map<String, Any> = mapOf(

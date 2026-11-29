@@ -582,6 +582,16 @@ class CrownfallViewModel(
         }
     }
 
+    fun forgeGear(slot: com.example.data.GearSlot) {
+        val emp = currentEmpireOrWarn() ?: return
+        val next = com.example.data.GearRarity.entries[(com.example.data.Gear.rarity(emp, slot).ordinal + 1).coerceAtMost(5)]
+        runAction {
+            empireRepository.forgeGear(slot)
+                .onSuccess { postMessage("${slot.itemName} forged to ${next.title}!") }
+                .onFailure { postMessage(it.localizedMessage ?: "Forging failed.") }
+        }
+    }
+
     fun healWounded() {
         runAction {
             empireRepository.healWounded()

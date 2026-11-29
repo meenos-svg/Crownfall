@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.LocalHospital
 import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.Hardware
 import androidx.compose.material.icons.filled.Forest
 import androidx.compose.material.icons.filled.Grass
 import androidx.compose.material.icons.filled.Groups
@@ -118,6 +119,7 @@ fun CitadelBuildingDrawer(
     onOpenResearch: () -> Unit = {},
     onOpenScoutReports: () -> Unit = {},
     onPromoteTroops: (TroopType) -> Unit = {},
+    onForgeGear: (com.example.data.GearSlot) -> Unit = {},
     onHealWounded: () -> Unit = {},
     onBuildTraps: (com.example.data.TrapType, Long) -> Unit = { _, _ -> }
 ) {
@@ -300,6 +302,8 @@ fun CitadelBuildingDrawer(
                 }
 
                 building == BuildingType.HOSPITAL -> HospitalSection(empire = empire, onHeal = onHealWounded)
+
+                building == BuildingType.FORGE -> ForgeSection(empire = empire, onForge = onForgeGear)
 
                 building == BuildingType.WALL -> WallSection(empire = empire, onBuild = onBuildTraps)
 
@@ -854,6 +858,7 @@ internal fun buildingDrawerIcon(type: BuildingType): ImageVector = when (type) {
     BuildingType.WATCHTOWER -> Icons.Filled.Visibility
     BuildingType.HOSPITAL -> Icons.Filled.LocalHospital
     BuildingType.WALL -> Icons.Filled.Shield
+    BuildingType.FORGE -> Icons.Filled.Hardware
     BuildingType.FARM -> Icons.Filled.Agriculture
     BuildingType.LUMBER -> Icons.Filled.Forest
     BuildingType.QUARRY -> Icons.Filled.Hardware
@@ -964,6 +969,52 @@ private fun WallSection(empire: PlayerEmpire, onBuild: (com.example.data.TrapTyp
                             OutlinedButton(onClick = { onBuild(t, max) }, enabled = max > 0, modifier = Modifier.weight(1f)) {
                                 Text("Max ${formatCompact(max)}")
                             }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** The Forge (from Iron Crown): six gear slots, each forged up through the rarities. */
+@Composable
+private fun ForgeSection(empire: PlayerEmpire, onForge: (com.example.data.GearSlot) -> Unit) {
+    val G = com.example.data.Gear
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            "Gear bonus: +${"%.1f".format(G.attackPct(empire))}% attack • +${"%.1f".format(G.defensePct(empire))}% defence" +
+                (if (G.siegePct(empire) > 0) " • +${"%.1f".format(G.siegePct(empire))}% vs strongholds" else ""),
+            style = MaterialTheme.typography.titleSmall, color = ParchmentIvory
+        )
+        com.example.data.GearSlot.entries.forEach { slot ->
+            val r = G.rarity(empire, slot)
+            val rc = Color(r.color)
+            val maxed = r == com.example.data.GearRarity.SOVEREIGN
+            val next = if (maxed) null else com.example.data.GearRarity.entries[r.ordinal + 1]
+            Surface(
+                color = Color(0x22000000), shape = RoundedCornerShape(8.dp),
+                border = BorderStroke(1.dp, rc.copy(alpha = 0.7f)), modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(slot.icon, modifier = Modifier.width(30.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(slot.itemName, style = MaterialTheme.typography.bodyMedium, color = ParchmentIvory)
+                            Text(
+                                if (r == com.example.data.GearRarity.UNFORGED) "${slot.title} • not forged yet" else "${slot.title} • ${G.describe(slot, r)}",
+                                style = MaterialTheme.typography.labelSmall, color = WeatheredAsh
+                            )
+                        }
+                        Text(r.title, style = MaterialTheme.typography.labelMedium, color = rc)
+                    }
+                    if (next != null) {
+                        val blocker = G.forgeBlocker(empire, slot)
+                        Text("${next.title}: ${G.describe(slot, next)}", style = MaterialTheme.typography.labelSmall, color = Color(next.color))
+                        ResourceCostRow(cost = G.forgeCost(slot, next.ordinal), empire = empire)
+                        if (blocker != null) Text(blocker, style = MaterialTheme.typography.bodySmall, color = EmberCrimson)
+                        OutlinedButton(onClick = { onForge(slot) }, enabled = blocker == null, modifier = Modifier.fillMaxWidth()) {
+                            Text(if (r == com.example.data.GearRarity.UNFORGED) "Forge ${next.title}" else "Refine to ${next.title}")
                         }
                     }
                 }

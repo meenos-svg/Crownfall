@@ -246,3 +246,9 @@ Most need a second Google account (a friend or a second phone).
 - [ ] As King: Grant / Change / Revoke the six titles by typing a lord's name from your realm
 - [ ] Title effects: Marshal +15% attack, Warden +15% defence, Architect +20% build & production, and the three debuffs
 - [ ] When another alliance takes the Throne, all titles fall
+
+## Player data lockdown (SQL part 33)
+- [ ] After running part 33 and updating the app, your own castle, resources, troops and timers still load normally
+- [ ] Enemy castles on the Realm map show "DEF ? • scout" instead of their troop strength; power and keep level still show
+- [ ] Scouting still reveals what your Watchtower level allows
+- [ ] Alliance members, rankings, chat, rallies and notifications still work

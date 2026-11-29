@@ -113,7 +113,7 @@ class WatchWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
             val checkedAt = Instant.now()
             val sinceIso = since.toString()
 
-            val player = client.from("players").select { filter { eq("id", me) } }.decodeSingleOrNull<MeRow>()
+            val player = client.from("players").select(io.github.jan.supabase.postgrest.query.Columns.list("alliance_id", "home_realm_id")) { filter { eq("id", me) } }.decodeSingleOrNull<MeRow>()
                 ?: return Result.success()
 
             // Attacks on you (kingdom or camp)

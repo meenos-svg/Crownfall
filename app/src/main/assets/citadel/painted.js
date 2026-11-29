@@ -40,7 +40,7 @@
     // The front gate tower painted into the map: no sprite, just a tap area.
     WALL: { label: "Castle Wall", x: 1200, y: 1702, r: 60, box: [1140, 1478, 122, 226], scaffold: [1200, 1712, 220] },
     // From Iron Crown. Painted in 4 stages, on the plot between the Hospital and the Farmstead.
-    FORGE: { label: "Forge", x: 1232, y: 1278, sprites: ["forge_1.webp", "forge_2.webp", "forge_3.webp", "forge_4.webp"], w: [183, 191, 199, 207] },
+    FORGE: { label: "Forge", x: 1205, y: 1212, sprites: ["forge_1.webp", "forge_2.webp", "forge_3.webp", "forge_4.webp"], w: [183, 191, 199, 207] },
     // From Iron Crown. Painted in 4 stages, on the west plot inside the gate.
     STOREHOUSE: { label: "Storehouse", x: 1010, y: 1360, sprites: ["storehouse_1.webp", "storehouse_2.webp", "storehouse_3.webp", "storehouse_4.webp"], w: [173, 181, 189, 197] },
     MINT: { label: "Gold Mint", x: 1590, y: 1360, sprites: ["mint_1.webp", "mint_2.webp", "mint_3.webp", "mint_4.webp"], w: [190, 200, 210, 220], resource: "GOLD" }
@@ -240,19 +240,7 @@
     scaledEls.push({ el: pill, base: "translate(-50%, 0)", origin: "50% 0" });
     node.pill = pill; node.levelSpan = lv; node.upSpan = up; node.buildSpan = bd;
 
-    if (b.resource) {
-      var ba = anchorAt(b.x, b.y - (b.r || 60) * 1.2);
-      var bubble = document.createElement("div");
-      bubble.className = "harvest-bubble";
-      bubble.style.display = "none";
-      var dot = document.createElement("span"); dot.className = "harvest-dot"; dot.style.backgroundColor = DOT[b.resource] || "#ffd95c";
-      var bt = document.createElement("span"); bt.textContent = "+0";
-      bubble.appendChild(dot); bubble.appendChild(bt);
-      bubble.addEventListener("click", function (ev) { ev.stopPropagation(); tapHarvest(b.resource); });
-      ba.appendChild(bubble);
-      scaledEls.push({ el: bubble, base: "translate(-50%, -100%)", origin: "50% 100%" });
-      node.bubble = bubble; node.bubbleText = bt; node.bubbleAnchor = ba;
-    }
+    // resources bank themselves now, so no ready-to-collect bubbles
     nodes[key] = node;
   });
 
@@ -276,7 +264,6 @@
             { "animation-delay": (-(k * 2.3 + si * 0.8)) + "s" }));
         }
       });
-      if (n.bubbleAnchor) n.bubbleAnchor.style.top = (b.y - h + 10) + "px";
       if (n.buildFx) { setConstruction(key, false); setConstruction(key, true); }   // resize scaffolding to the new picture
     };
     n.img.src = ASSET + b.sprites[idx];
@@ -610,7 +597,7 @@
       KEYS.forEach(function (k) { if (BUILDINGS[k].resource === resourceKey) key = k; });
       if (!key) return;
       var b = BUILDINGS[key];
-      var a = anchorAt(b.x, b.y - (b.r || 60) * 1.2);
+      var a = anchorAt(b.x, b.y);
       var pop = document.createElement("div");
       pop.className = "harvest-popup";
       pop.textContent = String(text || "+0");

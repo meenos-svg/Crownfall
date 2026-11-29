@@ -26,7 +26,7 @@ data class DailyReward(
 
 /** Today's quests. Mirrors cf_daily_quest in supabase/24_daily_quests.sql. */
 enum class DailyQuest(val title: String, val hint: String, val icon: String, val target: Long, val reward: DailyReward) {
-    COLLECT("Gather the harvest", "Collect resources 3 times", "🌾", 3, DailyReward(food = 1500, timber = 1500, honor = 5)),
+    TRAPS("Fortify the walls", "Build 20 wall traps at the Castle Wall", "🗡", 20, DailyReward(food = 1500, timber = 1500, honor = 5)),
     BUILD("Master builder", "Start 2 building upgrades", "🔨", 2, DailyReward(stone = 1500, gold = 800, honor = 5)),
     TRAIN("Swell the ranks", "Train 200 troops", "⚔", 200, DailyReward(food = 2000, timber = 1000, honor = 5)),
     RESEARCH("Pursue knowledge", "Start 1 research at the Academy", "📜", 1, DailyReward(hourglasses = 1, honor = 5)),

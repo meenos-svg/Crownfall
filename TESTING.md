@@ -259,7 +259,7 @@ Most need a second Google account (a friend or a second phone).
 - [ ] The event screen then shows a LAST WEEK podium and, if you placed, "You finished #N and won …"
 
 ## First-time tutorial (SQL part 35)
-- [ ] A brand-new lord sees a "Getting started" card above Collect All: Welcome → Collect → Build → Train → Quests → Realm → Claim
+- [ ] A brand-new lord sees a "Getting started" card: Welcome → Build → Train → Quests → Realm → Claim
 - [ ] Each step moves on by itself when you do it (collect, start an upgrade, start training, open 📜, open the Realm tab)
 - [ ] Claim reward gives 5 hourglasses and 5,000 of each resource and the card disappears for good (also on other phones)
 - [ ] "Skip tour" hides it with no reward; lords with Keep 3+ never see it
@@ -272,3 +272,10 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Inner court: Alliance Hall, Academy, Drill Grounds, Archery, Siege Foundry, Storehouse, Forge; west ring: Field Hospital; east ring: Barracks, Mint, Quarry, Stables, Timber Mill, Farmstead
 - [ ] The Keep castle still sits on its stepped foundation; Watchtower and Castle Wall taps still work
 - [ ] Buildings at high levels don't cover each other badly
+
+## Automatic resources (SQL part 36)
+- [ ] No Collect All button and no gold bubbles on the Farmstead, Timber Mill, Quarry or Gold Mint
+- [ ] The resource numbers at the top keep rising, and after closing and reopening the app they're still there (banked by the server)
+- [ ] Resource buildings' drawers say "Collected automatically"
+- [ ] Daily quests show "Fortify the walls: build 20 wall traps" instead of "Collect resources 3 times"
+- [ ] The tutorial no longer has a "Gather the harvest" step

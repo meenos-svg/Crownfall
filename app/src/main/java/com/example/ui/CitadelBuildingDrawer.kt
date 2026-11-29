@@ -606,7 +606,7 @@ private fun EconomyProductionSection(
         ResourceType.STONE -> 35L
         ResourceType.GOLD -> 25L
     }
-    val collectAmount = accrued.coerceAtLeast(floor)
+    val collectAmount = accrued.coerceAtLeast(0L).let { if (it < floor) 0L else it }
     val accent = resourceAccentColor(resourceType)
     val yieldBonusPct = (alliance?.techYieldLevel ?: 0L) * 8L
 
@@ -653,14 +653,11 @@ private fun EconomyProductionSection(
                 }
             }
         }
-        Spacer(Modifier.height(12.dp))
-        GildedButton(
-            text = "Collect +${formatCompact(collectAmount)} ${resourceType.displayName}",
-            onClick = onCollect,
-            icon = Icons.Filled.TrendingUp,
-            modifier = Modifier
-                .fillMaxWidth()
-                .testTag("drawer_collect_resource")
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = "Collected automatically into your stores. Upgrade to produce more.",
+            style = MaterialTheme.typography.bodySmall,
+            color = WeatheredAsh
         )
     }
 }

@@ -15,9 +15,9 @@ class DailyQuestsTest {
 
     @Test
     fun `yesterday's progress doesn't count`() {
-        val e = PlayerEmpire(dailyDay = "2026-11-28", dailyProgress = mapOf("COLLECT" to 3L))
-        assertEquals(0L, Daily.progress(e, DailyQuest.COLLECT, now))
-        assertFalse(Daily.canClaim(e, DailyQuest.COLLECT, now))
+        val e = PlayerEmpire(dailyDay = "2026-11-28", dailyProgress = mapOf("TRAPS" to 30L))
+        assertEquals(0L, Daily.progress(e, DailyQuest.TRAPS, now))
+        assertFalse(Daily.canClaim(e, DailyQuest.TRAPS, now))
     }
 
     @Test

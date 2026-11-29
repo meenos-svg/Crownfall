@@ -79,7 +79,12 @@
       box-shadow: 0 4px 14px rgba(212, 175, 55, 0.65), 0 2px 4px rgba(0, 0, 0, 0.4); color: #1a1304;
       font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer;
       animation: bobFloat 1.9s ease-in-out infinite; }
-    .harvest-dot { width: 8px; height: 8px; border-radius: 50%; border: 1px solid rgba(20, 16, 5, 0.45); flex-shrink: 0; }
+    .harvest-chip { display: inline-flex; align-items: center; gap: 3px; margin-left: 3px; padding: 1px 6px; border-radius: 999px;
+      background: linear-gradient(135deg, #b8871c 0%, #e5be4b 52%, #fae084 100%); border: 1px solid #fff3c2; color: #1a1304;
+      font-size: 10px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer;
+      box-shadow: 0 0 8px rgba(242, 210, 114, 0.7); animation: chipPulse 1.6s ease-in-out infinite; }
+    @keyframes chipPulse { 0%, 100% { box-shadow: 0 0 4px rgba(242, 210, 114, 0.5); } 50% { box-shadow: 0 0 12px rgba(250, 224, 132, 0.95); } }
+    .harvest-dot { width: 7px; height: 7px; border-radius: 50%; border: 1px solid rgba(20, 16, 5, 0.45); flex-shrink: 0; }
     @keyframes bobFloat { 0%, 100% { margin-top: 0; } 50% { margin-top: -5px; } }
     .harvest-popup { position: absolute; left: 0; top: 0; transform: translate(-50%, -100%); padding: 3px 9px; border-radius: 999px;
       background: rgba(16, 17, 24, 0.9); border: 1px solid #f2d272; color: #fae084; font-size: 12px; font-weight: 800;

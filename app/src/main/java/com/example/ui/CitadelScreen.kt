@@ -429,56 +429,7 @@ fun CitadelScreen(
             }
         }
 
-        // 3. Bottom-Left Floating "Collect All" Tribute Pill
-        Surface(
-            onClick = {
-                onCollectTribute { gain ->
-                    scope.launch {
-                        if (gain.food > 0) pushHarvestPopup(ResourceType.FOOD, gain.food)
-                        delay(85L)
-                        if (gain.timber > 0) pushHarvestPopup(ResourceType.TIMBER, gain.timber)
-                        delay(85L)
-                        if (gain.stone > 0) pushHarvestPopup(ResourceType.STONE, gain.stone)
-                        delay(85L)
-                        if (gain.gold > 0) pushHarvestPopup(ResourceType.GOLD, gain.gold)
-                    }
-                }
-            },
-            color = Color.Transparent,
-            shape = RoundedCornerShape(24.dp),
-            border = BorderStroke(1.2.dp, GildedHighlight),
-            shadowElevation = 6.dp,
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(start = 14.dp, bottom = 14.dp)
-                .height(48.dp)
-                .clip(RoundedCornerShape(24.dp))
-                .background(Brush.horizontalGradient(listOf(CrownGold, GildedHighlight)))
-                .testTag("courtyard_collect_all_button")
-        ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.TrendingUp,
-                    contentDescription = null,
-                    tint = DarkInkOnGold,
-                    modifier = Modifier.size(18.dp)
-                )
-                Text(
-                    text = if (totalPending >= 10L) {
-                        "${stringResource(R.string.collect_all)} • +${formatCompact(totalPending)}"
-                    } else {
-                        stringResource(R.string.collect_all)
-                    },
-                    style = MaterialTheme.typography.labelLarge,
-                    color = DarkInkOnGold,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-        }
+        // Resources now bank themselves (part 36): no Collect All button.
 
         // Daily quests button (top-right), with a red dot for anything ready to collect
         QuestsButton(

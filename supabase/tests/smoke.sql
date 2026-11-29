@@ -1,4 +1,4 @@
-set ON_ERROR_STOP 1
+\set ON_ERROR_STOP 1
 -- Smoke test for a LOCAL test database after running parts 01 to latest (see README.md here).
 INSERT INTO auth.users (id) VALUES ('aaaaaaaa-1111-1111-1111-111111111111'), ('bbbbbbbb-2222-2222-2222-222222222222') ON CONFLICT DO NOTHING;
 SET ROLE authenticated;

@@ -89,6 +89,29 @@ fun EventsScreen(status: EventStatus?, nowEpochMs: Long, onRefresh: () -> Unit, 
                     }
                     Text("CHESTS", color = CrownGold, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                     (1..3).forEach { n -> ChestRow(n, k, status, onClaim) }
+                    if (status.lastPaid && status.lastTop.isNotEmpty()) {
+                        Surface(color = EPanel, border = BorderStroke(1.dp, CrownGold.copy(alpha = 0.5f)), shape = RoundedCornerShape(10.dp)) {
+                            Column(Modifier.padding(12.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text("LAST WEEK", color = CrownGold, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                status.lastTop.forEachIndexed { i, e ->
+                                    Text("${listOf("🥇", "🥈", "🥉")[i]}  ${e.name} • ${formatCompact(e.points)}",
+                                        color = if (e.me) EGreen else ParchmentIvory, fontSize = 14.sp)
+                                }
+                                status.lastRank?.let { r ->
+                                    Text("You finished #$r and won ${EventKind.prize(r).describe()}!", color = EGreen,
+                                        fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                                }
+                            }
+                        }
+                    }
+                    Text("PRIZES FOR THE TOP 10", color = CrownGold, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 14.sp,
+                        modifier = Modifier.padding(top = 6.dp))
+                    listOf(1 to "🥇 1st", 2 to "🥈 2nd", 3 to "🥉 3rd", 4 to "4th to 10th").forEach { (r, label) ->
+                        Row(Modifier.fillMaxWidth()) {
+                            Text(label, color = ParchmentIvory, fontSize = 13.sp, modifier = Modifier.width(96.dp))
+                            Text(EventKind.prize(r).describe(), color = EDim, fontSize = 12.sp)
+                        }
+                    }
                     Text("LEADERBOARD", color = CrownGold, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 14.sp,
                         modifier = Modifier.padding(top = 6.dp))
                     if (status.top.isEmpty()) Text("No one has scored yet. Be the first!", color = EDim, fontSize = 13.sp)

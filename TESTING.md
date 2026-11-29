@@ -252,3 +252,8 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Enemy castles on the Realm map show "DEF ? • scout" instead of their troop strength; power and keep level still show
 - [ ] Scouting still reveals what your Watchtower level allows
 - [ ] Alliance members, rankings, chat, rallies and notifications still work
+
+## Event leaderboard prizes (SQL part 34)
+- [ ] The event screen lists prizes for 1st, 2nd, 3rd and 4th–10th
+- [ ] After the week turns over (Sunday 7 PM Eastern) the top 10 receive hourglasses, gold and honor within ~10 minutes
+- [ ] The event screen then shows a LAST WEEK podium and, if you placed, "You finished #N and won …"

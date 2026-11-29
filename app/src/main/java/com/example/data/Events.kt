@@ -13,6 +13,13 @@ enum class EventKind(val title: String, val icon: String, val howToScore: String
     companion object {
         fun fromRaw(raw: String?) = entries.firstOrNull { it.name == raw } ?: TRAIN
         /** Chest n (1..3): hourglasses, gold, honor. */
+        /** Leaderboard prizes, paid once the week ends (cf_event_prize). */
+        fun prize(rank: Int) = when (rank) {
+            1 -> DailyReward(gold = 50000, hourglasses = 20, honor = 500)
+            2 -> DailyReward(gold = 35000, hourglasses = 15, honor = 350)
+            3 -> DailyReward(gold = 25000, hourglasses = 10, honor = 250)
+            else -> DailyReward(gold = 10000, hourglasses = 5, honor = 100)
+        }
         val chestRewards = listOf(DailyReward(gold = 2000, hourglasses = 2), DailyReward(gold = 6000, hourglasses = 4),
             DailyReward(gold = 15000, hourglasses = 8, honor = 200))
     }
@@ -29,7 +36,11 @@ data class EventStatus(
     val points: Long = 0,
     val claimed: Int = 0,
     val rank: Long? = null,
-    val top: List<EventEntry> = emptyList()
+    val top: List<EventEntry> = emptyList(),
+    /** Last week's results: whether prizes were paid, the podium, and where you finished (1..10). */
+    @SerialName("last_paid") val lastPaid: Boolean = false,
+    @SerialName("last_top") val lastTop: List<EventEntry> = emptyList(),
+    @SerialName("last_rank") val lastRank: Int? = null
 ) {
     val eventKind: EventKind get() = EventKind.fromRaw(kind)
     val endsAtMs: Long get() = endsAt.toEpochMs()

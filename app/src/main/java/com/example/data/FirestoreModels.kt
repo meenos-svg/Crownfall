@@ -38,6 +38,8 @@ data class PlayerEmpire(
     val forgeLevel: Long = 1L,
     /** Lord gear rarity per slot (WEAPON -> 2 means Rare). Missing = Unforged. */
     val gear: Map<String, Long> = emptyMap(),
+    /** Lord talent ranks by LordTalent name. */
+    val talents: Map<String, Long> = emptyMap(),
     /** Wounded troops waiting in the Field Hospital, by troop key (infantry, cavalry, ...). */
     val wounded: Map<String, Long> = emptyMap(),
     /** Traps on the Castle Wall, by TrapType name. */

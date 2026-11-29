@@ -903,7 +903,7 @@ private fun WatchtowerSection(empire: PlayerEmpire) {
 @Composable
 private fun HospitalSection(empire: PlayerEmpire, onHeal: () -> Unit) {
     val n = com.example.data.Fortifications.woundedTotal(empire)
-    val beds = com.example.data.Fortifications.beds(empire.hospitalLevel)
+    val beds = com.example.data.Fortifications.beds(empire)
     val food = com.example.data.Fortifications.healFood(n)
     val gold = com.example.data.Fortifications.healGold(n)
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {

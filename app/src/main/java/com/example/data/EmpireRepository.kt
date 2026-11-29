@@ -242,6 +242,13 @@ class EmpireRepository(
 
     suspend fun resetTalents(): Result<Unit> = supabaseResult { act("reset_talents"); Unit }
 
+    /** Fights the next Campaign stage. Returns true on a win. */
+    suspend fun campaignAttack(): Result<Boolean> = supabaseResult {
+        val before = empireFlow.value?.campaignStage ?: 0L
+        val after = act("campaign_attack")
+        after.campaignStage > before
+    }
+
     // ---------------------------------------------------------------- scouting
 
     /** Sends scouts to another lord's castle and returns the report. */

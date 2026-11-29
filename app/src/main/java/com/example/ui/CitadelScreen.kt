@@ -218,6 +218,7 @@ fun CitadelScreen(
     onSpeedupResearch: () -> Unit = {},
     onOpenScoutReports: () -> Unit = {},
     onOpenQuests: () -> Unit = {},
+    onOpenCampaign: () -> Unit = {},
     onHealWounded: () -> Unit = {},
     onPromoteTroops: (TroopType) -> Unit = {},
     onForgeGear: (com.example.data.GearSlot) -> Unit = {},
@@ -483,6 +484,13 @@ fun CitadelScreen(
             badge = com.example.data.Daily.badge(empire, nowEpochMs),
             onClick = onOpenQuests,
             modifier = Modifier.align(Alignment.TopEnd).padding(top = 12.dp, end = 12.dp)
+        )
+        // Campaign (single-player stages from Iron Crown)
+        QuestsButton(
+            badge = 0,
+            onClick = onOpenCampaign,
+            icon = "🗺",
+            modifier = Modifier.align(Alignment.TopEnd).padding(top = 76.dp, end = 12.dp)
         )
 
         // 4. Bottom-Right Camera Controls (Zoom +, Zoom -, Recenter)

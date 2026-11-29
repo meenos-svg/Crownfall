@@ -40,6 +40,8 @@ data class PlayerEmpire(
     val gear: Map<String, Long> = emptyMap(),
     /** Lord talent ranks by LordTalent name. */
     val talents: Map<String, Long> = emptyMap(),
+    /** Campaign stages cleared (0..30). */
+    val campaignStage: Long = 0L,
     /** Wounded troops waiting in the Field Hospital, by troop key (infantry, cavalry, ...). */
     val wounded: Map<String, Long> = emptyMap(),
     /** Traps on the Castle Wall, by TrapType name. */

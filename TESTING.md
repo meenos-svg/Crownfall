@@ -222,3 +222,9 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Masons / Drillmasters / Logistics shorten build, training and march times; Stewards raise harvests
 - [ ] Warlord and Siege Master raise attack; Shieldwall raises castle defence; Surgeons add hospital beds
 - [ ] Reset all talents costs 1,000 Gold and gives every point back
+
+## Iron Crown wave 5: the Campaign (SQL part 29)
+- [ ] A 🗺 button under the 📜 Quests button opens the Campaign: next stage card plus all 30 stages in 6 chapters
+- [ ] The card shows your army vs the enemy, odds, what the enemy fields and what beats it, and the reward
+- [ ] Attack: a win moves you to the next stage and pays the reward (bosses every 5th: double + hourglasses)
+- [ ] Some troops are lost either way and about half return wounded; the battle shows in the War Room as CAMPAIGN

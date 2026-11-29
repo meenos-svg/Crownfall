@@ -3,7 +3,7 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `34` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `35` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -47,3 +47,4 @@ throwaway project, never on the live game.
 | 32 | From Iron Crown: Throne War: the Ancient Throne, King and royal titles |
 | 33 | Security: other players only see public columns; your own row via my_player() |
 | 34 | Weekly event leaderboard prizes for the top 10 (paid by the server each week) |
+| 35 | First-time tutorial reward (5 hourglasses + 5,000 of each resource) |

@@ -257,3 +257,9 @@ Most need a second Google account (a friend or a second phone).
 - [ ] The event screen lists prizes for 1st, 2nd, 3rd and 4th–10th
 - [ ] After the week turns over (Sunday 7 PM Eastern) the top 10 receive hourglasses, gold and honor within ~10 minutes
 - [ ] The event screen then shows a LAST WEEK podium and, if you placed, "You finished #N and won …"
+
+## First-time tutorial (SQL part 35)
+- [ ] A brand-new lord sees a "Getting started" card above Collect All: Welcome → Collect → Build → Train → Quests → Realm → Claim
+- [ ] Each step moves on by itself when you do it (collect, start an upgrade, start training, open 📜, open the Realm tab)
+- [ ] Claim reward gives 5 hourglasses and 5,000 of each resource and the card disappears for good (also on other phones)
+- [ ] "Skip tour" hides it with no reward; lords with Keep 3+ never see it

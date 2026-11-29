@@ -663,6 +663,14 @@ class CrownfallViewModel(
         }
     }
 
+    fun completeTutorial(skip: Boolean) {
+        runAction {
+            empireRepository.completeTutorial(skip)
+                .onSuccess { if (!skip) postMessage("Tutorial complete! 5 hourglasses and 5,000 of each resource are yours.") }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't finish the tutorial.") }
+        }
+    }
+
     fun healWounded() {
         runAction {
             empireRepository.healWounded()

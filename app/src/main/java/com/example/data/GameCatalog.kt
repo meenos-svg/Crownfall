@@ -65,6 +65,14 @@ enum class BuildingType(
         "watchtowerLevel", "Watchtower", "Sends scouts to spy on other castles. Higher levels reveal more in scout reports.",
         BuildingCategory.CORE_MILITARY, 200, 260, 280, 120, 16
     ),
+    HOSPITAL(
+        "hospitalLevel", "Field Hospital", "Troops lost in battle are carried here wounded instead of dying, up to its beds. Heal them to fight again.",
+        BuildingCategory.CORE_MILITARY, 260, 240, 200, 100, 15
+    ),
+    WALL(
+        "wallLevel", "Castle Wall", "Strengthens your defences and holds traps that strike attackers at the gate.",
+        BuildingCategory.CORE_MILITARY, 200, 300, 340, 120, 20
+    ),
     DRILL(
         "drillLevel", "Drill Grounds", "Drills recruits in bigger batches: +50 troops per training batch each level.",
         BuildingCategory.CORE_MILITARY, 260, 240, 200, 120, 16

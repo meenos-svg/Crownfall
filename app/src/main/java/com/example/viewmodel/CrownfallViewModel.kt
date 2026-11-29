@@ -572,6 +572,22 @@ class CrownfallViewModel(
 
     // ---------------------------------------------------------------- daily quests & login
 
+    fun healWounded() {
+        runAction {
+            empireRepository.healWounded()
+                .onSuccess { postMessage("Your wounded are back on their feet!") }
+                .onFailure { postMessage(it.localizedMessage ?: "Healing failed.") }
+        }
+    }
+
+    fun buildTraps(type: com.example.data.TrapType, qty: Long) {
+        runAction {
+            empireRepository.buildTraps(type, qty)
+                .onSuccess { postMessage("$qty ${type.title} set on the wall.") }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't build traps.") }
+        }
+    }
+
     fun claimDailyQuest(q: com.example.data.DailyQuest) {
         runAction {
             empireRepository.claimDailyQuest(q.name)

@@ -461,7 +461,9 @@ private fun BattleLogCard(log: BattleLog) {
                     log.counterPct > 0 -> " • Army mix +${log.counterPct}%"
                     log.counterPct < 0 -> " • Army mix ${log.counterPct}%"
                     else -> ""
-                },
+                } +
+                (if (log.troopsWounded > 0) " • ${formatCompact(log.troopsWounded)} wounded to hospital" else "") +
+                (if (log.trapsLost > 0) " • ${formatCompact(log.trapsLost)} traps lost" else ""),
             style = MonoStatStyle,
             color = WeatheredAsh
         )

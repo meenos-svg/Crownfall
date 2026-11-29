@@ -21,6 +21,10 @@ object BuildingStats {
         BuildingType.WATCHTOWER -> "Lookouts watch the roads and your scouts slip into other lords' castles. The higher the tower, " +
             "the more a scout report reveals: resources, army size, troops by type, buildings, research and what they're working on. " +
             "A lord with a taller tower than yours hides some of it."
+        BuildingType.HOSPITAL -> "Surgeons carry your fallen off the field. Most troops lost defending your castle, and half of those " +
+            "lost on the attack, come back wounded instead of dying, as long as there are free beds. Heal them for a little Food and Gold."
+        BuildingType.WALL -> "The great wall and its gate. Each level adds defence and room for traps: spikes against cavalry, " +
+            "boiling oil (Lv 4) against infantry and pikemen, and repeating crossbows (Lv 7) against archers, siege and mages."
         BuildingType.DRILL -> "Drill sergeants push recruits through in bigger groups. Upgrade to train more troops in one batch."
         BuildingType.FARM -> "Grows the Food that feeds your armies on the march. Upgrade to harvest more every hour."
         BuildingType.LUMBER -> "Fells darkwood Timber for buildings and siege engines. Upgrade to harvest more every hour."
@@ -52,6 +56,8 @@ object BuildingStats {
         BuildingType.DRILL -> listOf("Troops per Batch")
         BuildingType.ACADEMY -> listOf("Max Research Level")
         BuildingType.WATCHTOWER -> listOf("Intel Level")
+        BuildingType.HOSPITAL -> listOf("Beds")
+        BuildingType.WALL -> listOf("Wall Defence", "Trap Capacity")
         BuildingType.FARM, BuildingType.LUMBER, BuildingType.QUARRY, BuildingType.MINT -> listOf("Per Hour")
         BuildingType.ALLIANCE_HALL -> emptyList()
     }
@@ -63,6 +69,8 @@ object BuildingStats {
         BuildingType.DRILL -> listOf(GameCatalog.trainBatchCap(level))
         BuildingType.ACADEMY -> listOf(level.coerceAtMost(ResearchType.MAX_LEVEL))
         BuildingType.WATCHTOWER -> listOf(level)
+        BuildingType.HOSPITAL -> listOf(Fortifications.beds(level))
+        BuildingType.WALL -> listOf(Fortifications.wallFlatDefense(level), Fortifications.trapCapacity(level))
         BuildingType.FARM, BuildingType.LUMBER, BuildingType.QUARRY, BuildingType.MINT -> listOf(hourly(type, level))
         BuildingType.ALLIANCE_HALL -> emptyList()
     }
@@ -71,6 +79,7 @@ object BuildingStats {
         type in setOf(BuildingType.BARRACKS, BuildingType.STABLES, BuildingType.ARCHERY, BuildingType.SIEGE) -> "+$v%"
         type == BuildingType.KEEP && column == 1 -> "$v"
         type == BuildingType.ACADEMY || type == BuildingType.WATCHTOWER -> "$v"
+        type == BuildingType.HOSPITAL || (type == BuildingType.WALL && column == 1) -> "%,d".format(v)
         else -> "+" + "%,d".format(v)
     }
 
@@ -84,7 +93,8 @@ object BuildingStats {
             BuildingBonus(
                 name,
                 format(type, i, now[i]),
-                gain?.let { if ((type == BuildingType.KEEP && i == 1) || type == BuildingType.ACADEMY || type == BuildingType.WATCHTOWER) "+$it" else format(type, i, it) }
+                gain?.let { if ((type == BuildingType.KEEP && i == 1) || type == BuildingType.ACADEMY || type == BuildingType.WATCHTOWER ||
+                    type == BuildingType.HOSPITAL || (type == BuildingType.WALL && i == 1)) "+" + "%,d".format(it) else format(type, i, it) }
             )
         }.toMutableList()
         when (type) {
@@ -96,6 +106,9 @@ object BuildingStats {
             }
             BuildingType.WATCHTOWER -> Scouting.TIERS.forEach { t ->
                 list += BuildingBonus("Scouts see: ${t.label}", if (level >= t.level) "Unlocked" else "Unlocks at Lv ${t.level}", null)
+            }
+            BuildingType.WALL -> TrapType.entries.forEach { t ->
+                list += BuildingBonus(t.title, if (level >= t.unlockWall) "Unlocked" else "Unlocks at Lv ${t.unlockWall}", null)
             }
             else -> Unit
         }
@@ -125,6 +138,8 @@ object BuildingStats {
             BuildingType.DRILL -> "drill"
             BuildingType.ACADEMY -> "academy"
             BuildingType.WATCHTOWER -> return "file:///android_asset/citadel/painted/watchtower.webp"
+            BuildingType.WALL -> return "file:///android_asset/citadel/painted/wall.webp"
+            BuildingType.HOSPITAL -> "hospital"
             BuildingType.MINT -> "mint"
         }
         return "file:///android_asset/citadel/painted/${name}_$stage.webp"

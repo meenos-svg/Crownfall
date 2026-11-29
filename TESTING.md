@@ -233,4 +233,4 @@ Most need a second Google account (a friend or a second phone).
 - [ ] A 🏆 button under 🗺 opens this week's event: name, how to score, your points and rank, time left
 - [ ] Doing the event's action (train / build+research / battles / collecting) adds points
 - [ ] Three chests open in order at the milestones (2/4/8 hourglasses + gold; chest 3 adds 200 honor)
-- [ ] Leaderboard lists the top 20 with you highlighted; the event switches every Monday 00:00 UTC
+- [ ] Leaderboard lists the top 20 with you highlighted; the event switches every Sunday 7 PM Eastern (Monday 00:00 UTC)

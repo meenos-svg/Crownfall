@@ -84,7 +84,7 @@ fun EventsScreen(status: EventStatus?, nowEpochMs: Long, onRefresh: () -> Unit, 
                             Text(k.howToScore, color = ParchmentIvory, fontSize = 13.sp)
                             Text("Your points: ${formatCompact(status.points)}" + (status.rank?.let { "  •  rank #$it" } ?: ""),
                                 color = EGreen, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                            Text("A new event starts every Monday at 7 PM Eastern (midnight UTC).", color = EDim, fontSize = 11.sp)
+                            Text("A new event starts every Sunday at 7 PM Eastern (Monday 00:00 UTC).", color = EDim, fontSize = 11.sp)
                         }
                     }
                     Text("CHESTS", color = CrownGold, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 14.sp)

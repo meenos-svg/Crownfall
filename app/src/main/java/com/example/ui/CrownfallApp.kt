@@ -166,6 +166,7 @@ fun CrownfallMainShell(
     var showAvatarPicker by remember { mutableStateOf(false) }
     var profileUid by remember { mutableStateOf<String?>(null) }
     var talentsOpen by rememberSaveable { mutableStateOf(false) }
+    var campaignOpen by rememberSaveable { mutableStateOf(false) }
     profileUid?.let { uid ->
         val myRole = currentAlliance?.roleOf(viewModel.currentUserId) ?: "NONE"
         LordProfileSheet(
@@ -213,6 +214,9 @@ fun CrownfallMainShell(
             onReset = viewModel::resetTalents,
             onDismiss = { talentsOpen = false }
         )
+    }
+    if (campaignOpen && empire != null) {
+        CampaignScreen(empire = empire, onAttack = viewModel::campaignAttack, onDismiss = { campaignOpen = false })
     }
     // Daily quests and login calendar: opens by itself once per launch when a login reward is waiting
     var questsOpen by rememberSaveable { mutableStateOf(false) }
@@ -413,6 +417,7 @@ fun CrownfallMainShell(
                                         onSpeedupResearch = viewModel::speedupResearch,
                                         onOpenScoutReports = { scoutReportsOpen = true },
                                         onOpenQuests = { questsOpen = true },
+                                        onOpenCampaign = { campaignOpen = true },
                                         onHealWounded = viewModel::healWounded,
                                         onPromoteTroops = viewModel::promoteTroops,
                                         onForgeGear = viewModel::forgeGear,

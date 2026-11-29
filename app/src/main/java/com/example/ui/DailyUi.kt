@@ -227,13 +227,13 @@ private fun ClaimButton(ready: Boolean, claimed: Boolean, label: String, onClick
 
 /** The round Quests button on the Citadel, with a red count of things to collect. */
 @Composable
-fun QuestsButton(badge: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun QuestsButton(badge: Int, onClick: () -> Unit, modifier: Modifier = Modifier, icon: String = "📜") {
     Box(modifier) {
         Surface(
             onClick = onClick, shape = CircleShape, color = Color(0xE61A120B),
             border = BorderStroke(2.dp, CrownGold), modifier = Modifier.size(56.dp)
         ) {
-            Box(contentAlignment = Alignment.Center) { Text("📜", fontSize = 26.sp) }
+            Box(contentAlignment = Alignment.Center) { Text(icon, fontSize = 26.sp) }
         }
         if (badge > 0) {
             Box(

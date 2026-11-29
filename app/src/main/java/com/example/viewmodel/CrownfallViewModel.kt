@@ -606,6 +606,19 @@ class CrownfallViewModel(
         }
     }
 
+    fun campaignAttack() {
+        val emp = currentEmpireOrWarn() ?: return
+        val stage = (emp.campaignStage + 1).toInt()
+        runAction {
+            empireRepository.campaignAttack()
+                .onSuccess { won ->
+                    postMessage(if (won) "Victory! ${com.example.data.Campaign.name(stage)} has fallen."
+                                else "Defeat at ${com.example.data.Campaign.name(stage)}. Strengthen your army and try again.")
+                }
+                .onFailure { postMessage(it.localizedMessage ?: "The attack failed.") }
+        }
+    }
+
     fun healWounded() {
         runAction {
             empireRepository.healWounded()

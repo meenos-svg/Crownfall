@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.LocalHospital
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Hardware
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Forest
 import androidx.compose.material.icons.filled.Grass
 import androidx.compose.material.icons.filled.Groups
@@ -304,6 +305,8 @@ fun CitadelBuildingDrawer(
                 building == BuildingType.HOSPITAL -> HospitalSection(empire = empire, onHeal = onHealWounded)
 
                 building == BuildingType.FORGE -> ForgeSection(empire = empire, onForge = onForgeGear)
+
+                building == BuildingType.STOREHOUSE -> StorehouseSection(empire = empire)
 
                 building == BuildingType.WALL -> WallSection(empire = empire, onBuild = onBuildTraps)
 
@@ -859,6 +862,7 @@ internal fun buildingDrawerIcon(type: BuildingType): ImageVector = when (type) {
     BuildingType.HOSPITAL -> Icons.Filled.LocalHospital
     BuildingType.WALL -> Icons.Filled.Shield
     BuildingType.FORGE -> Icons.Filled.Hardware
+    BuildingType.STOREHOUSE -> Icons.Filled.Lock
     BuildingType.FARM -> Icons.Filled.Agriculture
     BuildingType.LUMBER -> Icons.Filled.Forest
     BuildingType.QUARRY -> Icons.Filled.Hardware
@@ -1020,5 +1024,24 @@ private fun ForgeSection(empire: PlayerEmpire, onForge: (com.example.data.GearSl
                 }
             }
         }
+    }
+}
+
+/** Storehouse (from Iron Crown): how much of each resource raiders can't take. */
+@Composable
+private fun StorehouseSection(empire: PlayerEmpire) {
+    val safe = com.example.data.Fortifications.storehouseSafe(empire.storehouseLevel)
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text("Safe from raids: ${formatCompact(safe)} of each resource", style = MaterialTheme.typography.titleSmall, color = ParchmentIvory)
+        listOf("Food" to empire.food, "Timber" to empire.timber, "Stone" to empire.stone, "Gold" to empire.gold).forEach { (name, have) ->
+            val exposed = (have - safe).coerceAtLeast(0L)
+            Row {
+                Text(name, style = MaterialTheme.typography.bodyMedium, color = WeatheredAsh, modifier = Modifier.weight(1f))
+                Text(if (exposed == 0L) "All safe" else "${formatCompact(exposed)} at risk",
+                    style = MaterialTheme.typography.bodyMedium, color = if (exposed == 0L) ArcaneEmerald else EmberCrimson)
+            }
+        }
+        Text("A raid takes up to 15% of what's at risk (25% for a rally). Spend or upgrade to keep more safe.",
+            style = MaterialTheme.typography.bodySmall, color = WeatheredAsh)
     }
 }

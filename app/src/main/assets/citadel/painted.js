@@ -41,6 +41,8 @@
     WALL: { label: "Castle Wall", x: 1200, y: 1702, r: 60, box: [1140, 1478, 122, 226], scaffold: [1200, 1712, 220] },
     // From Iron Crown. Placeholder art (steel-toned siege foundry) on the plot between the Hospital and the Farmstead.
     FORGE: { label: "Forge", x: 1462, y: 1655, sprites: ["forge_1.webp", "forge_2.webp", "forge_3.webp", "forge_4.webp"], w: [180, 190, 200, 210] },
+    // From Iron Crown. Placeholder art (re-toned Gold Mint) on the west plot inside the gate.
+    STOREHOUSE: { label: "Storehouse", x: 415, y: 1438, sprites: ["storehouse_1.webp", "storehouse_2.webp", "storehouse_3.webp", "storehouse_4.webp"], w: [165, 175, 185, 195] },
     MINT: { label: "Gold Mint", x: 1520, y: 1370, sprites: ["mint_1.webp", "mint_2.webp", "mint_3.webp", "mint_4.webp"], w: [190, 200, 210, 230], resource: "GOLD" }
   };
   var KEYS = Object.keys(BUILDINGS);

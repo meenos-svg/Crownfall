@@ -36,6 +36,7 @@ data class PlayerEmpire(
     val hospitalLevel: Long = 1L,
     val wallLevel: Long = 1L,
     val forgeLevel: Long = 1L,
+    val storehouseLevel: Long = 1L,
     /** Lord gear rarity per slot (WEAPON -> 2 means Rare). Missing = Unforged. */
     val gear: Map<String, Long> = emptyMap(),
     /** Lord talent ranks by LordTalent name. */
@@ -98,6 +99,7 @@ data class PlayerEmpire(
         BuildingType.HOSPITAL -> hospitalLevel
         BuildingType.WALL -> wallLevel
         BuildingType.FORGE -> forgeLevel
+        BuildingType.STOREHOUSE -> storehouseLevel
         BuildingType.FARM -> farmLevel
         BuildingType.LUMBER -> lumberLevel
         BuildingType.QUARRY -> quarryLevel
@@ -119,7 +121,7 @@ data class PlayerEmpire(
 
     fun computeTotalPower(): Long {
         val buildingScore = (keepLevel * 450L) +
-            (barracksLevel + stablesLevel + archeryLevel + siegeLevel + allianceHallLevel + drillLevel + academyLevel + watchtowerLevel + hospitalLevel + wallLevel + forgeLevel) * 160L +
+            (barracksLevel + stablesLevel + archeryLevel + siegeLevel + allianceHallLevel + drillLevel + academyLevel + watchtowerLevel + hospitalLevel + wallLevel + forgeLevel + storehouseLevel) * 160L +
             (farmLevel + lumberLevel + quarryLevel + mintLevel) * 110L
         return buildingScore + garrisonPower() + Fortifications.trapPower(this) + Gear.power(this) + honor
     }

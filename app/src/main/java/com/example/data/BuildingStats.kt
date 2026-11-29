@@ -27,6 +27,8 @@ object BuildingStats {
             "boiling oil (Lv 4) against infantry and pikemen, and repeating crossbows (Lv 7) against archers, siege and mages."
         BuildingType.FORGE -> "Master smiths forge your lord's gear: weapon, helm, armor, boots, ring and talisman. Each piece rises " +
             "from Common to Sovereign, adding attack to every army you send and defence to your castle. Higher rarities need a higher Forge."
+        BuildingType.STOREHOUSE -> "Locked vaults beneath the castle. Raiders and rallies can't touch the first part of each resource " +
+            "you hold, only what's above the safe amount. Upgrade to protect more."
         BuildingType.DRILL -> "Drill sergeants push recruits through in bigger groups. Upgrade to train more troops in one batch."
         BuildingType.FARM -> "Grows the Food that feeds your armies on the march. Upgrade to harvest more every hour."
         BuildingType.LUMBER -> "Fells darkwood Timber for buildings and siege engines. Upgrade to harvest more every hour."
@@ -60,6 +62,7 @@ object BuildingStats {
         BuildingType.WATCHTOWER -> listOf("Intel Level")
         BuildingType.HOSPITAL -> listOf("Beds")
         BuildingType.FORGE -> listOf("Gear Slots Open")
+        BuildingType.STOREHOUSE -> listOf("Safe per Resource")
         BuildingType.WALL -> listOf("Wall Defence", "Trap Capacity")
         BuildingType.FARM, BuildingType.LUMBER, BuildingType.QUARRY, BuildingType.MINT -> listOf("Per Hour")
         BuildingType.ALLIANCE_HALL -> emptyList()
@@ -74,6 +77,7 @@ object BuildingStats {
         BuildingType.WATCHTOWER -> listOf(level)
         BuildingType.HOSPITAL -> listOf(Fortifications.beds(level))
         BuildingType.FORGE -> listOf(GearSlot.entries.count { it.forgeReq <= level }.toLong())
+        BuildingType.STOREHOUSE -> listOf(Fortifications.storehouseSafe(level))
         BuildingType.WALL -> listOf(Fortifications.wallFlatDefense(level), Fortifications.trapCapacity(level))
         BuildingType.FARM, BuildingType.LUMBER, BuildingType.QUARRY, BuildingType.MINT -> listOf(hourly(type, level))
         BuildingType.ALLIANCE_HALL -> emptyList()
@@ -85,6 +89,7 @@ object BuildingStats {
         type == BuildingType.ACADEMY || type == BuildingType.WATCHTOWER -> "$v"
         type == BuildingType.HOSPITAL || (type == BuildingType.WALL && column == 1) -> "%,d".format(v)
         type == BuildingType.FORGE -> "$v / 6"
+        type == BuildingType.STOREHOUSE -> "%,d".format(v)
         else -> "+" + "%,d".format(v)
     }
 
@@ -150,6 +155,7 @@ object BuildingStats {
             BuildingType.WALL -> return "file:///android_asset/citadel/painted/wall.webp"
             BuildingType.HOSPITAL -> "hospital"
             BuildingType.FORGE -> "forge"
+            BuildingType.STOREHOUSE -> "storehouse"
             BuildingType.MINT -> "mint"
         }
         return "file:///android_asset/citadel/painted/${name}_$stage.webp"

@@ -234,3 +234,8 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Doing the event's action (train / build+research / battles / collecting) adds points
 - [ ] Three chests open in order at the milestones (2/4/8 hourglasses + gold; chest 3 adds 200 honor)
 - [ ] Leaderboard lists the top 20 with you highlighted; the event switches every Sunday 7 PM Eastern (Monday 00:00 UTC)
+
+## Iron Crown wave 7: the Storehouse (SQL part 31)
+- [ ] A Storehouse (placeholder art) stands on the west plot inside the front gate
+- [ ] Its drawer shows the safe amount per resource and how much of each is at risk
+- [ ] Raids and rallies on your castle only take from what's above the safe amount

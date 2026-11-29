@@ -197,7 +197,7 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Quests reset at midnight UTC (7 PM Eastern); missing a login day restarts the calendar at Day 1
 
 ## Iron Crown wave 1: Field Hospital, Castle Wall and traps (SQL part 25)
-- [ ] A Field Hospital (placeholder art, green cross) stands on the plot left of the Gold Mint; the front gate tower is the Castle Wall
+- [ ] A painted Field Hospital (tents → infirmary → stone hospital → green-flamed sanctum) stands on the plot left of the Gold Mint; the front gate tower is the Castle Wall
 - [ ] Hospital drawer shows beds used / total and a Heal all button with its cost
 - [ ] Wall drawer shows defence, trap room and three traps; Oil unlocks at Wall 4, Crossbows at Wall 7; +10 / +50 / Max build them
 - [ ] After a raid on your castle, most of your lost troops appear as wounded (while beds are free) and some traps are gone
@@ -210,7 +210,7 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Armies you send hit harder with higher tiers (attack power in battle reports goes up)
 
 ## Iron Crown wave 3: gear and the Forge (SQL part 27)
-- [ ] A Forge (steel-toned placeholder) stands on the plot between the Hospital and the Farmstead
+- [ ] A painted Forge (open smithy → timber smithy → forge hall → lava war-forge) stands on the plot between the Hospital and the Farmstead
 - [ ] Its drawer lists 6 gear slots with rarity colours; Forge Common weapon at Forge Lv 1, helm at 2 … talisman at 6
 - [ ] Refining to Rare/Epic/Legendary/Sovereign needs Forge +4 levels per step and costs ×1.65 each time
 - [ ] Gear bonus line shows attack / defence / vs-strongholds %; power goes up after forging
@@ -236,7 +236,7 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Leaderboard lists the top 20 with you highlighted; the event switches every Sunday 7 PM Eastern (Monday 00:00 UTC)
 
 ## Iron Crown wave 7: the Storehouse (SQL part 31)
-- [ ] A Storehouse (placeholder art) stands on the west plot inside the front gate
+- [ ] A painted Storehouse (shed → warehouse → vault → black treasury) stands on the west plot inside the front gate
 - [ ] Its drawer shows the safe amount per resource and how much of each is at risk
 - [ ] Raids and rallies on your castle only take from what's above the safe amount
 
@@ -263,3 +263,6 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Each step moves on by itself when you do it (collect, start an upgrade, start training, open 📜, open the Realm tab)
 - [ ] Claim reward gives 5 hourglasses and 5,000 of each resource and the card disappears for good (also on other phones)
 - [ ] "Skip tour" hides it with no reward; lords with Keep 3+ never see it
+
+## Painted Drill Grounds
+- [ ] Drill Grounds shows the new painted yard: fenced dirt yard (Lv 1), stone yard (5), walled court (10), obsidian war court (15)

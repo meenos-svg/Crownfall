@@ -25,6 +25,8 @@ object BuildingStats {
             "lost on the attack, come back wounded instead of dying, as long as there are free beds. Heal them for a little Food and Gold."
         BuildingType.WALL -> "The great wall and its gate. Each level adds defence and room for traps: spikes against cavalry, " +
             "boiling oil (Lv 4) against infantry and pikemen, and repeating crossbows (Lv 7) against archers, siege and mages."
+        BuildingType.FORGE -> "Master smiths forge your lord's gear: weapon, helm, armor, boots, ring and talisman. Each piece rises " +
+            "from Common to Sovereign, adding attack to every army you send and defence to your castle. Higher rarities need a higher Forge."
         BuildingType.DRILL -> "Drill sergeants push recruits through in bigger groups. Upgrade to train more troops in one batch."
         BuildingType.FARM -> "Grows the Food that feeds your armies on the march. Upgrade to harvest more every hour."
         BuildingType.LUMBER -> "Fells darkwood Timber for buildings and siege engines. Upgrade to harvest more every hour."
@@ -57,6 +59,7 @@ object BuildingStats {
         BuildingType.ACADEMY -> listOf("Max Research Level")
         BuildingType.WATCHTOWER -> listOf("Intel Level")
         BuildingType.HOSPITAL -> listOf("Beds")
+        BuildingType.FORGE -> listOf("Gear Slots Open")
         BuildingType.WALL -> listOf("Wall Defence", "Trap Capacity")
         BuildingType.FARM, BuildingType.LUMBER, BuildingType.QUARRY, BuildingType.MINT -> listOf("Per Hour")
         BuildingType.ALLIANCE_HALL -> emptyList()
@@ -70,6 +73,7 @@ object BuildingStats {
         BuildingType.ACADEMY -> listOf(level.coerceAtMost(ResearchType.MAX_LEVEL))
         BuildingType.WATCHTOWER -> listOf(level)
         BuildingType.HOSPITAL -> listOf(Fortifications.beds(level))
+        BuildingType.FORGE -> listOf(GearSlot.entries.count { it.forgeReq <= level }.toLong())
         BuildingType.WALL -> listOf(Fortifications.wallFlatDefense(level), Fortifications.trapCapacity(level))
         BuildingType.FARM, BuildingType.LUMBER, BuildingType.QUARRY, BuildingType.MINT -> listOf(hourly(type, level))
         BuildingType.ALLIANCE_HALL -> emptyList()
@@ -80,6 +84,7 @@ object BuildingStats {
         type == BuildingType.KEEP && column == 1 -> "$v"
         type == BuildingType.ACADEMY || type == BuildingType.WATCHTOWER -> "$v"
         type == BuildingType.HOSPITAL || (type == BuildingType.WALL && column == 1) -> "%,d".format(v)
+        type == BuildingType.FORGE -> "$v / 6"
         else -> "+" + "%,d".format(v)
     }
 
@@ -109,6 +114,10 @@ object BuildingStats {
             }
             BuildingType.WALL -> TrapType.entries.forEach { t ->
                 list += BuildingBonus(t.title, if (level >= t.unlockWall) "Unlocked" else "Unlocks at Lv ${t.unlockWall}", null)
+            }
+            BuildingType.FORGE -> GearRarity.entries.drop(2).forEachIndexed { i, r ->
+                val need = 1 + (i + 1) * 4L
+                list += BuildingBonus("${r.title} weapon", if (level >= need) "Unlocked" else "Unlocks at Lv $need", null)
             }
             else -> Unit
         }
@@ -140,6 +149,7 @@ object BuildingStats {
             BuildingType.WATCHTOWER -> return "file:///android_asset/citadel/painted/watchtower.webp"
             BuildingType.WALL -> return "file:///android_asset/citadel/painted/wall.webp"
             BuildingType.HOSPITAL -> "hospital"
+            BuildingType.FORGE -> "forge"
             BuildingType.MINT -> "mint"
         }
         return "file:///android_asset/citadel/painted/${name}_$stage.webp"

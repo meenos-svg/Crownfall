@@ -570,6 +570,32 @@ class CrownfallViewModel(
         }
     }
 
+    // ---------------------------------------------------------------- daily quests & login
+
+    fun claimDailyQuest(q: com.example.data.DailyQuest) {
+        runAction {
+            empireRepository.claimDailyQuest(q.name)
+                .onSuccess { postMessage("Quest complete: ${q.title}!") }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't claim that quest.") }
+        }
+    }
+
+    fun claimDailyChest() {
+        runAction {
+            empireRepository.claimDailyChest()
+                .onSuccess { postMessage("Daily chest opened!") }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't open the chest.") }
+        }
+    }
+
+    fun claimLoginReward() {
+        runAction {
+            empireRepository.claimLoginReward()
+                .onSuccess { postMessage("Login reward collected. See you tomorrow!") }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't collect the login reward.") }
+        }
+    }
+
     // ---------------------------------------------------------------- scouting
 
     private val _scoutReports = MutableStateFlow<List<ScoutReport>>(emptyList())

@@ -44,6 +44,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -201,6 +202,26 @@ fun CrownfallMainShell(
     openScoutReport?.let { rep ->
         ScoutReportDialog(report = rep, myUid = viewModel.currentUserId, nowEpochMs = nowEpochMs,
             onDismiss = { viewModel.showScoutReport(null) })
+    }
+    // Daily quests and login calendar: opens by itself once per launch when a login reward is waiting
+    var questsOpen by rememberSaveable { mutableStateOf(false) }
+    var loginPopupShown by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(empire != null) {
+        val e = empire
+        if (e != null && !loginPopupShown && com.example.data.Daily.canClaimLogin(e, System.currentTimeMillis())) {
+            loginPopupShown = true
+            questsOpen = true
+        }
+    }
+    if (questsOpen && empire != null) {
+        DailyQuestsScreen(
+            empire = empire,
+            nowEpochMs = nowEpochMs,
+            onClaimQuest = viewModel::claimDailyQuest,
+            onClaimChest = viewModel::claimDailyChest,
+            onClaimLogin = viewModel::claimLoginReward,
+            onDismiss = { questsOpen = false }
+        )
     }
     val pickerContext = LocalContext.current
     val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
@@ -379,7 +400,8 @@ fun CrownfallMainShell(
                                         onSpeedupTraining = viewModel::speedupTraining,
                                         onStartResearch = viewModel::startResearch,
                                         onSpeedupResearch = viewModel::speedupResearch,
-                                        onOpenScoutReports = { scoutReportsOpen = true }
+                                        onOpenScoutReports = { scoutReportsOpen = true },
+                                        onOpenQuests = { questsOpen = true }
                                     )
 
                                     1 -> RealmMapScreen(

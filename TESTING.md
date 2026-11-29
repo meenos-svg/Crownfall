@@ -188,3 +188,10 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Scouting takes the gold and opens a report; Watchtower Lv 1 shows only keep/power/alliance, the rest is locked
 - [ ] Higher levels add rough then exact resources, army size, troops by type, buildings, research, activity
 - [ ] The scouted lord sees "X scouted you" in their own Reports list
+
+## Daily quests and login rewards (SQL part 24)
+- [ ] Opening the app shows Daily Quests with the login calendar; Collect Day 1 gives the reward, then it says "Come back tomorrow"
+- [ ] A 📜 button sits top-right on the Citadel with a red number when something can be claimed
+- [ ] Collecting, starting upgrades, training, research, sending marches, scouting and alliance chat all move their quest bars
+- [ ] Claim gives the reward (bigger with a higher Keep); after 5 claims the Daily Chest opens (3 hourglasses + gold)
+- [ ] Quests reset at midnight UTC (7 PM Eastern); missing a login day restarts the calendar at Day 1

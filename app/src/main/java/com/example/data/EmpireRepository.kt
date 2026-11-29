@@ -210,6 +210,16 @@ class EmpireRepository(
         "Research complete: ${type.title} Lv ${Research.level(after, type)}!"
     }
 
+    // ---------------------------------------------------------------- daily quests & login
+
+    suspend fun claimDailyQuest(key: String): Result<Unit> = supabaseResult {
+        act("claim_daily_quest", buildJsonObject { put("p_key", key) }); Unit
+    }
+
+    suspend fun claimDailyChest(): Result<Unit> = supabaseResult { act("claim_daily_chest"); Unit }
+
+    suspend fun claimLoginReward(): Result<Unit> = supabaseResult { act("claim_login_reward"); Unit }
+
     // ---------------------------------------------------------------- scouting
 
     /** Sends scouts to another lord's castle and returns the report. */

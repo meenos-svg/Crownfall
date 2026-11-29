@@ -239,3 +239,10 @@ Most need a second Google account (a friend or a second phone).
 - [ ] A Storehouse (placeholder art) stands on the west plot inside the front gate
 - [ ] Its drawer shows the safe amount per resource and how much of each is at risk
 - [ ] Raids and rallies on your castle only take from what's above the safe amount
+
+## Iron Crown wave 8: Throne War (SQL part 32)
+- [ ] The Ancient Shrine landmark is now the Ancient Throne; its sheet has a Royal Court button
+- [ ] Royal Court shows the King (leader of the holding alliance) or "The throne stands empty"
+- [ ] As King: Grant / Change / Revoke the six titles by typing a lord's name from your realm
+- [ ] Title effects: Marshal +15% attack, Warden +15% defence, Architect +20% build & production, and the three debuffs
+- [ ] When another alliance takes the Throne, all titles fall

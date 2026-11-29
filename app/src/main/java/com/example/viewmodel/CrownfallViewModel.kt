@@ -638,6 +638,31 @@ class CrownfallViewModel(
         }
     }
 
+    private val _royalCourt = MutableStateFlow<com.example.data.RoyalCourt?>(null)
+    val royalCourt: StateFlow<com.example.data.RoyalCourt?> = _royalCourt.asStateFlow()
+
+    fun loadRoyalCourt() {
+        viewModelScope.launch {
+            empireRepository.royalCourt().onSuccess { _royalCourt.value = it }.onFailure { Log.w(TAG, "Royal court failed", it) }
+        }
+    }
+
+    fun grantTitle(title: com.example.data.RoyalTitle, name: String) {
+        runAction {
+            empireRepository.grantTitle(title, name)
+                .onSuccess { postMessage("${name.trim()} is now the realm's ${title.title}."); loadRoyalCourt() }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't grant that title.") }
+        }
+    }
+
+    fun revokeTitle(title: com.example.data.RoyalTitle) {
+        runAction {
+            empireRepository.revokeTitle(title)
+                .onSuccess { postMessage("${title.title} revoked."); loadRoyalCourt() }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't revoke that title.") }
+        }
+    }
+
     fun healWounded() {
         runAction {
             empireRepository.healWounded()

@@ -222,6 +222,7 @@ fun RealmMapScreen(
     onAttackLandmark: (Landmark, Army) -> Unit = { _, _ -> },
     onReinforceLandmark: (Landmark, Army) -> Unit = { _, _ -> },
     onWithdrawLandmark: (Landmark) -> Unit = {},
+    onOpenRoyalCourt: () -> Unit = {},
     onViewProfile: (String) -> Unit = {},
     dragons: List<Dragon> = emptyList(),
     onStrikeDragon: (Dragon, Army) -> Unit = { _, _ -> },
@@ -981,7 +982,8 @@ fun RealmMapScreen(
             onDismiss = { selectedTarget = null },
             onAttack = { army -> onAttackLandmark(live, army); selectedTarget = null },
             onReinforce = { army -> onReinforceLandmark(live, army); selectedTarget = null },
-            onWithdraw = { onWithdrawLandmark(live); selectedTarget = null }
+            onWithdraw = { onWithdrawLandmark(live); selectedTarget = null },
+            onOpenCourt = { selectedTarget = null; onOpenRoyalCourt() }
         )
     }
 

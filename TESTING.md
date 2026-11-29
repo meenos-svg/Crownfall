@@ -266,3 +266,9 @@ Most need a second Google account (a friend or a second phone).
 
 ## Painted Drill Grounds
 - [ ] Drill Grounds shows the new painted yard: fenced dirt yard (Lv 1), stone yard (5), walled court (10), obsidian war court (15)
+
+## New citadel map (open ground)
+- [ ] The citadel background no longer has painted plots; every building sits on open ground on its own platform
+- [ ] Inner court: Alliance Hall, Academy, Drill Grounds, Archery, Siege Foundry, Storehouse, Forge; west ring: Field Hospital; east ring: Barracks, Mint, Quarry, Stables, Timber Mill, Farmstead
+- [ ] The Keep castle still sits on its stepped foundation; Watchtower and Castle Wall taps still work
+- [ ] Buildings at high levels don't cover each other badly

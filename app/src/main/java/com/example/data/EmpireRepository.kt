@@ -271,6 +271,10 @@ class EmpireRepository(
         client.postgrest.rpc("revoke_title", buildJsonObject { put("p_title", title.name) }); Unit
     }
 
+    suspend fun completeTutorial(skip: Boolean): Result<Unit> = supabaseResult {
+        act("complete_tutorial", buildJsonObject { put("p_skip", skip) }); Unit
+    }
+
     // ---------------------------------------------------------------- scouting
 
     /** Sends scouts to another lord's castle and returns the report. */

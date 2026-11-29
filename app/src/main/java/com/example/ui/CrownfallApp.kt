@@ -249,6 +249,8 @@ fun CrownfallMainShell(
             questsOpen = true
         }
     }
+    val tutorialCtx = LocalContext.current
+    if (questsOpen) LaunchedEffect(Unit) { com.example.data.Tutorial.mark(tutorialCtx, com.example.data.TutorialStep.QUESTS) }
     if (questsOpen && empire != null) {
         DailyQuestsScreen(
             empire = empire,
@@ -547,6 +549,14 @@ fun CrownfallMainShell(
                                                 onSignOutComplete = onSignedOut
                                             )
                                         }
+                                    )
+                                }
+                                // First-time tutorial card (Citadel and Realm tabs)
+                                if (!emp.tutorialDone && (selectedTab == 0 || selectedTab == 1)) {
+                                    TutorialCard(
+                                        empire = emp, nowEpochMs = nowEpochMs, onRealmTab = selectedTab == 1,
+                                        onFinish = { skip -> viewModel.completeTutorial(skip) },
+                                        modifier = Modifier.align(Alignment.BottomCenter).padding(start = 12.dp, end = 12.dp, bottom = 84.dp)
                                     )
                                 }
                             }

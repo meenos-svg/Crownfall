@@ -77,6 +77,10 @@ enum class BuildingType(
         "forgeLevel", "Forge", "Smiths forge and refine your lord's six pieces of gear, from Common up to Sovereign.",
         BuildingCategory.CORE_MILITARY, 180, 280, 300, 160, 18
     ),
+    STOREHOUSE(
+        "storehouseLevel", "Storehouse", "Locked vaults that hide part of each resource from raiders.",
+        BuildingCategory.CORE_MILITARY, 220, 300, 260, 80, 15
+    ),
     DRILL(
         "drillLevel", "Drill Grounds", "Drills recruits in bigger batches: +50 troops per training batch each level.",
         BuildingCategory.CORE_MILITARY, 260, 240, 200, 120, 16

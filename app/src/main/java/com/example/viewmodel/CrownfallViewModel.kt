@@ -619,6 +619,25 @@ class CrownfallViewModel(
         }
     }
 
+    private val _eventStatus = MutableStateFlow<com.example.data.EventStatus?>(null)
+    val eventStatus: StateFlow<com.example.data.EventStatus?> = _eventStatus.asStateFlow()
+
+    fun loadEventStatus() {
+        viewModelScope.launch {
+            empireRepository.eventStatus()
+                .onSuccess { _eventStatus.value = it }
+                .onFailure { Log.w(TAG, "Event status failed", it) }
+        }
+    }
+
+    fun claimEventChest() {
+        runAction {
+            empireRepository.claimEventChest()
+                .onSuccess { postMessage("Event chest opened!"); loadEventStatus() }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't open the chest.") }
+        }
+    }
+
     fun healWounded() {
         runAction {
             empireRepository.healWounded()

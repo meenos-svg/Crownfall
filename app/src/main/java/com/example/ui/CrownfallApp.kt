@@ -167,6 +167,7 @@ fun CrownfallMainShell(
     var profileUid by remember { mutableStateOf<String?>(null) }
     var talentsOpen by rememberSaveable { mutableStateOf(false) }
     var campaignOpen by rememberSaveable { mutableStateOf(false) }
+    var eventsOpen by rememberSaveable { mutableStateOf(false) }
     profileUid?.let { uid ->
         val myRole = currentAlliance?.roleOf(viewModel.currentUserId) ?: "NONE"
         LordProfileSheet(
@@ -213,6 +214,15 @@ fun CrownfallMainShell(
             onLearn = viewModel::learnTalent,
             onReset = viewModel::resetTalents,
             onDismiss = { talentsOpen = false }
+        )
+    }
+    if (eventsOpen) {
+        val ev by viewModel.eventStatus.collectAsStateWithLifecycle()
+        EventsScreen(
+            status = ev, nowEpochMs = nowEpochMs,
+            onRefresh = viewModel::loadEventStatus,
+            onClaim = viewModel::claimEventChest,
+            onDismiss = { eventsOpen = false }
         )
     }
     if (campaignOpen && empire != null) {
@@ -418,6 +428,7 @@ fun CrownfallMainShell(
                                         onOpenScoutReports = { scoutReportsOpen = true },
                                         onOpenQuests = { questsOpen = true },
                                         onOpenCampaign = { campaignOpen = true },
+                                        onOpenEvents = { eventsOpen = true },
                                         onHealWounded = viewModel::healWounded,
                                         onPromoteTroops = viewModel::promoteTroops,
                                         onForgeGear = viewModel::forgeGear,

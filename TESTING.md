@@ -215,3 +215,10 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Refining to Rare/Epic/Legendary/Sovereign needs Forge +4 levels per step and costs ×1.65 each time
 - [ ] Gear bonus line shows attack / defence / vs-strongholds %; power goes up after forging
 - [ ] Attacks hit harder with attack gear; castle defence is stronger with helm/armor
+
+## Iron Crown wave 4: lord level and talents (SQL part 28)
+- [ ] Your own profile has a "Lord Talents" button; the screen shows lord level, honor to next level and free points (2 per level)
+- [ ] +1 on a talent spends a point; ranks stop at 10; with no points left the buttons grey out
+- [ ] Masons / Drillmasters / Logistics shorten build, training and march times; Stewards raise harvests
+- [ ] Warlord and Siege Master raise attack; Shieldwall raises castle defence; Surgeons add hospital beds
+- [ ] Reset all talents costs 1,000 Gold and gives every point back

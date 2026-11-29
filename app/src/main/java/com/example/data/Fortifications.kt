@@ -17,6 +17,8 @@ enum class TrapType(
 
 object Fortifications {
     fun beds(hospitalLevel: Long): Long = 400L * hospitalLevel.coerceAtLeast(1L)
+    /** Beds including the Field Surgeons talent (floor, like the server). */
+    fun beds(e: PlayerEmpire): Long = beds(e.hospitalLevel) * (100L + Lord.pct(e, LordTalent.SURGEONS)) / 100L
     fun trapCapacity(wallLevel: Long): Long = 150L * wallLevel.coerceAtLeast(1L)
     fun wallFlatDefense(wallLevel: Long): Long = wallLevel * 120L
 

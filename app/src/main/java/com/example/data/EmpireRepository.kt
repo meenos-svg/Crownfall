@@ -236,6 +236,12 @@ class EmpireRepository(
         act("forge_gear", buildJsonObject { put("p_slot", slot.name) }); Unit
     }
 
+    suspend fun learnTalent(t: LordTalent): Result<Unit> = supabaseResult {
+        act("learn_talent", buildJsonObject { put("p_key", t.name) }); Unit
+    }
+
+    suspend fun resetTalents(): Result<Unit> = supabaseResult { act("reset_talents"); Unit }
+
     // ---------------------------------------------------------------- scouting
 
     /** Sends scouts to another lord's castle and returns the report. */

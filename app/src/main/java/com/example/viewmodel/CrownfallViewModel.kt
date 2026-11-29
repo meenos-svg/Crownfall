@@ -592,6 +592,20 @@ class CrownfallViewModel(
         }
     }
 
+    fun learnTalent(t: com.example.data.LordTalent) {
+        runAction {
+            empireRepository.learnTalent(t).onFailure { postMessage(it.localizedMessage ?: "Couldn't learn that talent.") }
+        }
+    }
+
+    fun resetTalents() {
+        runAction {
+            empireRepository.resetTalents()
+                .onSuccess { postMessage("Talent points returned. Spend them again as you like.") }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't reset talents.") }
+        }
+    }
+
     fun healWounded() {
         runAction {
             empireRepository.healWounded()

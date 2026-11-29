@@ -36,7 +36,9 @@ object Research {
     fun level(empire: PlayerEmpire, type: ResearchType): Long = empire.research[type.name] ?: 0L
 
     /** Bonus in percent the lord has from this research. */
-    fun bonusPct(empire: PlayerEmpire?, type: ResearchType): Long = (empire?.let { level(it, type) } ?: 0L) * type.perLevel
+    /** Research bonus plus matching lord talents, the same total the server uses (cf_research_bonus). */
+    fun bonusPct(empire: PlayerEmpire?, type: ResearchType): Long =
+        (empire?.let { level(it, type) } ?: 0L) * type.perLevel + Lord.researchExtra(empire, type)
 
     /** Cost to reach [level]. Same as cf_research_cost. */
     fun cost(type: ResearchType, level: Long): ResourceCost {

@@ -16,6 +16,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Face
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
@@ -76,7 +77,8 @@ fun LordProfileSheet(
     onChangeAvatar: () -> Unit,
     onRename: (String) -> Unit,
     onSetMotto: (String) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    onOpenTalents: () -> Unit = {}
 ) {
     val result by produceState<Result<LordProfile>?>(initialValue = null, playerId, reloadKey) {
         value = loadProfile(playerId)
@@ -220,6 +222,12 @@ fun LordProfileSheet(
                     }
 
                     if (isMe) {
+                        GildedButton(
+                            text = "Lord Talents",
+                            icon = Icons.Filled.Star,
+                            onClick = onOpenTalents,
+                            modifier = Modifier.fillMaxWidth()
+                        )
                         GildedButton(
                             text = "Change avatar",
                             icon = Icons.Filled.Face,

@@ -165,6 +165,7 @@ fun CrownfallMainShell(
     AlertTimers(empire = empire, marches = marches, myUid = viewModel.currentUserId)
     var showAvatarPicker by remember { mutableStateOf(false) }
     var profileUid by remember { mutableStateOf<String?>(null) }
+    var talentsOpen by rememberSaveable { mutableStateOf(false) }
     profileUid?.let { uid ->
         val myRole = currentAlliance?.roleOf(viewModel.currentUserId) ?: "NONE"
         LordProfileSheet(
@@ -181,7 +182,8 @@ fun CrownfallMainShell(
             onChangeAvatar = { showAvatarPicker = true },
             onRename = viewModel::renameLord,
             onSetMotto = viewModel::setMotto,
-            onDismiss = { profileUid = null }
+            onDismiss = { profileUid = null },
+            onOpenTalents = { profileUid = null; talentsOpen = true }
         )
     }
     // Watchtower: the list of scout reports, and the report on screen
@@ -202,6 +204,15 @@ fun CrownfallMainShell(
     openScoutReport?.let { rep ->
         ScoutReportDialog(report = rep, myUid = viewModel.currentUserId, nowEpochMs = nowEpochMs,
             onDismiss = { viewModel.showScoutReport(null) })
+    }
+    // Lord talents (from Iron Crown), opened from your own profile
+    if (talentsOpen && empire != null) {
+        TalentsScreen(
+            empire = empire,
+            onLearn = viewModel::learnTalent,
+            onReset = viewModel::resetTalents,
+            onDismiss = { talentsOpen = false }
+        )
     }
     // Daily quests and login calendar: opens by itself once per launch when a login reward is waiting
     var questsOpen by rememberSaveable { mutableStateOf(false) }

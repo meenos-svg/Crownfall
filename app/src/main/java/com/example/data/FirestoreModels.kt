@@ -37,6 +37,13 @@ data class PlayerEmpire(
     val research: Map<String, Long> = emptyMap(),
     val activeResearchKey: String = "",
     val activeResearchEndsAtMs: Long = 0L,
+    /** Daily quests: the UTC day (yyyy-MM-dd) the progress belongs to, progress by quest key, keys claimed today. */
+    val dailyDay: String = "",
+    val dailyProgress: Map<String, Long> = emptyMap(),
+    val dailyClaimed: List<String> = emptyList(),
+    /** Login calendar: the last day claimed (1..7) and the UTC date it was claimed. */
+    val loginStreak: Long = 0L,
+    val loginClaimedOn: String = "",
     val farmLevel: Long = 1L,
     val lumberLevel: Long = 1L,
     val quarryLevel: Long = 1L,

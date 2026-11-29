@@ -216,7 +216,8 @@ fun CitadelScreen(
     onSpeedupTraining: () -> Unit,
     onStartResearch: (ResearchType) -> Unit = {},
     onSpeedupResearch: () -> Unit = {},
-    onOpenScoutReports: () -> Unit = {}
+    onOpenScoutReports: () -> Unit = {},
+    onOpenQuests: () -> Unit = {}
 ) {
     val scope = rememberCoroutineScope()
     var selectedBuilding by remember { mutableStateOf<BuildingType?>(null) }
@@ -472,6 +473,13 @@ fun CitadelScreen(
                 )
             }
         }
+
+        // Daily quests button (top-right), with a red dot for anything ready to collect
+        QuestsButton(
+            badge = com.example.data.Daily.badge(empire, nowEpochMs),
+            onClick = onOpenQuests,
+            modifier = Modifier.align(Alignment.TopEnd).padding(top = 12.dp, end = 12.dp)
+        )
 
         // 4. Bottom-Right Camera Controls (Zoom +, Zoom -, Recenter)
         Column(

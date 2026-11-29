@@ -30,19 +30,19 @@
     QUARRY: { label: "Quarry", x: 1770, y: 1300, sprites: ["quarry_1.webp", "quarry_2.webp", "quarry_3.webp", "quarry_4.webp"], w: [220, 230, 240, 250], resource: "STONE" },
     // Placeholder art (recoloured barracks) until the painted Drill Grounds arrive.
     // The round plaza in front of the Keep (around x 970, y 940) is kept clear for the courtyard.
-    DRILL: { label: "Drill Grounds", x: 285, y: 1250, sprites: ["drill_1.webp", "drill_2.webp", "drill_3.webp", "drill_4.webp"], w: [180, 200, 215, 230] },
+    DRILL: { label: "Drill Grounds", x: 285, y: 1250, sprites: ["drill_1.webp", "drill_2.webp", "drill_3.webp", "drill_4.webp"], w: [183, 191, 199, 207] },
     // On the grassy plot by the north wall, up and right of the Alliance Hall.
     ACADEMY: { label: "Research Academy", x: 835, y: 812, sprites: ["academy_1.webp", "academy_2.webp", "academy_3.webp", "academy_4.webp"], w: [200, 205, 210, 215] },
     // Painted into the map itself (the tall tower on the east wall): no sprite, just a tap area.
     WATCHTOWER: { label: "Watchtower", x: 1785, y: 852, r: 70, box: [1712, 600, 150, 255], scaffold: [1785, 866, 240] },
-    // From Iron Crown. Placeholder art (recoloured barracks) on the plot left of the Gold Mint.
-    HOSPITAL: { label: "Field Hospital", x: 1316, y: 1545, sprites: ["hospital_1.webp", "hospital_2.webp", "hospital_3.webp", "hospital_4.webp"], w: [170, 180, 190, 200] },
+    // From Iron Crown. Painted in 4 stages, on the plot left of the Gold Mint.
+    HOSPITAL: { label: "Field Hospital", x: 1316, y: 1545, sprites: ["hospital_1.webp", "hospital_2.webp", "hospital_3.webp", "hospital_4.webp"], w: [173, 181, 189, 197] },
     // The front gate tower painted into the map: no sprite, just a tap area.
     WALL: { label: "Castle Wall", x: 1200, y: 1702, r: 60, box: [1140, 1478, 122, 226], scaffold: [1200, 1712, 220] },
-    // From Iron Crown. Placeholder art (steel-toned siege foundry) on the plot between the Hospital and the Farmstead.
-    FORGE: { label: "Forge", x: 1462, y: 1655, sprites: ["forge_1.webp", "forge_2.webp", "forge_3.webp", "forge_4.webp"], w: [180, 190, 200, 210] },
-    // From Iron Crown. Placeholder art (re-toned Gold Mint) on the west plot inside the gate.
-    STOREHOUSE: { label: "Storehouse", x: 415, y: 1438, sprites: ["storehouse_1.webp", "storehouse_2.webp", "storehouse_3.webp", "storehouse_4.webp"], w: [165, 175, 185, 195] },
+    // From Iron Crown. Painted in 4 stages, on the plot between the Hospital and the Farmstead.
+    FORGE: { label: "Forge", x: 1462, y: 1655, sprites: ["forge_1.webp", "forge_2.webp", "forge_3.webp", "forge_4.webp"], w: [183, 191, 199, 207] },
+    // From Iron Crown. Painted in 4 stages, on the west plot inside the gate.
+    STOREHOUSE: { label: "Storehouse", x: 415, y: 1438, sprites: ["storehouse_1.webp", "storehouse_2.webp", "storehouse_3.webp", "storehouse_4.webp"], w: [173, 181, 189, 197] },
     MINT: { label: "Gold Mint", x: 1520, y: 1370, sprites: ["mint_1.webp", "mint_2.webp", "mint_3.webp", "mint_4.webp"], w: [190, 200, 210, 230], resource: "GOLD" }
   };
   var KEYS = Object.keys(BUILDINGS);

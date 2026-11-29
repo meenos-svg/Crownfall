@@ -195,3 +195,10 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Collecting, starting upgrades, training, research, sending marches, scouting and alliance chat all move their quest bars
 - [ ] Claim gives the reward (bigger with a higher Keep); after 5 claims the Daily Chest opens (3 hourglasses + gold)
 - [ ] Quests reset at midnight UTC (7 PM Eastern); missing a login day restarts the calendar at Day 1
+
+## Iron Crown wave 1: Field Hospital, Castle Wall and traps (SQL part 25)
+- [ ] A Field Hospital (placeholder art, green cross) stands on the plot left of the Gold Mint; the front gate tower is the Castle Wall
+- [ ] Hospital drawer shows beds used / total and a Heal all button with its cost
+- [ ] Wall drawer shows defence, trap room and three traps; Oil unlocks at Wall 4, Crossbows at Wall 7; +10 / +50 / Max build them
+- [ ] After a raid on your castle, most of your lost troops appear as wounded (while beds are free) and some traps are gone
+- [ ] Attacking: about half your losses come home wounded; war room lines say "N wounded to hospital" and "N traps lost"

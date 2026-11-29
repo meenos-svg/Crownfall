@@ -401,7 +401,9 @@ fun CrownfallMainShell(
                                         onStartResearch = viewModel::startResearch,
                                         onSpeedupResearch = viewModel::speedupResearch,
                                         onOpenScoutReports = { scoutReportsOpen = true },
-                                        onOpenQuests = { questsOpen = true }
+                                        onOpenQuests = { questsOpen = true },
+                                        onHealWounded = viewModel::healWounded,
+                                        onBuildTraps = viewModel::buildTraps
                                     )
 
                                     1 -> RealmMapScreen(

@@ -35,6 +35,10 @@
     ACADEMY: { label: "Research Academy", x: 835, y: 812, sprites: ["academy_1.webp", "academy_2.webp", "academy_3.webp", "academy_4.webp"], w: [200, 205, 210, 215] },
     // Painted into the map itself (the tall tower on the east wall): no sprite, just a tap area.
     WATCHTOWER: { label: "Watchtower", x: 1785, y: 852, r: 70, box: [1712, 600, 150, 255], scaffold: [1785, 866, 240] },
+    // From Iron Crown. Placeholder art (recoloured barracks) on the plot left of the Gold Mint.
+    HOSPITAL: { label: "Field Hospital", x: 1316, y: 1545, sprites: ["hospital_1.webp", "hospital_2.webp", "hospital_3.webp", "hospital_4.webp"], w: [170, 180, 190, 200] },
+    // The front gate tower painted into the map: no sprite, just a tap area.
+    WALL: { label: "Castle Wall", x: 1200, y: 1702, r: 60, box: [1140, 1478, 122, 226], scaffold: [1200, 1712, 220] },
     MINT: { label: "Gold Mint", x: 1520, y: 1370, sprites: ["mint_1.webp", "mint_2.webp", "mint_3.webp", "mint_4.webp"], w: [190, 200, 210, 230], resource: "GOLD" }
   };
   var KEYS = Object.keys(BUILDINGS);

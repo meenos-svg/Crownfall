@@ -29,6 +29,8 @@ import androidx.compose.material.icons.filled.Construction
 import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.LocalHospital
+import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Forest
 import androidx.compose.material.icons.filled.Grass
 import androidx.compose.material.icons.filled.Groups
@@ -48,6 +50,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -112,7 +115,9 @@ fun CitadelBuildingDrawer(
     onSpeedupTraining: () -> Unit,
     onCollectSingleResource: (ResourceType) -> Unit,
     onOpenResearch: () -> Unit = {},
-    onOpenScoutReports: () -> Unit = {}
+    onOpenScoutReports: () -> Unit = {},
+    onHealWounded: () -> Unit = {},
+    onBuildTraps: (com.example.data.TrapType, Long) -> Unit = { _, _ -> }
 ) {
     BackHandler(onBack = onDismiss)
 
@@ -290,6 +295,10 @@ fun CitadelBuildingDrawer(
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
+
+                building == BuildingType.HOSPITAL -> HospitalSection(empire = empire, onHeal = onHealWounded)
+
+                building == BuildingType.WALL -> WallSection(empire = empire, onBuild = onBuildTraps)
 
                 building == BuildingType.WATCHTOWER -> {
                     WatchtowerSection(empire = empire)
@@ -801,6 +810,8 @@ internal fun buildingDrawerIcon(type: BuildingType): ImageVector = when (type) {
     BuildingType.DRILL -> Icons.Filled.FitnessCenter
     BuildingType.ACADEMY -> Icons.Filled.School
     BuildingType.WATCHTOWER -> Icons.Filled.Visibility
+    BuildingType.HOSPITAL -> Icons.Filled.LocalHospital
+    BuildingType.WALL -> Icons.Filled.Shield
     BuildingType.FARM -> Icons.Filled.Agriculture
     BuildingType.LUMBER -> Icons.Filled.Forest
     BuildingType.QUARRY -> Icons.Filled.Hardware
@@ -838,5 +849,83 @@ private fun WatchtowerSection(empire: PlayerEmpire) {
         }
         Text("Scout enemy castles from the Realm map. A lord with a taller tower hides some of their secrets.",
             style = MaterialTheme.typography.bodySmall, color = WeatheredAsh)
+    }
+}
+
+/** Field Hospital: beds in use, who is wounded, and the Heal button. */
+@Composable
+private fun HospitalSection(empire: PlayerEmpire, onHeal: () -> Unit) {
+    val n = com.example.data.Fortifications.woundedTotal(empire)
+    val beds = com.example.data.Fortifications.beds(empire.hospitalLevel)
+    val food = com.example.data.Fortifications.healFood(n)
+    val gold = com.example.data.Fortifications.healGold(n)
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text("Beds: ${formatCompact(n)} / ${formatCompact(beds)}", style = MaterialTheme.typography.titleSmall, color = ParchmentIvory)
+        if (n == 0L) {
+            Text("No wounded. Troops lost in battle come here instead of dying, while beds are free.",
+                style = MaterialTheme.typography.bodySmall, color = WeatheredAsh)
+        } else {
+            TroopType.entries.forEach { t ->
+                val c = empire.wounded[t.firestoreField] ?: 0L
+                if (c > 0) Row {
+                    Text(t.displayName, style = MaterialTheme.typography.bodyMedium, color = WeatheredAsh, modifier = Modifier.weight(1f))
+                    Text(formatCompact(c), style = MaterialTheme.typography.bodyMedium, color = ParchmentIvory)
+                }
+            }
+        }
+        GildedButton(
+            text = if (n == 0L) "No wounded to heal" else "Heal all • ${formatCompact(food)} Food, ${formatCompact(gold)} Gold",
+            icon = Icons.Filled.LocalHospital,
+            onClick = onHeal,
+            enabled = n > 0 && empire.food >= food && empire.gold >= gold,
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
+}
+
+/** Castle Wall: defence, trap room, and building each kind of trap. */
+@Composable
+private fun WallSection(empire: PlayerEmpire, onBuild: (com.example.data.TrapType, Long) -> Unit) {
+    val total = com.example.data.Fortifications.trapsTotal(empire)
+    val cap = com.example.data.Fortifications.trapCapacity(empire.wallLevel)
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Wall & trap defence: +${formatCompact(com.example.data.Fortifications.baseDefense(empire))}",
+            style = MaterialTheme.typography.titleSmall, color = ParchmentIvory)
+        Text("Traps: ${formatCompact(total)} / ${formatCompact(cap)}. Each kind hits 50% harder against the troops it counters. " +
+            "Some traps break every time your castle is attacked.",
+            style = MaterialTheme.typography.bodySmall, color = WeatheredAsh)
+        com.example.data.TrapType.entries.forEach { t ->
+            val locked = empire.wallLevel < t.unlockWall
+            val have = com.example.data.Fortifications.traps(empire, t)
+            val max = com.example.data.Fortifications.maxTraps(empire, t)
+            Surface(color = Color(0x22000000), shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(t.icon, modifier = Modifier.width(28.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(t.title, style = MaterialTheme.typography.bodyMedium, color = if (locked) WeatheredAsh else ParchmentIvory)
+                            Text(if (locked) "Unlocks at Wall Lv ${t.unlockWall}" else "+${t.defense} defence each • strong vs ${t.counters}",
+                                style = MaterialTheme.typography.labelSmall, color = WeatheredAsh)
+                        }
+                        Text(formatCompact(have), style = MaterialTheme.typography.titleSmall, color = ParchmentIvory)
+                    }
+                    if (!locked) {
+                        val cost = listOfNotNull(
+                            t.food.takeIf { it > 0 }?.let { "$it F" }, t.timber.takeIf { it > 0 }?.let { "$it T" },
+                            t.stone.takeIf { it > 0 }?.let { "$it S" }, t.gold.takeIf { it > 0 }?.let { "$it G" }
+                        ).joinToString(" ")
+                        Text("Each: $cost", style = MaterialTheme.typography.labelSmall, color = WeatheredAsh)
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            listOf(10L, 50L).forEach { q ->
+                                OutlinedButton(onClick = { onBuild(t, q) }, enabled = max >= q, modifier = Modifier.weight(1f)) { Text("+$q") }
+                            }
+                            OutlinedButton(onClick = { onBuild(t, max) }, enabled = max > 0, modifier = Modifier.weight(1f)) {
+                                Text("Max ${formatCompact(max)}")
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }

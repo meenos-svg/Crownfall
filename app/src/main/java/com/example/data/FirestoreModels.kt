@@ -33,6 +33,12 @@ data class PlayerEmpire(
     val drillLevel: Long = 1L,
     val academyLevel: Long = 1L,
     val watchtowerLevel: Long = 1L,
+    val hospitalLevel: Long = 1L,
+    val wallLevel: Long = 1L,
+    /** Wounded troops waiting in the Field Hospital, by troop key (infantry, cavalry, ...). */
+    val wounded: Map<String, Long> = emptyMap(),
+    /** Traps on the Castle Wall, by TrapType name. */
+    val traps: Map<String, Long> = emptyMap(),
     /** Research levels by key, e.g. FOOD_YIELD -> 3. */
     val research: Map<String, Long> = emptyMap(),
     val activeResearchKey: String = "",
@@ -80,6 +86,8 @@ data class PlayerEmpire(
         BuildingType.DRILL -> drillLevel
         BuildingType.ACADEMY -> academyLevel
         BuildingType.WATCHTOWER -> watchtowerLevel
+        BuildingType.HOSPITAL -> hospitalLevel
+        BuildingType.WALL -> wallLevel
         BuildingType.FARM -> farmLevel
         BuildingType.LUMBER -> lumberLevel
         BuildingType.QUARRY -> quarryLevel
@@ -101,9 +109,9 @@ data class PlayerEmpire(
 
     fun computeTotalPower(): Long {
         val buildingScore = (keepLevel * 450L) +
-            (barracksLevel + stablesLevel + archeryLevel + siegeLevel + allianceHallLevel + drillLevel + academyLevel + watchtowerLevel) * 160L +
+            (barracksLevel + stablesLevel + archeryLevel + siegeLevel + allianceHallLevel + drillLevel + academyLevel + watchtowerLevel + hospitalLevel + wallLevel) * 160L +
             (farmLevel + lumberLevel + quarryLevel + mintLevel) * 110L
-        return buildingScore + garrisonPower() + honor
+        return buildingScore + garrisonPower() + Fortifications.trapPower(this) + honor
     }
 
     fun toCreateMap(): Map<String, Any> = mapOf(
@@ -451,6 +459,10 @@ data class BattleLog(
     val lootGold: Long = 0L,
     /** How much your army mix helped (+) or hurt (-) you in this battle, in percent. */
     val counterPct: Int = 0,
+    /** Of the troops lost, how many reached your hospital wounded. */
+    val troopsWounded: Long = 0L,
+    /** Traps destroyed at the defender's wall. */
+    val trapsLost: Long = 0L,
     val allianceId: String = "",
     @ServerTimestamp val createdAt: Timestamp? = null
 ) {

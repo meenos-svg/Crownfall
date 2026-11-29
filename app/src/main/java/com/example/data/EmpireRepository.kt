@@ -220,6 +220,14 @@ class EmpireRepository(
 
     suspend fun claimLoginReward(): Result<Unit> = supabaseResult { act("claim_login_reward"); Unit }
 
+    // ---------------------------------------------------------------- hospital & wall
+
+    suspend fun healWounded(): Result<Unit> = supabaseResult { act("heal_wounded"); Unit }
+
+    suspend fun buildTraps(type: TrapType, qty: Long): Result<Unit> = supabaseResult {
+        act("build_traps", buildJsonObject { put("p_type", type.name); put("p_qty", qty) }); Unit
+    }
+
     // ---------------------------------------------------------------- scouting
 
     /** Sends scouts to another lord's castle and returns the report. */

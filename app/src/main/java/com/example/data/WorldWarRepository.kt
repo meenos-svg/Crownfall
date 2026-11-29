@@ -74,6 +74,9 @@ private data class BattleRow(
     @SerialName("loot_stone") val lootStone: Long = 0,
     @SerialName("loot_gold") val lootGold: Long = 0,
     @SerialName("counter_pct") val counterPct: Int = 0,
+    @SerialName("attacker_wounded") val attackerWounded: Long = 0,
+    @SerialName("defender_wounded") val defenderWounded: Long = 0,
+    @SerialName("traps_lost") val trapsLost: Long = 0,
     @SerialName("created_at") val createdAt: String? = null,
     val att: TagOnly? = null,
     val def: TagOnly? = null
@@ -239,6 +242,8 @@ private fun BattleRow.toBattleLog(me: String): BattleLog {
         lootStone = if (iDefended) 0L else lootStone,
         lootGold = if (iDefended) 0L else lootGold,
         counterPct = if (iDefended) -counterPct else counterPct,
+        troopsWounded = if (iDefended) defenderWounded else attackerWounded,
+        trapsLost = trapsLost,
         allianceId = attackerAllianceId.orEmpty(),
         createdAt = createdAt.toTimestamp()
     )

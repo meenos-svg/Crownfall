@@ -572,6 +572,16 @@ class CrownfallViewModel(
 
     // ---------------------------------------------------------------- daily quests & login
 
+    fun promoteTroops(type: TroopType) {
+        val emp = currentEmpireOrWarn() ?: return
+        val next = com.example.data.TroopTiers.tier(emp, type) + 1
+        runAction {
+            empireRepository.promoteTroops(type)
+                .onSuccess { postMessage("${type.displayName} promoted to Tier ${com.example.data.TroopTiers.roman(next)}!") }
+                .onFailure { postMessage(it.localizedMessage ?: "Promotion failed.") }
+        }
+    }
+
     fun healWounded() {
         runAction {
             empireRepository.healWounded()

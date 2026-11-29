@@ -202,3 +202,9 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Wall drawer shows defence, trap room and three traps; Oil unlocks at Wall 4, Crossbows at Wall 7; +10 / +50 / Max build them
 - [ ] After a raid on your castle, most of your lost troops appear as wounded (while beds are free) and some traps are gone
 - [ ] Attacking: about half your losses come home wounded; war room lines say "N wounded to hospital" and "N traps lost"
+
+## Iron Crown wave 2: troop tiers T1–T5 (SQL part 26)
+- [ ] Each troop card shows its tier (e.g. "Oathsworn Infantry • T1") and power per unit at that tier
+- [ ] The tier box says what the next tier gives and costs; Promote is blocked until the building reaches Lv 5 / 10 / 15 / 20
+- [ ] Promoting raises your power right away; training that troop then costs 40% more per tier
+- [ ] Armies you send hit harder with higher tiers (attack power in battle reports goes up)

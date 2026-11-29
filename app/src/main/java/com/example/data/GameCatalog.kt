@@ -233,12 +233,17 @@ object GameCatalog {
         return sec * 1000L
     }
 
-    fun trainingCost(type: TroopType, qty: Long): ResourceCost = ResourceCost(
-        food = type.foodCost * qty,
-        timber = type.timberCost * qty,
-        stone = type.stoneCost * qty,
-        gold = type.goldCost * qty
-    )
+    /** Matches start_troop_training: each unit's cost goes up 40% per tier, rounded up. */
+    fun trainingCost(type: TroopType, qty: Long, tier: Int = 1): ResourceCost {
+        val m = TroopTiers.costMult(tier)
+        fun unit(c: Long) = kotlin.math.ceil(c * m - 1e-9).toLong()
+        return ResourceCost(
+            food = unit(type.foodCost) * qty,
+            timber = unit(type.timberCost) * qty,
+            stone = unit(type.stoneCost) * qty,
+            gold = unit(type.goldCost) * qty
+        )
+    }
 
     fun trainingDurationMs(type: TroopType, qty: Long, buildingLevel: Long, drillPct: Long = 0L): Long {
         val speedFactor = (1.0 - (buildingLevel - 1) * 0.04).coerceAtLeast(0.45) * (1.0 - drillPct / 100.0)

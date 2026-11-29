@@ -257,6 +257,20 @@ class EmpireRepository(
 
     suspend fun claimEventChest(): Result<Unit> = supabaseResult { act("claim_event_chest"); Unit }
 
+    // ---------------------------------------------------------------- throne & royal titles
+
+    suspend fun royalCourt(): Result<RoyalCourt> = supabaseResult {
+        client.postgrest.rpc("royal_court").decodeAs<RoyalCourt>()
+    }
+
+    suspend fun grantTitle(title: RoyalTitle, name: String): Result<Unit> = supabaseResult {
+        client.postgrest.rpc("grant_title", buildJsonObject { put("p_title", title.name); put("p_name", name) }); Unit
+    }
+
+    suspend fun revokeTitle(title: RoyalTitle): Result<Unit> = supabaseResult {
+        client.postgrest.rpc("revoke_title", buildJsonObject { put("p_title", title.name) }); Unit
+    }
+
     // ---------------------------------------------------------------- scouting
 
     /** Sends scouts to another lord's castle and returns the report. */

@@ -3,7 +3,7 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `31` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `32` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -44,3 +44,4 @@ throwaway project, never on the live game.
 | 29 | From Iron Crown: the Campaign, 30 single-player stages |
 | 30 | From Iron Crown: weekly events, milestone chests and leaderboard |
 | 31 | From Iron Crown: the Storehouse (resources safe from raids) |
+| 32 | From Iron Crown: Throne War: the Ancient Throne, King and royal titles |

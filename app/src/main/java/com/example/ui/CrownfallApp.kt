@@ -168,6 +168,7 @@ fun CrownfallMainShell(
     var talentsOpen by rememberSaveable { mutableStateOf(false) }
     var campaignOpen by rememberSaveable { mutableStateOf(false) }
     var eventsOpen by rememberSaveable { mutableStateOf(false) }
+    var courtOpen by rememberSaveable { mutableStateOf(false) }
     profileUid?.let { uid ->
         val myRole = currentAlliance?.roleOf(viewModel.currentUserId) ?: "NONE"
         LordProfileSheet(
@@ -214,6 +215,16 @@ fun CrownfallMainShell(
             onLearn = viewModel::learnTalent,
             onReset = viewModel::resetTalents,
             onDismiss = { talentsOpen = false }
+        )
+    }
+    if (courtOpen) {
+        val court by viewModel.royalCourt.collectAsStateWithLifecycle()
+        RoyalCourtScreen(
+            court = court,
+            onRefresh = viewModel::loadRoyalCourt,
+            onGrant = viewModel::grantTitle,
+            onRevoke = viewModel::revokeTitle,
+            onDismiss = { courtOpen = false }
         )
     }
     if (eventsOpen) {
@@ -466,6 +477,7 @@ fun CrownfallMainShell(
                                         onAttackLandmark = viewModel::attackLandmark,
                                         onReinforceLandmark = viewModel::reinforceLandmark,
                                         onWithdrawLandmark = viewModel::withdrawLandmarkGarrison,
+                                        onOpenRoyalCourt = { courtOpen = true },
                                         onViewProfile = { profileUid = it },
                                         dragons = dragons,
                                         onStrikeDragon = viewModel::strikeDragon,

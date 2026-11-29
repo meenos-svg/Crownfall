@@ -16,6 +16,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Campaign
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Handshake
@@ -437,14 +438,15 @@ fun LandmarkSheet(
     onDismiss: () -> Unit,
     onAttack: (Army) -> Unit,
     onReinforce: (Army) -> Unit,
-    onWithdraw: () -> Unit
+    onWithdraw: () -> Unit,
+    onOpenCourt: () -> Unit = {}
 ) {
     val myGarrison = landmark.garrisonOf(empire.userId)
     val travelMs = GameCatalog.marchDurationMs(empire.coordX, empire.coordY, landmark.coordX, landmark.coordY, alliance, Research.bonusPct(empire, ResearchType.CARTOGRAPHY))
     var army by remember(landmark.id) { mutableStateOf(Army.of(empire).scaled(0.5f)) }
     val sendSiege = army.siege
     val sentPower = army.power
-    val payout = if (landmark.resource == null) "${formatCompact(landmark.yieldPerHour)} alliance tech XP / hour"
+    val payout = if (landmark.resource == null) "${formatCompact(landmark.yieldPerHour)} alliance tech XP / hour, and its holder's leader is the realm's King"
     else "${formatCompact(landmark.yieldPerHour)} ${landmark.resource.displayName} / hour, shared by the garrison"
 
     ModalBottomSheet(
@@ -477,6 +479,9 @@ fun LandmarkSheet(
                 }
             }
 
+            if (landmark.kind == "SHRINE") {
+                GildedButton(text = "Royal Court", icon = Icons.Filled.Star, onClick = onOpenCourt, modifier = Modifier.fillMaxWidth())
+            }
             Text(payout, style = MaterialTheme.typography.bodyMedium, color = GildedHighlight)
             Text(
                 if (landmark.isHeld) "Defense ~${formatCompact(landmark.defenseEstimate)} • garrison ${formatCompact(landmark.garrisonPower)} + palisade"

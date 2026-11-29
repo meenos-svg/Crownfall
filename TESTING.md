@@ -228,3 +228,9 @@ Most need a second Google account (a friend or a second phone).
 - [ ] The card shows your army vs the enemy, odds, what the enemy fields and what beats it, and the reward
 - [ ] Attack: a win moves you to the next stage and pays the reward (bosses every 5th: double + hourglasses)
 - [ ] Some troops are lost either way and about half return wounded; the battle shows in the War Room as CAMPAIGN
+
+## Iron Crown wave 6: weekly events (SQL part 30)
+- [ ] A 🏆 button under 🗺 opens this week's event: name, how to score, your points and rank, time left
+- [ ] Doing the event's action (train / build+research / battles / collecting) adds points
+- [ ] Three chests open in order at the milestones (2/4/8 hourglasses + gold; chest 3 adds 200 honor)
+- [ ] Leaderboard lists the top 20 with you highlighted; the event switches every Sunday 7 PM Eastern (Monday 00:00 UTC)

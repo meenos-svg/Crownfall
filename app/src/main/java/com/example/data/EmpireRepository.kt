@@ -249,6 +249,14 @@ class EmpireRepository(
         after.campaignStage > before
     }
 
+    // ---------------------------------------------------------------- weekly events
+
+    suspend fun eventStatus(): Result<EventStatus> = supabaseResult {
+        client.postgrest.rpc("event_status").decodeAs<EventStatus>()
+    }
+
+    suspend fun claimEventChest(): Result<Unit> = supabaseResult { act("claim_event_chest"); Unit }
+
     // ---------------------------------------------------------------- scouting
 
     /** Sends scouts to another lord's castle and returns the report. */

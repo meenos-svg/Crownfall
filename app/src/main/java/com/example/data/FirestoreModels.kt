@@ -39,6 +39,8 @@ data class PlayerEmpire(
     val wounded: Map<String, Long> = emptyMap(),
     /** Traps on the Castle Wall, by TrapType name. */
     val traps: Map<String, Long> = emptyMap(),
+    /** Troop tier per type (infantry -> 2 means T2). Missing = T1. */
+    val troopTiers: Map<String, Long> = emptyMap(),
     /** Research levels by key, e.g. FOOD_YIELD -> 3. */
     val research: Map<String, Long> = emptyMap(),
     val activeResearchKey: String = "",
@@ -105,7 +107,7 @@ data class PlayerEmpire(
 
     fun totalTroops(): Long = TroopType.entries.sumOf { troopCount(it) }
 
-    fun garrisonPower(): Long = TroopType.entries.sumOf { troopCount(it) * it.power }
+    fun garrisonPower(): Long = Math.round(TroopType.entries.sumOf { troopCount(it) * TroopTiers.unitPower(this, it) })
 
     fun computeTotalPower(): Long {
         val buildingScore = (keepLevel * 450L) +

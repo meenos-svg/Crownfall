@@ -403,6 +403,7 @@ fun CrownfallMainShell(
                                         onOpenScoutReports = { scoutReportsOpen = true },
                                         onOpenQuests = { questsOpen = true },
                                         onHealWounded = viewModel::healWounded,
+                                        onPromoteTroops = viewModel::promoteTroops,
                                         onBuildTraps = viewModel::buildTraps
                                     )
 

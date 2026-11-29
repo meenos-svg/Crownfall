@@ -228,6 +228,10 @@ class EmpireRepository(
         act("build_traps", buildJsonObject { put("p_type", type.name); put("p_qty", qty) }); Unit
     }
 
+    suspend fun promoteTroops(type: TroopType): Result<Unit> = supabaseResult {
+        act("promote_troops", buildJsonObject { put("p_troop", type.name) }); Unit
+    }
+
     // ---------------------------------------------------------------- scouting
 
     /** Sends scouts to another lord's castle and returns the report. */

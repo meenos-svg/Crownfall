@@ -1082,7 +1082,11 @@ fun RealmMapScreen(
                         shape = RoundedCornerShape(8.dp)
                     ) {
                         Text(
-                            text = if (isResource) "RESOURCE" else "DEF ${formatCompact(target.power)}",
+                            text = when {
+                                isResource -> "RESOURCE"
+                                target is MapTarget.PlayerCastle && target.power == 0L && !isOwnCastle -> "DEF ? • scout"
+                                else -> "DEF ${formatCompact(target.power)}"
+                            },
                             style = MaterialTheme.typography.labelMedium,
                             color = if (isResource) ArcaneEmerald else EmberCrimson,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)

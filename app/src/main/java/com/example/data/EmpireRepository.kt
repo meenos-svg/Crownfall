@@ -8,6 +8,7 @@ import android.util.Log
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.postgrest
+import io.github.jan.supabase.postgrest.query.Columns
 import io.github.jan.supabase.postgrest.query.Order
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -80,9 +81,8 @@ class EmpireRepository(
 
     private suspend fun refreshOwnEmpire() {
         val uid = client.auth.currentUserOrNull()?.id ?: return
-        val row = client.from("players")
-            .select { filter { eq("id", uid) } }
-            .decodeSingleOrNull<PlayerRow>() ?: return
+        // Your full row comes from my_player(); other lords' rows only expose public columns (part 33).
+        val row = client.postgrest.rpc("my_player").decodeAs<PlayerRow?>()?.takeIf { it.id == uid } ?: return
         publish(row)
     }
 
@@ -90,7 +90,7 @@ class EmpireRepository(
         val realm = viewedRealmId ?: homeRealmId ?: return
         val atHome = realm == homeRealmId
         val rows = client.from("players")
-            .select {
+            .select(Columns.list(*PUBLIC_PLAYER_COLUMNS.toTypedArray())) {
                 filter { eq("home_realm_id", realm) }
                 order("power", Order.DESCENDING)
                 limit(200)
@@ -350,3 +350,10 @@ class EmpireRepository(
         const val TAG = "EmpireRepository"
     }
 }
+
+/** Columns of other players anyone may read (supabase/33_lock_player_data.sql). Troops and resources stay private. */
+val PUBLIC_PLAYER_COLUMNS = listOf(
+    "id", "username", "home_realm_id", "pos_x", "pos_y", "keep_level", "power", "honor", "shield_until",
+    "alliance_id", "alliance_role", "alliance_rank", "alliance_joined_at", "active_visit_realm_id", "visit_expires_at",
+    "created_at", "is_bot", "avatar", "avatar_url", "motto", "last_seen_at", "campaign_stage"
+)

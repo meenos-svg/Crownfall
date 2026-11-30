@@ -224,12 +224,14 @@ fun CitadelScreen(
     onPromoteTroops: (TroopType) -> Unit = {},
     onForgeGear: (com.example.data.GearSlot) -> Unit = {},
     onBuildTraps: (com.example.data.TrapType, Long) -> Unit = { _, _ -> },
-    hudPadding: androidx.compose.foundation.layout.PaddingValues = androidx.compose.foundation.layout.PaddingValues(0.dp)
+    hudPadding: androidx.compose.foundation.layout.PaddingValues = androidx.compose.foundation.layout.PaddingValues(0.dp),
+    onQuickTrain: (TroopType, Long) -> Unit = { _, _ -> }
 ) {
     val scope = rememberCoroutineScope()
     var selectedBuilding by remember { mutableStateOf<BuildingType?>(null) }
     var infoBuilding by remember { mutableStateOf<BuildingType?>(null) }
     var researchOpen by remember { mutableStateOf(false) }
+    var hallTroop by remember { mutableStateOf<TroopType?>(null) }
     var dioramaReady by remember { mutableStateOf(false) }
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
 
@@ -254,7 +256,12 @@ fun CitadelScreen(
             "INFO" -> { infoBuilding = bType }
             "RESEARCH" -> { researchOpen = true }
             "REPORTS" -> onOpenScoutReports()
-            else -> { selectedBuilding = bType }   // RECRUIT opens the building's panel
+            "RECRUIT" -> {
+                val troops = GameCatalog.troopTypesFor(bType)
+                if (troops.isNotEmpty()) hallTroop = troops.firstOrNull { it.name == empire.activeTrainKey } ?: troops.first()
+                else selectedBuilding = bType
+            }
+            else -> { selectedBuilding = bType }
         }
         Unit
     }
@@ -531,6 +538,7 @@ fun CitadelScreen(
             onOpenScoutReports = { selectedBuilding = null; onOpenScoutReports() },
             onHealWounded = onHealWounded,
             onPromoteTroops = onPromoteTroops,
+            onOpenTrainingHall = { t -> selectedBuilding = null; hallTroop = t },
             onForgeGear = onForgeGear,
             onBuildTraps = onBuildTraps,
             onCollectSingleResource = { resType ->
@@ -538,6 +546,13 @@ fun CitadelScreen(
                     pushHarvestPopup(resType, harvested)
                 }
             }
+        )
+    }
+    hallTroop?.let { t ->
+        TrainingHallScreen(
+            empire = empire, nowEpochMs = nowEpochMs, start = t,
+            onTrain = onTrainTroops, onQuickTrain = onQuickTrain, onSpeedup = onSpeedupTraining,
+            onPromote = onPromoteTroops, onDismiss = { hallTroop = null }
         )
     }
 }

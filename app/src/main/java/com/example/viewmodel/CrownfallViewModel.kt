@@ -798,6 +798,15 @@ class CrownfallViewModel(
         }
     }
 
+    fun quickTrain(type: TroopType, qty: Long) {
+        val emp = currentEmpireOrWarn() ?: return
+        runAction {
+            empireRepository.quickTrain(emp, type, qty)
+                .onSuccess { postMessage(it) }
+                .onFailure { postMessage(it.localizedMessage ?: "Quick training failed.") }
+        }
+    }
+
     fun speedupTraining() {
         val emp = currentEmpireOrWarn() ?: return
         runAction {

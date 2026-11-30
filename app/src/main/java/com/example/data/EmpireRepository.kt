@@ -196,6 +196,16 @@ class EmpireRepository(
         "+$qty ${type.displayName} joined your garrison!"
     }
 
+    /** Train and finish at once with an hourglass (or gold). */
+    suspend fun quickTrain(empire: PlayerEmpire, type: TroopType, qty: Long): Result<String> = supabaseResult {
+        act("start_troop_training", buildJsonObject {
+            put("p_troop", type.name)
+            put("p_qty", qty.coerceIn(1L, GameCatalog.trainBatchCap(empire)).toInt())
+        })
+        act("complete_troop_training", buildJsonObject { put("p_use_speedup", true) })
+        "+$qty ${type.displayName} joined your garrison!"
+    }
+
     // ---------------------------------------------------------------- research
 
     suspend fun startResearch(type: ResearchType): Result<Unit> = supabaseResult {

@@ -383,3 +383,17 @@ Most need a second Google account (a friend or a second phone).
 - [ ] A branch opens once the research above it reaches Lv 3 (e.g. Saw Blades after Crop Rotation 3)
 - [ ] New: Herbology (cheaper healing), Field Medicine (more hospital beds), Fortification (stronger wall), Trapcraft (stronger traps), Iron Discipline (defence of troops at home)
 - [ ] The bar at the bottom shows the research under way with Speed Up, or "Research Queue available"
+
+## Field Hospital heal screen (SQL part 44)
+- [ ] Run SQL 44 first
+- [ ] Get some wounded (lose an attack), then tap the hospital: a "N wounded · Tap to heal" bubble floats over it
+- [ ] Ring menu has a red Heal button; it opens the Field Hospital screen
+- [ ] Each wounded troop has a row: portrait, tier numeral, number box "/max", slider with − / +
+- [ ] Type a number in the box; it can't go over the max
+- [ ] Select all / Most I can afford / Clear work; the Food, Gold and ⏱ time at the bottom update
+- [ ] Heal (⏱): bubble over the hospital shows "Healing… N" with a countdown
+- [ ] When the countdown ends, troops go back to your army and a message pops up
+- [ ] While healing, the Heal buttons are greyed out and Speed Up ⌛ finishes it at once
+- [ ] Heal Now! (⌛ N): troops are back right away, hourglasses go down
+- [ ] Losing a battle while healing: healing troops still take beds
+- [ ] Quick Find "Heal" row shows Healing N with the time left

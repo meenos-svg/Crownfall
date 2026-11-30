@@ -259,6 +259,24 @@ class EmpireRepository(
 
     suspend fun healWounded(): Result<Unit> = supabaseResult { act("heal_wounded"); Unit }
 
+    private fun troopJson(pick: Map<String, Long>) = buildJsonObject { pick.filterValues { it > 0 }.forEach { (k, v) -> put(k, v) } }
+
+    /** Heal the chosen wounded over time (start_heal). */
+    suspend fun startHeal(pick: Map<String, Long>): Result<Unit> = supabaseResult {
+        act("start_heal", buildJsonObject { put("p_troops", troopJson(pick)) }); Unit
+    }
+
+    /** Heal the chosen wounded at once for hourglasses (heal_now). */
+    suspend fun healNow(pick: Map<String, Long>): Result<Unit> = supabaseResult {
+        act("heal_now", buildJsonObject { put("p_troops", troopJson(pick)) }); Unit
+    }
+
+    /** Collect a finished heal, or finish it now with hourglasses. */
+    suspend fun completeHeal(useSpeedup: Boolean): Result<Long> = supabaseResult {
+        val n = (empireFlow.value?.healTroops ?: emptyMap()).values.sum()
+        act("complete_heal", buildJsonObject { put("p_use_speedup", useSpeedup) }); n
+    }
+
     suspend fun buildTraps(type: TrapType, qty: Long): Result<Unit> = supabaseResult {
         act("build_traps", buildJsonObject { put("p_type", type.name); put("p_qty", qty) }); Unit
     }

@@ -106,6 +106,10 @@
     '<path d="M34 9c-5-2-10-2-14 1v24c4-3 9-3 14-1z" fill="#7d3232" stroke="#2b0f0f" stroke-width="1.2"/>' +
     '<path d="M8 11c4-1.5 8-1.5 11 .8v20c-3-2-7-2.3-11-1z" fill="#f2e3bf"/><path d="M32 11c-4-1.5-8-1.5-11 .8v20c3-2 7-2.3 11-1z" fill="#efdcb0"/>' +
     '<path d="M11 16h6M11 20h6M23 16h6M23 20h6" stroke="#9a7c4a" stroke-width="1.2"/><circle cx="31" cy="7" r="3.5" fill="#ffd34d" stroke="#8a5a00"/></svg>';
+  ICONS.HEAL = '<svg viewBox="0 0 40 40"><path d="M6 30 L20 8 L34 30 Z" fill="#e8dcc0" stroke="#5a3a1a" stroke-width="1.4" stroke-linejoin="round"/>' +
+    '<path d="M20 8 L20 30" stroke="#5a3a1a" stroke-width="1"/><path d="M15 30 L20 20 L25 30 Z" fill="#6b4422"/>' +
+    '<rect x="25" y="5" width="12" height="12" rx="2.5" fill="#fff" stroke="#8a1c1c" stroke-width="1"/>' +
+    '<path d="M31 7.5v7M27.5 11h7" stroke="#d22a2a" stroke-width="2.6" stroke-linecap="round"/></svg>';
   var lastData = {};
   var stateSeen = false;   // the first update only sets things up; bursts play on later changes
   var menuKey = null;
@@ -115,10 +119,11 @@
     var d = lastData[key] || {};
     var list = [{ action: "INFO", label: "Info", cls: "blue" }];
     list.push({ action: "UPGRADE", label: d.isUpgrading ? "Upgrading" : "Upgrade", cls: d.canUpgrade && !d.isUpgrading ? "green" : "", off: !!d.isUpgrading });
-    var busy = d.isUpgrading || d.isTraining || d.isResearching;
+    var busy = d.isUpgrading || d.isTraining || d.isResearching || d.isHealing;
     list.push({ action: "SPEEDUP", label: "Speed Up", cls: busy ? "" : "", off: !busy });
     if (d.trains) list.push({ action: "RECRUIT", label: d.isTraining ? "Training" : "Recruit", cls: "red" });
     if (d.scouts) list.push({ action: "REPORTS", label: "Reports", cls: "" });
+    if (d.heals) list.push({ action: "HEAL", label: d.isHealing ? "Healing" : "Heal", cls: "red" });
     if (d.researches) list.push({ action: "RESEARCH", label: d.isResearching ? "Researching" : "Research", cls: "" });
     return list;
   }
@@ -239,6 +244,25 @@
     pa.appendChild(pill);
     scaledEls.push({ el: pill, base: "translate(-50%, 0)", origin: "50% 0" });
     node.pill = pill; node.levelSpan = lv; node.upSpan = up; node.buildSpan = bd;
+
+    // floating task bubble over the building ("Healing… 337" with a countdown)
+    var topY = b.box ? b.box[1] : b.y - (b.w ? b.w[0] * 0.78 : 140);
+    var ta = anchorAt(b.x, topY);
+    var task = document.createElement("div");
+    task.className = "task-bubble";
+    task.style.display = "none";
+    task.innerHTML = '<div class="task-icon"></div><div class="task-body"><div class="task-text"></div><div class="task-time"></div></div>';
+    task.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      var d = lastData[key] || {};
+      if (!dragged && d.taskAction) sendAction(key, d.taskAction);
+    });
+    ta.appendChild(task);
+    scaledEls.push({ el: task, base: "translate(-50%, -100%)", origin: "50% 100%" });
+    node.task = task;
+    node.taskIcon = task.querySelector(".task-icon");
+    node.taskText = task.querySelector(".task-text");
+    node.taskTime = task.querySelector(".task-time");
 
     // resources bank themselves now, so no ready-to-collect bubbles
     nodes[key] = node;
@@ -575,6 +599,15 @@
           }
         }
         if (n.hit) n.hit.classList.toggle("selected", isSel);
+        if (n.task) {
+          var showTask = typeof data.task === "string" && data.task.length > 0 && menuKey !== key;
+          n.task.style.display = showTask ? "flex" : "none";
+          if (showTask) {
+            if (n.taskIcon.dataset.icon !== data.taskIcon) { n.taskIcon.innerHTML = ICONS[data.taskIcon] || ""; n.taskIcon.dataset.icon = data.taskIcon || ""; }
+            n.taskText.textContent = data.task;
+            n.taskTime.textContent = data.taskCountdown || "";
+          }
+        }
         if (n.bubble) {
           var pending = Number(data.pendingAmount) || 0;
           if (pending >= 10 && typeof data.pendingFormatted === "string") {

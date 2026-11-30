@@ -134,7 +134,7 @@ private class CitadelDioramaBridge(
     @JavascriptInterface
     fun onBuildingAction(rawKey: String?, action: String?) {
         val building = rawKey?.let { BuildingType.fromRaw(it) } ?: return
-        val act = action?.takeIf { it in setOf("INFO", "UPGRADE", "SPEEDUP", "RECRUIT", "RESEARCH", "REPORTS") } ?: return
+        val act = action?.takeIf { it in setOf("INFO", "UPGRADE", "SPEEDUP", "RECRUIT", "RESEARCH", "REPORTS", "HEAL") } ?: return
         mainHandler.post { onBuildingActionCallback(building, act) }
     }
 
@@ -221,6 +221,9 @@ fun CitadelScreen(
     onOpenCampaign: () -> Unit = {},
     onOpenEvents: () -> Unit = {},
     onHealWounded: () -> Unit = {},
+    onStartHeal: (Map<String, Long>) -> Unit = {},
+    onHealNow: (Map<String, Long>) -> Unit = {},
+    onSpeedupHeal: () -> Unit = {},
     onPromoteTroops: (TroopType) -> Unit = {},
     onForgeGear: (com.example.data.GearSlot) -> Unit = {},
     onBuildTraps: (com.example.data.TrapType, Long) -> Unit = { _, _ -> },
@@ -235,6 +238,7 @@ fun CitadelScreen(
     var selectedBuilding by remember { mutableStateOf<BuildingType?>(null) }
     var infoBuilding by remember { mutableStateOf<BuildingType?>(null) }
     var researchOpen by remember { mutableStateOf(false) }
+    var healOpen by remember { mutableStateOf(false) }
     var hallTroop by remember { mutableStateOf<TroopType?>(null) }
     var quickOpen by remember { mutableStateOf(false) }
     var dioramaReady by remember { mutableStateOf(false) }
@@ -256,10 +260,12 @@ fun CitadelScreen(
                 if (upgradingThis) onSpeedupBuilding()
                 else if (trainingHere) onSpeedupTraining()
                 else if (bType == BuildingType.ACADEMY && empire.activeResearchKey.isNotBlank()) onSpeedupResearch()
+                else if (bType == BuildingType.HOSPITAL && com.example.data.Fortifications.isHealing(empire, now)) healOpen = true
                 else { selectedBuilding = bType }
             }
             "INFO" -> { infoBuilding = bType }
             "RESEARCH" -> { researchOpen = true }
+            "HEAL" -> { healOpen = true }
             "REPORTS" -> onOpenScoutReports()
             "RECRUIT" -> {
                 val troops = GameCatalog.troopTypesFor(bType)
@@ -574,6 +580,7 @@ fun CitadelScreen(
             onOpenResearch = { selectedBuilding = null; researchOpen = true },
             onOpenScoutReports = { selectedBuilding = null; onOpenScoutReports() },
             onHealWounded = onHealWounded,
+            onOpenHospital = { selectedBuilding = null; healOpen = true },
             onPromoteTroops = onPromoteTroops,
             onOpenTrainingHall = { t -> selectedBuilding = null; hallTroop = t },
             onForgeGear = onForgeGear,
@@ -585,12 +592,39 @@ fun CitadelScreen(
             }
         )
     }
+    if (healOpen) {
+        HospitalHealScreen(
+            empire = empire, nowEpochMs = nowEpochMs,
+            onHeal = { healOpen = false; onStartHeal(it) },
+            onHealNow = { healOpen = false; onHealNow(it) },
+            onSpeedup = onSpeedupHeal,
+            onDismiss = { healOpen = false }
+        )
+    }
     hallTroop?.let { t ->
         TrainingHallScreen(
             empire = empire, nowEpochMs = nowEpochMs, start = t,
             onTrain = onTrainTroops, onQuickTrain = onQuickTrain, onSpeedup = onSpeedupTraining,
             onPromote = onPromoteTroops, onDismiss = { hallTroop = null }
         )
+    }
+}
+
+/** What a floating task bubble over a building says: "Healing… 337" and its countdown. */
+internal data class DioramaTask(val text: String, val icon: String, val countdown: String, val action: String)
+
+internal fun dioramaTask(empire: PlayerEmpire, b: BuildingType, nowMs: Long): DioramaTask? {
+    val F = com.example.data.Fortifications
+    return when {
+        b == BuildingType.HOSPITAL && F.isHealing(empire, nowMs) ->
+            DioramaTask("Healing… ${formatCompact(F.healingTotal(empire))}", "HEAL", formatCountdown(empire.healEndsAtMs - nowMs), "HEAL")
+        b == BuildingType.HOSPITAL && F.woundedTotal(empire) > 0 ->
+            DioramaTask("${formatCompact(F.woundedTotal(empire))} wounded", "HEAL", "Tap to heal", "HEAL")
+        b == BuildingType.ACADEMY && empire.activeResearchKey.isNotBlank() && empire.activeResearchEndsAtMs > nowMs ->
+            DioramaTask("Researching…", "RESEARCH", formatCountdown(empire.activeResearchEndsAtMs - nowMs), "RESEARCH")
+        empire.activeTrainEndsAtMs > nowMs && TroopType.entries.firstOrNull { it.name == empire.activeTrainKey }?.building == b ->
+            DioramaTask("Training… ${formatCompact(empire.activeTrainQty)}", "RECRUIT", formatCountdown(empire.activeTrainEndsAtMs - nowMs), "RECRUIT")
+        else -> null
     }
 }
 
@@ -633,6 +667,13 @@ private fun buildDioramaStateJson(
             )
             put("pendingAmount", pending)
             put("pendingFormatted", formatCompact(pending))
+            put("heals", bType == BuildingType.HOSPITAL)
+            put("isHealing", bType == BuildingType.HOSPITAL && com.example.data.Fortifications.isHealing(empire, nowEpochMs))
+            val task = dioramaTask(empire, bType, nowEpochMs)
+            put("task", task?.text ?: "")
+            put("taskIcon", task?.icon ?: "")
+            put("taskCountdown", task?.countdown ?: "")
+            put("taskAction", task?.action ?: "")
         }
         buildingsObj.put(bType.name, item)
     }

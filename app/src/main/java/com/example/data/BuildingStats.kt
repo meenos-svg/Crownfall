@@ -3,6 +3,9 @@ package com.example.data
 /** One line of a building's bonuses: what it gives now, and what the next level adds. */
 data class BuildingBonus(val label: String, val now: String, val nextGain: String?)
 
+/** Something a building opens up at a level. */
+data class BuildingUnlock(val level: Long, val text: String, val icon: String)
+
 /** What each building actually does at each level. Numbers match the server's rules. */
 object BuildingStats {
     const val MAX_LEVEL = 25L
@@ -107,29 +110,44 @@ object BuildingStats {
                     type == BuildingType.HOSPITAL || (type == BuildingType.WALL && i == 1)) "+" + "%,d".format(it) else format(type, i, it) }
             )
         }.toMutableList()
-        when (type) {
-            BuildingType.BARRACKS -> list += BuildingBonus("Ironwall Pikemen", if (level >= 3) "Unlocked" else "Unlocks at Lv 3", null)
-            BuildingType.KEEP -> list += BuildingBonus("Emberveil Mages", if (level >= 5) "Unlocked" else "Unlocks at Lv 5", null)
-            BuildingType.ACADEMY -> {
-                list += BuildingBonus("Advanced Research", if (level >= 5) "Unlocked" else "Unlocks at Lv 5", null)
-                list += BuildingBonus("Superior Research", if (level >= 10) "Unlocked" else "Unlocks at Lv 10", null)
-            }
-            BuildingType.WATCHTOWER -> Scouting.TIERS.forEach { t ->
-                list += BuildingBonus("Scouts see: ${t.label}", if (level >= t.level) "Unlocked" else "Unlocks at Lv ${t.level}", null)
-            }
-            BuildingType.WALL -> TrapType.entries.forEach { t ->
-                list += BuildingBonus(t.title, if (level >= t.unlockWall) "Unlocked" else "Unlocks at Lv ${t.unlockWall}", null)
-            }
-            BuildingType.FORGE -> GearRarity.entries.drop(2).forEachIndexed { i, r ->
-                val need = 1 + (i + 1) * 4L
-                list += BuildingBonus("${r.title} weapon", if (level >= need) "Unlocked" else "Unlocks at Lv $need", null)
-            }
-            else -> Unit
-        }
+        nextUnlock(type, level)?.let { u -> list += BuildingBonus("Next unlock", "Lv ${u.level}: ${u.text}", null) }
         val p = power(type, level)
         list += BuildingBonus("Power", "%,d".format(p), if (level < MAX_LEVEL) "+" + "%,d".format(power(type, level + 1) - p) else null)
         return list
     }
+
+    /** Everything this building opens up, level by level (troops, tiers, traps, gear, scout intel, research). */
+    fun unlocks(type: BuildingType): List<BuildingUnlock> {
+        val out = mutableListOf<BuildingUnlock>()
+        TroopType.entries.filter { it.building == type }.forEach { t ->
+            out += BuildingUnlock(if (t.unlockBuilding == type) t.unlockLevel else 1L, "Train ${t.displayName}", "⚔")
+            for (tier in 2..TroopTiers.MAX_TIER) {
+                val at = maxOf(TroopTiers.unlockLevel(tier), if (t.unlockBuilding == type) t.unlockLevel else 1L)
+                out += BuildingUnlock(at, "Tier ${TroopTiers.roman(tier)} ${t.displayName}", "⭐")
+            }
+        }
+        when (type) {
+            BuildingType.ACADEMY -> ResearchTier.entries.forEach { tier ->
+                val n = ResearchType.entries.count { it.tier == tier }
+                out += BuildingUnlock(tier.reqAcademy, "${tier.label} ($n studies)", "📚")
+            }
+            BuildingType.WATCHTOWER -> Scouting.TIERS.forEach { out += BuildingUnlock(it.level, "Scouts see: ${it.label}", "👁") }
+            BuildingType.WALL -> TrapType.entries.forEach { out += BuildingUnlock(it.unlockWall, it.title, it.icon) }
+            BuildingType.FORGE -> GearSlot.entries.forEach { slot ->
+                (1..5).forEach { r ->
+                    out += BuildingUnlock(Gear.forgeNeeded(slot, r), "${GearRarity.entries[r].title} ${slot.title}", slot.icon)
+                }
+            }
+            else -> Unit
+        }
+        return out.filter { it.level in 1L..MAX_LEVEL }.sortedBy { it.level }
+    }
+
+    /** What reaching exactly this level unlocks, joined for the level table ("" when nothing new). */
+    fun unlocksAt(type: BuildingType, level: Long): String =
+        unlocks(type).filter { it.level == level }.joinToString(", ") { it.text }
+
+    fun nextUnlock(type: BuildingType, level: Long): BuildingUnlock? = unlocks(type).firstOrNull { it.level > level }
 
     /** Picture used for the building at its current look (stage 1..4 like the citadel map). */
     fun spriteAsset(type: BuildingType, level: Long): String {

@@ -28,7 +28,6 @@ enum class ResearchType(
     val col: Int,
     val row: Int
 ) {
-    val parent: ResearchType? get() = parentKey?.let { k -> entries.firstOrNull { it.name == k } }
 
     FOOD_YIELD(ResearchTier.BASIC, "Crop Rotation", "Food production", 5, "🌾", ResearchBranch.RESOURCES, null, 1, 0),
     TIMBER_YIELD(ResearchTier.BASIC, "Saw Blades", "Timber production", 5, "🪓", ResearchBranch.RESOURCES, "FOOD_YIELD", 0, 1),
@@ -45,6 +44,8 @@ enum class ResearchType(
     FORTIFICATION(ResearchTier.BASIC, "Fortification", "Castle wall strength", 10, "🧱", ResearchBranch.DEFENSE, null, 1, 0),
     TRAPCRAFT(ResearchTier.ADVANCED, "Trapcraft", "Trap strength", 5, "🪤", ResearchBranch.DEFENSE, "FORTIFICATION", 0, 1),
     IRON_DISCIPLINE(ResearchTier.ADVANCED, "Iron Discipline", "Defence of troops at home", 3, "🛡", ResearchBranch.DEFENSE, "FORTIFICATION", 2, 1);
+
+    val parent: ResearchType? get() = parentKey?.let { k -> entries.firstOrNull { it.name == k } }
 
     companion object {
         const val MAX_LEVEL = 10L

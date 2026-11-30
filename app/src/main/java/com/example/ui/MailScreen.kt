@@ -99,7 +99,9 @@ fun MailScreen(
     onOpenScoutReport: (ScoutReport) -> Unit,
     onRead: (MailItem) -> Unit,
     onDelete: (MailItem) -> Unit,
-    onSend: (to: String, subject: String, body: String, onSent: () -> Unit) -> Unit
+    onSend: (to: String, subject: String, body: String, onSent: () -> Unit) -> Unit,
+    composeTo: String? = null,
+    onComposeConsumed: () -> Unit = {}
 ) {
     val ctx = LocalContext.current
     var folderIdx by rememberSaveable { mutableIntStateOf(0) }
@@ -110,6 +112,10 @@ fun MailScreen(
     val seen = remember { mutableStateMapOf<MailFolder, Long>().apply { MailFolder.entries.forEach { put(it, Mail.seenAt(ctx, it)) } } }
 
     LaunchedEffect(Unit) { onRefresh() }
+    // opened from a lord's profile: start a letter to them
+    LaunchedEffect(composeTo) {
+        if (!composeTo.isNullOrBlank()) { folderIdx = 0; compose = Triple(composeTo, "", ""); onComposeConsumed() }
+    }
 
     val playerMail = Mail.playerMail(mail)
     val systemMail = Mail.systemMail(mail)

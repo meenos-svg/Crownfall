@@ -289,3 +289,12 @@ Most need a second Google account (a friend or a second phone).
 - [ ] War shows your battle reports; Scout shows reports (tap opens the full report); Alliance shows rallies, aid and notices (no chat)
 - [ ] Opening War, Scout or Alliance clears its red count
 - [ ] Event prize winners and newly titled lords get a System letter
+
+## New Lord Profile
+- [ ] Tap your avatar: a full-screen profile opens with the great hall behind, a banner and the lord (placeholder silhouette until the painted lord arrives)
+- [ ] Your 6 Forge pieces sit down both sides in their rarity colour; locked ones show 🔒 and "Forge N"; a blue ▲ means you can forge it now
+- [ ] Tap a piece: its bonus now and next, the cost, and a Forge button
+- [ ] Power ribbon under the lord; rank plaque (Squire, Knight…) on the red banner
+- [ ] Blue bar = lord level progress; gold bar = honor to the next title; motto along the bottom (tap to edit)
+- [ ] Bottom row: War Record, Talents (shows free points), Avatar, Settings
+- [ ] Another lord's profile: their avatar, win rate and stats instead of gear; Mail opens the Mail tab with a letter to them

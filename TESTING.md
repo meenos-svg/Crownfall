@@ -376,3 +376,10 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Scout on the ring opens a parchment Scout window: avatar, name, coordinates, scout cost (gold) and scout time; Scout sends the rider
 - [ ] Attack / Gather opens the Dispatch screen: your lord's blue banner and the target's red banner, Front Line (infantry, pikemen) and Damage Dealing troops with tier numeral, slider, −/+ and a number box
 - [ ] Bottom: troops sent / at home (✕ clears), carry capacity, Fast Pick (everyone) and Dispatch with march time
+
+## Academy research book (SQL part 43)
+- [ ] Academy opens as a book: Resources, Development, Defense and Military circles around what your scholars are studying, each with % done
+- [ ] Each opens a tree: circles with x/10, lines to the research they open; maxed names green, locked red with a padlock
+- [ ] A branch opens once the research above it reaches Lv 3 (e.g. Saw Blades after Crop Rotation 3)
+- [ ] New: Herbology (cheaper healing), Field Medicine (more hospital beds), Fortification (stronger wall), Trapcraft (stronger traps), Iron Discipline (defence of troops at home)
+- [ ] The bar at the bottom shows the research under way with Speed Up, or "Research Queue available"

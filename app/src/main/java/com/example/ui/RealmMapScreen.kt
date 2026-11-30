@@ -56,6 +56,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -236,7 +238,8 @@ fun RealmMapScreen(
     questsBadge: Int = 0,
     onOpenQuests: () -> Unit = {},
     onOpenCampaign: () -> Unit = {},
-    onOpenEvents: () -> Unit = {}
+    onOpenEvents: () -> Unit = {},
+    onSpeedupMarch: (WorldMarch, Boolean) -> Unit = { _, _ -> }
 ) {
     val homeRealmId = homeEmpire.homeRealmId
     val shownRealmId = viewedRealmId.ifBlank { homeRealmId }
@@ -256,6 +259,14 @@ fun RealmMapScreen(
     var selectedTarget by remember { mutableStateOf<MapTarget?>(null) }
     val textMeasurer = rememberTextMeasurer()
     var targetsOpen by remember { mutableStateOf(false) }
+    var ringTarget by remember { mutableStateOf<MapTarget?>(null) }
+    val scoutRuns = remember { mutableStateListOf<ScoutRun>() }
+    val flashes = remember { mutableStateListOf<BattleFlash>() }
+    val settled = remember { mutableStateListOf<String>() }
+    var notice by remember { mutableStateOf<Pair<String, Long>?>(null) }
+    var speedMarch by remember { mutableStateOf<WorldMarch?>(null) }
+    var dispatchTarget by remember { mutableStateOf<MapTarget?>(null) }
+    var scoutConfirm by remember { mutableStateOf<MapTarget.PlayerCastle?>(null) }
     var realmsOpen by remember { mutableStateOf(false) }
     var gotoOpen by remember { mutableStateOf(false) }
 
@@ -337,6 +348,29 @@ fun RealmMapScreen(
         activeMarches.filter { it.ownerUid == empire.userId }
     }
 
+    // Scouts reach their target: the server scouts it and the report opens.
+    LaunchedEffect(nowEpochMs) {
+        scoutRuns.filter { it.endMs <= nowEpochMs }.forEach { r -> scoutRuns.remove(r); onScoutCastle(r.targetId, r.name) }
+    }
+    // Armies arrive: fire over the target, a notice, and your battle is settled.
+    LaunchedEffect(nowEpochMs, activeMarches) {
+        activeMarches.filter { it.arrivesAtEpochMs <= nowEpochMs && it.id !in settled }.forEach { m ->
+            settled.add(m.id)
+            if (m.marchType != "GATHER" && m.marchType != "REINFORCE") flashes.add(BattleFlash(m.toX, m.toY, nowEpochMs + 6_000L))
+            if (m.ownerUid == empire.userId) {
+                notice = (when (m.marchType) {
+                    "GATHER" -> "My troops reached ${m.targetName}."
+                    "REINFORCE" -> "My troops reinforced ${m.targetName}."
+                    else -> "My troops attacked ${m.targetName}!"
+                }) to nowEpochMs + 5_000L
+                onResolveMarch(m)
+            } else if (m.targetId == empire.userId) {
+                notice = "${m.ownerName} attacked my Castle!" to nowEpochMs + 5_000L
+            }
+        }
+        flashes.removeAll { it.untilMs <= nowEpochMs }
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -379,8 +413,9 @@ fun RealmMapScreen(
                         }
                         val hit = allTargets.minByOrNull { tapDistance(it) }
                         if (hit != null && tapDistance(hit) <= 46.0 * density) {
-                            selectedTarget = hit
-                        }
+                            if (hit is MapTarget.PlayerCastle || hit is MapTarget.CampSite || hit is MapTarget.NpcSite) ringTarget = hit
+                            else selectedTarget = hit
+                        } else ringTarget = null
                     }
                 }
                 .testTag("realm_map_canvas")
@@ -531,8 +566,8 @@ fun RealmMapScreen(
                     start.y + (end.y - start.y) * progress
                 )
                 val lineColor = when {
+                    march.ownerUid == empire.userId -> Color(0xFF3FE04A)
                     march.marchType == "GATHER" -> ArcaneEmerald
-                    march.ownerUid == empire.userId -> CrownGold
                     else -> EmberCrimson
                 }
                 drawLine(
@@ -542,8 +577,15 @@ fun RealmMapScreen(
                     strokeWidth = 3.5f,
                     pathEffect = dashEffect
                 )
-                drawCircle(color = lineColor.copy(alpha = 0.35f), radius = 15f, center = currentPos)
-                drawCircle(color = lineColor, radius = 7f, center = currentPos)
+                if (march.ownerUid != empire.userId) {
+                    drawCircle(color = lineColor.copy(alpha = 0.35f), radius = 15f, center = currentPos)
+                    drawCircle(color = lineColor, radius = 7f, center = currentPos)
+                }
+            }
+            // scout riders' paths
+            scoutRuns.forEach { r ->
+                drawLine(Color(0xFF3FE04A).copy(alpha = 0.7f), worldToScreen(r.fromX, r.fromY, canvasSize), worldToScreen(r.toX, r.toY, canvasSize),
+                    strokeWidth = 3.5f, pathEffect = dashEffect)
             }
 
             // Map markers scale with zoom but stay readable
@@ -849,72 +891,118 @@ fun RealmMapScreen(
                 }
             }
 
-            if (myMarches.isNotEmpty()) {
-                LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    items(myMarches, key = { it.id }) { march ->
-                        val remaining = (march.arrivesAtEpochMs - nowEpochMs).coerceAtLeast(0L)
-                        Surface(
-                            color = BasaltSlate.copy(alpha = 0.95f),
-                            border = BorderStroke(1.dp, CrownGold),
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier.width(275.dp)
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(12.dp),
-                                verticalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Text(
-                                        text = "${march.marchType}: ${march.targetName}",
-                                        style = MaterialTheme.typography.titleSmall,
-                                        color = ParchmentIvory,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                    Text(
-                                        text = formatCountdown(remaining),
-                                        style = MonoStatStyle,
-                                        color = CrownGold
-                                    )
-                                }
-                                Text(
-                                    text = "PWR ${formatCompact(march.troopPower)} -> (${march.toX}, ${march.toY})",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = WeatheredAsh
-                                )
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    OutlinedButton(
-                                        onClick = { onRecallMarch(march) },
-                                        border = BorderStroke(1.dp, EtchedSteel),
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .height(40.dp)
-                                    ) {
-                                        Icon(Icons.Filled.Undo, null, Modifier.size(15.dp))
-                                        Spacer(Modifier.width(4.dp))
-                                        Text("Recall", style = MaterialTheme.typography.labelSmall)
-                                    }
-                                    if (remaining <= 0L) {
-                                        GildedButton(
-                                            text = "Resolve",
-                                            onClick = { onResolveMarch(march) },
-                                            modifier = Modifier
-                                                .weight(1f)
-                                                .height(40.dp)
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
+        }
+        // ---- armies and scouts on the move, battles, the ring menu
+        val density = androidx.compose.ui.platform.LocalDensity.current.density
+        fun along(fx: Long, fy: Long, tx: Long, ty: Long, p: Float): Offset {
+            val a = worldToScreen(fx, fy, canvasSize); val b = worldToScreen(tx, ty, canvasSize)
+            return Offset(a.x + (b.x - a.x) * p, a.y + (b.y - a.y) * p)
+        }
+        if (canvasSize.width > 0) {
+            myMarches.forEach { m ->
+                val total = (m.arrivesAtEpochMs - m.departedAtEpochMs).coerceAtLeast(1000L)
+                val p = ((nowEpochMs - m.departedAtEpochMs).toFloat() / total).coerceIn(0f, 1f)
+                MarchRider(along(m.fromX, m.fromY, m.toX, m.toY, p), scout = false)
             }
+            scoutRuns.forEach { r ->
+                val p = ((nowEpochMs - r.startMs).toFloat() / (r.endMs - r.startMs).coerceAtLeast(1)).coerceIn(0f, 1f)
+                MarchRider(along(r.fromX, r.fromY, r.toX, r.toY, p), scout = true)
+            }
+            flashes.filter { it.untilMs > nowEpochMs }.forEach { f -> BattleFire(worldToScreen(f.x, f.y, canvasSize)) }
+        }
+
+        // timer pills, top left
+        Column(
+            Modifier.align(Alignment.TopStart).padding(top = hudPadding.calculateTopPadding() + 4.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            myMarches.forEach { m ->
+                val total = (m.arrivesAtEpochMs - m.departedAtEpochMs).coerceAtLeast(1000L)
+                val left = m.arrivesAtEpochMs - nowEpochMs
+                MarchPill(
+                    title = if (m.marchType == "GATHER") "Gather ${m.targetName}" else "To X:${m.toX} Y:${m.toY}",
+                    leftMs = left, progress = 1f - left.toFloat() / total, scout = false,
+                    onSpeedup = if (left > 0) ({ speedMarch = m }) else null, tag = "march_pill_${m.id}"
+                )
+            }
+            scoutRuns.forEach { r ->
+                MarchPill("Scouting ${r.name}", r.endMs - nowEpochMs,
+                    (nowEpochMs - r.startMs).toFloat() / (r.endMs - r.startMs).coerceAtLeast(1), scout = true, onSpeedup = null, tag = "scout_pill")
+            }
+        }
+        notice?.takeIf { it.second > nowEpochMs }?.let { BattleNotice(it.first, Modifier.align(Alignment.CenterStart).padding(bottom = 120.dp)) }
+
+        ringTarget?.let { t ->
+            val isOwn = t.id == empire.userId || (t is MapTarget.CampSite && t.camp.ownerUid == empire.userId)
+            val isAlly = empire.allianceId.isNotBlank() && ((t is MapTarget.PlayerCastle && t.kingdom.allianceId == empire.allianceId) ||
+                (t is MapTarget.CampSite && t.camp.ownerAllianceId == empire.allianceId))
+            val shielded = t is MapTarget.PlayerCastle && t.kingdom.shieldUntilEpochMs > nowEpochMs
+            val resource = t is MapTarget.NpcSite && t.node.targetType == "RESOURCE"
+            val hostile = !isOwn && !isAlly && !shielded
+            val tType = when (t) { is MapTarget.PlayerCastle -> "KINGDOM"; is MapTarget.CampSite -> "CAMP"; else -> "BASTION" }
+            val actions = buildList {
+                if (t is MapTarget.PlayerCastle) add(RingAction("🪪", "User Info", "ring_info") { ringTarget = null; onViewProfile(t.kingdom.ownerUid) })
+                if (t is MapTarget.PlayerCastle && hostile) add(RingAction("🔭", "Scout", "ring_scout") { ringTarget = null; scoutConfirm = t })
+                if (resource) add(RingAction("⛏", "Gather", "ring_gather") { ringTarget = null; dispatchTarget = t })
+                else if (hostile) add(RingAction("⚔", "Attack", "ring_attack") { ringTarget = null; dispatchTarget = t })
+                if (hostile && !resource && t !is MapTarget.CampSite && !visiting && alliance != null)
+                    add(RingAction("📯", "Declare War", "ring_rally") {
+                        ringTarget = null
+                        onLaunchRally(tType, t.id, t.name, t.coordX, t.coordY, t.power)
+                    })
+                if (isOwn) add(RingAction("🏰", "My Castle", "ring_home") { ringTarget = null })
+            }
+            val c = worldToScreen(t.coordX, t.coordY, canvasSize)
+            CastleRing(
+                center = Offset(c.x, c.y - (if (t is MapTarget.PlayerCastle) 22f else 10f) * density),
+                title = t.name + if (shielded) "  🛡 shielded" else if (isAlly) "  (ally)" else "",
+                coords = "X: ${t.coordX}, Y: ${t.coordY}",
+                actions = actions,
+                onDismiss = { ringTarget = null }
+            )
+        }
+    }
+
+    scoutConfirm?.let { t ->
+        val cost = com.example.data.Scouting.cost(t.kingdom.keepLevel)
+        val travel = (GameCatalog.marchDurationMs(empire.coordX, empire.coordY, t.coordX, t.coordY, alliance,
+            Research.bonusPct(empire, ResearchType.CARTOGRAPHY)) / 4).coerceIn(4_000L, 20_000L)
+        ScoutConfirmDialog(t.name, t.kingdom.avatar, t.coordX, t.coordY, cost, empire.gold, travel,
+            onScout = {
+                scoutConfirm = null
+                scoutRuns.add(ScoutRun(t.kingdom.ownerUid, t.name, empire.coordX, empire.coordY, t.coordX, t.coordY, nowEpochMs, nowEpochMs + travel))
+            },
+            onDismiss = { scoutConfirm = null })
+    }
+    dispatchTarget?.let { t ->
+        val gather = t is MapTarget.NpcSite && t.node.targetType == "RESOURCE"
+        val travel = GameCatalog.marchDurationMs(empire.coordX, empire.coordY, t.coordX, t.coordY, alliance, Research.bonusPct(empire, ResearchType.CARTOGRAPHY))
+        DispatchScreen(
+            empire = empire, targetName = t.name,
+            targetLine = when (t) {
+                is MapTarget.PlayerCastle -> "Keep Lv ${t.kingdom.keepLevel} • X:${t.coordX} Y:${t.coordY}"
+                is MapTarget.NpcSite -> "Lv ${t.node.level} • X:${t.coordX} Y:${t.coordY}"
+                else -> "X:${t.coordX} Y:${t.coordY}"
+            },
+            targetAvatar = (t as? MapTarget.PlayerCastle)?.kingdom?.avatar,
+            gather = gather, travelMs = travel,
+            onDispatch = { army ->
+                dispatchTarget = null
+                val tType = when (t) { is MapTarget.PlayerCastle -> "KINGDOM"; is MapTarget.CampSite -> "CAMP"; else -> if (gather) "RESOURCE" else "BASTION" }
+                onDispatchMarch(if (gather) "GATHER" else "RAID", tType, t.id, t.name, t.coordX, t.coordY, army)
+            },
+            onDismiss = { dispatchTarget = null }
+        )
+    }
+    speedMarch?.let { m ->
+        val live = activeMarches.firstOrNull { it.id == m.id }
+        if (live == null) speedMarch = null else {
+            val total = (live.arrivesAtEpochMs - live.departedAtEpochMs).coerceAtLeast(1000L)
+            val left = live.arrivesAtEpochMs - nowEpochMs
+            MarchSpeedupDialog(left, 1f - left.toFloat() / total, empire.speedups,
+                onPace = { faster -> onSpeedupMarch(live, faster); speedMarch = null },
+                onRecall = { onRecallMarch(live); speedMarch = null },
+                onDismiss = { speedMarch = null })
         }
     }
 
@@ -922,7 +1010,8 @@ fun RealmMapScreen(
         TargetsDialog(
             targets = allTargets.filter { it.id != empire.userId },
             homeX = empire.coordX, homeY = empire.coordY,
-            onPick = { t -> targetsOpen = false; centerOn(t.coordX, t.coordY); selectedTarget = t },
+            onPick = { t -> targetsOpen = false; centerOn(t.coordX, t.coordY)
+                if (t is MapTarget.PlayerCastle || t is MapTarget.CampSite || t is MapTarget.NpcSite) ringTarget = t else selectedTarget = t },
             onDismiss = { targetsOpen = false }
         )
     }

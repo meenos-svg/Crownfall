@@ -952,6 +952,14 @@ class CrownfallViewModel(
         }
     }
 
+    fun speedupMarch(march: WorldMarch, faster: Boolean) {
+        runAction {
+            worldWarRepository.speedupMarch(march, if (faster) "FASTER" else "FAST")
+                .onSuccess { postMessage(if (faster) "Faster pace! March time cut in half." else "Fast pace! March time cut by a quarter.") }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't speed up the march.") }
+        }
+    }
+
     fun resolveMarchNow(march: WorldMarch) {
         val emp = currentEmpireOrWarn() ?: return
         runAction {

@@ -373,3 +373,6 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Speed up: Faster Pace (2 ⌛, −50%), Fast Pace (1 ⌛, −25%), or Recall army
 - [ ] On arrival: fire and smoke over the castle for a few seconds, "My troops attacked …!" notice on the left, and the battle report arrives in Mail
 - [ ] Resource sites show Gather; your own castle shows My Castle
+- [ ] Scout on the ring opens a parchment Scout window: avatar, name, coordinates, scout cost (gold) and scout time; Scout sends the rider
+- [ ] Attack / Gather opens the Dispatch screen: your lord's blue banner and the target's red banner, Front Line (infantry, pikemen) and Damage Dealing troops with tier numeral, slider, −/+ and a number box
+- [ ] Bottom: troops sent / at home (✕ clears), carry capacity, Fast Pick (everyone) and Dispatch with march time

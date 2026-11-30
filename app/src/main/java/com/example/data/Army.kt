@@ -23,6 +23,19 @@ data class Army(
         TroopType.MAGES -> mages
     }
 
+    /** This army with one troop type set to [n]. */
+    fun with(type: TroopType, n: Long): Army = when (type) {
+        TroopType.INFANTRY -> copy(infantry = n)
+        TroopType.CAVALRY -> copy(cavalry = n)
+        TroopType.ARCHERS -> copy(archers = n)
+        TroopType.SIEGE -> copy(siege = n)
+        TroopType.PIKEMEN -> copy(pikemen = n)
+        TroopType.MAGES -> copy(mages = n)
+    }
+
+    /** Plunder this army can carry home (the server lets each resource fill a quarter of it). */
+    val carry: Long get() = maxOf(units * 20L, 200L)
+
     val units: Long get() = infantry + cavalry + archers + siege + pikemen + mages
     val power: Long get() = TroopType.entries.sumOf { this[it] * it.power }
     val isEmpty: Boolean get() = units <= 0L

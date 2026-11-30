@@ -265,6 +265,8 @@ fun RealmMapScreen(
     val settled = remember { mutableStateListOf<String>() }
     var notice by remember { mutableStateOf<Pair<String, Long>?>(null) }
     var speedMarch by remember { mutableStateOf<WorldMarch?>(null) }
+    var dispatchTarget by remember { mutableStateOf<MapTarget?>(null) }
+    var scoutConfirm by remember { mutableStateOf<MapTarget.PlayerCastle?>(null) }
     var realmsOpen by remember { mutableStateOf(false) }
     var gotoOpen by remember { mutableStateOf(false) }
 
@@ -940,18 +942,9 @@ fun RealmMapScreen(
             val tType = when (t) { is MapTarget.PlayerCastle -> "KINGDOM"; is MapTarget.CampSite -> "CAMP"; else -> "BASTION" }
             val actions = buildList {
                 if (t is MapTarget.PlayerCastle) add(RingAction("🪪", "User Info", "ring_info") { ringTarget = null; onViewProfile(t.kingdom.ownerUid) })
-                if (t is MapTarget.PlayerCastle && hostile) add(RingAction("🔭", "Scout", "ring_scout") {
-                    ringTarget = null
-                    val cost = com.example.data.Scouting.cost(t.kingdom.keepLevel)
-                    if (empire.gold < cost) onScoutCastle(t.kingdom.ownerUid, t.name)      // the server explains what's missing
-                    else {
-                        val travel = (GameCatalog.marchDurationMs(empire.coordX, empire.coordY, t.coordX, t.coordY, alliance,
-                            Research.bonusPct(empire, ResearchType.CARTOGRAPHY)) / 4).coerceIn(4_000L, 20_000L)
-                        scoutRuns.add(ScoutRun(t.kingdom.ownerUid, t.name, empire.coordX, empire.coordY, t.coordX, t.coordY, nowEpochMs, nowEpochMs + travel))
-                    }
-                })
-                if (resource) add(RingAction("⛏", "Gather", "ring_gather") { ringTarget = null; selectedTarget = t })
-                else if (hostile) add(RingAction("⚔", "Attack", "ring_attack") { ringTarget = null; selectedTarget = t })
+                if (t is MapTarget.PlayerCastle && hostile) add(RingAction("🔭", "Scout", "ring_scout") { ringTarget = null; scoutConfirm = t })
+                if (resource) add(RingAction("⛏", "Gather", "ring_gather") { ringTarget = null; dispatchTarget = t })
+                else if (hostile) add(RingAction("⚔", "Attack", "ring_attack") { ringTarget = null; dispatchTarget = t })
                 if (hostile && !resource && t !is MapTarget.CampSite && !visiting && alliance != null)
                     add(RingAction("📯", "Declare War", "ring_rally") {
                         ringTarget = null
@@ -970,6 +963,37 @@ fun RealmMapScreen(
         }
     }
 
+    scoutConfirm?.let { t ->
+        val cost = com.example.data.Scouting.cost(t.kingdom.keepLevel)
+        val travel = (GameCatalog.marchDurationMs(empire.coordX, empire.coordY, t.coordX, t.coordY, alliance,
+            Research.bonusPct(empire, ResearchType.CARTOGRAPHY)) / 4).coerceIn(4_000L, 20_000L)
+        ScoutConfirmDialog(t.name, t.kingdom.avatar, t.coordX, t.coordY, cost, empire.gold, travel,
+            onScout = {
+                scoutConfirm = null
+                scoutRuns.add(ScoutRun(t.kingdom.ownerUid, t.name, empire.coordX, empire.coordY, t.coordX, t.coordY, nowEpochMs, nowEpochMs + travel))
+            },
+            onDismiss = { scoutConfirm = null })
+    }
+    dispatchTarget?.let { t ->
+        val gather = t is MapTarget.NpcSite && t.node.targetType == "RESOURCE"
+        val travel = GameCatalog.marchDurationMs(empire.coordX, empire.coordY, t.coordX, t.coordY, alliance, Research.bonusPct(empire, ResearchType.CARTOGRAPHY))
+        DispatchScreen(
+            empire = empire, targetName = t.name,
+            targetLine = when (t) {
+                is MapTarget.PlayerCastle -> "Keep Lv ${t.kingdom.keepLevel} • X:${t.coordX} Y:${t.coordY}"
+                is MapTarget.NpcSite -> "Lv ${t.node.level} • X:${t.coordX} Y:${t.coordY}"
+                else -> "X:${t.coordX} Y:${t.coordY}"
+            },
+            targetAvatar = (t as? MapTarget.PlayerCastle)?.kingdom?.avatar,
+            gather = gather, travelMs = travel,
+            onDispatch = { army ->
+                dispatchTarget = null
+                val tType = when (t) { is MapTarget.PlayerCastle -> "KINGDOM"; is MapTarget.CampSite -> "CAMP"; else -> if (gather) "RESOURCE" else "BASTION" }
+                onDispatchMarch(if (gather) "GATHER" else "RAID", tType, t.id, t.name, t.coordX, t.coordY, army)
+            },
+            onDismiss = { dispatchTarget = null }
+        )
+    }
     speedMarch?.let { m ->
         val live = activeMarches.firstOrNull { it.id == m.id }
         if (live == null) speedMarch = null else {
@@ -986,7 +1010,8 @@ fun RealmMapScreen(
         TargetsDialog(
             targets = allTargets.filter { it.id != empire.userId },
             homeX = empire.coordX, homeY = empire.coordY,
-            onPick = { t -> targetsOpen = false; centerOn(t.coordX, t.coordY); selectedTarget = t },
+            onPick = { t -> targetsOpen = false; centerOn(t.coordX, t.coordY)
+                if (t is MapTarget.PlayerCastle || t is MapTarget.CampSite || t is MapTarget.NpcSite) ringTarget = t else selectedTarget = t },
             onDismiss = { targetsOpen = false }
         )
     }

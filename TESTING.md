@@ -403,3 +403,11 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Bonuses list has a "Next unlock" row
 - [ ] MORE INFO: table titled "<Building> Lv. N", with an Unlocks column, scrolled to your level (highlighted)
 - [ ] Farm / Storehouse etc. (nothing to unlock) show no Unlocks column
+
+## Training Hall: arrows step through tiers (no SQL)
+- [ ] Open a troop building's Training Hall: ◀ ▶ now step Tier I → V of the same troop (greyed at the ends)
+- [ ] Tapping a tier medal jumps to it; your tier says "Yours"
+- [ ] Banner shows power for the tier you're looking at; art is grey for tiers above yours
+- [ ] Higher tier: message says which building level unlocks it; the next tier has a Promote button
+- [ ] Lower tier: message says new troops train at your tier; "◀ Tier N" button takes you back
+- [ ] Barracks shows Infantry / Pikemen tabs at the top to switch troop

@@ -38,6 +38,21 @@
       border-radius: 50%; background: rgba(46, 158, 107, 0.28); color: #4ce39c; font-size: 9px; font-weight: 900; line-height: 1; }
     .pill-build-icon { color: #f2d272; font-size: 10px; font-weight: 700; }
 
+    /* task bubble: "Healing… 337" with a countdown, floating over a busy building */
+    .task-bubble { position: absolute; left: 0; top: 0; transform: translate(-50%, -100%); pointer-events: auto; cursor: pointer;
+      display: flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; border-radius: 14px;
+      background: linear-gradient(180deg, rgba(38, 30, 22, 0.95), rgba(14, 12, 10, 0.95));
+      border: 1px solid rgba(212, 175, 55, 0.7); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55); white-space: nowrap;
+      animation: taskBob 2.4s ease-in-out infinite; }
+    .task-bubble::after { content: ""; position: absolute; left: 50%; bottom: -6px; margin-left: -6px;
+      border: 6px solid transparent; border-bottom: 0; border-top-color: rgba(212, 175, 55, 0.7); }
+    .task-icon { width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #f7ecd0, #b89458);
+      box-shadow: inset 0 0 0 1.5px #5a3a1a; display: flex; align-items: center; justify-content: center; }
+    .task-icon svg { width: 22px; height: 22px; }
+    .task-text { color: #f4efe6; font-size: 10px; font-weight: 700; }
+    .task-time { color: #6fe39a; font-size: 10px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    @keyframes taskBob { 0%, 100% { margin-top: 0; } 50% { margin-top: -3px; } }
+
 
 
     /* construction: scaffolding + dust while a building upgrades */

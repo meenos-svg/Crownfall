@@ -52,6 +52,9 @@ data class PlayerEmpire(
     val vipLastLogin: String = "",
     /** Wounded troops waiting in the Field Hospital, by troop key (infantry, cavalry, ...). */
     val wounded: Map<String, Long> = emptyMap(),
+    /** Troops the hospital is healing right now (start_heal), and when they are done. */
+    val healTroops: Map<String, Long> = emptyMap(),
+    val healEndsAtMs: Long = 0L,
     /** Traps on the Castle Wall, by TrapType name. */
     val traps: Map<String, Long> = emptyMap(),
     /** Troop tier per type (infantry -> 2 means T2). Missing = T1. */

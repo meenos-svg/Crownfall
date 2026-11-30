@@ -124,6 +124,7 @@ fun CitadelBuildingDrawer(
     onOpenTrainingHall: (TroopType) -> Unit = {},
     onForgeGear: (com.example.data.GearSlot) -> Unit = {},
     onHealWounded: () -> Unit = {},
+    onOpenHospital: () -> Unit = {},
     onBuildTraps: (com.example.data.TrapType, Long) -> Unit = { _, _ -> }
 ) {
     BackHandler(onBack = onDismiss)
@@ -303,7 +304,7 @@ fun CitadelBuildingDrawer(
                     )
                 }
 
-                building == BuildingType.HOSPITAL -> HospitalSection(empire = empire, onHeal = onHealWounded)
+                building == BuildingType.HOSPITAL -> HospitalSection(empire = empire, nowEpochMs = nowEpochMs, onOpen = onOpenHospital)
 
                 building == BuildingType.FORGE -> ForgeSection(empire = empire, onForge = onForgeGear)
 
@@ -783,19 +784,23 @@ private fun WatchtowerSection(empire: PlayerEmpire) {
     }
 }
 
-/** Field Hospital: beds in use, who is wounded, and the Heal button. */
+/** Field Hospital: beds in use, who is healing, and the way into the heal screen. */
 @Composable
-private fun HospitalSection(empire: PlayerEmpire, onHeal: () -> Unit) {
-    val n = com.example.data.Fortifications.woundedTotal(empire)
-    val beds = com.example.data.Fortifications.beds(empire)
-    val food = com.example.data.Fortifications.healFood(n)
-    val gold = com.example.data.Fortifications.healGold(n)
+private fun HospitalSection(empire: PlayerEmpire, nowEpochMs: Long, onOpen: () -> Unit) {
+    val F = com.example.data.Fortifications
+    val n = F.woundedTotal(empire)
+    val healing = F.isHealing(empire, nowEpochMs)
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text("Beds: ${formatCompact(n)} / ${formatCompact(beds)}", style = MaterialTheme.typography.titleSmall, color = ParchmentIvory)
-        if (n == 0L) {
+        Text("Beds: ${formatCompact(n + F.healingTotal(empire))} / ${formatCompact(F.beds(empire))}",
+            style = MaterialTheme.typography.titleSmall, color = ParchmentIvory)
+        if (healing) {
+            Text("Healing ${formatCompact(F.healingTotal(empire))} troops • ${formatCountdown(empire.healEndsAtMs - nowEpochMs)} left",
+                style = MaterialTheme.typography.bodyMedium, color = ArcaneEmerald)
+        }
+        if (n == 0L && !healing) {
             Text("No wounded. Troops lost in battle come here instead of dying, while beds are free.",
                 style = MaterialTheme.typography.bodySmall, color = WeatheredAsh)
-        } else {
+        } else if (n > 0L) {
             TroopType.entries.forEach { t ->
                 val c = empire.wounded[t.firestoreField] ?: 0L
                 if (c > 0) Row {
@@ -805,10 +810,14 @@ private fun HospitalSection(empire: PlayerEmpire, onHeal: () -> Unit) {
             }
         }
         GildedButton(
-            text = if (n == 0L) "No wounded to heal" else "Heal all • ${formatCompact(food)} Food, ${formatCompact(gold)} Gold",
+            text = when {
+                healing -> "Open hospital"
+                n == 0L -> "No wounded to heal"
+                else -> "Heal wounded"
+            },
             icon = Icons.Filled.LocalHospital,
-            onClick = onHeal,
-            enabled = n > 0 && empire.food >= food && empire.gold >= gold,
+            onClick = onOpen,
+            enabled = n > 0 || healing,
             modifier = Modifier.fillMaxWidth()
         )
     }

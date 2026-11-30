@@ -122,8 +122,12 @@ object QuickFind {
         val free = Lord.pointsFree(e)
         val military = listOf(
             QuickSection("⚔", "General", listOf(
-                QuickRow("heal", "⛺", "Heal", if (wounded > 0) "$wounded wounded in the hospital" else "No wounded",
-                    if (wounded > 0) QuickState.READY else QuickState.INFO, QuickAction.Building(BuildingType.HOSPITAL)),
+                when {
+                    Fortifications.isHealing(e, now) -> QuickRow("heal", "⛺", "Heal",
+                        "Healing ${Fortifications.healingTotal(e)} • ${left(e.healEndsAtMs - now)}", QuickState.BUSY, QuickAction.Building(BuildingType.HOSPITAL))
+                    wounded > 0 -> QuickRow("heal", "⛺", "Heal", "$wounded wounded in the hospital", QuickState.READY, QuickAction.Building(BuildingType.HOSPITAL))
+                    else -> QuickRow("heal", "⛺", "Heal", "No wounded", QuickState.INFO, QuickAction.Building(BuildingType.HOSPITAL))
+                },
                 QuickRow("walls", "🧱", "Man the Walls", "Castle Wall Lv ${e.wallLevel}", QuickState.INFO, QuickAction.Building(BuildingType.WALL))
             )),
             QuickSection("🎺", "Dispatches", marchRows),

@@ -103,7 +103,7 @@ fun troopEmblem(t: TroopType): String = when (t) {
 /** Painted troop art: res/drawable/troop_<field>.webp (troop_infantry, troop_cavalry…). 0 when not painted yet. */
 @SuppressLint("DiscouragedApi")
 @Composable
-private fun troopArt(t: TroopType): Int {
+internal fun troopArt(t: TroopType): Int {
     val ctx = LocalContext.current
     return remember(t) { ctx.resources.getIdentifier("troop_${t.firestoreField}", "drawable", ctx.packageName) }
 }
@@ -406,7 +406,7 @@ private fun HallArrow(glyph: String, tag: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun RoundKnob(glyph: String, desc: String, onClick: () -> Unit) {
+internal fun RoundKnob(glyph: String, desc: String, onClick: () -> Unit) {
     Box(
         Modifier.padding(horizontal = 2.dp).size(36.dp).clip(CircleShape)
             .background(Brush.radialGradient(listOf(Color(0xFF4A3F33), Color(0xFF1F1A15))))
@@ -430,7 +430,7 @@ private fun CostCell(icon: ImageVector, tint: Color, need: Long, have: Long, mod
 }
 
 @Composable
-private fun HallButton(text: String, gold: Boolean, modifier: Modifier, enabled: Boolean = true, onClick: () -> Unit) {
+internal fun HallButton(text: String, gold: Boolean, modifier: Modifier, enabled: Boolean = true, onClick: () -> Unit) {
     val bg = when {
         !enabled -> Brush.verticalGradient(listOf(Color(0xFF3A3530), Color(0xFF26221E)))
         gold -> Brush.verticalGradient(listOf(Color(0xFF9C7A45), Color(0xFF5E4526)))

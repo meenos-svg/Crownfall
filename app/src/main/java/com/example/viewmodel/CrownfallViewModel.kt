@@ -91,6 +91,7 @@ class CrownfallViewModel(
 
     private var completingBuild = false
     private var completingTrain = false
+    private var completingHeal = false
     private var completingResearch = false
     private val resolvingMarchIds = mutableSetOf<String>()
 
@@ -483,6 +484,18 @@ class CrownfallViewModel(
             }
         }
 
+        if (emp.healEndsAtMs in 1..now && emp.healTroops.values.any { it > 0 } && !completingHeal) {
+            completingHeal = true
+            viewModelScope.launch {
+                try {
+                    empireRepository.completeHeal(useSpeedup = false)
+                        .onSuccess { postMessage("${formatCompact(it)} troops are healed and back in your army!") }
+                } finally {
+                    completingHeal = false
+                }
+            }
+        }
+
         val arrivedMarches = activeMarches.value.filter {
             it.ownerUid == currentUserId && it.status == "MARCHING" &&
                 it.marchType != "RALLY" && it.arrivesAtEpochMs <= now
@@ -695,6 +708,35 @@ class CrownfallViewModel(
             empireRepository.completeTutorial(skip)
                 .onSuccess { if (!skip) postMessage("Tutorial complete! 5 hourglasses and 5,000 of each resource are yours.") }
                 .onFailure { postMessage(it.localizedMessage ?: "Couldn't finish the tutorial.") }
+        }
+    }
+
+    /** Heal the chosen wounded over time. */
+    fun startHeal(pick: Map<String, Long>) {
+        val n = pick.values.sum()
+        runAction {
+            empireRepository.startHeal(pick)
+                .onSuccess { postMessage("Healing ${formatCompact(n)} troops…") }
+                .onFailure { postMessage(it.localizedMessage ?: "Healing failed.") }
+        }
+    }
+
+    /** Heal the chosen wounded right now for hourglasses. */
+    fun healNow(pick: Map<String, Long>) {
+        val n = pick.values.sum()
+        runAction {
+            empireRepository.healNow(pick)
+                .onSuccess { postMessage("${formatCompact(n)} troops healed at once!") }
+                .onFailure { postMessage(it.localizedMessage ?: "Healing failed.") }
+        }
+    }
+
+    /** Finish the healing under way with hourglasses. */
+    fun speedUpHeal() {
+        runAction {
+            empireRepository.completeHeal(useSpeedup = true)
+                .onSuccess { postMessage("${formatCompact(it)} troops are healed and back in your army!") }
+                .onFailure { postMessage(it.localizedMessage ?: "Speedup failed.") }
         }
     }
 

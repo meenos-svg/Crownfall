@@ -298,3 +298,8 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Blue bar = lord level progress; gold bar = honor to the next title; motto along the bottom (tap to edit)
 - [ ] Bottom row: War Record, Talents (shows free points), Avatar, Settings
 - [ ] Another lord's profile: their avatar, win rate and stats instead of gear; Mail opens the Mail tab with a letter to them
+
+## Choose your lord (SQL part 38)
+- [ ] On your profile, tap the lord (or "⇄ Change lord"): the Choose Your Lord screen opens
+- [ ] Pick a lord → "Become …" → your profile shows them; reopen the app and they're still chosen
+- [ ] Another player opening your profile sees the lord you chose

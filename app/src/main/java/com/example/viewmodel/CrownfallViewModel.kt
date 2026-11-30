@@ -1044,6 +1044,12 @@ class CrownfallViewModel(
 
     suspend fun loadProfile(playerId: String): Result<LordProfile> = profileRepository.fetch(playerId)
 
+    fun setLordSkin(skin: com.example.data.LordSkin) {
+        runAction {
+            profileRepository.setLordSkin(skin.name).onFailure { postMessage(it.localizedMessage ?: "Couldn't change your lord.") }
+        }
+    }
+
     fun setMotto(motto: String) {
         runAction {
             empireRepository.setMotto(motto)

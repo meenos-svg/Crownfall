@@ -203,7 +203,8 @@ fun CrownfallMainShell(
             onOpenTalents = { profileUid = null; talentsOpen = true },
             myEmpire = empire,
             onForgeGear = viewModel::forgeGear,
-            onMail = { name -> profileUid = null; mailComposeTo = name; selectedTab = MAIL_TAB }
+            onMail = { name -> profileUid = null; mailComposeTo = name; selectedTab = MAIL_TAB },
+            onSetLordSkin = viewModel::setLordSkin
         )
     }
     // Watchtower: the list of scout reports, and the report on screen

@@ -14,6 +14,7 @@ data class LordProfile(
     val avatar: String = "crest:1",
     @SerialName("avatar_url") val avatarUrl: String? = null,
     val motto: String = "",
+    @SerialName("lord_skin") val lordSkin: String = "IRON_LORD",
     @SerialName("keep_level") val keepLevel: Int = 1,
     val power: Long = 0,
     val honor: Long = 0,
@@ -64,5 +65,9 @@ class ProfileRepository {
     suspend fun fetch(playerId: String): Result<LordProfile> = supabaseResult {
         client.postgrest.rpc("lord_profile", buildJsonObject { put("p_player", playerId) })
             .decodeAs<LordProfile>()
+    }
+
+    suspend fun setLordSkin(key: String): Result<Unit> = supabaseResult {
+        client.postgrest.rpc("set_lord_skin", buildJsonObject { put("p_skin", key) }); Unit
     }
 }

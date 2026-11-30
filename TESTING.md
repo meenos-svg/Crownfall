@@ -411,3 +411,11 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Higher tier: message says which building level unlocks it; the next tier has a Promote button
 - [ ] Lower tier: message says new troops train at your tier; "◀ Tier N" button takes you back
 - [ ] Barracks shows Infantry / Pikemen tabs at the top to switch troop
+
+## Battle reports: both sides in full (SQL part 45)
+- [ ] Run SQL 45 first
+- [ ] New battle report has a "Battle Stats" panel: attacker (red) left, defender (blue) right — lord level, troops, power, kills, losses, wounded, survivors, power lost, tiers, army mix, attack and defence bonus
+- [ ] Attack Bonuses and Defence Bonuses each show both lords side by side, source by source
+- [ ] Attacker's Army and Defender's Army list each troop with its tier, fought / lost / left
+- [ ] Castle attacks also show wall & keep, traps and traps lost
+- [ ] Old reports still open (missing numbers show "—" and a note)

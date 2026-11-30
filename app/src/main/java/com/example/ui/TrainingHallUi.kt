@@ -124,16 +124,19 @@ fun TrainingHallScreen(
     onPromote: (TroopType) -> Unit,
     onDismiss: () -> Unit
 ) {
-    var idx by remember { mutableIntStateOf(TroopType.entries.indexOf(start).coerceAtLeast(0)) }
-    val troop = TroopType.entries[idx]
+    // The arrows step through this troop's tiers; the building's other troops (Barracks: Infantry / Pikemen) are tabs.
+    val siblings = remember(start) { GameCatalog.troopTypesFor(start.building).ifEmpty { listOf(start) } }
+    var troop by remember { mutableStateOf(start) }
     val tier = TroopTiers.tier(empire, troop)
+    var viewTier by remember(troop) { mutableIntStateOf(tier) }
+    val viewing = viewTier == tier
     val unlocked = troop.isUnlocked(empire)
     val cap = GameCatalog.trainBatchCap(empire)
     val unitCost = GameCatalog.trainingCost(troop, 1, tier)
     val affordable = maxAffordable(empire, unitCost).coerceAtMost(cap)
     var qtyF by remember(troop) { mutableFloatStateOf(affordable.coerceAtLeast(1L).toFloat().coerceAtMost(cap.toFloat())) }
     val qty = qtyF.roundToLong().coerceIn(1L, cap)
-    val cost = GameCatalog.trainingCost(troop, qty, tier)
+    val cost = GameCatalog.trainingCost(troop, qty, viewTier)
     val duration = GameCatalog.trainingDurationMs(troop, qty, empire.buildingLevel(troop.building), Research.bonusPct(empire, ResearchType.DRILL_DOCTRINE))
     val trainingThis = empire.activeTrainKey == troop.name && empire.activeTrainEndsAtMs > nowEpochMs
     val busyOther = empire.activeTrainKey.isNotBlank() && empire.activeTrainEndsAtMs > nowEpochMs && !trainingThis
@@ -159,6 +162,21 @@ fun TrainingHallScreen(
                     }
                 }
 
+                if (siblings.size > 1) {
+                    Row(Modifier.fillMaxWidth().background(Color(0xFF0E0C0A)).padding(horizontal = 10.dp, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        siblings.forEach { t ->
+                            val on = t == troop
+                            Text("${troopEmblem(t)} ${t.displayName.substringAfter(" ")}", color = if (on) Color(0xFF2A1F0A) else HallGold,
+                                fontSize = 14.sp, fontWeight = FontWeight.Bold,
+                                modifier = Modifier.clip(RoundedCornerShape(14.dp))
+                                    .background(if (on) Brush.verticalGradient(listOf(Color(0xFFFFE08A), Color(0xFFC9A04A))) else Brush.verticalGradient(listOf(Color(0xFF2A2420), Color(0xFF1A1612))))
+                                    .border(BorderStroke(1.dp, CrownGold.copy(alpha = 0.6f)), RoundedCornerShape(14.dp))
+                                    .clickable { troop = t }.padding(horizontal = 14.dp, vertical = 6.dp).testTag("hall_tab_${t.name}"))
+                        }
+                    }
+                }
+
                 // ---- the hall: troop on the dais, owned + matchups on the left, banner on the right
                 BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                     Image(painterResource(R.drawable.img_auth_throne_1795493494572), null, contentScale = ContentScale.Crop,
@@ -166,7 +184,7 @@ fun TrainingHallScreen(
                     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xCC14110F), Color(0x6614110F), Color(0xF214110F)))))
                     StoneDais(Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(0.30f))
                     val art = troopArt(troop)
-                    val grey = if (unlocked) null else ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
+                    val grey = if (unlocked && viewTier <= tier) null else ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
                     if (art != 0) {
                         Image(painterResource(art), troop.displayName, contentScale = ContentScale.Fit, alignment = Alignment.BottomCenter,
                             colorFilter = grey,
@@ -199,7 +217,7 @@ fun TrainingHallScreen(
                     }
 
                     // right: hanging banner with the stats
-                    TroopBanner(troop, empire, tier, Modifier.align(Alignment.TopEnd).padding(end = 8.dp).width(158.dp).fillMaxHeight(0.66f))
+                    TroopBanner(troop, viewTier, Modifier.align(Alignment.TopEnd).padding(end = 8.dp).width(158.dp).fillMaxHeight(0.66f))
 
                     if (!unlocked) {
                         Text("🔒 ${troop.unlockText}", color = HallGold, fontSize = 14.sp, fontWeight = FontWeight.Bold,
@@ -209,10 +227,10 @@ fun TrainingHallScreen(
 
                 // ---- tiers along the bottom, with arrows to step through the troops
                 Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    HallArrow("◀", "hall_prev") { idx = (idx - 1 + TroopType.entries.size) % TroopType.entries.size }
+                    HallArrow("◀", "hall_prev", enabled = viewTier > 1) { viewTier = (viewTier - 1).coerceAtLeast(1) }
                     Box(Modifier.weight(1f)) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.Bottom) {
-                            for (t in 1..TroopTiers.MAX_TIER) TierMedal(troop, t, tier, unlocked)
+                            for (t in 1..TroopTiers.MAX_TIER) TierMedal(troop, t, tier, unlocked, selected = t == viewTier) { viewTier = t }
                         }
                         if (unlocked && tier < TroopTiers.MAX_TIER) {
                             val ready = TroopTiers.promoteBlocker(empire, troop) == null
@@ -225,9 +243,9 @@ fun TrainingHallScreen(
                             ) { Text("⇧", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = if (ready) Color(0xFF2A1F0A) else HallGold) }
                         }
                     }
-                    HallArrow("▶", "hall_next") { idx = (idx + 1) % TroopType.entries.size }
+                    HallArrow("▶", "hall_next", enabled = viewTier < TroopTiers.MAX_TIER) { viewTier = (viewTier + 1).coerceAtMost(TroopTiers.MAX_TIER) }
                 }
-                Text(troop.displayName, color = CrownGold, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 16.sp,
+                Text("${troop.displayName} • Tier ${TroopTiers.roman(viewTier)}", color = CrownGold, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 16.sp,
                     modifier = Modifier.align(Alignment.CenterHorizontally))
 
                 // ---- cost grid
@@ -242,7 +260,10 @@ fun TrainingHallScreen(
                     }
                 }
 
-                if (trainingThis) {
+                if (!viewing && unlocked) {
+                    // ---- looking at another tier: what it takes, or a way back to the tier you train
+                    TierPreview(troop, viewTier, tier, empire, onBack = { viewTier = tier }, onPromote = { promoteOpen = true })
+                } else if (trainingThis) {
                     // ---- in training: timer + speed up
                     Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
@@ -326,9 +347,9 @@ private fun StoneDais(modifier: Modifier) {
 
 /** The hanging banner on the right: class emblem, name, tier stars, and stat bars. */
 @Composable
-private fun TroopBanner(t: TroopType, e: PlayerEmpire, tier: Int, modifier: Modifier) {
+private fun TroopBanner(t: TroopType, tier: Int, modifier: Modifier) {
     val maxPower = TroopType.entries.maxOf { it.power } * TroopTiers.mult(TroopTiers.MAX_TIER)
-    val unitPower = TroopTiers.unitPower(e, t)
+    val unitPower = t.power * TroopTiers.mult(tier)
     val maxSpeed = TroopType.entries.maxOf { it.trainSecPerUnit }.toFloat()
     Box(modifier) {
         Canvas(Modifier.matchParentSize()) {
@@ -368,12 +389,12 @@ private fun StatBar(icon: String, value: String, frac: Float, color: Color) {
 
 /** One tier on the strip: done (bright), current (gold ring), or still locked (grey with a padlock). */
 @Composable
-private fun TierMedal(t: TroopType, n: Int, current: Int, unlocked: Boolean) {
-    val isCur = n == current && unlocked
+private fun TierMedal(t: TroopType, n: Int, current: Int, unlocked: Boolean, selected: Boolean, onClick: () -> Unit) {
+    val isCur = selected
     val reached = n <= current && unlocked
     val size = if (isCur) 70.dp else 52.dp
     val art = troopArt(t)
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable(onClick = onClick).testTag("hall_tier_$n")) {
         Box(contentAlignment = Alignment.Center) {
             Box(
                 Modifier.size(size).clip(CircleShape)
@@ -394,14 +415,14 @@ private fun TierMedal(t: TroopType, n: Int, current: Int, unlocked: Boolean) {
             if (!reached) Text("🔒", fontSize = 12.sp, modifier = Modifier.align(Alignment.TopEnd))
         }
         Spacer(Modifier.height(8.dp))
-        Text("Tier ${TroopTiers.roman(n)}", color = if (isCur) Color(0xFFFFC94D) else WeatheredAsh, fontSize = 11.sp)
+        Text(if (n == current && unlocked) "Yours" else "Tier ${TroopTiers.roman(n)}", color = if (isCur) Color(0xFFFFC94D) else WeatheredAsh, fontSize = 11.sp)
     }
 }
 
 @Composable
-private fun HallArrow(glyph: String, tag: String, onClick: () -> Unit) {
-    Box(Modifier.size(width = 30.dp, height = 60.dp).clickable(onClick = onClick).testTag(tag), contentAlignment = Alignment.Center) {
-        Text(glyph, color = HallGold, fontSize = 22.sp)
+private fun HallArrow(glyph: String, tag: String, enabled: Boolean = true, onClick: () -> Unit) {
+    Box(Modifier.size(width = 30.dp, height = 60.dp).clickable(enabled = enabled, onClick = onClick).testTag(tag), contentAlignment = Alignment.Center) {
+        Text(glyph, color = if (enabled) HallGold else HallGold.copy(alpha = 0.25f), fontSize = 22.sp)
     }
 }
 
@@ -472,3 +493,26 @@ private fun PromoteDialog(t: TroopType, e: PlayerEmpire, onPromote: () -> Unit, 
     )
 }
 
+
+/** Shown instead of the Train buttons while you look at a tier you don't train right now. */
+@Composable
+private fun TierPreview(t: TroopType, view: Int, current: Int, e: PlayerEmpire, onBack: () -> Unit, onPromote: () -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        val need = TroopTiers.unlockLevel(view)
+        val msg = when {
+            view < current -> "Your ${t.displayName} are Tier ${TroopTiers.roman(current)} now. New troops train at Tier ${TroopTiers.roman(current)}."
+            e.buildingLevel(t.building) < need -> "Tier ${TroopTiers.roman(view)} unlocks at ${t.building.displayName} Lv $need " +
+                "(yours is Lv ${e.buildingLevel(t.building)}). Then promote to raise every ${t.displayName.substringAfter(" ")} you own."
+            view == current + 1 -> "Tier ${TroopTiers.roman(view)} is ready. Promote to raise every ${t.displayName.substringAfter(" ")} you own and train new ones at this tier."
+            else -> "Promote to Tier ${TroopTiers.roman(view - 1)} first."
+        }
+        Text(msg, color = ParchmentIvory, fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            HallButton("◀ Tier ${TroopTiers.roman(current)}", gold = false, modifier = Modifier.weight(1f).testTag("hall_back_tier")) { onBack() }
+            if (view == current + 1) {
+                HallButton("Promote ⇧", gold = true, enabled = e.buildingLevel(t.building) >= need,
+                    modifier = Modifier.weight(1f).testTag("hall_preview_promote")) { onPromote() }
+            }
+        }
+    }
+}

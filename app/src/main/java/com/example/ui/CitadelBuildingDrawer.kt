@@ -70,6 +70,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.data.Research
 import com.example.data.ResearchType
 import com.example.data.Alliance
@@ -120,6 +121,7 @@ fun CitadelBuildingDrawer(
     onOpenResearch: () -> Unit = {},
     onOpenScoutReports: () -> Unit = {},
     onPromoteTroops: (TroopType) -> Unit = {},
+    onOpenTrainingHall: (TroopType) -> Unit = {},
     onForgeGear: (com.example.data.GearSlot) -> Unit = {},
     onHealWounded: () -> Unit = {},
     onBuildTraps: (com.example.data.TrapType, Long) -> Unit = { _, _ -> }
@@ -261,13 +263,12 @@ fun CitadelBuildingDrawer(
                         }
                     }
                 }
-                MilitaryTrainingSection(
+                TrainingHallEntry(
                     troop = picked,
                     empire = empire,
                     nowEpochMs = nowEpochMs,
-                    onTrainTroops = onTrainTroops,
-                    onSpeedupTraining = onSpeedupTraining,
-                    onPromote = onPromoteTroops
+                    onOpen = { onOpenTrainingHall(picked) },
+                    onSpeedupTraining = onSpeedupTraining
                 )
             }
 
@@ -400,60 +401,29 @@ fun CitadelBuildingDrawer(
     }
 }
 
+/** In the building's panel: garrison, what's training, and the door to the Training Hall. */
 @Composable
-private fun MilitaryTrainingSection(
+private fun TrainingHallEntry(
     troop: TroopType,
     empire: PlayerEmpire,
     nowEpochMs: Long,
-    onTrainTroops: (TroopType, Long) -> Unit,
-    onSpeedupTraining: () -> Unit,
-    onPromote: (TroopType) -> Unit = {}
+    onOpen: () -> Unit,
+    onSpeedupTraining: () -> Unit
 ) {
-    var sliderValue by remember(troop) { mutableFloatStateOf(25f) }
-    val batchCap = GameCatalog.trainBatchCap(empire)
-    val qty = (sliderValue.roundToLong() / 5L * 5L).coerceIn(5L, batchCap)
-    val cost = GameCatalog.trainingCost(troop, qty, TroopTiers.tier(empire, troop))
-    val durationMs = GameCatalog.trainingDurationMs(troop, qty, empire.buildingLevel(troop.building), Research.bonusPct(empire, ResearchType.DRILL_DOCTRINE))
-    val isTrainingThis = empire.activeTrainKey == troop.name && empire.activeTrainEndsAtMs > nowEpochMs
-    val otherTrainingBusy = empire.activeTrainKey.isNotBlank() && empire.activeTrainKey != troop.name
-    val unlocked = troop.isUnlocked(empire)
-    val canTrain = unlocked && !isTrainingThis && !otherTrainingBusy && cost.canAfford(empire)
-
+    val trainingThis = empire.activeTrainKey == troop.name && empire.activeTrainEndsAtMs > nowEpochMs
     ObsidianCard(highlightBorder = WarCrimson.copy(alpha = 0.65f)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = "${troop.displayName}  •  T${TroopTiers.tier(empire, troop)}",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = ParchmentIvory
-                )
-                Text(
-                    text = "${troop.counters} • ${"%.1f".format(TroopTiers.unitPower(empire, troop)).removeSuffix(".0")} PWR / unit",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = WeatheredAsh
-                )
-            }
-            Surface(
-                color = BurnishedCharcoal,
-                border = BorderStroke(1.dp, CrownGold.copy(alpha = 0.5f)),
-                shape = RoundedCornerShape(8.dp)
-            ) {
-                Text(
-                    text = "Garrison: ${formatCompact(empire.troopCount(troop))}",
-                    style = MonoStatStyle,
-                    color = GildedHighlight,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(troopEmblem(troop), fontSize = 30.sp)
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text("${troop.displayName}  •  Tier ${TroopTiers.roman(TroopTiers.tier(empire, troop))}",
+                    style = MaterialTheme.typography.titleMedium, color = ParchmentIvory)
+                Text("Garrison: ${formatCompact(empire.troopCount(troop))}" + if (troop.isUnlocked(empire)) "" else "  •  ${troop.unlockText}",
+                    style = MaterialTheme.typography.bodySmall, color = WeatheredAsh)
             }
         }
-
         Spacer(Modifier.height(10.dp))
-
-        if (isTrainingThis) {
+        if (trainingThis) {
             ActiveTimerRibbon(
                 title = "Training ${empire.activeTrainQty} ${troop.displayName}",
                 subtitle = "Ready in",
@@ -463,101 +433,14 @@ private fun MilitaryTrainingSection(
                 onSpeedup = onSpeedupTraining,
                 modifier = Modifier.testTag("drawer_speedup_train")
             )
-        } else {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "Recruit Batch: $qty",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = ParchmentIvory
-                )
-                Text(
-                    text = formatCountdown(durationMs),
-                    style = MonoStatStyle,
-                    color = WeatheredAsh
-                )
-            }
-            Slider(
-                value = sliderValue,
-                onValueChange = { sliderValue = it },
-                valueRange = 5f..batchCap.toFloat(),
-                colors = SliderDefaults.colors(
-                    thumbColor = CrownGold,
-                    activeTrackColor = WarCrimson,
-                    inactiveTrackColor = BurnishedCharcoal
-                ),
-                modifier = Modifier.testTag("drawer_train_slider")
-            )
-            ResourceCostRow(cost = cost, empire = empire)
-            Spacer(Modifier.height(10.dp))
-            if (!unlocked) {
-                Text(
-                    text = troop.unlockText,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = EmberCrimson
-                )
-                Spacer(Modifier.height(6.dp))
-            }
-            if (otherTrainingBusy) {
-                val activeTroop = TroopType.fromRaw(empire.activeTrainKey)?.displayName ?: "Troops"
-                Text(
-                    text = "Barracks queue busy training $activeTroop.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = WeatheredAsh
-                )
-                Spacer(Modifier.height(6.dp))
-            }
-            CrimsonButton(
-                text = "Train $qty ${troop.displayName}",
-                onClick = { onTrainTroops(troop, qty) },
-                enabled = canTrain,
-                icon = Icons.Filled.SportsMartialArts,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("drawer_train_button")
-            )
+            Spacer(Modifier.height(8.dp))
         }
-        if (unlocked) TierPromotionRow(troop = troop, empire = empire, onPromote = onPromote)
-    }
-}
-
-/** Troop tier (from Iron Crown): current tier, what the next one gives, and the Promote button. */
-@Composable
-private fun TierPromotionRow(troop: TroopType, empire: PlayerEmpire, onPromote: (TroopType) -> Unit) {
-    val cur = TroopTiers.tier(empire, troop)
-    Spacer(Modifier.height(12.dp))
-    Surface(color = Color(0x22000000), shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Tier ${TroopTiers.roman(cur)}", style = MaterialTheme.typography.titleSmall, color = GildedHighlight,
-                    modifier = Modifier.weight(1f))
-                Text("x${"%.2f".format(TroopTiers.mult(cur))} strength", style = MonoStatStyle, color = ParchmentIvory)
-            }
-            if (cur >= TroopTiers.MAX_TIER) {
-                Text("Your ${troop.displayName} are at the highest tier.", style = MaterialTheme.typography.bodySmall, color = WeatheredAsh)
-            } else {
-                val next = cur + 1
-                val c = TroopTiers.promoteCost(troop, next)
-                val blocker = TroopTiers.promoteBlocker(empire, troop)
-                Text(
-                    "Tier ${TroopTiers.roman(next)}: x${"%.2f".format(TroopTiers.mult(next))} strength for every ${troop.displayName}, " +
-                        "now and trained later. Training then costs ${((TroopTiers.costMult(next) - 1) * 100).toInt()}% more.",
-                    style = MaterialTheme.typography.bodySmall, color = WeatheredAsh
-                )
-                ResourceCostRow(cost = c, empire = empire)
-                if (blocker != null) Text(blocker, style = MaterialTheme.typography.bodySmall, color = EmberCrimson)
-                GildedButton(
-                    text = "Promote to Tier ${TroopTiers.roman(next)}",
-                    icon = Icons.Filled.SportsMartialArts,
-                    onClick = { onPromote(troop) },
-                    enabled = blocker == null,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-        }
+        CrimsonButton(
+            text = "Open Training Hall",
+            onClick = onOpen,
+            icon = Icons.Filled.SportsMartialArts,
+            modifier = Modifier.fillMaxWidth().testTag("drawer_train_button")
+        )
     }
 }
 

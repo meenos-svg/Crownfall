@@ -440,6 +440,7 @@ fun CrownfallMainShell(
                                         onPromoteTroops = viewModel::promoteTroops,
                                         onForgeGear = viewModel::forgeGear,
                                         onBuildTraps = viewModel::buildTraps,
+                                        onQuickTrain = viewModel::quickTrain,
                                         hudPadding = if (fullBleed) innerPadding else PaddingValues(0.dp)
                                     )
 

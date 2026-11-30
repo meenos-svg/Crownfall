@@ -314,3 +314,11 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Realm map also fills the whole screen under the floating bars, with Quests/Campaign/Events bubbles on the right
 - [ ] Realm bottom: X/Y of the middle of the screen updates as you drag; tap it → Go to coordinates → the map jumps there; Return brings you home
 - [ ] Realm left tools: Targets (nearest first, with the colour legend; tap one to fly to it and open it), Realms (if more than one), Court
+
+## Training Hall
+- [ ] Tap a troop building's Recruit bubble (or "Open Training Hall" in its panel): a full-screen hall opens
+- [ ] The troop stands on a stone dais (big emblem until painted troops arrive); Owned count and Battle matchups on the left; banner with power, tier strength and train time on the right
+- [ ] ◀ ▶ step through all six troops; locked ones are greyed with how to unlock
+- [ ] Tier strip I–V: reached tiers bright, current ringed in gold, locked ones grey; ⇧ opens Promote (cost, what it gives)
+- [ ] Cost grid turns red when short; ⊘ − slider + ⇈ set the batch (⇈ = most you can afford)
+- [ ] Train starts the timer; Quick Train trains and finishes at once with an hourglass (or gold)

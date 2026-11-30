@@ -23,7 +23,7 @@ class QuickFindTest {
         val row = QuickFind.construction(PlayerEmpire(activeBuildKey = "FARM", activeBuildEndsAtMs = now + 90_000), now)
         assertEquals(QuickState.BUSY, row.state)
         assertEquals(QuickAction.Building(BuildingType.FARM), row.action)
-        assertTrue(row.status.startsWith("Farm"))
+        assertTrue(row.status.startsWith(BuildingType.FARM.displayName))
     }
 
     @Test fun oneTrainingQueueForEveryBuilding() {

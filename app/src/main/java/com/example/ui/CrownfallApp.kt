@@ -181,6 +181,16 @@ fun CrownfallMainShell(
     var profileUid by remember { mutableStateOf<String?>(null) }
     var mailComposeTo by remember { mutableStateOf<String?>(null) }
     var vipOpen by rememberSaveable { mutableStateOf(false) }
+    var chatOpen by rememberSaveable { mutableStateOf(false) }
+    if (chatOpen) {
+        ChatScreen(
+            viewModel = viewModel,
+            startTab = if (currentAlliance != null) com.example.data.ChatTab.ALLIANCE else com.example.data.ChatTab.KINGDOM,
+            inAlliance = currentAlliance != null,
+            onViewProfile = { uid -> chatOpen = false; profileUid = uid },
+            onDismiss = { chatOpen = false }
+        )
+    }
     if (vipOpen && empire != null) {
         VipScreen(empire = empire, nowMs = nowEpochMs, onActivate = viewModel::activateVip, onDismiss = { vipOpen = false })
     }
@@ -329,7 +339,7 @@ fun CrownfallMainShell(
                         chatLine = if (currentAlliance != null) latestChatLine(messages) else null,
                         onSelect = { selectedTab = it },
                         onLord = { profileUid = viewModel.currentUserId },
-                        onChat = { selectedTab = 2 }
+                        onChat = { chatOpen = true }
                     )
                 }
             }

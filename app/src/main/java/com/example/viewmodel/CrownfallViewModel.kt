@@ -757,6 +757,81 @@ class CrownfallViewModel(
         }
     }
 
+    // ---------------------------------------------------------------- chat (world, kingdom, rooms, friends)
+
+    private val chatRepository = com.example.data.ChatRepository()
+    private val _chatRooms = MutableStateFlow<List<com.example.data.ChatRoom>>(emptyList())
+    val chatRooms: StateFlow<List<com.example.data.ChatRoom>> = _chatRooms.asStateFlow()
+    private val _chatSocial = MutableStateFlow(com.example.data.ChatSocial())
+    val chatSocial: StateFlow<com.example.data.ChatSocial> = _chatSocial.asStateFlow()
+
+    suspend fun chatMessages(tab: com.example.data.ChatTab, roomId: String?): List<com.example.data.ChatLine> {
+        val realm = (empireState.value as? UiState.Success)?.data?.homeRealmId.orEmpty()
+        return chatRepository.messages(tab, realm, roomId).getOrElse { Log.w(TAG, "chat load failed", it); emptyList() }
+    }
+
+    /** Sends a line; returns an error message, or null when it went through. */
+    suspend fun sendChat(tab: com.example.data.ChatTab, body: String, roomId: String?): String? =
+        chatRepository.send(tab, body, roomId).exceptionOrNull()?.let { it.localizedMessage ?: "Message not sent." }
+
+    fun refreshChatRooms() {
+        viewModelScope.launch { chatRepository.rooms().onSuccess { _chatRooms.value = it }.onFailure { Log.w(TAG, "rooms failed", it) } }
+    }
+
+    fun refreshChatSocial() {
+        viewModelScope.launch { chatRepository.social().onSuccess { _chatSocial.value = it }.onFailure { Log.w(TAG, "social failed", it) } }
+    }
+
+    fun readChatRoom(roomId: String) {
+        viewModelScope.launch { chatRepository.readRoom(roomId); refreshChatRooms() }
+    }
+
+    fun createChatRoom(name: String, members: List<String>, onCreated: (String) -> Unit) {
+        runAction {
+            chatRepository.createRoom(name, members)
+                .onSuccess { id -> refreshChatRooms(); onCreated(id) }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't open the room.") }
+        }
+    }
+
+    fun addChatMembers(roomId: String, members: List<String>) {
+        runAction {
+            chatRepository.addMembers(roomId, members)
+                .onSuccess { n -> postMessage("Added $n to the room."); refreshChatRooms() }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't add them.") }
+        }
+    }
+
+    fun leaveChatRoom(roomId: String) {
+        runAction { chatRepository.leaveRoom(roomId).onSuccess { refreshChatRooms() }.onFailure { postMessage(it.localizedMessage ?: "Couldn't leave.") } }
+    }
+
+    fun friendRequest(name: String) {
+        runAction {
+            chatRepository.friendRequest(name).onSuccess { postMessage(it); refreshChatSocial() }
+                .onFailure { postMessage(it.localizedMessage ?: "Request not sent.") }
+        }
+    }
+
+    fun respondFriend(fromId: String, accept: Boolean) {
+        runAction { chatRepository.respondFriend(fromId, accept).onSuccess { refreshChatSocial() } }
+    }
+
+    fun removeFriend(otherId: String) {
+        runAction { chatRepository.removeFriend(otherId).onSuccess { refreshChatSocial() } }
+    }
+
+    fun blockUser(name: String) {
+        runAction {
+            chatRepository.block(name).onSuccess { postMessage(it); refreshChatSocial() }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't block.") }
+        }
+    }
+
+    fun unblockUser(otherId: String) {
+        runAction { chatRepository.unblock(otherId).onSuccess { refreshChatSocial() } }
+    }
+
     // ---------------------------------------------------------------- mail
 
     private val _mail = MutableStateFlow<List<MailItem>>(emptyList())

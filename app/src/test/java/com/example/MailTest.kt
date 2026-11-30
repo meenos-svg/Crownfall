@@ -11,8 +11,10 @@ import org.junit.Test
 class MailTest {
     private val me = "me"
 
-    @Test fun fiveFoldersInOrder() {
-        assertEquals(listOf("Messages", "War", "Scout", "Alliance", "System"), MailFolder.entries.map { it.label })
+    @Test fun foldersInOrder() {
+        assertEquals(listOf("Message", "Alliance", "Battle Report", "Scout Report", "Events", "System"),
+            MailFolder.entries.filter { it.section == 0 }.map { it.label })
+        assertEquals(listOf("Dragon Report", "Harvest Report"), MailFolder.entries.filter { it.section == 1 }.map { it.label })
     }
 
     @Test fun replySubjectDoesNotStack() {
@@ -52,5 +54,21 @@ class MailTest {
     @Test fun createdAtParses() {
         assertEquals(1_764_410_400_000L, MailItem(createdAt = "2025-11-29T10:00:00Z").createdAtMs)
         assertEquals(0L, MailItem().createdAtMs)
+    }
+
+    @Test fun battlesGoToTheRightFolder() {
+        assertEquals(MailFolder.HARVEST, Mail.folderOf(com.example.data.BattleLog(battleType = "GATHER")))
+        assertEquals(MailFolder.DRAGON, Mail.folderOf(com.example.data.BattleLog(defenderTag = "DRAGON")))
+        assertEquals(MailFolder.WAR, Mail.folderOf(com.example.data.BattleLog(battleType = "RAID")))
+    }
+
+    @Test fun victoryFromMySide() {
+        val log = com.example.data.BattleLog(attackerUid = "a", defenderUid = "me", victory = true)
+        assertFalse(Mail.iWon(log, "me")); assertTrue(Mail.iWon(log, "a"))
+    }
+
+    @Test fun eventLettersAreSeparated() {
+        val all = listOf(MailItem(id = "1", kind = "SYSTEM", subject = "Weekly event: you finished #3"), MailItem(id = "2", kind = "SYSTEM", subject = "Welcome"))
+        assertEquals(listOf("1"), Mail.eventMail(all).map { it.id }); assertEquals(listOf("2"), Mail.systemMail(all).map { it.id })
     }
 }

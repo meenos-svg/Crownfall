@@ -347,3 +347,10 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Military: heal wounded, man the walls, 3 march slots (busy with time left or free), troop promotions ready, lord talent points
 - [ ] To-do: UTC clock and only what's idle or ready; "No tasks pending" when you're all caught up
 - [ ] Every Go jumps straight there (building panel, Training Hall, research, quests, realm map, talents, VIP)
+
+## Mail and reports on parchment
+- [ ] Mail tab is a parchment page listing Message, Alliance, Battle Report, Scout Report, Events, System, then a Reports section (Dragon Report, Harvest Report), each with an icon tile, unread count and ›
+- [ ] Tap a folder to open it; the back arrow (or phone back) returns to the list; ✎ writes a letter
+- [ ] Battle Report opens a full report: Victory/Defeat, date, banner, attacker vs defender with power, losses, wounded, traps, army mix, plunder
+- [ ] Scout Report opens the new parchment report: Target (name, X/Y, keep, power), Resources Available for Plunder, City Defense, Garrison, Buildings, Research, Under Way; locked sections say which intel level opens them
+- [ ] 🗑 removes a report from your list (this phone); ☆/★ stars it and starred reports stay at the top

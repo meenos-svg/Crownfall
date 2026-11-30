@@ -11,7 +11,7 @@ object BuildingStats {
     const val MAX_LEVEL = 25L
 
     fun description(type: BuildingType): String = when (type) {
-        BuildingType.KEEP -> "The seat of your power. The Keep's walls add to your kingdom's defence, its level caps how high every " +
+        BuildingType.KEEP -> "The seat of your power. Each level gives the troops defending your castle +1% health, its level caps how high every " +
             "other building can rise, and at level 5 its mage towers begin training Emberveil Mages."
         BuildingType.BARRACKS -> "Trains Oathsworn Infantry, the backbone of any army, and from level 3 the Ironwall Pikemen who break " +
             "cavalry charges. Upgrade to train faster."
@@ -26,8 +26,9 @@ object BuildingStats {
             "A lord with a taller tower than yours hides some of it."
         BuildingType.HOSPITAL -> "Surgeons carry your fallen off the field. Most troops lost defending your castle, and half of those " +
             "lost on the attack, come back wounded instead of dying, as long as there are free beds. Heal them for a little Food and Gold."
-        BuildingType.WALL -> "The great wall and its gate. Each level adds defence and room for traps: spikes against cavalry, " +
-            "boiling oil (Lv 4) against infantry and pikemen, and repeating crossbows (Lv 7) against archers, siege and mages."
+        BuildingType.WALL -> "The great wall and its gate. Each level adds 1,500 wall HP and room for traps: spikes against cavalry, " +
+            "boiling oil (Lv 4) against infantry and pikemen, and repeating crossbows (Lv 7) against archers, siege and mages. " +
+            "While the wall stands your defenders take 8% less damage and the traps fire each round; enemy siege batters it down."
         BuildingType.FORGE -> "Master smiths forge your lord's gear: weapon, helm, armor, boots, ring and talisman. Each piece rises " +
             "from Common to Sovereign, adding attack to every army you send and defence to your castle. Higher rarities need a higher Forge."
         BuildingType.STOREHOUSE -> "Locked vaults beneath the castle. Raiders and rallies can't touch the first part of each resource " +
@@ -58,7 +59,7 @@ object BuildingStats {
 
     /** Column names for the level table (Power is always added last). */
     fun columns(type: BuildingType): List<String> = when (type) {
-        BuildingType.KEEP -> listOf("Wall Defence", "Max Building Level")
+        BuildingType.KEEP -> listOf("Defender Health", "Max Building Level")
         BuildingType.BARRACKS, BuildingType.STABLES, BuildingType.ARCHERY, BuildingType.SIEGE -> listOf("Training Speed")
         BuildingType.DRILL -> listOf("Troops per Batch")
         BuildingType.ACADEMY -> listOf("Max Research Level")
@@ -66,14 +67,14 @@ object BuildingStats {
         BuildingType.HOSPITAL -> listOf("Beds")
         BuildingType.FORGE -> listOf("Gear Slots Open")
         BuildingType.STOREHOUSE -> listOf("Safe per Resource")
-        BuildingType.WALL -> listOf("Wall Defence", "Trap Capacity")
+        BuildingType.WALL -> listOf("Wall HP", "Trap Capacity")
         BuildingType.FARM, BuildingType.LUMBER, BuildingType.QUARRY, BuildingType.MINT -> listOf("Per Hour")
         BuildingType.ALLIANCE_HALL -> emptyList()
     }
 
     /** The raw numbers for each column at a level. */
     fun values(type: BuildingType, level: Long): List<Long> = when (type) {
-        BuildingType.KEEP -> listOf(level * 60L, (level + 1L).coerceAtMost(MAX_LEVEL))
+        BuildingType.KEEP -> listOf(level, (level + 1L).coerceAtMost(MAX_LEVEL))
         BuildingType.BARRACKS, BuildingType.STABLES, BuildingType.ARCHERY, BuildingType.SIEGE -> listOf(trainSpeedPct(level))
         BuildingType.DRILL -> listOf(GameCatalog.trainBatchCap(level))
         BuildingType.ACADEMY -> listOf(level.coerceAtMost(ResearchType.MAX_LEVEL))
@@ -81,7 +82,7 @@ object BuildingStats {
         BuildingType.HOSPITAL -> listOf(Fortifications.beds(level))
         BuildingType.FORGE -> listOf(GearSlot.entries.count { it.forgeReq <= level }.toLong())
         BuildingType.STOREHOUSE -> listOf(Fortifications.storehouseSafe(level))
-        BuildingType.WALL -> listOf(Fortifications.wallFlatDefense(level), Fortifications.trapCapacity(level))
+        BuildingType.WALL -> listOf(Fortifications.wallHp(level), Fortifications.trapCapacity(level))
         BuildingType.FARM, BuildingType.LUMBER, BuildingType.QUARRY, BuildingType.MINT -> listOf(hourly(type, level))
         BuildingType.ALLIANCE_HALL -> emptyList()
     }
@@ -89,8 +90,9 @@ object BuildingStats {
     fun format(type: BuildingType, column: Int, v: Long): String = when {
         type in setOf(BuildingType.BARRACKS, BuildingType.STABLES, BuildingType.ARCHERY, BuildingType.SIEGE) -> "+$v%"
         type == BuildingType.KEEP && column == 1 -> "$v"
+        type == BuildingType.KEEP -> "+$v%"
         type == BuildingType.ACADEMY || type == BuildingType.WATCHTOWER -> "$v"
-        type == BuildingType.HOSPITAL || (type == BuildingType.WALL && column == 1) -> "%,d".format(v)
+        type == BuildingType.HOSPITAL || type == BuildingType.WALL -> "%,d".format(v)
         type == BuildingType.FORGE -> "$v / 6"
         type == BuildingType.STOREHOUSE -> "%,d".format(v)
         else -> "+" + "%,d".format(v)
@@ -107,7 +109,7 @@ object BuildingStats {
                 name,
                 format(type, i, now[i]),
                 gain?.let { if ((type == BuildingType.KEEP && i == 1) || type == BuildingType.ACADEMY || type == BuildingType.WATCHTOWER ||
-                    type == BuildingType.HOSPITAL || (type == BuildingType.WALL && i == 1)) "+" + "%,d".format(it) else format(type, i, it) }
+                    type == BuildingType.HOSPITAL || type == BuildingType.WALL) "+" + "%,d".format(it) else format(type, i, it) }
             )
         }.toMutableList()
         nextUnlock(type, level)?.let { u -> list += BuildingBonus("Next unlock", "Lv ${u.level}: ${u.text}", null) }

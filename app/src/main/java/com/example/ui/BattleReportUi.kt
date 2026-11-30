@@ -1,6 +1,9 @@
 package com.example.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,11 +22,16 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -35,6 +43,8 @@ import androidx.compose.ui.window.DialogProperties
 import com.example.data.BattleDetails
 import com.example.data.BattleLog
 import com.example.data.BattleWhy
+import com.example.data.SimCasualties
+import com.example.data.SimDetails
 import com.example.data.TroopTiers
 import com.example.data.TroopType
 import com.example.data.formatCompact
@@ -119,6 +129,9 @@ fun BattleReportScreen(log: BattleLog, myUid: String, starred: Boolean, onStar: 
                             modifier = Modifier.padding(top = 4.dp))
                     }
 
+                    // ---- round-by-round battles (part 46): casualties, bonuses, survival, wall, the rounds
+                    d.sim?.let { sim -> SimSections(log, d, sim, castle) }
+
                     // ---- both sides, stat by stat
                     TanHeader("Battle Stats", center = true)
                     PaperPanel {
@@ -127,7 +140,7 @@ fun BattleReportScreen(log: BattleLog, myUid: String, starred: Boolean, onStar: 
                         val rows = buildList {
                             if (d.attLord != null || d.defLord != null) add(Triple("Lord level", d.attLord?.toString() ?: "—", d.defLord?.toString() ?: "—"))
                             add(Triple("Troops", atkSent?.let { "%,d".format(it) } ?: "?", defHome?.let { "%,d".format(it) } ?: "?"))
-                            add(Triple("Battle power", formatCompact(log.attackerPower), formatCompact(log.defenderPower)))
+                            add(Triple(if (d.sim != null) "Fighting strength" else "Battle power", formatCompact(log.attackerPower), formatCompact(log.defenderPower)))
                             add(Triple("Kills", "%,d".format(log.defenderLosses), "%,d".format(log.attackerLosses)))
                             add(Triple("Losses", "%,d".format(log.attackerLosses), "%,d".format(log.defenderLosses)))
                             add(Triple("Wounded", "%,d".format(log.attackerWounded), "%,d".format(log.defenderWounded)))
@@ -344,3 +357,154 @@ private fun BonusRow(label: String, value: String, shaded: Boolean, on: Boolean)
     }
 }
 
+
+
+private val SurvGreen = Color(0xFF2E7A32)
+private val SlightGold = Color(0xFFB07A1E)
+private val HospBlue = Color(0xFF2E66A8)
+private val DeadRed = Color(0xFFB03A30)
+
+/** Everything a round-by-round battle adds to the report. */
+@Composable
+private fun SimSections(log: BattleLog, d: BattleDetails, sim: SimDetails, castle: Boolean) {
+    // casualties, both sides
+    TanHeader("Casualties", center = true)
+    Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        CasualtyBox(Modifier.weight(1f), "Attacker", AtkRed, sim.attCasualties(d.attSent))
+        CasualtyBox(Modifier.weight(1f), "Defender", DefBlue, sim.defCasualties(d.defBefore))
+    }
+
+    // stacked bonuses, attacker bar vs defender bar
+    TanHeader("Buff Comparison", center = true)
+    PaperPanel {
+        CompareHead(log.attackerName, log.defenderName)
+        val a = sim.attBuff; val b = sim.defBuff
+        BuffBar("Attack %", a.atk, b.atk)
+        BuffBar("Defence %", a.def, b.def)
+        BuffBar("Health %", a.hp, b.hp)
+        BuffBar("Damage dealt %", a.dealt, b.dealt)
+        BuffBar("Damage taken reduction %", a.red, b.red + if (castle && sim.wallBefore > 0) 8.0 else 0.0)
+        BuffBar("Troop tier strength %", (d.attTier - 1) * 100, (d.defTier - 1) * 100)
+        if (castle) Text("Defenders take 8% less damage while their wall stands.", color = PaperDim, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
+    }
+
+    // per-troop survival
+    TanHeader("Troop Survival", center = true)
+    PaperPanel {
+        Text("Attacker", color = AtkRed, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        SurvivalBars(d.attSent, sim.attAlive, sim.attKills) { d.attTierOf(it) }
+        Spacer(Modifier.height(8.dp))
+        Text("Defender", color = DefBlue, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        SurvivalBars(d.defBefore, sim.defAlive, sim.defKills) { d.defTierOf(it) }
+    }
+
+    // wall and traps
+    if (castle && (sim.wallBefore > 0 || sim.trapsFired > 0 || sim.trapsBroken > 0)) {
+        TanHeader("Wall & Traps", center = true)
+        PaperPanel {
+            CompareRow("Wall HP", "—", "${formatCompact(sim.wallBefore)} → ${formatCompact(sim.wallAfter)}", shaded = false)
+            sim.wallFellIn?.let { CompareRow("Wall broken", "Round $it", "—", shaded = true) }
+            CompareRow("Traps fired", "—", "%,d".format(sim.trapsFired), shaded = false)
+            CompareRow("Trap kills", "—", "%,d".format(sim.trapKills), shaded = true)
+            CompareRow("Traps smashed by siege", "%,d".format(sim.trapsBroken), "—", shaded = false)
+        }
+    }
+
+    // the rounds, folded away
+    val rounds = sim.rounds
+    if (rounds.isNotEmpty()) {
+        var open by remember { mutableStateOf(false) }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp).padding(top = 10.dp)
+            .background(Brush.horizontalGradient(listOf(Color(0xFFC4AE84), Color(0xFFB59C6E))))
+            .clickable { open = !open }.padding(horizontal = 16.dp, vertical = 9.dp).testTag("sim_rounds"),
+            verticalAlignment = Alignment.CenterVertically) {
+            Text("Round by Round (${rounds.size})", color = Color.White, fontSize = 17.sp, modifier = Modifier.weight(1f))
+            Text(if (open) "▲" else "▼  Tap to open", color = Color.White, fontSize = 13.sp)
+        }
+        if (open) PaperPanel {
+            rounds.forEachIndexed { i, r -> RoundRow(r, shaded = i % 2 == 1) }
+            Text("Battle seed #${java.lang.Long.toHexString(sim.seed and 0xFFFFFFFFL).uppercase()} — same seed, same battle.",
+                color = PaperDim, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
+        }
+    }
+}
+
+@Composable
+private fun CasualtyBox(modifier: Modifier, title: String, tint: Color, c: SimCasualties) {
+    Column(modifier.padding(top = 10.dp).background(Color(0xFFF2EFE9), RoundedCornerShape(6.dp))
+        .border(BorderStroke(1.dp, tint.copy(alpha = 0.5f)), RoundedCornerShape(6.dp)).padding(10.dp)) {
+        Text("$title Casualties", color = tint, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(4.dp))
+        listOf(Triple("Survived", c.survived, SurvGreen), Triple("Slightly wounded", c.slight, SlightGold),
+            Triple("Hospitalized", c.hospital, HospBlue), Triple("Dead", c.dead, DeadRed)).forEach { (k, v, col) ->
+            Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+                Text(k, color = col, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                Text("%,d".format(v), color = col, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+    }
+}
+
+/** "+148%   Attack %   +192%" with a bar for each side, sized against the bigger of the two. */
+@Composable
+private fun BuffBar(label: String, a: Double, b: Double) {
+    val top = maxOf(a, b, 1.0)
+    Column(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(pct(a), color = AtkRed, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(64.dp))
+            Text(label, color = PaperInk, fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
+            Text(pct(b), color = DefBlue, fontSize = 14.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.End, modifier = Modifier.width(64.dp))
+        }
+        Row(Modifier.fillMaxWidth().padding(top = 3.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            // attacker bar grows from the middle to the left, defender's to the right
+            Box(Modifier.weight(1f).height(7.dp).clip(RoundedCornerShape(4.dp)).background(Color(0xFFDCD3C2))) {
+                Box(Modifier.align(Alignment.CenterEnd).fillMaxHeight().fillMaxWidth((a / top).toFloat().coerceIn(0.02f, 1f)).background(AtkRed))
+            }
+            Box(Modifier.weight(1f).height(7.dp).clip(RoundedCornerShape(4.dp)).background(Color(0xFFDCD3C2))) {
+                Box(Modifier.align(Alignment.CenterStart).fillMaxHeight().fillMaxWidth((b / top).toFloat().coerceIn(0.02f, 1f)).background(DefBlue))
+            }
+        }
+    }
+}
+
+@Composable
+private fun SurvivalBars(fought: Map<TroopType, Long>?, alive: Map<TroopType, Long>, kills: Map<TroopType, Long>, tierOf: (TroopType) -> Int?) {
+    val rows = TroopType.entries.filter { (fought?.get(it) ?: 0L) > 0 }
+    if (rows.isEmpty()) { Text("No troops", color = PaperDim, fontSize = 13.sp, modifier = Modifier.padding(vertical = 4.dp)); return }
+    rows.forEach { t ->
+        val f = fought?.get(t) ?: 0L; val a = (alive[t] ?: 0L).coerceAtMost(f)
+        val frac = if (f == 0L) 0f else a.toFloat() / f
+        Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text((tierOf(t)?.let { "T${TroopTiers.roman(it)} " } ?: "") + t.displayName.substringAfter(" "),
+                    color = PaperInk, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                Text("${"%,d".format(a)}/${"%,d".format(f)} alive (${(frac * 100).toInt()}%) · ${formatCompact(kills[t] ?: 0L)} kills",
+                    color = PaperDim, fontSize = 12.sp)
+            }
+            Box(Modifier.fillMaxWidth().padding(top = 3.dp).height(7.dp).clip(RoundedCornerShape(4.dp)).background(Color(0xFFDCD3C2))) {
+                Box(Modifier.fillMaxHeight().fillMaxWidth(frac.coerceIn(0.01f, 1f))
+                    .background(Brush.horizontalGradient(listOf(Color(0xFFD9A62A), SurvGreen))))
+            }
+        }
+    }
+}
+
+@Composable
+private fun RoundRow(r: com.example.data.SimRound, shaded: Boolean) {
+    Column(Modifier.fillMaxWidth().background(if (shaded) Color(0xFFE8DCC4) else Color.Transparent).padding(horizontal = 6.dp, vertical = 6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("R${r.round}", color = PaperInk, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(38.dp))
+            Text("⚔ -${"%,d".format(r.attKills)}", color = AtkRed, fontSize = 13.sp, modifier = Modifier.weight(1f))
+            Text("🛡 -${"%,d".format(r.defKills)}", color = DefBlue, fontSize = 13.sp, modifier = Modifier.weight(1f))
+            Text("${formatCompact(r.attAlive)} vs ${formatCompact(r.defAlive)}", color = PaperDim, fontSize = 12.sp)
+        }
+        val notes = buildList {
+            if (r.attFlank) add("Attacking cavalry flanked the back rows")
+            if (r.defFlank) add("Defending cavalry flanked")
+            if (r.wallDamage > 0) add(if (r.wallAfter == 0L) "Wall broken! Traps silenced" else "Wall -${formatCompact(r.wallDamage)} (${formatCompact(r.wallAfter)} left)")
+            if (r.trapsFired > 0) add("${r.trapsFired} traps fired")
+            if (r.trapsBroken > 0) add("Siege smashed ${r.trapsBroken} traps")
+        }
+        if (notes.isNotEmpty()) Text(notes.joinToString(" · "), color = PaperDim, fontSize = 11.sp, modifier = Modifier.padding(start = 38.dp))
+    }
+}

@@ -20,6 +20,8 @@ class BattleDetails(private val d: JsonObject) {
     }
 
     val present: Boolean get() = d.isNotEmpty()
+    /** Round-by-round story (battles after part 46), or null. */
+    val sim: SimDetails? get() = obj("sim")?.let { SimDetails(it) }
     val target: String get() = (d["target"] as? JsonPrimitive)?.contentOrNull ?: "KINGDOM"
     val attXY get() = xy("att_xy")
     val defXY get() = xy("def_xy")
@@ -75,11 +77,72 @@ class BattleDetails(private val d: JsonObject) {
     } ?: emptyMap()
 }
 
+/** One round of a round-by-round battle (part 46). */
+data class SimRound(
+    val round: Int, val attDamage: Long, val defDamage: Long, val attKills: Long, val defKills: Long,
+    val attFlank: Boolean, val defFlank: Boolean, val wallDamage: Long, val wallAfter: Long,
+    val trapsFired: Long, val trapsBroken: Long, val attAlive: Long, val defAlive: Long
+)
+
+/** A side's battle bonuses as the round simulation used them (percent). */
+data class SimBuff(val atk: Double, val def: Double, val hp: Double, val dealt: Double, val red: Double)
+
+/** Where a side's troops ended up: still standing, back with light wounds, in the hospital, or dead. */
+data class SimCasualties(val fought: Long, val survived: Long, val slight: Long, val hospital: Long) {
+    val dead: Long get() = (fought - survived - slight - hospital).coerceAtLeast(0L)
+}
+
+/** The round-by-round story saved under details.sim (supabase part 46). */
+class SimDetails(private val s: JsonObject) {
+    private fun p(o: JsonObject?, k: String) = o?.get(k) as? JsonPrimitive
+    private fun long(k: String) = p(s, k)?.longOrNull ?: 0L
+    private fun troops(k: String): Map<TroopType, Long> = (s[k] as? JsonObject)?.let { o ->
+        TroopType.entries.associateWith { (p(o, it.firestoreField)?.longOrNull ?: 0L) }
+    } ?: emptyMap()
+    private fun buff(k: String): SimBuff {
+        val o = s[k] as? JsonObject
+        fun d(x: String) = p(o, x)?.doubleOrNull ?: 0.0
+        return SimBuff(d("atk"), d("def"), d("hp"), d("dealt"), d("red"))
+    }
+
+    val victory: Boolean get() = p(s, "victory")?.contentOrNull == "true"
+    val seed: Long get() = long("seed")
+    val attAlive get() = troops("att_left")
+    val defAlive get() = troops("def_left")
+    val attKills get() = troops("att_kills")
+    val defKills get() = troops("def_kills")
+    val attBuff get() = buff("att_buff")
+    val defBuff get() = buff("def_buff")
+    val wallBefore get() = long("wall_before")
+    val wallAfter get() = long("wall_after")
+    val trapsFired get() = long("traps_fired")
+    val trapsBroken get() = long("traps_broken")
+    val trapKills get() = long("trap_kills")
+    val attStrength get() = long("att_str")
+    val defStrength get() = long("def_str")
+
+    fun attCasualties(sent: Map<TroopType, Long>?) =
+        SimCasualties(sent?.values?.sum() ?: 0L, attAlive.values.sum(), long("att_slight"), long("att_hosp"))
+    fun defCasualties(before: Map<TroopType, Long>?) =
+        SimCasualties(before?.values?.sum() ?: 0L, defAlive.values.sum(), long("def_slight"), long("def_hosp"))
+
+    val rounds: List<SimRound> get() = (s["rounds"] as? JsonArray)?.mapNotNull { e ->
+        val o = e as? JsonObject ?: return@mapNotNull null
+        fun l(k: String) = p(o, k)?.longOrNull ?: p(o, k)?.doubleOrNull?.toLong() ?: 0L
+        fun b(k: String) = p(o, k)?.contentOrNull == "true"
+        SimRound(l("r").toInt(), l("ad"), l("dd"), l("ak"), l("dk"), b("fa"), b("fd"), l("wd"), l("w"), l("tf"), l("tb"), l("aa"), l("da"))
+    } ?: emptyList()
+
+    /** The round the wall fell in, or null if it held (or there was none). */
+    val wallFellIn: Int? get() = if (wallBefore > 0 && wallAfter == 0L) rounds.firstOrNull { it.wallAfter == 0L }?.round else null
+}
+
 object BattleWhy {
     /** Plain reasons for the result, most important first (from the winner's or loser's point of view). */
     fun reasons(log: BattleLog): List<String> {
         val d = BattleDetails(log.details)
         val out = mutableListOf<String>()
+        d.sim?.let { sim -> return simReasons(log, d, sim) }
         val a = log.attackerPower.toDouble(); val df = log.defenderPower.toDouble().coerceAtLeast(1.0)
         val ratio = a / df
         out += when {
@@ -103,6 +166,32 @@ object BattleWhy {
             val defHome = d.defBefore?.values?.sum()
             if (defHome == 0L) out += "The castle had no troops at home."
         }
+        return out
+    }
+
+    /** Reasons for a round-by-round battle: who kept more of their army, and what turned it. */
+    private fun simReasons(log: BattleLog, d: BattleDetails, sim: SimDetails): List<String> {
+        val out = mutableListOf<String>()
+        val rounds = sim.rounds
+        val a = sim.attCasualties(d.attSent); val df = sim.defCasualties(d.defBefore)
+        fun share(c: SimCasualties) = if (c.fought == 0L) 0 else (c.survived * 100 / c.fought).toInt()
+        out += "The battle lasted ${rounds.size} round${if (rounds.size == 1) "" else "s"}. " +
+            "The attackers kept ${share(a)}% of their army standing, the defenders ${share(df)}%" +
+            (if (log.attackerWon) ", so the attack won." else ", so the defence held.")
+        val atkFlanks = rounds.count { it.attFlank }; val defFlanks = rounds.count { it.defFlank }
+        if (atkFlanks > 0) out += "Attacking cavalry flanked past the front line $atkFlanks time${if (atkFlanks == 1) "" else "s"}, striking archers, mages and siege."
+        if (defFlanks > 0) out += "Defending cavalry flanked the attackers' back rows $defFlanks time${if (defFlanks == 1) "" else "s"}."
+        sim.wallFellIn?.let { out += "Siege broke the wall in round $it, switching off the traps and its 8% damage shield." }
+        if (sim.wallBefore > 0 && sim.wallAfter > 0) out += "The wall held (${formatCompact(sim.wallAfter)} of ${formatCompact(sim.wallBefore)} HP left), so the traps kept firing."
+        if (sim.trapsFired > 0) out += "Traps fired ${formatCompact(sim.trapsFired)} times and killed ${formatCompact(sim.trapKills)} attackers."
+        if (sim.trapsBroken > 0) out += "Siege smashed ${formatCompact(sim.trapsBroken)} traps."
+        val ab = sim.attBuff; val db = sim.defBuff
+        if (ab.atk - db.def >= 10) out += "Attack bonuses (+${"%.0f".format(ab.atk)}%) outweighed the defenders' defence bonuses (+${"%.0f".format(db.def)}%)."
+        if (db.def - ab.atk >= 10) out += "The defenders' defence bonuses (+${"%.0f".format(db.def)}%) blunted the attack (+${"%.0f".format(ab.atk)}%)."
+        if (ab.dealt > 0) out += "The rally hit ${"%.0f".format(ab.dealt)}% harder."
+        if (log.counterPct >= 5) out += "The attackers' troop mix countered the defenders' (+${log.counterPct}%)."
+        else if (log.counterPct <= -5) out += "The defenders' troop mix countered the attackers' (${log.counterPct}%)."
+        if ((d.defBefore?.values?.sum() ?: 1L) == 0L) out += "The castle had no troops at home."
         return out
     }
 }

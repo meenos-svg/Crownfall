@@ -63,8 +63,9 @@ class MailTest {
     }
 
     @Test fun victoryFromMySide() {
-        val log = com.example.data.BattleLog(attackerUid = "a", defenderUid = "me", victory = true)
-        assertFalse(Mail.iWon(log, "me")); assertTrue(Mail.iWon(log, "a"))
+        // BattleLog.victory is already from your side (the repository flips it when you defended)
+        assertFalse(Mail.iWon(com.example.data.BattleLog(attackerUid = "a", defenderUid = "me", battleType = "DEFENSE", victory = false), "me"))
+        assertTrue(Mail.iWon(com.example.data.BattleLog(attackerUid = "me", defenderUid = "b", victory = true), "me"))
     }
 
     @Test fun eventLettersAreSeparated() {

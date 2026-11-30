@@ -483,7 +483,15 @@ data class BattleLog(
     /** Traps destroyed at the defender's wall. */
     val trapsLost: Long = 0L,
     val allianceId: String = "",
-    @ServerTimestamp val createdAt: Timestamp? = null
+    @ServerTimestamp val createdAt: Timestamp? = null,
+    /** Both sides as fought (victory/troopsLost above are from your side). */
+    val attackerWon: Boolean = victory,
+    val attackerLosses: Long = 0L,
+    val defenderLosses: Long = 0L,
+    val attackerWounded: Long = 0L,
+    val defenderWounded: Long = 0L,
+    /** Armies, bonuses and defences behind the result (supabase part 41); empty for older reports. */
+    val details: kotlinx.serialization.json.JsonObject = kotlinx.serialization.json.JsonObject(emptyMap())
 ) {
     fun toCreateMap(): Map<String, Any> = mapOf(
         "realmId" to realmId,

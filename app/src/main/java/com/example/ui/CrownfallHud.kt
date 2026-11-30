@@ -1,5 +1,9 @@
 package com.example.ui
 
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -71,6 +75,11 @@ import com.example.ui.theme.TimberMoss
 import com.example.ui.theme.WarCrimson
 import com.example.ui.theme.WeatheredAsh
 
+/**
+ * The top of the screen, floating over the citadel: your lord's portrait (keep level, lord XP) on the left,
+ * resources across a slim strip, and power with hourglasses and shield below. No solid box, so the
+ * estate shows through behind it.
+ */
 @Composable
 fun CrownfallTopResourceHud(
     empire: PlayerEmpire?,
@@ -83,191 +92,112 @@ fun CrownfallTopResourceHud(
     val pending = if (empire != null) {
         GameCatalog.accruedPendingResources(empire, alliance, nowEpochMs, perResourceLastHarvestMs)
     } else null
+    val honor = empire?.honor ?: 0L
+    val level = com.example.data.Lord.level(honor)
+    val lvFrom = com.example.data.Lord.honorForLevel(level)
+    val lvTo = com.example.data.Lord.honorForLevel((level + 1).coerceAtMost(com.example.data.Lord.MAX_LEVEL))
+    val xp = if (lvTo <= lvFrom) 1f else ((honor - lvFrom).toFloat() / (lvTo - lvFrom)).coerceIn(0f, 1f)
 
-    Surface(
-        color = BasaltSlate,
-        shadowElevation = 6.dp,
+    Box(
         modifier = modifier
             .fillMaxWidth()
-            .border(
-                width = 1.dp,
-                brush = Brush.horizontalGradient(
-                    listOf(EtchedSteel, CrownGold.copy(alpha = 0.55f), EtchedSteel)
-                ),
-                shape = RoundedCornerShape(bottomStart = 14.dp, bottomEnd = 14.dp)
-            )
+            .background(Brush.verticalGradient(listOf(Color(0xE6000000), Color(0x99000000), Color.Transparent)))
+            .statusBarsPadding()
+            .padding(start = 6.dp, end = 8.dp, top = 4.dp, bottom = 10.dp)
     ) {
-        Column(
-            modifier = Modifier
-                .statusBarsPadding()
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.weight(1f)
-                ) {
-                    // Avatar (tap to change) with the Keep level on a small badge
+        Row(verticalAlignment = Alignment.Top) {
+            // ---- portrait with keep level and lord XP
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(70.dp)) {
+                Box(Modifier.size(66.dp).clip(CircleShape).clickable(onClick = onAvatarClick).testTag("hud_avatar")) {
                     Box(
-                        modifier = Modifier
-                            .size(48.dp)
-                            .clip(CircleShape)
-                            .clickable(onClick = onAvatarClick)
+                        Modifier.fillMaxSize().clip(CircleShape)
+                            .border(BorderStroke(2.5.dp, Brush.linearGradient(listOf(GildedHighlight, CrownGold, Color(0xFF7A5A20)))), CircleShape)
+                            .padding(3.dp),
+                        contentAlignment = Alignment.Center
                     ) {
-                        LordAvatar(
-                            avatar = empire?.avatar ?: "crest:1",
-                            avatarUrl = empire?.avatarUrl,
-                            size = 44.dp,
-                            modifier = Modifier.align(Alignment.TopStart)
-                        )
-                        Box(
-                            modifier = Modifier
-                                .align(Alignment.BottomEnd)
-                                .size(20.dp)
-                                .clip(CircleShape)
-                                .background(Brush.linearGradient(listOf(WarCrimson, ObsidianVoid)))
-                                .border(1.dp, CrownGold, CircleShape),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = "${empire?.keepLevel ?: 1}",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = GildedHighlight
-                            )
-                        }
+                        LordAvatar(avatar = empire?.avatar ?: "crest:1", avatarUrl = empire?.avatarUrl, size = 60.dp)
                     }
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Column {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            if (!empire?.allianceTag.isNullOrBlank()) {
-                                Text(
-                                    text = "[${empire?.allianceTag}] ",
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = CrownGold
-                                )
-                            }
-                            Text(
-                                text = empire?.lordName ?: "Syncing Realm…",
-                                style = MaterialTheme.typography.titleSmall,
-                                color = ParchmentIvory,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Text(
-                                text = "PWR ${formatCompact(empire?.power ?: 0L)}",
-                                style = MonoStatStyle,
-                                color = CrownGold
-                            )
-                            Text(
-                                text = "(${empire?.coordX ?: 50}, ${empire?.coordY ?: 50})",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = WeatheredAsh
-                            )
-                        }
+                    Box(
+                        Modifier.align(Alignment.BottomStart).size(24.dp).clip(CircleShape)
+                            .background(Brush.linearGradient(listOf(WarCrimson, ObsidianVoid)))
+                            .border(1.5.dp, CrownGold, CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("${empire?.keepLevel ?: 1}", style = MaterialTheme.typography.labelMedium, color = GildedHighlight, fontWeight = FontWeight.Bold)
                     }
                 }
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    if ((empire?.shieldUntilEpochMs ?: 0L) > nowEpochMs) {
-                        Surface(
-                            color = ArcaneEmerald.copy(alpha = 0.2f),
-                            border = BorderStroke(1.dp, ArcaneEmerald),
-                            shape = RoundedCornerShape(8.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    Icons.Filled.Shield,
-                                    contentDescription = "Peace Shield active",
-                                    tint = ArcaneEmerald,
-                                    modifier = Modifier.size(13.dp)
-                                )
-                                Spacer(Modifier.width(3.dp))
-                                Text(
-                                    text = formatCountdown((empire?.shieldUntilEpochMs ?: 0L) - nowEpochMs),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = ArcaneEmerald
-                                )
-                            }
-                        }
-                    }
-
-                    Surface(
-                        color = ForgedIron,
-                        border = BorderStroke(1.dp, EtchedSteel),
-                        shape = RoundedCornerShape(8.dp)
+                Spacer(Modifier.height(3.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Lv$level", color = GildedHighlight, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.width(3.dp))
+                    Box(
+                        Modifier.width(40.dp).height(5.dp).clip(RoundedCornerShape(3.dp)).background(Color(0xCC15100C))
                     ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                Icons.Filled.HourglassTop,
-                                contentDescription = "Speedup hourglasses",
-                                tint = GildedHighlight,
-                                modifier = Modifier.size(13.dp)
-                            )
-                            Spacer(Modifier.width(3.dp))
-                            Text(
-                                text = "${empire?.speedups ?: 0}",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = ParchmentIvory
-                            )
-                        }
+                        Box(Modifier.fillMaxHeight().fillMaxWidth(xp).background(Brush.horizontalGradient(listOf(Color(0xFF2E6BD6), Color(0xFF6FB6FF)))))
                     }
                 }
             }
-
-            // 4-Resource Live Ticking Strip
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                ResourcePill(
-                    icon = Icons.Filled.Grass,
-                    tint = FoodAmber,
-                    value = (empire?.food ?: 0L) + (pending?.food ?: 0L),
-                    label = "Food",
-                    modifier = Modifier.weight(1f)
-                )
-                ResourcePill(
-                    icon = Icons.Filled.Forest,
-                    tint = TimberMoss,
-                    value = (empire?.timber ?: 0L) + (pending?.timber ?: 0L),
-                    label = "Timber",
-                    modifier = Modifier.weight(1f)
-                )
-                ResourcePill(
-                    icon = Icons.Filled.Landscape,
-                    tint = StoneSilver,
-                    value = (empire?.stone ?: 0L) + (pending?.stone ?: 0L),
-                    label = "Stone",
-                    modifier = Modifier.weight(1f)
-                )
-                ResourcePill(
-                    icon = Icons.Filled.MonetizationOn,
-                    tint = GoldCoin,
-                    value = (empire?.gold ?: 0L) + (pending?.gold ?: 0L),
-                    label = "Gold",
-                    modifier = Modifier.weight(1f)
-                )
+            Spacer(Modifier.width(4.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                // ---- resources across a slim strip
+                Row(
+                    Modifier.fillMaxWidth()
+                        .background(Brush.horizontalGradient(listOf(Color(0xCC15100C), Color(0x9915100C))), RoundedCornerShape(6.dp))
+                        .border(BorderStroke(1.dp, CrownGold.copy(alpha = 0.25f)), RoundedCornerShape(6.dp))
+                        .padding(horizontal = 6.dp, vertical = 5.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    HudResource(Icons.Filled.Grass, FoodAmber, (empire?.food ?: 0L) + (pending?.food ?: 0L), "Food")
+                    HudResource(Icons.Filled.Forest, TimberMoss, (empire?.timber ?: 0L) + (pending?.timber ?: 0L), "Timber")
+                    HudResource(Icons.Filled.Landscape, StoneSilver, (empire?.stone ?: 0L) + (pending?.stone ?: 0L), "Stone")
+                    HudResource(Icons.Filled.MonetizationOn, GoldCoin, (empire?.gold ?: 0L) + (pending?.gold ?: 0L), "Gold")
+                }
+                // ---- power plaque, hourglasses, shield
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(
+                        Modifier
+                            .background(Brush.horizontalGradient(listOf(Color(0xE63A100E), Color(0xCC5A1A17), Color(0x663A100E))), RoundedCornerShape(6.dp))
+                            .border(BorderStroke(1.dp, CrownGold.copy(alpha = 0.5f)), RoundedCornerShape(6.dp))
+                            .padding(horizontal = 10.dp, vertical = 3.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("⚔", color = GildedHighlight, fontSize = 14.sp)
+                        Spacer(Modifier.width(6.dp))
+                        Text("%,d".format(empire?.power ?: 0L), color = GildedHighlight, fontWeight = FontWeight.Bold, fontSize = 16.sp,
+                            fontFamily = androidx.compose.ui.text.font.FontFamily.Serif)
+                    }
+                    Spacer(Modifier.weight(1f))
+                    if ((empire?.shieldUntilEpochMs ?: 0L) > nowEpochMs) {
+                        HudChip(Icons.Filled.Shield, ArcaneEmerald, formatCountdown((empire?.shieldUntilEpochMs ?: 0L) - nowEpochMs), "Peace Shield active")
+                    }
+                    HudChip(Icons.Filled.HourglassTop, GildedHighlight, "${empire?.speedups ?: 0}", "Speedup hourglasses")
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun HudResource(icon: ImageVector, tint: Color, value: Long, label: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, contentDescription = label, tint = tint, modifier = Modifier.size(15.dp))
+        Spacer(Modifier.width(3.dp))
+        Text(formatCompact(value), color = ParchmentIvory, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+    }
+}
+
+@Composable
+private fun HudChip(icon: ImageVector, tint: Color, text: String, desc: String) {
+    Row(
+        Modifier.background(Color(0xB315100C), RoundedCornerShape(10.dp))
+            .border(BorderStroke(1.dp, tint.copy(alpha = 0.6f)), RoundedCornerShape(10.dp))
+            .padding(horizontal = 7.dp, vertical = 3.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(icon, contentDescription = desc, tint = tint, modifier = Modifier.size(13.dp))
+        Spacer(Modifier.width(3.dp))
+        Text(text, style = MaterialTheme.typography.labelMedium, color = ParchmentIvory)
     }
 }
 

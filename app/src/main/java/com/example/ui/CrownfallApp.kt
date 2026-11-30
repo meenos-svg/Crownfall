@@ -11,6 +11,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -317,42 +318,23 @@ fun CrownfallMainShell(
             },
             bottomBar = {
                 if (!useRail) {
-                    NavigationBar(
-                        containerColor = BasaltSlate,
-                        windowInsets = WindowInsets.navigationBars
-                    ) {
-                        CrownfallDestinations.forEachIndexed { index, dest ->
-                            val selected = selectedTab == index
-                            NavigationBarItem(
-                                selected = selected,
-                                onClick = { selectedTab = index },
-                                icon = {
-                                    NavIcon(dest, selected, badge = if (index == MAIL_TAB) mailUnread else 0)
-                                },
-                                label = {
-                                    Text(
-                                        text = stringResource(dest.labelRes),
-                                        style = MaterialTheme.typography.labelSmall
-                                    )
-                                },
-                                colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = DarkInkOnGold,
-                                    selectedTextColor = CrownGold,
-                                    indicatorColor = CrownGold,
-                                    unselectedIconColor = WeatheredAsh,
-                                    unselectedTextColor = WeatheredAsh
-                                ),
-                                modifier = Modifier.testTag(dest.tag)
-                            )
-                        }
-                    }
+                    CrownfallBottomBar(
+                        selectedTab = selectedTab,
+                        mailBadge = mailUnread,
+                        chatLine = if (currentAlliance != null) latestChatLine(messages) else null,
+                        onSelect = { selectedTab = it },
+                        onLord = { profileUid = viewModel.currentUserId },
+                        onChat = { selectedTab = 2 }
+                    )
                 }
             }
         ) { innerPadding ->
+            // The citadel and realm map fill the whole screen; the top and bottom bars float over them.
+            val fullBleed = (selectedTab == 0 || selectedTab == 1) && !useRail
             Row(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(innerPadding)
+                    .padding(if (fullBleed) PaddingValues(0.dp) else innerPadding)
             ) {
                 if (useRail) {
                     NavigationRail(
@@ -457,7 +439,8 @@ fun CrownfallMainShell(
                                         onHealWounded = viewModel::healWounded,
                                         onPromoteTroops = viewModel::promoteTroops,
                                         onForgeGear = viewModel::forgeGear,
-                                        onBuildTraps = viewModel::buildTraps
+                                        onBuildTraps = viewModel::buildTraps,
+                                        hudPadding = if (fullBleed) innerPadding else PaddingValues(0.dp)
                                     )
 
                                     1 -> RealmMapScreen(
@@ -497,7 +480,12 @@ fun CrownfallMainShell(
                                         onStrikeDragon = viewModel::strikeDragon,
                                         onRallyDragon = viewModel::rallyDragon,
                                         onLoadDragonBoard = viewModel::loadDragonBoard,
-                                        onScoutCastle = viewModel::scoutCastle
+                                        onScoutCastle = viewModel::scoutCastle,
+                                        hudPadding = if (fullBleed) innerPadding else PaddingValues(0.dp),
+                                        questsBadge = com.example.data.Daily.badge(emp, nowEpochMs),
+                                        onOpenQuests = { questsOpen = true },
+                                        onOpenCampaign = { campaignOpen = true },
+                                        onOpenEvents = { eventsOpen = true }
                                     )
 
                                     2 -> AllianceScreen(
@@ -585,7 +573,9 @@ fun CrownfallMainShell(
                                     TutorialCard(
                                         empire = emp, nowEpochMs = nowEpochMs, onRealmTab = selectedTab == 1,
                                         onFinish = { skip -> viewModel.completeTutorial(skip) },
-                                        modifier = Modifier.align(Alignment.BottomCenter).padding(start = 12.dp, end = 12.dp, bottom = 84.dp)
+                                        modifier = Modifier.align(Alignment.BottomCenter)
+                                            .padding(bottom = if (fullBleed) innerPadding.calculateBottomPadding() else 0.dp)
+                                            .padding(start = 12.dp, end = 12.dp, bottom = 84.dp)
                                     )
                                 }
                             }

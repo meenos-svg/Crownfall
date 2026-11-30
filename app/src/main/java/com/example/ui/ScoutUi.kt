@@ -1,6 +1,9 @@
 package com.example.ui
 
 import androidx.compose.foundation.BorderStroke
+import com.example.data.BuildingType
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -59,100 +62,138 @@ private fun resIcon(r: ResourceType) = when (r) {
     ResourceType.GOLD -> "🪙"
 }
 
-/** A full scout report. Sections the scout's Watchtower couldn't see show what level unlocks them. */
+/** A full scout report on parchment. Sections the scout's Watchtower couldn't see show the intel level that unlocks them. */
 @Composable
 fun ScoutReportDialog(report: ScoutReport, myUid: String, nowEpochMs: Long, onDismiss: () -> Unit) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     val iWasScouted = report.targetId == myUid && report.scoutId != myUid
     val lv = report.intelLevel.toLong()
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(
-            color = Color(0xFF17100A), border = BorderStroke(2.dp, Color(0xFFB08A55)), shape = RoundedCornerShape(12.dp),
-            modifier = Modifier.fillMaxWidth(0.94f).heightIn(max = 640.dp)
-        ) {
-            Column {
-                Row(
-                    Modifier.fillMaxWidth()
-                        .background(Brush.horizontalGradient(listOf(Color(0xFF4A3520), Color(0x004A3520))))
-                        .padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text(if (iWasScouted) "YOU WERE SCOUTED" else "SCOUT REPORT", color = ScoutGold,
-                            fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 20.sp)
-                        Text(agoText(report.createdAtMs, nowEpochMs) + " • Intel Lv $lv", color = ScoutDim, fontSize = 12.sp)
+    val changes by com.example.data.Mail.changes.collectAsState()
+    val starred = androidx.compose.runtime.remember(changes) { report.id in com.example.data.Mail.starred(ctx) }
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        Column(Modifier.fillMaxSize().background(Color(0xFF14110F)).statusBarsPadding().navigationBarsPadding()) {
+            ReportTitleBar("Scout Report", onBack = onDismiss)
+            ParchmentPage {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 10.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(if (iWasScouted) "You Were Scouted" else "Scout Successful", color = if (iWasScouted) PaperRed else PaperInk,
+                            fontSize = 24.sp, modifier = Modifier.weight(1f))
+                        ReportActions(starred,
+                            onDelete = { com.example.data.Mail.hide(ctx, report.id); onDismiss() },
+                            onStar = { com.example.data.Mail.toggleStar(ctx, report.id) })
                     }
-                    IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, "Close", tint = CrownGold, modifier = Modifier.size(28.dp)) }
-                }
-                Column(Modifier.verticalScroll(rememberScrollState()).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(reportStamp(report.createdAtMs) + "  •  Intel Lv $lv", color = PaperInk, fontSize = 14.sp,
+                        modifier = Modifier.align(Alignment.End).padding(end = 18.dp))
+                    Box(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp).height(1.dp).background(Color(0x44000000)))
+                    ReportBanner("banner_scout", com.example.R.drawable.img_citadel_hero_1795493494089)
                     if (iWasScouted) {
-                        Text("${report.scoutName} sent scouts into your castle. This is what they saw.",
-                            color = ScoutRed, fontFamily = FontFamily.Serif, fontSize = 15.sp)
+                        Text("${report.scoutName} sent scouts into your castle. This is what they saw.", color = PaperRed, fontSize = 15.sp,
+                            modifier = Modifier.padding(horizontal = 18.dp, vertical = 6.dp))
                     }
-                    // who
-                    Section("🏰  ${report.targetName}") {
-                        val tag = if (report.allianceTag.isNotBlank()) "[${report.allianceTag}]  " else ""
-                        Line("Alliance", tag.ifBlank { "None" }.trim())
-                        Line("Keep", "Lv ${report.keepLevel}")
-                        Line("Power", formatCompact(report.power))
-                        Line("Location", "(${report.coordX}, ${report.coordY})")
-                    }
-                    val res = report.resources
-                    if (res != null) Section(if (report.exactResources) "💰  Resources" else "💰  Resources (rough)") {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            ResourceType.entries.forEach { r ->
-                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Text(resIcon(r), fontSize = 20.sp)
-                                    Text((if (report.exactResources) "" else "~") + formatCompact(res[r] ?: 0L),
-                                        color = ParchmentIvory, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                                }
+
+                    // ---- target
+                    TanHeader("Target")
+                    PaperPanel {
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 4.dp)) {
+                            Box(Modifier.size(64.dp).background(Color(0xFFD8CCB4), RoundedCornerShape(3.dp)), contentAlignment = Alignment.Center) {
+                                Text("🏰", fontSize = 32.sp)
+                            }
+                            Spacer(Modifier.width(12.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text((if (report.allianceTag.isNotBlank()) "(${report.allianceTag})" else "") + report.targetName,
+                                    color = PaperInk, fontSize = 18.sp, maxLines = 1)
+                                Text("X:${report.coordX} Y:${report.coordY}", color = PaperBlue, fontSize = 17.sp)
+                            }
+                            Column(horizontalAlignment = Alignment.End) {
+                                Text("Keep Lv ${report.keepLevel}", color = PaperInk, fontSize = 14.sp)
+                                Text("⚔ ${formatCompact(report.power)}", color = PaperRed, fontSize = 14.sp)
                             }
                         }
-                    } else Locked("Resources", 3)
+                    }
 
+                    // ---- resources
+                    val res = report.resources
+                    TanHeader(if (res == null || report.exactResources) "Resources Available for Plunder" else "Resources (rough)",
+                        if (res == null) "🔒" else null)
+                    PaperPanel {
+                        if (res == null) LockedNote("Watchtower intel Lv 3 shows their vaults.")
+                        else {
+                            val pre = if (report.exactResources) "" else "~"
+                            ResourceType.entries.forEachIndexed { i, r ->
+                                PaperRow(resIcon(r), r.displayName, pre + "%,d".format(res[r] ?: 0L), shaded = i % 2 == 1)
+                            }
+                        }
+                    }
+
+                    // ---- defences
+                    val wall = report.buildings?.get(BuildingType.WALL)
+                    TanHeader("City Defense", wall?.let { "Wall Lv $it" } ?: "🔒")
+                    if (wall == null) PaperPanel { LockedNote("Watchtower intel Lv 16 shows building levels, including the wall.") }
+
+                    // ---- troops
                     val troops = report.troops
                     val army = report.armySize
-                    if (troops != null) Section(if (report.exactTroops) "⚔  Troops" else "⚔  Troops (rough)") {
-                        val pre = if (report.exactTroops) "" else "~"
-                        if (army != null) Line("Total", pre + formatCompact(army))
-                        troops.filter { it.value > 0 }.forEach { (t, n) -> Line(t.displayName, pre + formatCompact(n)) }
-                        if (troops.values.all { it == 0L }) Text("No troops at home.", color = ScoutDim, fontSize = 14.sp)
-                    } else if (army != null) Section("⚔  Army") {
-                        Line("Troops at home", "~" + formatCompact(army))
-                        Text("Watchtower Lv 10 shows troops by type.", color = ScoutDim, fontSize = 12.sp)
-                    } else Locked("Army size", 7)
+                    val pre = if (report.exactTroops) "" else "~"
+                    TanHeader("Garrison", army?.let { pre + "%,d".format(it) } ?: "🔒")
+                    PaperPanel {
+                        when {
+                            troops != null -> {
+                                val home = troops.filter { it.value > 0 }
+                                if (home.isEmpty()) Text("No troops at home.", color = PaperRed, fontSize = 15.sp, modifier = Modifier.fillMaxWidth().padding(14.dp), textAlign = TextAlign.Center)
+                                home.entries.forEachIndexed { i, (t, n) -> PaperRow(troopEmblem(t), t.displayName, pre + "%,d".format(n), shaded = i % 2 == 1) }
+                            }
+                            army != null -> LockedNote("Watchtower intel Lv 10 shows troops by type.")
+                            else -> LockedNote("Watchtower intel Lv 7 shows the size of their army.")
+                        }
+                    }
 
+                    // ---- buildings
                     val buildings = report.buildings
-                    if (buildings != null) Section("🏛  Buildings") {
-                        buildings.entries.sortedByDescending { it.value }.forEach { (b, l) -> Line(b.displayName, "Lv $l") }
-                    } else Locked("Building levels", 16)
+                    TanHeader("Buildings", if (buildings == null) "🔒" else null)
+                    PaperPanel {
+                        if (buildings == null) LockedNote("Watchtower intel Lv 16 shows building levels.")
+                        else buildings.entries.sortedByDescending { it.value }.forEachIndexed { i, (b, l) -> PaperRow("🏛", b.displayName, "Lv $l", shaded = i % 2 == 1, valueColor = PaperInk) }
+                    }
 
+                    // ---- research
                     val research = report.research
-                    if (research != null) Section("📜  Research") {
-                        val done = research.filter { it.value > 0 }
-                        if (done.isEmpty()) Text("No research yet.", color = ScoutDim, fontSize = 14.sp)
-                        done.forEach { (r, l) -> Line("${r.icon} ${r.title}", "Lv $l  (+${l * r.perLevel}%)") }
-                    } else Locked("Research levels", 19)
+                    TanHeader("Research", if (research == null) "🔒" else null)
+                    PaperPanel {
+                        if (research == null) LockedNote("Watchtower intel Lv 19 shows research.")
+                        else {
+                            val done = research.filter { it.value > 0 }
+                            if (done.isEmpty()) Text("No research yet.", color = PaperDim, fontSize = 15.sp, modifier = Modifier.padding(8.dp))
+                            done.entries.forEachIndexed { i, (r, l) -> PaperRow(r.icon, r.title, "Lv $l (+${l * r.perLevel}%)", shaded = i % 2 == 1, valueColor = PaperInk) }
+                        }
+                    }
 
+                    // ---- under way
                     val act = report.activity
-                    if (act != null) Section("🔨  Under way") {
-                        Line("Building", act.building?.displayName ?: "Nothing")
-                        Line("Training", act.training?.let { "${formatCompact(act.trainingQty)} ${it.displayName}" } ?: "Nothing")
-                        Line("Researching", act.research?.title ?: "Nothing")
-                        Line("Hourglasses", "${act.hourglasses}")
-                    } else Locked("What they're working on", 22)
+                    TanHeader("Under Way", if (act == null) "🔒" else null)
+                    PaperPanel {
+                        if (act == null) LockedNote("Watchtower intel Lv 22 shows what they're working on.")
+                        else {
+                            PaperRow("🔨", "Building", act.building?.displayName ?: "Nothing", valueColor = PaperInk)
+                            PaperRow("⚔", "Training", act.training?.let { "${formatCompact(act.trainingQty)} ${it.displayName}" } ?: "Nothing", shaded = true, valueColor = PaperInk)
+                            PaperRow("📜", "Researching", act.research?.title ?: "Nothing", valueColor = PaperInk)
+                            PaperRow("⌛", "Hourglasses", "${act.hourglasses}", shaded = true, valueColor = PaperInk)
+                        }
+                    }
 
                     if (!iWasScouted) {
                         val next = Scouting.nextTier(lv)
-                        Text(
-                            next?.let { "Upgrade your Watchtower to see more. Next: ${it.label} at intel Lv ${it.level}." }
-                                ?: "Your Watchtower sees everything.",
-                            color = ScoutDim, fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()
-                        )
-                    }
+                        Text(next?.let { "Upgrade your Watchtower to see more. Next: ${it.label} at intel Lv ${it.level}." } ?: "Your Watchtower sees everything.",
+                            color = PaperDim, fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(16.dp))
+                    } else Spacer(Modifier.height(16.dp))
                 }
             }
         }
     }
+}
+
+@Composable
+private fun LockedNote(text: String) {
+    Text("🔒  $text", color = PaperRed, fontSize = 15.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp))
 }
 
 @Composable

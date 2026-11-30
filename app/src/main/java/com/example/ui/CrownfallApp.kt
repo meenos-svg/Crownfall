@@ -178,6 +178,7 @@ fun CrownfallMainShell(
     AlertTimers(empire = empire, marches = marches, myUid = viewModel.currentUserId)
     var showAvatarPicker by remember { mutableStateOf(false) }
     var profileUid by remember { mutableStateOf<String?>(null) }
+    var mailComposeTo by remember { mutableStateOf<String?>(null) }
     var talentsOpen by rememberSaveable { mutableStateOf(false) }
     var campaignOpen by rememberSaveable { mutableStateOf(false) }
     var eventsOpen by rememberSaveable { mutableStateOf(false) }
@@ -199,7 +200,10 @@ fun CrownfallMainShell(
             onRename = viewModel::renameLord,
             onSetMotto = viewModel::setMotto,
             onDismiss = { profileUid = null },
-            onOpenTalents = { profileUid = null; talentsOpen = true }
+            onOpenTalents = { profileUid = null; talentsOpen = true },
+            myEmpire = empire,
+            onForgeGear = viewModel::forgeGear,
+            onMail = { name -> profileUid = null; mailComposeTo = name; selectedTab = MAIL_TAB }
         )
     }
     // Watchtower: the list of scout reports, and the report on screen
@@ -570,7 +574,9 @@ fun CrownfallMainShell(
                                         onOpenScoutReport = viewModel::showScoutReport,
                                         onRead = viewModel::markMailRead,
                                         onDelete = viewModel::deleteMail,
-                                        onSend = viewModel::sendMail
+                                        onSend = viewModel::sendMail,
+                                        composeTo = mailComposeTo,
+                                        onComposeConsumed = { mailComposeTo = null }
                                     )
                                 }
                                 // First-time tutorial card (Citadel and Realm tabs)

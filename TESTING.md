@@ -303,3 +303,11 @@ Most need a second Google account (a friend or a second phone).
 - [ ] On your profile, tap the lord (or "⇄ Change lord"): the Choose Your Lord screen opens
 - [ ] Pick a lord → "Become …" → your profile shows them; reopen the app and they're still chosen
 - [ ] Another player opening your profile sees the lord you chose
+
+## Floating top and bottom bars
+- [ ] On the Citadel, the estate fills the whole screen; the top bar (portrait, resources, power) and bottom bar float over it with no solid box
+- [ ] Portrait shows keep level and a small blue lord XP bar; tapping it opens your profile
+- [ ] Quests, Campaign and Events bubbles on the right have labels under them
+- [ ] Bottom bar: the map tile on the left goes Citadel → Realm (shows "Realm") and back (shows "Citadel"); then Lord, Alliance, War Room, Mail (red count)
+- [ ] In an alliance, the newest chat line shows above the bar; tapping it opens the Alliance tab
+- [ ] Other tabs (Realm, Alliance, War Room, Mail) still fit between the bars

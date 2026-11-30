@@ -223,7 +223,8 @@ fun CitadelScreen(
     onHealWounded: () -> Unit = {},
     onPromoteTroops: (TroopType) -> Unit = {},
     onForgeGear: (com.example.data.GearSlot) -> Unit = {},
-    onBuildTraps: (com.example.data.TrapType, Long) -> Unit = { _, _ -> }
+    onBuildTraps: (com.example.data.TrapType, Long) -> Unit = { _, _ -> },
+    hudPadding: androidx.compose.foundation.layout.PaddingValues = androidx.compose.foundation.layout.PaddingValues(0.dp)
 ) {
     val scope = rememberCoroutineScope()
     var selectedBuilding by remember { mutableStateOf<BuildingType?>(null) }
@@ -387,6 +388,7 @@ fun CitadelScreen(
             Column(
                 modifier = Modifier
                     .align(Alignment.TopStart)
+                    .padding(top = hudPadding.calculateTopPadding())
                     .padding(start = 12.dp, top = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
@@ -435,27 +437,31 @@ fun CitadelScreen(
         QuestsButton(
             badge = com.example.data.Daily.badge(empire, nowEpochMs),
             onClick = onOpenQuests,
-            modifier = Modifier.align(Alignment.TopEnd).padding(top = 12.dp, end = 12.dp)
+            label = "Quests",
+            modifier = Modifier.align(Alignment.TopEnd).padding(top = hudPadding.calculateTopPadding()).padding(top = 12.dp, end = 12.dp)
         )
         // Campaign (single-player stages from Iron Crown)
         QuestsButton(
             badge = 0,
             onClick = onOpenCampaign,
             icon = "🗺",
-            modifier = Modifier.align(Alignment.TopEnd).padding(top = 76.dp, end = 12.dp)
+            label = "Campaign",
+            modifier = Modifier.align(Alignment.TopEnd).padding(top = hudPadding.calculateTopPadding()).padding(top = 98.dp, end = 12.dp)
         )
         // Weekly event (from Iron Crown)
         QuestsButton(
             badge = 0,
             onClick = onOpenEvents,
             icon = "🏆",
-            modifier = Modifier.align(Alignment.TopEnd).padding(top = 140.dp, end = 12.dp)
+            label = "Events",
+            modifier = Modifier.align(Alignment.TopEnd).padding(top = hudPadding.calculateTopPadding()).padding(top = 184.dp, end = 12.dp)
         )
 
         // 4. Bottom-Right Camera Controls (Zoom +, Zoom -, Recenter)
         Column(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
+                .padding(bottom = hudPadding.calculateBottomPadding())
                 .padding(end = 14.dp, bottom = 14.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {

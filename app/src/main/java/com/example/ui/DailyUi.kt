@@ -227,20 +227,28 @@ private fun ClaimButton(ready: Boolean, claimed: Boolean, label: String, onClick
 
 /** The round Quests button on the Citadel, with a red count of things to collect. */
 @Composable
-fun QuestsButton(badge: Int, onClick: () -> Unit, modifier: Modifier = Modifier, icon: String = "📜") {
-    Box(modifier) {
-        Surface(
-            onClick = onClick, shape = CircleShape, color = Color(0xE61A120B),
-            border = BorderStroke(2.dp, CrownGold), modifier = Modifier.size(56.dp)
-        ) {
-            Box(contentAlignment = Alignment.Center) { Text(icon, fontSize = 26.sp) }
+fun QuestsButton(badge: Int, onClick: () -> Unit, modifier: Modifier = Modifier, icon: String = "📜", label: String? = null) {
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Box {
+            Surface(
+                onClick = onClick, shape = CircleShape, color = Color(0xCC1A120B),
+                border = BorderStroke(2.dp, Brush.linearGradient(listOf(Color(0xFFFFE6A0), CrownGold, Color(0xFF7A5A20)))),
+                shadowElevation = 6.dp, modifier = Modifier.size(58.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) { Text(icon, fontSize = 28.sp) }
+            }
+            if (badge > 0) {
+                Box(
+                    Modifier.align(Alignment.TopEnd).size(22.dp).clip(CircleShape).background(Color(0xFFD7263D))
+                        .border(1.5.dp, Color.White, CircleShape),
+                    contentAlignment = Alignment.Center
+                ) { Text("$badge", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
+            }
         }
-        if (badge > 0) {
-            Box(
-                Modifier.align(Alignment.TopEnd).size(22.dp).clip(CircleShape).background(Color(0xFFD7263D))
-                    .border(1.5.dp, Color.White, CircleShape),
-                contentAlignment = Alignment.Center
-            ) { Text("$badge", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
+        if (label != null) {
+            Text(label, color = Color(0xFFF7EBD0), fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Color.Black, blurRadius = 6f)),
+                modifier = Modifier.padding(top = 2.dp).background(Color(0x99000000), RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 1.dp))
         }
     }
 }

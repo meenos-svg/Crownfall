@@ -6,6 +6,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -71,6 +72,7 @@ import com.example.data.GearRarity
 import com.example.data.GearSlot
 import com.example.data.Lord
 import com.example.data.LordProfile
+import com.example.data.LordSkin
 import com.example.data.PlayerEmpire
 import com.example.data.formatCompact
 import com.example.data.lordTitle
@@ -119,7 +121,8 @@ fun LordProfileSheet(
     onOpenTalents: () -> Unit = {},
     myEmpire: PlayerEmpire? = null,
     onForgeGear: (GearSlot) -> Unit = {},
-    onMail: (String) -> Unit = {}
+    onMail: (String) -> Unit = {},
+    onSetLordSkin: (LordSkin) -> Unit = {}
 ) {
     val result by produceState<Result<LordProfile>?>(initialValue = null, playerId, reloadKey) {
         value = loadProfile(playerId)
@@ -130,6 +133,8 @@ fun LordProfileSheet(
     var gearOpen by remember { mutableStateOf<GearSlot?>(null) }
     var recordOpen by remember { mutableStateOf(false) }
     var settingsOpen by remember { mutableStateOf(false) }
+    var skinOverride by remember(playerId) { mutableStateOf<LordSkin?>(null) }
+    var pickerOpen by remember { mutableStateOf(false) }
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Box(Modifier.fillMaxSize().background(Color(0xFF0B0806))) {
@@ -144,6 +149,8 @@ fun LordProfileSheet(
                 else -> ProfileBody(
                     profile = profile,
                     motto = mottoOverride ?: profile.motto,
+                    skin = skinOverride ?: LordSkin.of(profile.lordSkin),
+                    onLord = { if (isMe) pickerOpen = true },
                     isMe = isMe,
                     myAllianceId = myAllianceId,
                     empire = if (isMe) myEmpire else null,
@@ -168,6 +175,11 @@ fun LordProfileSheet(
             val emp = myEmpire
             if (emp != null) GearDialog(emp, slot, onForge = { onForgeGear(slot) }, onDismiss = { gearOpen = null })
         }
+        if (pickerOpen) LordPicker(
+            current = skinOverride ?: LordSkin.of(profile?.lordSkin),
+            onChoose = { skinOverride = it; onSetLordSkin(it); pickerOpen = false },
+            onDismiss = { pickerOpen = false }
+        )
         if (recordOpen && profile != null) WarRecordDialog(profile) { recordOpen = false }
         if (settingsOpen) AlertDialog(
             onDismissRequest = { settingsOpen = false },
@@ -222,6 +234,8 @@ fun LordProfileSheet(
 private fun ProfileBody(
     profile: LordProfile,
     motto: String,
+    skin: LordSkin,
+    onLord: () -> Unit,
     isMe: Boolean,
     myAllianceId: String,
     empire: PlayerEmpire?,
@@ -273,9 +287,17 @@ private fun ProfileBody(
                 color = if (ally || isMe) Color(0xFF1F3A6B) else BannerRed,
                 modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth(0.42f).fillMaxHeight(0.62f)
             )
-            Image(painterResource(R.drawable.lord_hero), "Lord ${profile.username}", contentScale = ContentScale.Fit,
+            Image(painterResource(skin.res), "Lord ${profile.username}", contentScale = ContentScale.Fit,
                 alignment = Alignment.BottomCenter,
-                modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(0.86f).fillMaxHeight(0.94f))
+                modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(0.86f).fillMaxHeight(0.94f)
+                    .let { if (isMe) it.clickable(onClick = onLord) else it }.testTag("profile_lord"))
+            if (isMe) {
+                Text("⇄ Change lord", color = ProfileGold, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = 56.dp)
+                        .background(Color(0xCC1A120B), RoundedCornerShape(12.dp))
+                        .border(BorderStroke(1.dp, CrownGold.copy(alpha = 0.6f)), RoundedCornerShape(12.dp))
+                        .clickable(onClick = onLord).padding(horizontal = 10.dp, vertical = 4.dp))
+            }
             if (profile.isBot) {
                 Text("AI LORD", color = WeatheredAsh, fontSize = 11.sp, fontWeight = FontWeight.Bold,
                     modifier = Modifier.align(Alignment.TopCenter).padding(top = 6.dp)
@@ -608,3 +630,61 @@ private fun sinceText(createdAt: String?): String? = runCatching {
     val t = OffsetDateTime.parse(createdAt)
     "Lord since " + t.format(DateTimeFormatter.ofPattern("MMM yyyy", Locale.ENGLISH))
 }.getOrNull()
+
+/** Choose which painted lord you appear as. Everyone who opens your profile sees this lord. */
+@Composable
+private fun LordPicker(current: LordSkin, onChoose: (LordSkin) -> Unit, onDismiss: () -> Unit) {
+    var sel by remember { mutableStateOf(current) }
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        Box(Modifier.fillMaxSize()) {
+            Image(painterResource(R.drawable.img_auth_throne_1795493494572), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xCC000000), Color(0x33000000), Color(0xEE0B0806)))))
+            Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, "Close", tint = CrownGold, modifier = Modifier.size(28.dp)) }
+                    Text("CHOOSE YOUR LORD", color = CrownGold, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 20.sp,
+                        modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
+                    Spacer(Modifier.width(48.dp))
+                }
+                Box(Modifier.weight(1f).fillMaxWidth()) {
+                    Image(painterResource(sel.res), sel.title, contentScale = ContentScale.Fit, alignment = Alignment.BottomCenter,
+                        modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(0.9f).fillMaxHeight(0.96f))
+                }
+                Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(sel.title, color = ProfileGold, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 22.sp)
+                    Text(sel.blurb, color = ParchmentIvory.copy(alpha = 0.8f), fontStyle = FontStyle.Italic, fontSize = 14.sp, textAlign = TextAlign.Center)
+                }
+                Row(
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)
+                ) {
+                    LordSkin.entries.forEach { s ->
+                        val on = s == sel
+                        Box(
+                            Modifier.size(width = 72.dp, height = 96.dp).clip(RoundedCornerShape(10.dp))
+                                .background(Brush.verticalGradient(listOf(Color(0xFF3A2C1E), Color(0xFF120D09))))
+                                .border(BorderStroke(if (on) 2.5.dp else 1.dp, if (on) CrownGold else Color(0xFF6B4A22)), RoundedCornerShape(10.dp))
+                                .clickable { sel = s }
+                        ) {
+                            Image(painterResource(s.res), s.title, contentScale = ContentScale.Crop, alignment = Alignment.TopCenter,
+                                modifier = Modifier.fillMaxSize())
+                            if (s == current) Text("✓", color = CrownGold, fontWeight = FontWeight.Bold, fontSize = 14.sp,
+                                modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).background(Color(0xCC000000), CircleShape).padding(horizontal = 5.dp))
+                        }
+                    }
+                }
+                if (LordSkin.entries.size < 4) {
+                    Text("More lords are on their way to the hall.", color = WeatheredAsh, fontSize = 12.sp,
+                        modifier = Modifier.align(Alignment.CenterHorizontally))
+                }
+                Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+                    GildedButton(
+                        text = if (sel == current) "This is your lord" else "Become ${sel.title}",
+                        onClick = { onChoose(sel) }, enabled = sel != current,
+                        modifier = Modifier.fillMaxWidth().testTag("lord_choose")
+                    )
+                }
+            }
+        }
+    }
+}

@@ -2,6 +2,8 @@ package com.example.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.platform.testTag
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -49,7 +51,6 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.data.PlayerEmpire
 import com.example.data.Research
-import com.example.data.ResearchTier
 import com.example.data.ResearchType
 import com.example.data.formatCompact
 import com.example.data.formatCountdown
@@ -60,7 +61,14 @@ private val Gold = Color(0xFFF1DFAE)
 private val Green = Color(0xFF5BE38F)
 private val Red = Color(0xFFFF6B5E)
 
-/** The Research Academy's research screen: three tiers of research, the current research and its timer. */
+private val Page = Brush.verticalGradient(listOf(Color(0xFFE6DCC6), Color(0xFFD6C9AE)))
+private val Ink2 = Color(0xFF4A3A2A)
+
+/**
+ * The Research Academy as a book: the first page shows the four research books (Resources,
+ * Development, Military, Defense) around what your scholars are studying; each book opens a tree
+ * where new branches unlock as the research above them reaches Lv 3.
+ */
 @Composable
 fun ResearchScreen(
     empire: PlayerEmpire,
@@ -69,91 +77,45 @@ fun ResearchScreen(
     onSpeedup: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    BackHandler(onBack = onDismiss)
+    var branch by remember { mutableStateOf<com.example.data.ResearchBranch?>(null) }
+    BackHandler { if (branch != null) branch = null else onDismiss() }
     var picked by remember { mutableStateOf<ResearchType?>(null) }
     val active = ResearchType.fromRaw(empire.activeResearchKey)
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        Box(
-            Modifier.fillMaxSize()
-                .background(Brush.verticalGradient(listOf(Color(0xFF1A120B), Color(0xFF0E0A07), Color(0xFF070504))))
-        ) {
-            Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
-                Row(
-                    Modifier.fillMaxWidth()
-                        .background(Brush.horizontalGradient(listOf(Color(0xFF4A3520), Color(0x004A3520))))
-                        .padding(start = 18.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text("RESEARCH", color = Gold, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 24.sp,
-                        modifier = Modifier.weight(1f))
-                    Text("Academy Lv ${empire.academyLevel}", color = Color(0xFFBDB3A0), fontFamily = FontFamily.Serif, fontSize = 15.sp)
-                    IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, "Close", tint = CrownGold, modifier = Modifier.size(30.dp)) }
-                }
-
-                // what the scholars are working on
-                Surface(
-                    color = Color(0xFF221810), border = BorderStroke(1.dp, CrownGold.copy(alpha = 0.5f)),
-                    shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth().padding(14.dp)
-                ) {
-                    Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        if (active == null) {
-                            Text("📜", fontSize = 28.sp)
-                            Spacer(Modifier.width(10.dp))
-                            Text("Your scholars are idle. Pick a research below.", color = Color(0xFFD9CDB5),
-                                fontFamily = FontFamily.Serif, fontSize = 15.sp)
-                        } else {
-                            Text(active.icon, fontSize = 28.sp)
-                            Spacer(Modifier.width(10.dp))
-                            Column(Modifier.weight(1f)) {
-                                val lv = Research.level(empire, active) + 1
-                                Text("${active.title} → Lv $lv", color = ParchmentIvory, fontFamily = FontFamily.Serif,
-                                    fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                                val total = Research.durationMs(active, lv).toFloat()
-                                val left = (empire.activeResearchEndsAtMs - nowEpochMs).coerceAtLeast(0L)
-                                LinearProgressIndicator(
-                                    progress = { (1f - left / total).coerceIn(0f, 1f) },
-                                    color = Color(0xFF3FA0E8), trackColor = Color(0xFF0B1420),
-                                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).height(8.dp).clip(RoundedCornerShape(4.dp))
-                                )
-                                Text(formatCountdown(left), color = Gold, fontSize = 13.sp)
-                            }
-                            Spacer(Modifier.width(8.dp))
-                            Surface(
-                                color = Color(0xFFC98A2B), border = BorderStroke(1.dp, Color(0xFFF2C766)), shape = RoundedCornerShape(6.dp),
-                                modifier = Modifier.clickable(onClick = onSpeedup)
-                            ) {
-                                Text("Speed Up", color = Color.White, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
-                            }
-                        }
+        Column(Modifier.fillMaxSize().background(Color(0xFF14110F)).statusBarsPadding().navigationBarsPadding()) {
+            ReportTitleBar(branch?.title ?: "Academy Lv. ${empire.academyLevel}", onBack = { if (branch != null) branch = null else onDismiss() }) {
+                if (branch != null) IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, "Close", tint = Color(0xFFE05A3A), modifier = Modifier.size(30.dp)) }
+            }
+            // the book
+            Box(
+                Modifier.weight(1f).fillMaxWidth().padding(10.dp).clip(RoundedCornerShape(6.dp)).background(Page)
+                    .border(BorderStroke(3.dp, Brush.verticalGradient(listOf(Color(0xFF8A6D3B), Color(0xFF4A3520)))), RoundedCornerShape(6.dp))
+            ) {
+                val b = branch
+                if (b == null) BookHome(empire, active, nowEpochMs) { branch = it }
+                else BranchTree(b, empire, active) { picked = it }
+            }
+            // research queue bar
+            Row(Modifier.fillMaxWidth().background(Color(0xFF2A2724)).padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (active == null) {
+                    Text("Research Queue available", color = Color.White, fontSize = 16.sp, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
+                } else {
+                    Text(active.icon, fontSize = 26.sp)
+                    Spacer(Modifier.width(8.dp))
+                    Column(Modifier.weight(1f)) {
+                        val lv = Research.level(empire, active) + 1
+                        val total = Research.durationMs(active, lv).toFloat()
+                        val left = (empire.activeResearchEndsAtMs - nowEpochMs).coerceAtLeast(0L)
+                        Text("${active.title} → Lv $lv   ${formatCountdown(left)}", color = Color.White, fontSize = 14.sp)
+                        LinearProgressIndicator(progress = { (1f - left / total).coerceIn(0f, 1f) }, color = Color(0xFF3FA0E8), trackColor = Color(0xFF0B1420),
+                            modifier = Modifier.fillMaxWidth().padding(top = 4.dp).height(7.dp).clip(RoundedCornerShape(4.dp)))
                     }
-                }
-
-                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 14.dp)) {
-                    ResearchTier.entries.forEach { tier ->
-                        val locked = empire.academyLevel < tier.reqAcademy
-                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 14.dp, bottom = 6.dp)) {
-                            Box(Modifier.weight(1f).height(1.dp).background(CrownGold.copy(alpha = 0.4f)))
-                            Text("  ${tier.label}  ", color = Gold, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 19.sp)
-                            Box(Modifier.weight(1f).height(1.dp).background(CrownGold.copy(alpha = 0.4f)))
-                        }
-                        Text(
-                            if (locked) "Unlocks at Research Academy Lv ${tier.reqAcademy}" else "${Research.tierPercent(empire, tier)}% complete",
-                            color = if (locked) Red else Green, fontSize = 13.sp, textAlign = TextAlign.Center,
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                        // plain rows of three
-                        ResearchType.entries.filter { it.tier == tier }.chunked(3).forEach { rowItems ->
-                            Row(
-                                Modifier.fillMaxWidth().padding(top = 10.dp),
-                                horizontalArrangement = Arrangement.SpaceEvenly
-                            ) {
-                                rowItems.forEach { r -> ResearchNode(r, empire, locked, active == r) { picked = r } }
-                            }
-                        }
+                    Spacer(Modifier.width(8.dp))
+                    Surface(color = Color(0xFFC98A2B), border = BorderStroke(1.dp, Color(0xFFF2C766)), shape = RoundedCornerShape(6.dp),
+                        modifier = Modifier.clickable(onClick = onSpeedup).testTag("research_speedup")) {
+                        Text("Speed Up", color = Color.White, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
                     }
-                    Spacer(Modifier.height(20.dp))
                 }
             }
         }
@@ -162,22 +124,110 @@ fun ResearchScreen(
     picked?.let { r -> ResearchDetail(r, empire, onStart = { onStart(r); picked = null }, onDismiss = { picked = null }) }
 }
 
+/** First page: the four books in a ring around the current study. */
 @Composable
-private fun ResearchNode(r: ResearchType, empire: PlayerEmpire, locked: Boolean, running: Boolean, onClick: () -> Unit) {
-    val lv = Research.level(empire, r)
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(104.dp).clickable(onClick = onClick)) {
-        Box(
-            Modifier.size(76.dp).clip(CircleShape)
-                .background(Brush.radialGradient(listOf(Color(0xFF6A4A26), Color(0xFF241608))))
-                .border(3.dp, if (running) Color(0xFF3FA0E8) else if (locked) Color(0xFF6B6255) else Color(0xFFD9A93B), CircleShape),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(r.icon, fontSize = 34.sp, color = if (locked) Color(0x88FFFFFF) else Color.White)
-            if (locked) Icon(Icons.Filled.Lock, null, tint = Color(0xFFE0D3B5), modifier = Modifier.size(26.dp))
+private fun BookHome(empire: PlayerEmpire, active: ResearchType?, nowEpochMs: Long, onOpen: (com.example.data.ResearchBranch) -> Unit) {
+    Box(Modifier.fillMaxSize()) {
+        // faint compass rings drawn on the page
+        androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+            val c = androidx.compose.ui.geometry.Offset(size.width / 2, size.height * 0.40f)
+            for (r in listOf(0.30f, 0.36f, 0.42f)) drawCircle(Color(0x22604A2A), radius = size.width * r, center = c,
+                style = androidx.compose.ui.graphics.drawscope.Stroke(width = 4f))
         }
-        Text(r.title.uppercase(), color = ParchmentIvory, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold,
-            fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 4.dp))
-        Text("$lv/${ResearchType.MAX_LEVEL}", color = if (lv >= ResearchType.MAX_LEVEL) Green else Gold, fontSize = 13.sp)
+        Column(Modifier.fillMaxSize().padding(top = 30.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                BranchBadge(com.example.data.ResearchBranch.RESOURCES, empire, onOpen)
+                BranchBadge(com.example.data.ResearchBranch.DEVELOPMENT, empire, onOpen)
+            }
+            Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Spacer(Modifier.width(1.dp))
+                // centre: what is being studied
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(Modifier.size(130.dp).clip(CircleShape).background(Brush.radialGradient(listOf(Color(0xFF6A6A6A), Color(0xFF2A2A2A))))
+                        .border(BorderStroke(5.dp, Brush.linearGradient(listOf(Color(0xFFE8C474), Color(0xFF7A5A20)))), CircleShape),
+                        contentAlignment = Alignment.Center) {
+                        Text(active?.icon ?: "📜", fontSize = 56.sp)
+                    }
+                    Text(if (active != null) "Studying ${active.title}" else "Scholars idle", color = Color.White, fontSize = 15.sp,
+                        modifier = Modifier.padding(top = 4.dp).background(Color(0xCC2A2724), RoundedCornerShape(10.dp)).padding(horizontal = 12.dp, vertical = 3.dp))
+                }
+                Spacer(Modifier.width(1.dp))
+            }
+            Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+                BranchBadge(com.example.data.ResearchBranch.DEFENSE, empire, onOpen)
+                BranchBadge(com.example.data.ResearchBranch.MILITARY, empire, onOpen)
+            }
+            Text("New branches open when the research above them reaches Lv 3.\nEach level also needs the Academy at that level.",
+                color = Ink2, fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 26.dp, start = 20.dp, end = 20.dp))
+        }
+    }
+}
+
+@Composable
+private fun BranchBadge(b: com.example.data.ResearchBranch, empire: PlayerEmpire, onOpen: (com.example.data.ResearchBranch) -> Unit) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable { onOpen(b) }.testTag("research_branch_${b.name.lowercase()}")) {
+        Box(Modifier.size(98.dp).clip(CircleShape).background(Brush.radialGradient(listOf(Color(b.tint), Color(b.tint).copy(alpha = 0.55f))))
+            .border(BorderStroke(5.dp, Color(0xFFC8B48A)), CircleShape), contentAlignment = Alignment.Center) {
+            Text(b.icon, fontSize = 46.sp)
+        }
+        Scroll(b.title, Ink2)
+        Text("${Research.branchPercent(empire, b)}%", color = Ink2, fontSize = 12.sp)
+    }
+}
+
+@Composable
+private fun Scroll(text: String, color: Color) {
+    Text(text, color = color, fontSize = 15.sp, fontFamily = FontFamily.Serif, textAlign = TextAlign.Center, maxLines = 1,
+        modifier = Modifier.offset(y = (-8).dp).background(Brush.verticalGradient(listOf(Color(0xFFF2E6CC), Color(0xFFD9C7A0))), RoundedCornerShape(4.dp))
+            .border(BorderStroke(1.dp, Color(0xFFB09A70)), RoundedCornerShape(4.dp)).padding(horizontal = 12.dp, vertical = 2.dp))
+}
+
+/** One branch as a tree: nodes in a 3-wide grid, lines from each research to the ones it opens. */
+@Composable
+private fun BranchTree(b: com.example.data.ResearchBranch, empire: PlayerEmpire, active: ResearchType?, onPick: (ResearchType) -> Unit) {
+    val nodes = ResearchType.entries.filter { it.branch == b }
+    val rows = (nodes.maxOf { it.row } + 1)
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        val rowH = 170.dp
+        val colW = maxWidth / 3
+        Box(Modifier.fillMaxWidth().height(rowH * rows + 20.dp)) {
+            androidx.compose.foundation.Canvas(Modifier.matchParentSize()) {
+                val cw = size.width / 3; val rh = rowH.toPx()
+                fun c(r: ResearchType) = androidx.compose.ui.geometry.Offset(cw * r.col + cw / 2, rh * r.row + rh * 0.38f + 20.dp.toPx())
+                nodes.forEach { r ->
+                    val p = r.parent ?: return@forEach
+                    val open = Research.level(empire, p) >= 3
+                    drawLine(if (open) Color(0xFFE8B860) else Color(0xFF9A8E7A), c(p), c(r), strokeWidth = if (open) 9f else 5f,
+                        cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                }
+            }
+            nodes.forEach { r ->
+                Box(Modifier.offset(x = colW * r.col, y = rowH * r.row + 20.dp).width(colW), contentAlignment = Alignment.TopCenter) {
+                    TreeNode(r, empire, active == r) { onPick(r) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TreeNode(r: ResearchType, empire: PlayerEmpire, running: Boolean, onClick: () -> Unit) {
+    val lv = Research.level(empire, r)
+    val locked = Research.locked(empire, r)
+    val maxed = lv >= ResearchType.MAX_LEVEL
+    val tint = Color(r.branch.tint)
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable(onClick = onClick).testTag("research_${r.name.lowercase()}")) {
+        Box(Modifier.size(96.dp).clip(CircleShape)
+            .background(if (locked) Brush.radialGradient(listOf(Color(0xFF8A8478), Color(0xFF4A453E))) else Brush.radialGradient(listOf(tint, tint.copy(alpha = 0.55f), Color(0xFF2A1A10))))
+            .border(BorderStroke(if (running) 5.dp else 4.dp, if (running) Color(0xFF3FA0E8) else Color(0xFFC8B48A)), CircleShape)) {
+            Text(r.icon, fontSize = 44.sp, color = if (locked) Color(0x88FFFFFF) else Color.White, modifier = Modifier.align(Alignment.Center).offset(y = (-6).dp))
+            Text("$lv/${ResearchType.MAX_LEVEL}", color = when { maxed -> Green; locked -> Red; else -> Color.White }, fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center, modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Color(0xAA000000)).padding(vertical = 2.dp))
+            if (locked) Icon(Icons.Filled.Lock, null, tint = Color(0xFFE0D3B5), modifier = Modifier.align(Alignment.TopEnd).padding(10.dp).size(20.dp))
+        }
+        Scroll(r.title, when { maxed -> Color(0xFF2E9A3A); locked -> Color(0xFFB0383A); else -> Ink2 })
+        Text("+${lv * r.perLevel}% ${r.effect.lowercase()}", color = Ink2, fontSize = 11.sp, textAlign = TextAlign.Center, maxLines = 2,
+            modifier = Modifier.width(118.dp).offset(y = (-6).dp))
     }
 }
 
@@ -192,7 +242,8 @@ private fun ResearchDetail(r: ResearchType, empire: PlayerEmpire, onStart: () ->
             Column(Modifier.padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(r.icon, fontSize = 44.sp)
                 Text(r.title, color = Gold, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 22.sp)
-                Text("Lv $lv/${ResearchType.MAX_LEVEL} • ${r.tier.label}", color = Color(0xFFBDB3A0), fontSize = 13.sp)
+                Text("Lv $lv/${ResearchType.MAX_LEVEL} • ${r.branch.title} • ${r.tier.label}", color = Color(0xFFBDB3A0), fontSize = 13.sp)
+                r.parent?.let { p -> Text("Opens at ${p.title} Lv 3 (now Lv ${Research.level(empire, p)})", color = Color(0xFFBDB3A0), fontSize = 12.sp) }
                 Spacer(Modifier.height(10.dp))
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(r.effect, color = ParchmentIvory, fontFamily = FontFamily.Serif, fontSize = 16.sp, modifier = Modifier.weight(1f))

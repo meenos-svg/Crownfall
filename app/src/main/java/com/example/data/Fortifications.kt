@@ -18,7 +18,7 @@ enum class TrapType(
 object Fortifications {
     fun beds(hospitalLevel: Long): Long = 400L * hospitalLevel.coerceAtLeast(1L)
     /** Beds including the Field Surgeons talent (floor, like the server). */
-    fun beds(e: PlayerEmpire): Long = beds(e.hospitalLevel) * (100L + Lord.pct(e, LordTalent.SURGEONS)) / 100L
+    fun beds(e: PlayerEmpire): Long = beds(e.hospitalLevel) * (100L + Lord.pct(e, LordTalent.SURGEONS) + Research.bonusPct(e, ResearchType.FIELD_MEDICINE)) / 100L
     /** Each resource up to this much is safe from raids (cf_storehouse_safe: 5000 x 1.3^(level-1), rounded). */
     fun storehouseSafe(level: Long): Long =
         java.math.BigDecimal("1.3").pow((level - 1).toInt().coerceAtLeast(0)).multiply(java.math.BigDecimal(5000))

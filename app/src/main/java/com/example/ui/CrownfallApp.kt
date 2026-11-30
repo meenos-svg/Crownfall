@@ -180,6 +180,10 @@ fun CrownfallMainShell(
     var showAvatarPicker by remember { mutableStateOf(false) }
     var profileUid by remember { mutableStateOf<String?>(null) }
     var mailComposeTo by remember { mutableStateOf<String?>(null) }
+    var vipOpen by rememberSaveable { mutableStateOf(false) }
+    if (vipOpen && empire != null) {
+        VipScreen(empire = empire, nowMs = nowEpochMs, onActivate = viewModel::activateVip, onDismiss = { vipOpen = false })
+    }
     var talentsOpen by rememberSaveable { mutableStateOf(false) }
     var campaignOpen by rememberSaveable { mutableStateOf(false) }
     var eventsOpen by rememberSaveable { mutableStateOf(false) }
@@ -313,7 +317,8 @@ fun CrownfallMainShell(
                     alliance = currentAlliance,
                     nowEpochMs = nowEpochMs,
                     perResourceLastHarvestMs = perResourceLastHarvestMs,
-                    onAvatarClick = { profileUid = viewModel.currentUserId }
+                    onAvatarClick = { profileUid = viewModel.currentUserId },
+                    onVipClick = { vipOpen = true }
                 )
             },
             bottomBar = {

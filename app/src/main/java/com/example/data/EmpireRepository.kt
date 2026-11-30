@@ -174,6 +174,31 @@ class EmpireRepository(
         "${type.displayName} reached Level ${after.buildingLevel(type)}!"
     }
 
+    // ---------------------------------------------------------------- VIP
+
+    /** Daily login: streak + VIP points + a day of VIP time. Returns the points gained (0 if already claimed today). */
+    suspend fun vipDaily(): Result<Long> = supabaseResult {
+        val r = client.postgrest.rpc("vip_daily").decodeAs<JsonObject>()
+        runCatching { refreshOwnEmpire() }
+        val claimed = (r["claimed"] as? kotlinx.serialization.json.JsonPrimitive)?.content == "true"
+        if (claimed) (r["points"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.toLongOrNull() ?: 0L else 0L
+    }
+
+    suspend fun activateVip(days: Int, payWithGold: Boolean): Result<Unit> = supabaseResult {
+        client.postgrest.rpc("activate_vip", buildJsonObject {
+            put("p_days", days); put("p_pay", if (payWithGold) "GOLD" else "HOURGLASS")
+        })
+        runCatching { refreshOwnEmpire() }
+        Unit
+    }
+
+    suspend fun vipFinishBuild(empire: PlayerEmpire): Result<String> = supabaseResult {
+        val type = BuildingType.fromRaw((empireFlow.value ?: empire).activeBuildKey)
+            ?: throw IllegalStateException("No active construction.")
+        val after = act("vip_finish_build")
+        "VIP finished it: ${type.displayName} reached Level ${after.buildingLevel(type)}!"
+    }
+
     // ---------------------------------------------------------------- troops
 
     suspend fun startTroopTraining(empire: PlayerEmpire, type: TroopType, qty: Long): Result<Unit> = supabaseResult {

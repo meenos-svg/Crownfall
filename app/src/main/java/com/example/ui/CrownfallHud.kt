@@ -87,7 +87,8 @@ fun CrownfallTopResourceHud(
     nowEpochMs: Long,
     modifier: Modifier = Modifier,
     perResourceLastHarvestMs: Map<ResourceType, Long> = emptyMap(),
-    onAvatarClick: () -> Unit = {}
+    onAvatarClick: () -> Unit = {},
+    onVipClick: () -> Unit = {}
 ) {
     val pending = if (empire != null) {
         GameCatalog.accruedPendingResources(empire, alliance, nowEpochMs, perResourceLastHarvestMs)
@@ -167,6 +168,7 @@ fun CrownfallTopResourceHud(
                         Text("%,d".format(empire?.power ?: 0L), color = GildedHighlight, fontWeight = FontWeight.Bold, fontSize = 16.sp,
                             fontFamily = androidx.compose.ui.text.font.FontFamily.Serif)
                     }
+                    if (empire != null) VipBadge(empire, nowEpochMs, onClick = onVipClick)
                     Spacer(Modifier.weight(1f))
                     if ((empire?.shieldUntilEpochMs ?: 0L) > nowEpochMs) {
                         HudChip(Icons.Filled.Shield, ArcaneEmerald, formatCountdown((empire?.shieldUntilEpochMs ?: 0L) - nowEpochMs), "Peace Shield active")

@@ -1,6 +1,9 @@
 package com.example.ui
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.sp
 
 import androidx.compose.ui.graphics.ImageBitmap
 
@@ -228,7 +231,12 @@ fun RealmMapScreen(
     onStrikeDragon: (Dragon, Army) -> Unit = { _, _ -> },
     onRallyDragon: (Dragon) -> Unit = {},
     onLoadDragonBoard: suspend (String) -> DragonBoard? = { null },
-    onScoutCastle: (targetId: String, targetName: String) -> Unit = { _, _ -> }
+    onScoutCastle: (targetId: String, targetName: String) -> Unit = { _, _ -> },
+    hudPadding: PaddingValues = PaddingValues(0.dp),
+    questsBadge: Int = 0,
+    onOpenQuests: () -> Unit = {},
+    onOpenCampaign: () -> Unit = {},
+    onOpenEvents: () -> Unit = {}
 ) {
     val homeRealmId = homeEmpire.homeRealmId
     val shownRealmId = viewedRealmId.ifBlank { homeRealmId }
@@ -247,6 +255,9 @@ fun RealmMapScreen(
     var canvasSize by remember { mutableStateOf(IntSize.Zero) }
     var selectedTarget by remember { mutableStateOf<MapTarget?>(null) }
     val textMeasurer = rememberTextMeasurer()
+    var targetsOpen by remember { mutableStateOf(false) }
+    var realmsOpen by remember { mutableStateOf(false) }
+    var gotoOpen by remember { mutableStateOf(false) }
 
     var foundSpot by remember { mutableStateOf<Pair<Long, Long>?>(null) }
     val ownStronghold = strongholds.firstOrNull { it.allianceId == empire.allianceId && empire.allianceId.isNotBlank() }
@@ -281,6 +292,16 @@ fun RealmMapScreen(
         val wx = empire.coordX + (p.x - cx) / base * 60f
         val wy = empire.coordY + (p.y - cy) / base * 60f
         return wx.roundToLong() to wy.roundToLong()
+    }
+
+    /** Pan so the world spot (x, y) sits in the middle of the screen. */
+    fun centerOn(wx: Long, wy: Long) {
+        val base = minOf(canvasSize.width, canvasSize.height).toFloat().coerceAtLeast(1f) * zoomScale
+        val limit = base * 1.8f
+        panOffset = Offset(
+            (-(wx - empire.coordX) / 60f * base).coerceIn(-limit, limit),
+            (-(wy - empire.coordY) / 60f * base).coerceIn(-limit, limit)
+        )
     }
 
     // The realm's hand-painted map (assets/realms/<realm>.jpg); generated landscape if there isn't one.
@@ -722,23 +743,15 @@ fun RealmMapScreen(
             }
         }
 
-        // Top Map Legend + Quick Target Chips
+        // Status banners under the top bar (expedition, dragon away, stronghold hint)
         Column(
             modifier = Modifier
                 .align(Alignment.TopCenter)
+                .padding(top = hudPadding.calculateTopPadding())
                 .fillMaxWidth()
-                .padding(12.dp),
+                .padding(start = 12.dp, end = 84.dp, top = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            if (realms.size > 1) {
-                RealmSwitcher(
-                    realms = realms,
-                    shownRealmId = shownRealmId,
-                    homeRealmId = homeRealmId,
-                    campRealmId = myCamp?.realmId,
-                    onSelectRealm = onSelectRealm
-                )
-            }
             if (visiting || myCamp != null) {
                 ExpeditionBanner(
                     realms = realms,
@@ -748,23 +761,6 @@ fun RealmMapScreen(
                     nowEpochMs = nowEpochMs,
                     onRecallCamp = onRecallCamp
                 )
-            }
-            Surface(
-                color = BasaltSlate.copy(alpha = 0.9f),
-                border = BorderStroke(1.dp, EtchedSteel),
-                shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    MapLegendDot(CrownGold, "You")
-                    MapLegendDot(RoyalAzure, "Ally")
-                    MapLegendDot(WarCrimson, "Bastion/Rival")
-                    MapLegendDot(TimberMoss, "Nodes")
-                }
             }
             if (dragonRealm != null && !dragonRealm.isAlive && dragonRealm.respawnAtMs > 0L) {
                 DragonAwayBanner(dragonRealm, nowEpochMs)
@@ -783,80 +779,73 @@ fun RealmMapScreen(
                     )
                 }
             }
-
-            // Quick Target Selector Strip so players can also tap targets effortlessly
-            LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                contentPadding = PaddingValues(horizontal = 2.dp)
-            ) {
-                items(
-                    items = allTargets.filter { it.id != empire.userId }.take(12),
-                    key = { it.id }
-                ) { target ->
-                    val badgeColor = when (target) {
-                        is MapTarget.LandmarkSite -> if (target.landmark.isHeld) CrownGold else WeatheredAsh
-                        is MapTarget.DragonSite -> EmberCrimson
-                        is MapTarget.CampSite -> EmberCrimson
-                        is MapTarget.StrongholdSite -> if (target.stronghold.callForAid) CrownGold else RoyalAzure
-                        is MapTarget.PlayerCastle -> EmberCrimson
-                        is MapTarget.NpcSite -> if (target.node.targetType == "BASTION") WarCrimson else ArcaneEmerald
-                    }
-                    Surface(
-                        color = ForgedIron.copy(alpha = 0.92f),
-                        border = BorderStroke(1.dp, badgeColor.copy(alpha = 0.7f)),
-                        shape = RoundedCornerShape(10.dp),
-                        onClick = { selectedTarget = target },
-                        modifier = Modifier.testTag("map_target_chip_${target.id}")
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(8.dp)
-                                    .background(badgeColor, CircleShape)
-                            )
-                            Spacer(Modifier.width(6.dp))
-                            Text(
-                                text = target.name,
-                                style = MaterialTheme.typography.labelLarge,
-                                color = ParchmentIvory,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
-                }
-            }
         }
 
-        // Bottom Controls: Active Marches Strip + Center-on-Home Button
+        // Right: the same bubbles as the citadel
+        Column(
+            modifier = Modifier.align(Alignment.TopEnd).padding(top = hudPadding.calculateTopPadding()).padding(top = 12.dp, end = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            QuestsButton(badge = questsBadge, onClick = onOpenQuests, label = "Quests")
+            QuestsButton(badge = 0, onClick = onOpenCampaign, icon = "🗺", label = "Campaign")
+            QuestsButton(badge = 0, onClick = onOpenEvents, icon = "🏆", label = "Events")
+        }
+
+        // Bottom Controls: map tools, coordinates + Return, active marches
         Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
+                .padding(bottom = hudPadding.calculateBottomPadding())
                 .fillMaxWidth()
                 .padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            // Left: map tools
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                MapToolButton("🎯", "Targets", "map_targets") { targetsOpen = true }
+                if (realms.size > 1) MapToolButton("🌍", "Realms", "map_realms") { realmsOpen = true }
+                MapToolButton("👑", "Court", "map_court", onClick = onOpenRoyalCourt)
+            }
+            // Coordinates of the middle of the screen, a go-to search, and Return home
+            val (cxw, cyw) = if (canvasSize.width > 0) screenToWorld(Offset(canvasSize.width / 2f, canvasSize.height / 2f), canvasSize)
+                else empire.coordX to empire.coordY
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                FilledIconButton(
-                    onClick = {
-                        panOffset = Offset.Zero
-                        zoomScale = 1.15f
-                    },
-                    colors = IconButtonDefaults.filledIconButtonColors(
-                        containerColor = CrownGold,
-                        contentColor = DarkInkOnGold
-                    ),
+                Row(
                     modifier = Modifier
-                        .size(48.dp)
-                        .testTag("map_recenter_button")
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(Color(0xD915100C))
+                        .border(BorderStroke(1.dp, CrownGold.copy(alpha = 0.5f)), RoundedCornerShape(24.dp))
+                        .clickable { gotoOpen = true }
+                        .padding(start = 6.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)
+                        .testTag("map_coords"),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Filled.Home, contentDescription = "Center on Citadel")
+                    Box(
+                        Modifier.size(34.dp).background(Color(0xFF2A211A), CircleShape).border(BorderStroke(1.5.dp, CrownGold), CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) { Text("🔍", fontSize = 15.sp) }
+                    Spacer(Modifier.width(10.dp))
+                    Text("X:${cxw.coerceIn(0L, 100L)}   Y:${cyw.coerceIn(0L, 100L)}", color = ParchmentIvory, fontSize = 17.sp,
+                        fontWeight = FontWeight.Bold, fontFamily = androidx.compose.ui.text.font.FontFamily.Serif)
+                }
+                Spacer(Modifier.width(8.dp))
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(Brush.verticalGradient(listOf(Color(0xFF6B4A22), Color(0xFF3A2614))))
+                        .border(BorderStroke(1.dp, CrownGold), RoundedCornerShape(24.dp))
+                        .clickable { panOffset = Offset.Zero; zoomScale = 1.15f }
+                        .padding(horizontal = 14.dp, vertical = 9.dp)
+                        .testTag("map_recenter_button"),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("🏰", fontSize = 15.sp)
+                    Spacer(Modifier.width(6.dp))
+                    Text("Return", color = GildedHighlight, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                 }
             }
 
@@ -927,6 +916,35 @@ fun RealmMapScreen(
                 }
             }
         }
+    }
+
+    if (targetsOpen) {
+        TargetsDialog(
+            targets = allTargets.filter { it.id != empire.userId },
+            homeX = empire.coordX, homeY = empire.coordY,
+            onPick = { t -> targetsOpen = false; centerOn(t.coordX, t.coordY); selectedTarget = t },
+            onDismiss = { targetsOpen = false }
+        )
+    }
+    if (realmsOpen) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { realmsOpen = false },
+            containerColor = ForgedIron,
+            title = { Text("Realms", color = CrownGold) },
+            text = {
+                RealmSwitcher(
+                    realms = realms, shownRealmId = shownRealmId, homeRealmId = homeRealmId,
+                    campRealmId = myCamp?.realmId, onSelectRealm = { onSelectRealm(it); realmsOpen = false }
+                )
+            },
+            confirmButton = { androidx.compose.material3.TextButton(onClick = { realmsOpen = false }) { Text("Close", color = CrownGold) } }
+        )
+    }
+    if (gotoOpen) {
+        GoToDialog(
+            onGo = { x, y -> gotoOpen = false; centerOn(x, y) },
+            onDismiss = { gotoOpen = false }
+        )
     }
 
     (selectedTarget as? MapTarget.StrongholdSite)?.let { site ->
@@ -1274,4 +1292,103 @@ private fun MapLegendDot(color: Color, label: String) {
             fontWeight = FontWeight.Medium
         )
     }
+}
+
+@Composable
+private fun MapToolButton(icon: String, label: String, tag: String, onClick: () -> Unit) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(64.dp)) {
+        Box(
+            Modifier.size(52.dp).clip(CircleShape)
+                .background(Brush.radialGradient(listOf(Color(0xFF3A2C1E), Color(0xE6120D09))))
+                .border(BorderStroke(2.dp, Brush.linearGradient(listOf(Color(0xFFFFE6A0), CrownGold, Color(0xFF7A5A20)))), CircleShape)
+                .clickable(onClick = onClick)
+                .testTag(tag),
+            contentAlignment = Alignment.Center
+        ) { Text(icon, fontSize = 24.sp) }
+        Text(label, color = Color(0xFFF7EBD0), fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+            modifier = Modifier.padding(top = 2.dp).background(Color(0x99000000), RoundedCornerShape(6.dp)).padding(horizontal = 5.dp))
+    }
+}
+
+/** Everything worth tapping on this realm, nearest first, with the map legend on top. */
+@Composable
+private fun TargetsDialog(targets: List<MapTarget>, homeX: Long, homeY: Long, onPick: (MapTarget) -> Unit, onDismiss: () -> Unit) {
+    val sorted = remember(targets) {
+        targets.sortedBy { (it.coordX - homeX) * (it.coordX - homeX) + (it.coordY - homeY) * (it.coordY - homeY) }
+    }
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = ForgedIron,
+        title = { Text("Targets nearby", color = CrownGold, fontWeight = FontWeight.Bold) },
+        text = {
+            Column {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    MapLegendDot(CrownGold, "You")
+                    MapLegendDot(RoyalAzure, "Ally")
+                    MapLegendDot(WarCrimson, "Rival")
+                    MapLegendDot(TimberMoss, "Nodes")
+                }
+                Spacer(Modifier.height(10.dp))
+                androidx.compose.foundation.lazy.LazyColumn(
+                    modifier = Modifier.height(360.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    items(sorted, key = { it.id }) { t ->
+                        val c = when (t) {
+                            is MapTarget.LandmarkSite -> if (t.landmark.isHeld) CrownGold else WeatheredAsh
+                            is MapTarget.DragonSite -> EmberCrimson
+                            is MapTarget.CampSite -> EmberCrimson
+                            is MapTarget.StrongholdSite -> if (t.stronghold.callForAid) CrownGold else RoyalAzure
+                            is MapTarget.PlayerCastle -> EmberCrimson
+                            is MapTarget.NpcSite -> if (t.node.targetType == "BASTION") WarCrimson else ArcaneEmerald
+                        }
+                        Row(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(BasaltSlate)
+                                .clickable { onPick(t) }.padding(horizontal = 10.dp, vertical = 8.dp)
+                                .testTag("map_target_chip_${t.id}"),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(Modifier.size(9.dp).background(c, CircleShape))
+                            Spacer(Modifier.width(8.dp))
+                            Text(t.name, color = ParchmentIvory, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                            Text("(${t.coordX}, ${t.coordY})", color = WeatheredAsh, fontSize = 12.sp)
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text("Close", color = CrownGold) } }
+    )
+}
+
+private fun Modifier.height(360.dp): Modifier = this.then(Modifier.height(360.dp))
+
+/** Jump the map to any spot by its coordinates. */
+@Composable
+private fun GoToDialog(onGo: (Long, Long) -> Unit, onDismiss: () -> Unit) {
+    var x by remember { mutableStateOf("") }
+    var y by remember { mutableStateOf("") }
+    val xv = x.toLongOrNull()?.takeIf { it in 0L..100L }
+    val yv = y.toLongOrNull()?.takeIf { it in 0L..100L }
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = ForgedIron,
+        title = { Text("Go to coordinates", color = CrownGold, fontWeight = FontWeight.Bold) },
+        text = {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                androidx.compose.material3.OutlinedTextField(x, { x = it.filter(Char::isDigit).take(3) }, label = { Text("X (0-100)") },
+                    singleLine = true, modifier = Modifier.weight(1f),
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number))
+                androidx.compose.material3.OutlinedTextField(y, { y = it.filter(Char::isDigit).take(3) }, label = { Text("Y (0-100)") },
+                    singleLine = true, modifier = Modifier.weight(1f),
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number))
+            }
+        },
+        confirmButton = {
+            androidx.compose.material3.TextButton(onClick = { if (xv != null && yv != null) onGo(xv, yv) }, enabled = xv != null && yv != null) {
+                Text("Go", color = if (xv != null && yv != null) CrownGold else WeatheredAsh, fontWeight = FontWeight.Bold)
+            }
+        },
+        dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text("Cancel", color = WeatheredAsh) } }
+    )
 }

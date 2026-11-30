@@ -311,3 +311,6 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Bottom bar: the map tile on the left goes Citadel → Realm (shows "Realm") and back (shows "Citadel"); then Lord, Alliance, War Room, Mail (red count)
 - [ ] In an alliance, the newest chat line shows above the bar; tapping it opens the Alliance tab
 - [ ] Other tabs (Realm, Alliance, War Room, Mail) still fit between the bars
+- [ ] Realm map also fills the whole screen under the floating bars, with Quests/Campaign/Events bubbles on the right
+- [ ] Realm bottom: X/Y of the middle of the screen updates as you drag; tap it → Go to coordinates → the map jumps there; Return brings you home
+- [ ] Realm left tools: Targets (nearest first, with the colour legend; tap one to fly to it and open it), Realms (if more than one), Court

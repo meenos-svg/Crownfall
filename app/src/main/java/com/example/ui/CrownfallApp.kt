@@ -329,8 +329,8 @@ fun CrownfallMainShell(
                 }
             }
         ) { innerPadding ->
-            // The citadel fills the whole screen; the top and bottom bars float over it.
-            val fullBleed = selectedTab == 0 && !useRail
+            // The citadel and realm map fill the whole screen; the top and bottom bars float over them.
+            val fullBleed = (selectedTab == 0 || selectedTab == 1) && !useRail
             Row(
                 modifier = Modifier
                     .fillMaxSize()
@@ -480,7 +480,12 @@ fun CrownfallMainShell(
                                         onStrikeDragon = viewModel::strikeDragon,
                                         onRallyDragon = viewModel::rallyDragon,
                                         onLoadDragonBoard = viewModel::loadDragonBoard,
-                                        onScoutCastle = viewModel::scoutCastle
+                                        onScoutCastle = viewModel::scoutCastle,
+                                        hudPadding = if (fullBleed) innerPadding else PaddingValues(0.dp),
+                                        questsBadge = com.example.data.Daily.badge(emp, nowEpochMs),
+                                        onOpenQuests = { questsOpen = true },
+                                        onOpenCampaign = { campaignOpen = true },
+                                        onOpenEvents = { eventsOpen = true }
                                     )
 
                                     2 -> AllianceScreen(

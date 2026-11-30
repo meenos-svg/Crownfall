@@ -24,12 +24,16 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Castle
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.Mail
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.outlined.Castle
 import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.Groups
+import androidx.compose.material.icons.outlined.Mail
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -91,8 +95,11 @@ private val CrownfallDestinations = listOf(
     NavDest(R.string.nav_citadel, Icons.Filled.Castle, Icons.Outlined.Castle, "nav_citadel"),
     NavDest(R.string.nav_realm, Icons.Filled.Public, Icons.Outlined.Public, "nav_realm"),
     NavDest(R.string.nav_alliance, Icons.Filled.Groups, Icons.Outlined.Groups, "nav_alliance"),
-    NavDest(R.string.nav_war_room, Icons.Filled.EmojiEvents, Icons.Outlined.EmojiEvents, "nav_war_room")
+    NavDest(R.string.nav_war_room, Icons.Filled.EmojiEvents, Icons.Outlined.EmojiEvents, "nav_war_room"),
+    NavDest(R.string.nav_mail, Icons.Filled.Mail, Icons.Outlined.Mail, "nav_mail")
 )
+
+private const val MAIL_TAB = 4
 
 @Composable
 fun CrownfallMainShell(
@@ -144,8 +151,14 @@ fun CrownfallMainShell(
     val nowEpochMs by viewModel.nowEpochMs.collectAsStateWithLifecycle()
     val perResourceLastHarvestMs by viewModel.perResourceLastHarvestMs.collectAsStateWithLifecycle()
     val snackbarMsg by viewModel.snackbarMessage.collectAsStateWithLifecycle()
+    val mail by viewModel.mail.collectAsStateWithLifecycle()
+    val scoutReportsAll by viewModel.scoutReports.collectAsStateWithLifecycle()
 
     var selectedTab by remember { mutableIntStateOf(0) }
+    val mailCtx = LocalContext.current
+    val mailUnread = remember(mail, battleLogs, scoutReportsAll, messages, selectedTab) {
+        mailUnreadTotal(mailCtx, viewModel.currentUserId, mail, battleLogs, scoutReportsAll, messages)
+    }
     val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(snackbarMsg) {
@@ -309,10 +322,7 @@ fun CrownfallMainShell(
                                 selected = selected,
                                 onClick = { selectedTab = index },
                                 icon = {
-                                    Icon(
-                                        imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
-                                        contentDescription = stringResource(dest.labelRes)
-                                    )
+                                    NavIcon(dest, selected, badge = if (index == MAIL_TAB) mailUnread else 0)
                                 },
                                 label = {
                                     Text(
@@ -351,10 +361,7 @@ fun CrownfallMainShell(
                                 selected = selected,
                                 onClick = { selectedTab = index },
                                 icon = {
-                                    Icon(
-                                        imageVector = if (selected) dest.selectedIcon else dest.unselectedIcon,
-                                        contentDescription = stringResource(dest.labelRes)
-                                    )
+                                    NavIcon(dest, selected, badge = if (index == MAIL_TAB) mailUnread else 0)
                                 },
                                 label = { Text(stringResource(dest.labelRes)) },
                                 colors = NavigationRailItemDefaults.colors(
@@ -534,7 +541,7 @@ fun CrownfallMainShell(
                                         onLoadLeaderboard = viewModel::loadLeaderboard
                                     )
 
-                                    else -> WarRoomScreen(
+                                    3 -> WarRoomScreen(
                                         empire = emp,
                                         alliance = currentAlliance,
                                         kingdoms = kingdoms,
@@ -549,6 +556,21 @@ fun CrownfallMainShell(
                                                 onSignOutComplete = onSignedOut
                                             )
                                         }
+                                    )
+
+                                    else -> MailScreen(
+                                        myUid = viewModel.currentUserId,
+                                        mail = mail,
+                                        battleLogs = battleLogs,
+                                        scoutReports = scoutReportsAll,
+                                        allianceMessages = messages,
+                                        inAlliance = currentAlliance != null,
+                                        nowEpochMs = nowEpochMs,
+                                        onRefresh = { viewModel.loadMail(); viewModel.loadScoutReports() },
+                                        onOpenScoutReport = viewModel::showScoutReport,
+                                        onRead = viewModel::markMailRead,
+                                        onDelete = viewModel::deleteMail,
+                                        onSend = viewModel::sendMail
                                     )
                                 }
                                 // First-time tutorial card (Citadel and Realm tabs)
@@ -565,5 +587,17 @@ fun CrownfallMainShell(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun NavIcon(dest: NavDest, selected: Boolean, badge: Int) {
+    val icon = if (selected) dest.selectedIcon else dest.unselectedIcon
+    if (badge > 0) {
+        BadgedBox(badge = { Badge { Text(if (badge > 99) "99+" else "$badge") } }) {
+            Icon(imageVector = icon, contentDescription = stringResource(dest.labelRes))
+        }
+    } else {
+        Icon(imageVector = icon, contentDescription = stringResource(dest.labelRes))
     }
 }

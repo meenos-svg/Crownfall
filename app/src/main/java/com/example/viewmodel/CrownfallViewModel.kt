@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.Alliance
+import com.example.data.MailItem
 import com.example.data.ResearchType
 import com.example.data.AllianceInvite
 import com.example.data.AllianceMessage
@@ -413,6 +414,18 @@ class CrownfallViewModel(
             }
         }
         startGameLoopTicker()
+        startMailPoll()
+    }
+
+    /** Checks for new letters and reports every 2 minutes so the Mail badge stays fresh. */
+    private fun startMailPoll() {
+        viewModelScope.launch {
+            delay(3_000)
+            while (isActive) {
+                loadMail(); loadScoutReports()
+                delay(120_000)
+            }
+        }
     }
 
     private fun startGameLoopTicker() {
@@ -727,6 +740,41 @@ class CrownfallViewModel(
             empireRepository.scoutReports()
                 .onSuccess { _scoutReports.value = it }
                 .onFailure { Log.w(TAG, "Scout reports failed", it) }
+        }
+    }
+
+    // ---------------------------------------------------------------- mail
+
+    private val _mail = MutableStateFlow<List<MailItem>>(emptyList())
+    val mail: StateFlow<List<MailItem>> = _mail.asStateFlow()
+
+    fun loadMail() {
+        viewModelScope.launch {
+            empireRepository.mail()
+                .onSuccess { _mail.value = it }
+                .onFailure { Log.w(TAG, "Mail failed", it) }
+        }
+    }
+
+    /** Sends a letter; [onSent] runs only if it went through (so the compose box can close). */
+    fun sendMail(to: String, subject: String, body: String, onSent: () -> Unit) {
+        runAction {
+            empireRepository.sendMail(to, subject, body)
+                .onSuccess { postMessage("Your messenger rides for ${to.trim()}."); onSent(); loadMail() }
+                .onFailure { postMessage(it.localizedMessage ?: "The letter couldn't be sent.") }
+        }
+    }
+
+    fun markMailRead(item: MailItem) {
+        if (!item.isUnreadFor(currentUserId)) return
+        _mail.value = _mail.value.map { if (it.id == item.id) it.copy(readAt = "now") else it }
+        viewModelScope.launch { empireRepository.markMailRead(item.id).onFailure { Log.w(TAG, "mark read failed", it) } }
+    }
+
+    fun deleteMail(item: MailItem) {
+        _mail.value = _mail.value.filter { it.id != item.id }
+        viewModelScope.launch {
+            empireRepository.deleteMail(item.id).onFailure { postMessage("Couldn't delete that letter."); loadMail() }
         }
     }
 

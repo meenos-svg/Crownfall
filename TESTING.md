@@ -330,3 +330,12 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Activate / Extend VIP: 1 day (5 ⌛ / 400 gold) or 7 days (30 ⌛ / 2,800 gold)
 - [ ] "VIP n »»» VIP n+1" comparison pages with ‹ › and dots; new bonuses show +0 on the left and ⬆ green on the right
 - [ ] With VIP active and a build almost done, the build speed-up says "Free (VIP)" and finishes it for free
+
+## Chat (SQL part 40)
+- [ ] Tap the chat line above the bottom bar: Chat opens with World / Kingdom / Alliance / Rooms tabs on a parchment page
+- [ ] World is everyone; Kingdom is lords of your realm; Alliance is your alliance chat; messages show avatar, VIP badge, (TAG)Name, time; yours sit on the right
+- [ ] Date pills between days; system notes (room joins/leaves) as grey pills
+- [ ] Rooms: empty page says "Tap to create a new chat"; create with a name, tick friends and/or type names (commas); up to 30 lords
+- [ ] Inside a room: member names on top, ＋ Add more lords, Leave; unread counts on the Rooms tab and each room
+- [ ] ≡ menu: My Friends (profile / remove), Add Friend, Requests (accept / no, red count), Block Users (blocked lords' messages disappear), Create Chatroom
+- [ ] Tap an avatar to open that lord's profile

@@ -68,19 +68,21 @@ fun CrownfallBottomBar(
             .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xB3000000), Color(0xF20B0806), Color(0xFF0B0806))))
             .navigationBarsPadding()
     ) {
-        // ---- alliance chat ticker
-        if (chatLine != null) {
-            Row(
-                Modifier.fillMaxWidth().padding(start = 96.dp, end = 8.dp, bottom = 4.dp)
-                    .clip(RoundedCornerShape(8.dp)).background(Color(0xB315100C))
-                    .clickable(onClick = onChat).padding(horizontal = 10.dp, vertical = 5.dp)
-                    .testTag("chat_ticker"),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text("💬", fontSize = 13.sp)
-                Spacer(Modifier.width(6.dp))
+        // ---- chat ticker: newest alliance line (or an invitation to chat); tap opens Chat
+        Row(
+            Modifier.fillMaxWidth().padding(start = 96.dp, end = 8.dp, bottom = 4.dp)
+                .clip(RoundedCornerShape(8.dp)).background(Color(0xB315100C))
+                .clickable(onClick = onChat).padding(horizontal = 10.dp, vertical = 5.dp)
+                .testTag("chat_ticker"),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("💬", fontSize = 13.sp)
+            Spacer(Modifier.width(6.dp))
+            if (chatLine != null) {
                 Text(chatLine.first + ": ", color = RoyalAzure, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                 Text(chatLine.second, color = ParchmentIvory, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            } else {
+                Text("Tap to chat with the realm", color = ParchmentIvory.copy(alpha = 0.7f), fontSize = 13.sp, maxLines = 1)
             }
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(Brush.horizontalGradient(listOf(Color.Transparent, CrownGold.copy(alpha = 0.6f), Color.Transparent))))

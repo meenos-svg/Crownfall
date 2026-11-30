@@ -26,6 +26,8 @@ object Fortifications {
 
     fun trapCapacity(wallLevel: Long): Long = 150L * wallLevel.coerceAtLeast(1L)
     fun wallFlatDefense(wallLevel: Long): Long = wallLevel * 120L
+    /** Wall hit points in a battle: 1,500 a level (cf_wall_hp, before Fortification). */
+    fun wallHp(wallLevel: Long): Long = wallLevel.coerceAtLeast(0L) * 1500L
 
     fun woundedTotal(e: PlayerEmpire): Long = e.wounded.values.sumOf { it.coerceAtLeast(0L) }
     fun trapsTotal(e: PlayerEmpire): Long = e.traps.values.sumOf { it.coerceAtLeast(0L) }

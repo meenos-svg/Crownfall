@@ -18,7 +18,7 @@ class BuildingStatsTest {
 
     @Test
     fun `numbers match the server`() {
-        assertEquals(listOf(600L, 11L), BuildingStats.values(BuildingType.KEEP, 10L))       // keep_level * 60, cap keep + 1
+        assertEquals(listOf(10L, 11L), BuildingStats.values(BuildingType.KEEP, 10L))        // +1% defender health a level, cap keep + 1
         assertEquals(listOf(36L), BuildingStats.values(BuildingType.BARRACKS, 10L))         // (10 - 1) * 4 %
         assertEquals(listOf(55L), BuildingStats.values(BuildingType.STABLES, 25L))          // capped at 55 %
         assertEquals(listOf(2560L), BuildingStats.values(BuildingType.FARM, 10L))           // 360 + 10 * 220
@@ -44,5 +44,11 @@ class BuildingStatsTest {
         assertEquals(10L, BuildingStats.nextUnlock(BuildingType.ARCHERY, 5L)?.level)
         assert(BuildingStats.unlocks(BuildingType.FORGE).any { it.text == "Sovereign Talisman" && it.level == 22L })
         assert(BuildingStats.bonuses(BuildingType.WALL, 1L).any { it.label == "Next unlock" })
+    }
+
+    @Test
+    fun `wall shows its battle hit points`() {
+        assertEquals(listOf(7500L, 750L), BuildingStats.values(BuildingType.WALL, 5L))
+        assertEquals("7,500", BuildingStats.format(BuildingType.WALL, 0, 7500L))
     }
 }

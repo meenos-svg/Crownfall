@@ -829,10 +829,10 @@ private fun WallSection(empire: PlayerEmpire, onBuild: (com.example.data.TrapTyp
     val total = com.example.data.Fortifications.trapsTotal(empire)
     val cap = com.example.data.Fortifications.trapCapacity(empire.wallLevel)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Wall & trap defence: +${formatCompact(com.example.data.Fortifications.baseDefense(empire))}",
+        Text("Wall HP: ${formatCompact(com.example.data.Fortifications.wallHp(empire.wallLevel))}",
             style = MaterialTheme.typography.titleSmall, color = ParchmentIvory)
-        Text("Traps: ${formatCompact(total)} / ${formatCompact(cap)}. Each kind hits 50% harder against the troops it counters. " +
-            "Some traps break every time your castle is attacked.",
+        Text("Traps: ${formatCompact(total)} / ${formatCompact(cap)}. While the wall stands, 5% of each kind fire every battle round, " +
+            "75% harder against the troops they counter. Fired traps are used up, and enemy siege smashes more.",
             style = MaterialTheme.typography.bodySmall, color = WeatheredAsh)
         com.example.data.TrapType.entries.forEach { t ->
             val locked = empire.wallLevel < t.unlockWall

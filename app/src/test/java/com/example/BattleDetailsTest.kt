@@ -62,4 +62,34 @@ class BattleDetailsTest {
         assertFalse(BattleDetails(sample).bothSides)
         assertEquals(null, BattleDetails(sample).attTierOf(TroopType.INFANTRY))
     }
+
+    // part 46: shape written by cf_battle_sim + cf_sim_note, from a real local test raid
+    private val simmed = Json.parseToJsonElement("""{"att_sent":{"infantry":2500,"cavalry":2500,"archers":1500,"siege":600},
+      "def_before":{"infantry":3000,"pikemen":800,"archers":1500,"mages":300,"cavalry":200},
+      "sim":{"seed":-1502324198,"victory":true,"att_str":335865,"def_str":263891,
+        "att_buff":{"hp":9,"atk":5,"def":11,"red":0,"dealt":0},"def_buff":{"hp":10,"atk":0,"def":0,"red":0,"dealt":0},
+        "att_left":{"infantry":1651,"cavalry":2497,"archers":1380,"siege":568},"def_left":{"infantry":1700,"pikemen":410,"cavalry":200},
+        "att_kills":{"cavalry":900},"def_kills":{"archers":300},"att_slight":302,"def_slight":1222,"att_hosp":489,"def_hosp":399,
+        "trap_kills":4,"traps_fired":30,"traps_broken":320,"wall_before":7500,"wall_after":0,
+        "rounds":[{"r":1,"ad":7405,"dd":5522,"ak":262,"dk":120,"fa":true,"fd":false,"wd":2458,"w":5042,"tf":15,"tb":85,"aa":7380,"da":6238},
+                  {"r":2,"ad":7000,"dd":5000,"ak":200,"dk":100,"fa":false,"fd":false,"wd":5042,"w":0,"tf":15,"tb":235,"aa":7280.0,"da":6038}]}}""").jsonObject
+
+    @Test fun readsRoundBattles() {
+        val d = BattleDetails(simmed)
+        val sim = d.sim!!
+        assertTrue(sim.victory)
+        assertEquals(2, sim.rounds.size)
+        assertTrue(sim.rounds[0].attFlank)
+        assertEquals(7280L, sim.rounds[1].attAlive)
+        assertEquals(2, sim.wallFellIn)
+        val a = sim.attCasualties(d.attSent)
+        assertEquals(7100L, a.fought); assertEquals(6096L, a.survived); assertEquals(302L, a.slight); assertEquals(489L, a.hospital)
+        assertEquals(213L, a.dead)
+        assertEquals(9.0, sim.attBuff.hp, 0.001)
+        val why = BattleWhy.reasons(BattleLog(attackerPower = 335865, defenderPower = 263891, details = simmed, defenderUid = "x", attackerWon = true))
+        assertTrue(why.first().contains("2 rounds"))
+        assertTrue(why.any { it.contains("broke the wall in round 2") })
+        assertTrue(why.any { it.contains("flanked") })
+        assertEquals(null, BattleDetails(sample).sim)
+    }
 }

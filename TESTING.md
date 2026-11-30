@@ -419,3 +419,17 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Attacker's Army and Defender's Army list each troop with its tier, fought / lost / left
 - [ ] Castle attacks also show wall & keep, traps and traps lost
 - [ ] Old reports still open (missing numbers show "—" and a note)
+
+## Round-by-round battles (SQL part 46, four files p46a → p46d)
+- [ ] Run p46a, p46b, p46c, p46d in order
+- [ ] Attack a castle: report shows Casualties (survived / slightly wounded / hospitalized / dead) for both sides
+- [ ] Buff Comparison bars: attack, defence, health, damage dealt, damage reduction, tier strength
+- [ ] Troop Survival bars per troop with tier, alive / fought and kills
+- [ ] Wall & Traps: wall HP before → after, round it broke, traps fired, trap kills, traps smashed by siege
+- [ ] "Round by Round" opens and lists every round (kills, flanks, wall, traps)
+- [ ] Bring siege: the wall goes down and traps stop; attack without siege: traps keep firing
+- [ ] Bring cavalry against archers/mages: flanks show up in the rounds
+- [ ] Defender's traps go down after a battle (fired + smashed), wounded land in both hospitals
+- [ ] Raid a camp and run a rally on a castle: same round-by-round report
+- [ ] Bastions, strongholds and gathering still work as before
+- [ ] Castle Wall info shows Wall HP per level; Keep shows Defender Health

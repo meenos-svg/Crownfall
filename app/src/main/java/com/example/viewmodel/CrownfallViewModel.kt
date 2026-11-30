@@ -412,6 +412,12 @@ class CrownfallViewModel(
             initResult.onFailure {
                 postMessage(it.localizedMessage ?: "Failed to initialize empire.")
             }
+            // Daily VIP login (streak points + a day of VIP time)
+            if (initResult.isSuccess) {
+                empireRepository.vipDaily()
+                    .onSuccess { pts -> if (pts > 0) postMessage("Daily login: +$pts VIP points and a day of VIP!") }
+                    .onFailure { Log.w(TAG, "VIP daily failed", it) }
+            }
         }
         startGameLoopTicker()
         startMailPoll()
@@ -559,6 +565,14 @@ class CrownfallViewModel(
 
     fun speedupBuilding() {
         val emp = currentEmpireOrWarn() ?: return
+        if (com.example.data.Vip.canFreeFinish(emp, System.currentTimeMillis())) {
+            runAction {
+                empireRepository.vipFinishBuild(emp)
+                    .onSuccess { postMessage(it) }
+                    .onFailure { postMessage(it.localizedMessage ?: "VIP finish failed.") }
+            }
+            return
+        }
         runAction {
             empireRepository.completeBuildingUpgrade(emp, useSpeedup = true)
                 .onSuccess { postMessage(it) }
@@ -795,6 +809,14 @@ class CrownfallViewModel(
             empireRepository.startTroopTraining(emp, type, qty)
                 .onSuccess { postMessage("Training $qty ${type.displayName}…") }
                 .onFailure { postMessage(it.localizedMessage ?: "Training failed.") }
+        }
+    }
+
+    fun activateVip(days: Int, payWithGold: Boolean) {
+        runAction {
+            empireRepository.activateVip(days, payWithGold)
+                .onSuccess { postMessage("VIP active for ${if (days == 1) "another day" else "$days more days"}!") }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't activate VIP.") }
         }
     }
 

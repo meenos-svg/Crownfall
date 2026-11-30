@@ -228,7 +228,7 @@ fun CitadelBuildingDrawer(
                     subtitle = "Remaining",
                     remainingMs = empire.activeBuildEndsAtMs - nowEpochMs,
                     accentColor = CrownGold,
-                    speedupLabel = if (empire.speedups > 0) "Speed Up" else "100 Gold",
+                    speedupLabel = if (com.example.data.Vip.canFreeFinish(empire, nowEpochMs)) "Free (VIP)" else if (empire.speedups > 0) "Speed Up" else "100 Gold",
                     onSpeedup = onSpeedupBuilding,
                     modifier = Modifier.testTag("drawer_speedup_build")
                 )

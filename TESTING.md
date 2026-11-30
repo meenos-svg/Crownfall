@@ -322,3 +322,11 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Tier strip I–V: reached tiers bright, current ringed in gold, locked ones grey; ⇧ opens Promote (cost, what it gives)
 - [ ] Cost grid turns red when short; ⊘ − slider + ⇈ set the batch (⇈ = most you can afford)
 - [ ] Train starts the timer; Quick Train trains and finishes at once with an hourglass (or gold)
+
+## VIP (SQL part 39)
+- [ ] First open of the day: "Daily login: +100 VIP points and a day of VIP!"; next day in a row gives 120, then 140…
+- [ ] Top bar shows a ♛ VIP badge next to power (gold when active); tap → VIP screen
+- [ ] VIP screen: red banner (level, active time left, points, streak, tomorrow's points), 1–10 track, progress bar to the next level
+- [ ] Activate / Extend VIP: 1 day (5 ⌛ / 400 gold) or 7 days (30 ⌛ / 2,800 gold)
+- [ ] "VIP n »»» VIP n+1" comparison pages with ‹ › and dots; new bonuses show +0 on the left and ⬆ green on the right
+- [ ] With VIP active and a build almost done, the build speed-up says "Free (VIP)" and finishes it for free

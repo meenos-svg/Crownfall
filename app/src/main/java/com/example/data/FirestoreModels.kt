@@ -45,6 +45,11 @@ data class PlayerEmpire(
     val campaignStage: Long = 0L,
     /** True once the first-time tutorial is finished or skipped (start with true so old saves never show it). */
     val tutorialDone: Boolean = true,
+    /** VIP points (from daily logins), when VIP time runs out, the login streak and the last login day (yyyy-mm-dd, UTC). */
+    val vipPoints: Long = 0L,
+    val vipUntilMs: Long = 0L,
+    val vipStreak: Long = 0L,
+    val vipLastLogin: String = "",
     /** Wounded troops waiting in the Field Hospital, by troop key (infantry, cavalry, ...). */
     val wounded: Map<String, Long> = emptyMap(),
     /** Traps on the Castle Wall, by TrapType name. */

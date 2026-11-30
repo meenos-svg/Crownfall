@@ -354,3 +354,13 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Battle Report opens a full report: Victory/Defeat, date, banner, attacker vs defender with power, losses, wounded, traps, army mix, plunder
 - [ ] Scout Report opens the new parchment report: Target (name, X/Y, keep, power), Resources Available for Plunder, City Defense, Garrison, Buildings, Research, Under Way; locked sections say which intel level opens them
 - [ ] 🗑 removes a report from your list (this phone); ☆/★ stars it and starred reports stay at the top
+
+## Detailed battle reports (SQL part 41)
+- [ ] After a new battle, its report shows: "My troops attacked (TAG)Name's Castle!", Battle Position X/Y, date
+- [ ] Resources plundered (or lost / "your walls held")
+- [ ] Red Attacker VS blue Defender with avatars, X/Y, kills and a ★WIN badge
+- [ ] "Why You Won / Why You Lost": attack vs defence power bar and plain reasons (strength, army mix, bonuses, tiers, wall, traps)
+- [ ] Each team: kills, losses, wounded, survivors (and trap losses for the defender)
+- [ ] Armies: every troop type sent → came back for both sides
+- [ ] Attack Bonuses (research, talents, gear, title, VIP, alliance tech, tiers, army mix) and Castle Defences (wall, keep, traps, defence bonuses, tiers)
+- [ ] Older reports still open and say full details are recorded from now on

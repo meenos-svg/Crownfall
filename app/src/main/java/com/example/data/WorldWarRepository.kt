@@ -77,6 +77,7 @@ private data class BattleRow(
     @SerialName("attacker_wounded") val attackerWounded: Long = 0,
     @SerialName("defender_wounded") val defenderWounded: Long = 0,
     @SerialName("traps_lost") val trapsLost: Long = 0,
+    val details: kotlinx.serialization.json.JsonObject = kotlinx.serialization.json.JsonObject(emptyMap()),
     @SerialName("created_at") val createdAt: String? = null,
     val att: TagOnly? = null,
     val def: TagOnly? = null
@@ -245,6 +246,12 @@ private fun BattleRow.toBattleLog(me: String): BattleLog {
         troopsWounded = if (iDefended) defenderWounded else attackerWounded,
         trapsLost = trapsLost,
         allianceId = attackerAllianceId.orEmpty(),
-        createdAt = createdAt.toTimestamp()
+        createdAt = createdAt.toTimestamp(),
+        attackerWon = victory,
+        attackerLosses = attackerLosses,
+        defenderLosses = defenderLosses,
+        attackerWounded = attackerWounded,
+        defenderWounded = defenderWounded,
+        details = details
     )
 }

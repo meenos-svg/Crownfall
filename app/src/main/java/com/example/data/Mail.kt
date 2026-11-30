@@ -56,8 +56,9 @@ object Mail {
         else -> MailFolder.WAR
     }
 
-    /** Did I win this battle? (victory is from the attacker's side.) */
-    fun iWon(log: BattleLog, myUid: String): Boolean = if (log.defenderUid == myUid && log.attackerUid != myUid) !log.victory else log.victory
+    /** Did I win this battle? (BattleLog.victory is already from your side.) */
+    @Suppress("UNUSED_PARAMETER")
+    fun iWon(log: BattleLog, myUid: String): Boolean = log.victory
 
     /** "Re: Truce?" (never "Re: Re: Truce?"). */
     fun replySubject(subject: String): String =

@@ -339,3 +339,11 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Inside a room: member names on top, ＋ Add more lords, Leave; unread counts on the Rooms tab and each room
 - [ ] ≡ menu: My Friends (profile / remove), Add Friend, Requests (accept / no, red count), Block Users (blocked lords' messages disappear), Create Chatroom
 - [ ] Tap an avatar to open that lord's profile
+
+## Quick Find overview
+- [ ] On the Citadel, a » tab sits on the left edge with a red count of things waiting for you
+- [ ] Tap it: the Overview panel slides out with Military / Daily / To-do tabs (tap outside or « to close)
+- [ ] Daily: construction queue (busy with time left, or idle + what you can upgrade), each training building, research, wall traps, forge, daily quests, campaign, event, VIP
+- [ ] Military: heal wounded, man the walls, 3 march slots (busy with time left or free), troop promotions ready, lord talent points
+- [ ] To-do: UTC clock and only what's idle or ready; "No tasks pending" when you're all caught up
+- [ ] Every Go jumps straight there (building panel, Training Hall, research, quests, realm map, talents, VIP)

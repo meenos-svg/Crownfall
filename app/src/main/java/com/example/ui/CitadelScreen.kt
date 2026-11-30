@@ -225,13 +225,18 @@ fun CitadelScreen(
     onForgeGear: (com.example.data.GearSlot) -> Unit = {},
     onBuildTraps: (com.example.data.TrapType, Long) -> Unit = { _, _ -> },
     hudPadding: androidx.compose.foundation.layout.PaddingValues = androidx.compose.foundation.layout.PaddingValues(0.dp),
-    onQuickTrain: (TroopType, Long) -> Unit = { _, _ -> }
+    onQuickTrain: (TroopType, Long) -> Unit = { _, _ -> },
+    myMarches: List<com.example.data.WorldMarch> = emptyList(),
+    onOpenRealm: () -> Unit = {},
+    onOpenTalents: () -> Unit = {},
+    onOpenVip: () -> Unit = {}
 ) {
     val scope = rememberCoroutineScope()
     var selectedBuilding by remember { mutableStateOf<BuildingType?>(null) }
     var infoBuilding by remember { mutableStateOf<BuildingType?>(null) }
     var researchOpen by remember { mutableStateOf(false) }
     var hallTroop by remember { mutableStateOf<TroopType?>(null) }
+    var quickOpen by remember { mutableStateOf(false) }
     var dioramaReady by remember { mutableStateOf(false) }
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
 
@@ -464,6 +469,13 @@ fun CitadelScreen(
             modifier = Modifier.align(Alignment.TopEnd).padding(top = hudPadding.calculateTopPadding()).padding(top = 184.dp, end = 12.dp)
         )
 
+        // Quick Find: the overview tab on the left edge
+        val todoCount = remember(empire, nowEpochMs / 5000, myMarches) {
+            com.example.data.QuickFind.todo(empire, nowEpochMs, myMarches).count { it.state == com.example.data.QuickState.READY || it.state == com.example.data.QuickState.IDLE }
+        }
+        if (!quickOpen) QuickFindHandle(todoCount, open = false, onClick = { quickOpen = true },
+            modifier = Modifier.align(Alignment.CenterStart).padding(top = 120.dp))
+
         // 4. Bottom-Right Camera Controls (Zoom +, Zoom -, Recenter)
         Column(
             modifier = Modifier
@@ -507,6 +519,31 @@ fun CitadelScreen(
                 }
             )
         }
+
+        // Quick Find panel, over everything in the citadel
+        QuickFindPanel(
+            visible = quickOpen,
+            empire = empire,
+            nowMs = nowEpochMs,
+            myMarches = myMarches,
+            topPad = hudPadding.calculateTopPadding(),
+            bottomPad = hudPadding.calculateBottomPadding(),
+            onClose = { quickOpen = false },
+            onGo = { a ->
+                quickOpen = false
+                when (a) {
+                    is com.example.data.QuickAction.Building -> selectedBuilding = a.type
+                    is com.example.data.QuickAction.Hall -> hallTroop = a.troop
+                    com.example.data.QuickAction.Research -> researchOpen = true
+                    com.example.data.QuickAction.Quests -> onOpenQuests()
+                    com.example.data.QuickAction.Campaign -> onOpenCampaign()
+                    com.example.data.QuickAction.Events -> onOpenEvents()
+                    com.example.data.QuickAction.Realm -> onOpenRealm()
+                    com.example.data.QuickAction.Talents -> onOpenTalents()
+                    com.example.data.QuickAction.Vip -> onOpenVip()
+                }
+            }
+        )
     }
 
     infoBuilding?.let { b -> BuildingInfoScreen(building = b, empire = empire, onDismiss = { infoBuilding = null }) }

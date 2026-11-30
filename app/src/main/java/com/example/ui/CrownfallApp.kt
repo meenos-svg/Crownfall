@@ -456,6 +456,10 @@ fun CrownfallMainShell(
                                         onForgeGear = viewModel::forgeGear,
                                         onBuildTraps = viewModel::buildTraps,
                                         onQuickTrain = viewModel::quickTrain,
+                                        myMarches = marches.filter { it.ownerUid == viewModel.currentUserId },
+                                        onOpenRealm = { selectedTab = 1 },
+                                        onOpenTalents = { talentsOpen = true },
+                                        onOpenVip = { vipOpen = true },
                                         hudPadding = if (fullBleed) innerPadding else PaddingValues(0.dp)
                                     )
 

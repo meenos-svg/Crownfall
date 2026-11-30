@@ -293,6 +293,30 @@ class EmpireRepository(
         }.decodeList<ScoutReport>()
     }
 
+    // ---------------------------------------------------------------- mail
+
+    /** Your inbox and sent letters, newest first. */
+    suspend fun mail(): Result<List<MailItem>> = supabaseResult {
+        client.from("mail").select {
+            order("created_at", Order.DESCENDING)
+            limit(100)
+        }.decodeList<MailItem>()
+    }
+
+    suspend fun sendMail(to: String, subject: String, body: String): Result<Unit> = supabaseResult {
+        client.postgrest.rpc("send_mail", buildJsonObject {
+            put("p_to", to.trim()); put("p_subject", subject.trim()); put("p_body", body.trim())
+        }); Unit
+    }
+
+    suspend fun markMailRead(id: String): Result<Unit> = supabaseResult {
+        client.postgrest.rpc("mark_mail_read", buildJsonObject { put("p_id", id) }); Unit
+    }
+
+    suspend fun deleteMail(id: String): Result<Unit> = supabaseResult {
+        client.postgrest.rpc("delete_mail", buildJsonObject { put("p_id", id) }); Unit
+    }
+
     // ---------------------------------------------------------------- lord & keep
 
     suspend fun renameLord(newName: String): Result<Unit> = supabaseResult {

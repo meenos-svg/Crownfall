@@ -279,3 +279,13 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Resource buildings' drawers say "Collected automatically"
 - [ ] Daily quests show "Fortify the walls: build 20 wall traps" instead of "Collect resources 3 times"
 - [ ] The tutorial no longer has a "Gather the harvest" step
+
+## Mail (SQL part 37)
+- [ ] The bottom bar has a 5th tab, **Mail**, with a red count when something is new
+- [ ] Mail opens with five folders across the top: Messages, War, Scout, Alliance, System
+- [ ] System has "Your Mail has arrived" (and "Welcome to Crownfall" for a brand-new lord)
+- [ ] ✎ → write to another lord by name → they see it under Messages, bold until opened; Reply fills in "Re: ..."
+- [ ] A wrong name says "No lord named ..."; Delete removes a letter from your inbox
+- [ ] War shows your battle reports; Scout shows reports (tap opens the full report); Alliance shows rallies, aid and notices (no chat)
+- [ ] Opening War, Scout or Alliance clears its red count
+- [ ] Event prize winners and newly titled lords get a System letter

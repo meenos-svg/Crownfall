@@ -414,7 +414,7 @@ private fun RankBadge(rank: Int) {
 }
 
 @Composable
-private fun BattleLogCard(log: BattleLog) {
+internal fun BattleLogCard(log: BattleLog) {
     val badgeColor = when {
         log.battleType == "GATHER" -> ArcaneEmerald
         log.defenderTag == "DRAGON" -> if (log.victory) CrownGold else EmberCrimson

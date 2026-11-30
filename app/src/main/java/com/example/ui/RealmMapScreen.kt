@@ -1361,7 +1361,6 @@ private fun TargetsDialog(targets: List<MapTarget>, homeX: Long, homeY: Long, on
     )
 }
 
-private fun Modifier.height(360.dp): Modifier = this.then(Modifier.height(360.dp))
 
 /** Jump the map to any spot by its coordinates. */
 @Composable

@@ -16,4 +16,10 @@ class LordSkinTest {
         // set_lord_skin accepts ^[A-Z_]{2,24}$
         assertTrue(LordSkin.entries.all { Regex("^[A-Z_]{2,24}$").matches(it.name) })
     }
+
+    @Test fun eightLordsWithUniqueTitles() {
+        assertEquals(8, LordSkin.entries.size)
+        assertEquals(LordSkin.entries.size, LordSkin.entries.map { it.title }.toSet().size)
+        assertEquals(LordSkin.LADY_SOVEREIGN, LordSkin.of("LADY_SOVEREIGN"))
+    }
 }

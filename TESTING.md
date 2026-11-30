@@ -397,3 +397,9 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Heal Now! (⌛ N): troops are back right away, hourglasses go down
 - [ ] Losing a battle while healing: healing troops still take beds
 - [ ] Quick Find "Heal" row shows Healing N with the time left
+
+## Building info: what each level unlocks (no SQL)
+- [ ] Tap a building → Info: a new UNLOCKS list shows each level, what it opens (troops, tiers, traps, gear, scout intel, research) with ✓ or 🔒
+- [ ] Bonuses list has a "Next unlock" row
+- [ ] MORE INFO: table titled "<Building> Lv. N", with an Unlocks column, scrolled to your level (highlighted)
+- [ ] Farm / Storehouse etc. (nothing to unlock) show no Unlocks column

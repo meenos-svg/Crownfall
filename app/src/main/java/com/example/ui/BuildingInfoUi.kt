@@ -129,9 +129,27 @@ fun BuildingInfoScreen(building: BuildingType, empire: PlayerEmpire, onDismiss: 
                             }
                         }
                     }
+                    val unlocks = BuildingStats.unlocks(building)
+                    if (unlocks.isNotEmpty()) {
+                        Spacer(Modifier.height(10.dp))
+                        Text("UNLOCKS", color = ParchmentIvory, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold,
+                            fontSize = 20.sp, modifier = Modifier.fillMaxWidth())
+                        Box(Modifier.fillMaxWidth().padding(vertical = 6.dp).height(1.dp).background(CrownGold.copy(alpha = 0.45f)))
+                        unlocks.forEach { u ->
+                            val open = level >= u.level
+                            Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text("Lv ${u.level}", color = if (open) CrownGold else Color(0xFF9C927F), fontFamily = FontFamily.Serif,
+                                    fontWeight = FontWeight.Bold, fontSize = 15.sp, modifier = Modifier.width(56.dp))
+                                Text(u.icon, fontSize = 16.sp, modifier = Modifier.width(28.dp))
+                                Text(u.text, color = if (open) ParchmentIvory else Color(0xFF9C927F), fontFamily = FontFamily.Serif,
+                                    fontSize = 15.sp, modifier = Modifier.weight(1f))
+                                Text(if (open) "✓" else "🔒", color = InfoGreen, fontSize = 15.sp)
+                            }
+                        }
+                    }
                     if (level < BuildingStats.MAX_LEVEL) {
-                        Text("Green shows what the next level adds.", color = Color(0xFF9C927F), fontSize = 12.sp,
-                            modifier = Modifier.fillMaxWidth().padding(top = 2.dp))
+                        Text("Green shows what the next level adds. MORE INFO shows every level.", color = Color(0xFF9C927F), fontSize = 12.sp,
+                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
                     }
                     Spacer(Modifier.height(16.dp))
                 }
@@ -158,6 +176,8 @@ fun BuildingInfoScreen(building: BuildingType, empire: PlayerEmpire, onDismiss: 
 @Composable
 private fun BuildingLevelTable(building: BuildingType, current: Long, onDismiss: () -> Unit) {
     val cols = BuildingStats.columns(building) + "Power"
+    val hasUnlocks = BuildingStats.unlocks(building).isNotEmpty()
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState(initialFirstVisibleItemIndex = (current - 3).coerceAtLeast(0).toInt())
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(
             color = Parchment,
@@ -167,7 +187,7 @@ private fun BuildingLevelTable(building: BuildingType, current: Long, onDismiss:
         ) {
             Column(Modifier.padding(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(building.displayName.uppercase(), color = Ink, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold,
+                    Text("${building.displayName} Lv. $current", color = Ink, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold,
                         fontSize = 22.sp, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
                     Box(
                         Modifier.size(36.dp).background(Color(0xFFA3262A), RoundedCornerShape(4.dp)).clickable(onClick = onDismiss),
@@ -178,9 +198,10 @@ private fun BuildingLevelTable(building: BuildingType, current: Long, onDismiss:
                     textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp))
                 Row(Modifier.fillMaxWidth().background(ParchmentHeader).padding(vertical = 8.dp)) {
                     TableCell("Level", Color(0xFFF7EBD0), bold = true, weight = 0.7f)
+                    if (hasUnlocks) TableCell("Unlocks", Color(0xFFF7EBD0), bold = true, weight = 1.9f)
                     cols.forEach { TableCell(it, Color(0xFFF7EBD0), bold = true) }
                 }
-                LazyColumn {
+                LazyColumn(state = listState) {
                     items((1L..BuildingStats.MAX_LEVEL).toList()) { lv ->
                         val vals = BuildingStats.values(building, lv)
                         val isNow = lv == current
@@ -191,6 +212,10 @@ private fun BuildingLevelTable(building: BuildingType, current: Long, onDismiss:
                                 .padding(vertical = 8.dp)
                         ) {
                             TableCell("$lv", Ink, bold = isNow, weight = 0.7f)
+                            if (hasUnlocks) {
+                                val u = BuildingStats.unlocksAt(building, lv)
+                                TableCell(u, Color(0xFF7A2E12), bold = true, weight = 1.9f, start = true)
+                            }
                             vals.forEachIndexed { i, v -> TableCell(BuildingStats.format(building, i, v), Ink, bold = isNow) }
                             TableCell("%,d".format(BuildingStats.power(building, lv)), Ink, bold = isNow)
                         }
@@ -202,10 +227,10 @@ private fun BuildingLevelTable(building: BuildingType, current: Long, onDismiss:
 }
 
 @Composable
-private fun androidx.compose.foundation.layout.RowScope.TableCell(text: String, color: Color, bold: Boolean = false, weight: Float = 1f) {
+private fun androidx.compose.foundation.layout.RowScope.TableCell(text: String, color: Color, bold: Boolean = false, weight: Float = 1f, start: Boolean = false) {
     Text(
-        text, color = color, fontFamily = FontFamily.Serif, fontSize = 14.sp,
-        fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal, textAlign = TextAlign.Center,
+        text, color = color, fontFamily = FontFamily.Serif, fontSize = if (start) 12.sp else 14.sp,
+        fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal, textAlign = if (start) TextAlign.Start else TextAlign.Center,
         modifier = Modifier.weight(weight)
     )
 }

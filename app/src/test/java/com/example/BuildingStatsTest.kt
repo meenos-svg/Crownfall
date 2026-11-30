@@ -32,4 +32,17 @@ class BuildingStatsTest {
         assertEquals("+220", farm.nextGain)
         assertEquals(null, BuildingStats.bonuses(BuildingType.FARM, 25L).first().nextGain)
     }
+
+    @Test
+    fun `info lists what each level unlocks`() {
+        assertEquals("Train Ironwall Pikemen", BuildingStats.unlocksAt(BuildingType.BARRACKS, 3L))
+        assert(BuildingStats.unlocksAt(BuildingType.ARCHERY, 10L).contains("Tier III Ashbowmen"))
+        assert(BuildingStats.unlocksAt(BuildingType.KEEP, 5L).contains("Train Emberveil Mages"))
+        assertEquals("Boiling Pitch Cauldrons", BuildingStats.unlocksAt(BuildingType.WALL, 4L))
+        assert(BuildingStats.unlocksAt(BuildingType.ACADEMY, 5L).startsWith("Advanced Research"))
+        assertEquals("", BuildingStats.unlocksAt(BuildingType.FARM, 5L))
+        assertEquals(10L, BuildingStats.nextUnlock(BuildingType.ARCHERY, 5L)?.level)
+        assert(BuildingStats.unlocks(BuildingType.FORGE).any { it.text == "Sovereign Talisman" && it.level == 22L })
+        assert(BuildingStats.bonuses(BuildingType.WALL, 1L).any { it.label == "Next unlock" })
+    }
 }

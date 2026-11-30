@@ -35,6 +35,7 @@ import androidx.compose.ui.window.DialogProperties
 import com.example.data.BattleDetails
 import com.example.data.BattleLog
 import com.example.data.BattleWhy
+import com.example.data.TroopTiers
 import com.example.data.TroopType
 import com.example.data.formatCompact
 
@@ -118,48 +119,66 @@ fun BattleReportScreen(log: BattleLog, myUid: String, starred: Boolean, onStar: 
                             modifier = Modifier.padding(top = 4.dp))
                     }
 
-                    // ---- each side's losses
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(0.dp)) {
-                        TeamBox(Modifier.weight(1f), "${log.attackerName}'s team", listOf(
-                            "Kills" to log.defenderLosses, "Losses" to log.attackerLosses, "Wounded" to log.attackerWounded,
-                            "Survivors" to (d.attLeft?.values?.sum() ?: -1L)))
-                        TeamBox(Modifier.weight(1f), "${log.defenderName}'s team", listOf(
-                            "Kills" to log.attackerLosses, "Losses" to log.defenderLosses, "Wounded" to log.defenderWounded,
-                            "Survivors" to (d.defLeft?.values?.sum() ?: -1L), "Trap Losses" to log.trapsLost))
-                    }
-
-                    // ---- armies troop by troop
-                    if (d.attSent != null || d.defBefore != null) {
-                        TanHeader("Armies", center = true)
-                        PaperPanel {
-                            Row(Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
-                                Text("Troop", color = PaperDim, fontSize = 12.sp, modifier = Modifier.weight(1.4f))
-                                Text("Attacker", color = AtkRed, fontSize = 12.sp, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
-                                Text("Defender", color = DefBlue, fontSize = 12.sp, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
+                    // ---- both sides, stat by stat
+                    TanHeader("Battle Stats", center = true)
+                    PaperPanel {
+                        CompareHead(log.attackerName, log.defenderName)
+                        val atkSent = d.attSent?.values?.sum(); val defHome = d.defBefore?.values?.sum()
+                        val rows = buildList {
+                            if (d.attLord != null || d.defLord != null) add(Triple("Lord level", d.attLord?.toString() ?: "—", d.defLord?.toString() ?: "—"))
+                            add(Triple("Troops", atkSent?.let { "%,d".format(it) } ?: "?", defHome?.let { "%,d".format(it) } ?: "?"))
+                            add(Triple("Battle power", formatCompact(log.attackerPower), formatCompact(log.defenderPower)))
+                            add(Triple("Kills", "%,d".format(log.defenderLosses), "%,d".format(log.attackerLosses)))
+                            add(Triple("Losses", "%,d".format(log.attackerLosses), "%,d".format(log.defenderLosses)))
+                            add(Triple("Wounded", "%,d".format(log.attackerWounded), "%,d".format(log.defenderWounded)))
+                            add(Triple("Survivors", d.attLeft?.values?.sum()?.let { "%,d".format(it) } ?: "?", d.defLeft?.values?.sum()?.let { "%,d".format(it) } ?: "?"))
+                            if (d.attPowerLost != null || d.defPowerLost != null)
+                                add(Triple("Power lost", d.attPowerLost?.let { formatCompact(it) } ?: "—", d.defPowerLost?.let { formatCompact(it) } ?: "—"))
+                            add(Triple("Troop tiers", "×${"%.2f".format(d.attTier)}", "×${"%.2f".format(d.defTier)}"))
+                            val counter = log.counterPct * if (log.battleType == "DEFENSE") -1 else 1
+                            add(Triple("Army mix", pct(counter.toDouble()), pct(-counter.toDouble())))
+                            add(Triple("Attack bonus", pct(d.attBonus.sumOf { it.second }), if (d.bothSides) pct(d.defAtkBonus.sumOf { it.second }) else "—"))
+                            add(Triple("Defence bonus", if (d.bothSides) pct(d.attDefBonus.sumOf { it.second }) else "—", pct(d.defBonus.sumOf { it.second })))
+                            if (castle) {
+                                add(Triple("Wall & keep", "—", "+" + formatCompact(d.wallPower + d.keepPower)))
+                                add(Triple("Traps", "—", "%,d".format(d.traps.values.sum())))
+                                add(Triple("Traps lost", "—", "%,d".format(log.trapsLost)))
                             }
-                            TroopType.entries.forEachIndexed { i, t ->
-                                val as_ = d.attSent?.get(t) ?: 0L; val al = d.attLeft?.get(t) ?: 0L
-                                val ds = d.defBefore?.get(t) ?: 0L; val dl = d.defLeft?.get(t) ?: 0L
-                                if (as_ == 0L && ds == 0L) return@forEachIndexed
-                                Row(Modifier.fillMaxWidth().background(if (i % 2 == 1) Color(0xFFE8DCC4) else Color.Transparent).padding(vertical = 6.dp, horizontal = 4.dp),
-                                    verticalAlignment = Alignment.CenterVertically) {
-                                    Text("${troopEmblem(t)} ${t.displayName.substringAfter(" ")}", color = PaperInk, fontSize = 14.sp, modifier = Modifier.weight(1.4f), maxLines = 1)
-                                    ArmyCell(as_, al, Modifier.weight(1f))
-                                    ArmyCell(ds, dl, Modifier.weight(1f))
-                                }
-                            }
-                            Text("sent → came back", color = PaperDim, fontSize = 11.sp, modifier = Modifier.align(Alignment.End).padding(top = 2.dp))
                         }
+                        rows.forEachIndexed { i, (k, a, b) -> CompareRow(k, a, b, shaded = i % 2 == 1) }
                     }
 
-                    // ---- bonuses
+                    // ---- every bonus, both sides
                     if (d.present) {
                         TanHeader("Attack Bonuses", center = true)
                         PaperPanel {
-                            d.attBonus.forEachIndexed { i, (n, v) -> BonusRow(n, pct(v), shaded = i % 2 == 1, on = v != 0.0) }
-                            BonusRow("Troop tiers", "×${"%.2f".format(d.attTier)}", shaded = false, on = d.attTier > 1.0)
-                            BonusRow("Army mix (counters)", pct(log.counterPct.toDouble() * if (log.battleType == "DEFENSE") -1 else 1), shaded = true, on = log.counterPct != 0)
+                            CompareHead(log.attackerName, log.defenderName)
+                            val other = d.defAtkBonus.toMap()
+                            d.attBonus.forEachIndexed { i, (n, v) ->
+                                CompareRow(n, pct(v), other[n]?.let { pct(it) } ?: "—", shaded = i % 2 == 1, dimA = v == 0.0, dimB = (other[n] ?: 0.0) == 0.0)
+                            }
                         }
+                        TanHeader("Defence Bonuses", center = true)
+                        PaperPanel {
+                            CompareHead(log.attackerName, log.defenderName)
+                            val mine = d.attDefBonus.toMap()
+                            d.defBonus.forEachIndexed { i, (n, v) ->
+                                CompareRow(n, mine[n]?.let { pct(it) } ?: "—", pct(v), shaded = i % 2 == 1, dimA = (mine[n] ?: 0.0) == 0.0, dimB = v == 0.0)
+                            }
+                        }
+                        if (!d.bothSides) Text("Older report: the attacker's defence and the defender's attack are recorded for battles from now on.",
+                            color = PaperDim, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp))
+                    }
+
+                    // ---- each army, troop by troop
+                    if (d.attSent != null || d.defBefore != null) {
+                        TanHeader("Attacker's Army", center = true)
+                        PaperPanel { ArmyList(d.attSent, d.attLeft, { d.attTierOf(it) }, AtkRed) }
+                        TanHeader("Defender's Army", center = true)
+                        PaperPanel { ArmyList(d.defBefore, d.defLeft, { d.defTierOf(it) }, DefBlue) }
+                    }
+
+                    if (d.present) {
                         if (castle) {
                             TanHeader("Castle Defences", center = true)
                             PaperPanel {
@@ -167,8 +186,6 @@ fun BattleReportScreen(log: BattleLog, myUid: String, starred: Boolean, onStar: 
                                 BonusRow("Keep", "+${formatCompact(d.keepPower)}", shaded = true, on = d.keepPower > 0)
                                 if (d.traps.isEmpty()) BonusRow("Wall traps", "None", shaded = false, on = false)
                                 d.traps.entries.forEachIndexed { i, (t, n) -> BonusRow("${t.icon} ${t.title} ×$n", "+${formatCompact(n * t.defense)}", shaded = i % 2 == 0, on = true) }
-                                d.defBonus.forEachIndexed { i, (n, v) -> BonusRow("$n (troops)", pct(v), shaded = i % 2 == 1, on = v != 0.0) }
-                                BonusRow("Troop tiers", "×${"%.2f".format(d.defTier)}", shaded = false, on = d.defTier > 1.0)
                             }
                         }
                     }
@@ -250,6 +267,57 @@ private fun TeamBox(modifier: Modifier, title: String, rows: List<Pair<String, L
                     Text(if (v < 0) "?" else "%,d".format(v), color = PaperRed, fontSize = 15.sp)
                 }
             }
+        }
+    }
+}
+
+/** "Attacker | stat | Defender" header for the side-by-side panels. */
+@Composable
+private fun CompareHead(atk: String, def: String) {
+    Row(Modifier.fillMaxWidth().padding(bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(atk, color = AtkRed, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f))
+        Spacer(Modifier.weight(1.2f))
+        Text(def, color = DefBlue, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.End, modifier = Modifier.weight(1f))
+    }
+}
+
+/** One stat with the attacker's value on the left and the defender's on the right. */
+@Composable
+private fun CompareRow(label: String, a: String, b: String, shaded: Boolean, dimA: Boolean = false, dimB: Boolean = false) {
+    Row(Modifier.fillMaxWidth().background(if (shaded) Color(0xFFE8DCC4) else Color.Transparent).padding(horizontal = 6.dp, vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        Text(a, color = if (dimA) PaperDim else AtkRed, fontSize = 15.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+        Text(label, color = PaperInk, fontSize = 14.sp, textAlign = TextAlign.Center, modifier = Modifier.weight(1.2f))
+        Text(b, color = if (dimB) PaperDim else DefBlue, fontSize = 15.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.End, modifier = Modifier.weight(1f))
+    }
+}
+
+/** One side's troops: emblem, name, tier, how many fought, lost and are left. */
+@Composable
+private fun ArmyList(before: Map<TroopType, Long>?, after: Map<TroopType, Long>?, tierOf: (TroopType) -> Int?, tint: Color) {
+    if (before == null || before.values.sum() == 0L) {
+        Text(if (before == null) "Not recorded" else "No troops", color = PaperDim, fontSize = 14.sp, modifier = Modifier.padding(8.dp))
+        return
+    }
+    Row(Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
+        Text("Troop", color = PaperDim, fontSize = 12.sp, modifier = Modifier.weight(1.6f))
+        Text("Fought", color = PaperDim, fontSize = 12.sp, textAlign = TextAlign.End, modifier = Modifier.weight(1f))
+        Text("Lost", color = PaperDim, fontSize = 12.sp, textAlign = TextAlign.End, modifier = Modifier.weight(0.9f))
+        Text("Left", color = PaperDim, fontSize = 12.sp, textAlign = TextAlign.End, modifier = Modifier.weight(0.9f))
+    }
+    TroopType.entries.filter { (before[it] ?: 0L) > 0 }.forEachIndexed { i, t ->
+        val b = before[t] ?: 0L; val a = (after?.get(t) ?: b).coerceAtMost(b)
+        Row(Modifier.fillMaxWidth().background(if (i % 2 == 1) Color(0xFFE8DCC4) else Color.Transparent).padding(vertical = 6.dp, horizontal = 4.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.weight(1.6f), verticalAlignment = Alignment.CenterVertically) {
+                Text("${troopEmblem(t)} ${t.displayName.substringAfter(" ")}", color = PaperInk, fontSize = 14.sp, maxLines = 1)
+                tierOf(t)?.let { Text(" ${TroopTiers.roman(it)}", color = tint, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+            }
+            Text("%,d".format(b), color = PaperInk, fontSize = 14.sp, textAlign = TextAlign.End, modifier = Modifier.weight(1f))
+            Text(if (b > a) "-%,d".format(b - a) else "0", color = if (b > a) PaperRed else PaperDim, fontSize = 14.sp, textAlign = TextAlign.End, modifier = Modifier.weight(0.9f))
+            Text("%,d".format(a), color = PaperInk, fontSize = 14.sp, textAlign = TextAlign.End, modifier = Modifier.weight(0.9f))
         }
     }
 }

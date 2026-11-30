@@ -39,10 +39,33 @@ class BattleDetails(private val d: JsonObject) {
     } ?: emptyList()
 
     /** Defence bonuses in percent, by source. */
-    val defBonus: List<Pair<String, Double>> get() = obj("def_bonus")?.let { b ->
-        listOf("Gear" to num(b, "gear"), "Lord talents" to num(b, "talents"), "Royal title" to num(b, "title"),
-            "VIP" to num(b, "vip"), "Alliance tech" to num(b, "alliance"))
+    val defBonus: List<Pair<String, Double>> get() = defParts(obj("def_bonus"))
+
+    /** The other half of each lord (part 45): the attacker's own defence and the defender's own attack. */
+    val attDefBonus: List<Pair<String, Double>> get() = defParts(obj("att_def"))
+    val defAtkBonus: List<Pair<String, Double>> get() = atkParts(obj("def_atk"))
+
+    private fun atkParts(b: JsonObject?) = b?.let {
+        listOf("Research" to num(b, "research"), "Lord talents" to num(b, "talents"), "Gear" to num(b, "gear"),
+            "Royal title" to num(b, "title"), "VIP" to num(b, "vip"), "Alliance tech" to num(b, "alliance"))
     } ?: emptyList()
+
+    private fun defParts(b: JsonObject?) = b?.let {
+        listOf("Research" to num(b, "research"), "Lord talents" to num(b, "talents"), "Gear" to num(b, "gear"),
+            "Royal title" to num(b, "title"), "VIP" to num(b, "vip"), "Alliance tech" to num(b, "alliance"))
+    } ?: emptyList()
+
+    private fun long(k: String): Long? = (d[k] as? JsonPrimitive)?.longOrNull
+    val attLord: Long? get() = long("att_lord")
+    val defLord: Long? get() = long("def_lord")
+    val attPowerLost: Long? get() = long("att_power_lost")
+    val defPowerLost: Long? get() = long("def_power_lost")
+    /** Whether this report has both sides in full (battles after part 45). */
+    val bothSides: Boolean get() = d.containsKey("att_def") || d.containsKey("def_atk")
+
+    private fun tiers(k: String): Map<String, Long>? = obj(k)?.let { o -> o.mapValues { (it.value as? JsonPrimitive)?.longOrNull ?: 1L } }
+    fun attTierOf(t: TroopType): Int? = tiers("att_tiers")?.let { (it[t.firestoreField] ?: 1L).toInt().coerceIn(1, TroopTiers.MAX_TIER) }
+    fun defTierOf(t: TroopType): Int? = tiers("def_tiers")?.let { (it[t.firestoreField] ?: 1L).toInt().coerceIn(1, TroopTiers.MAX_TIER) }
 
     val wallLevel: Long get() = num(obj("def_bonus"), "wall_level").toLong()
     val wallPower: Long get() = num(obj("def_bonus"), "wall_power").toLong()

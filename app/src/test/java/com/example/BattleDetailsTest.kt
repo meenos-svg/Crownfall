@@ -44,4 +44,22 @@ class BattleDetailsTest {
         assertFalse(d.present)
         assertEquals(1, BattleWhy.reasons(BattleLog(attackerPower = 10, defenderPower = 3)).size)
     }
+
+    // part 45 adds the other half of each side, from a real local test battle
+    private val both = Json.parseToJsonElement("""{"att_sent":{"archers":50,"infantry":100},"att_left":{"archers":40,"infantry":80},
+      "att_def":{"vip":5,"gear":0.0,"title":0,"talents":0,"alliance":0,"research":6},
+      "def_atk":{"vip":0,"gear":0.0,"title":0,"talents":0,"alliance":0,"research":0},
+      "att_tiers":{"archers":3},"def_tiers":{},"att_lord":9,"def_lord":7,"att_power_lost":320,"def_power_lost":182}""").jsonObject
+
+    @Test fun readsBothSides() {
+        val d = BattleDetails(both)
+        assertTrue(d.bothSides)
+        assertEquals(11.0, d.attDefBonus.sumOf { it.second }, 0.001)
+        assertEquals(0.0, d.defAtkBonus.sumOf { it.second }, 0.001)
+        assertEquals(3, d.attTierOf(TroopType.ARCHERS)); assertEquals(1, d.attTierOf(TroopType.INFANTRY)); assertEquals(1, d.defTierOf(TroopType.INFANTRY))
+        assertEquals(9L, d.attLord); assertEquals(7L, d.defLord)
+        assertEquals(320L, d.attPowerLost); assertEquals(182L, d.defPowerLost)
+        assertFalse(BattleDetails(sample).bothSides)
+        assertEquals(null, BattleDetails(sample).attTierOf(TroopType.INFANTRY))
+    }
 }

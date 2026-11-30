@@ -37,8 +37,8 @@
     WATCHTOWER: { label: "Watchtower", x: 1785, y: 852, r: 70, box: [1712, 600, 150, 255], scaffold: [1785, 866, 240] },
     // From Iron Crown. Painted in 4 stages, on the plot left of the Gold Mint.
     HOSPITAL: { label: "Field Hospital", x: 330, y: 1335, sprites: ["hospital_1.webp", "hospital_2.webp", "hospital_3.webp", "hospital_4.webp"], w: [173, 181, 189, 197] },
-    // The front gate tower painted into the map: no sprite, just a tap area.
-    WALL: { label: "Castle Wall", x: 1200, y: 1702, r: 60, box: [1140, 1478, 122, 226], scaffold: [1200, 1712, 220] },
+    // The big gatehouse painted into the south-west wall (below the Field Hospital): no sprite, just a tap area.
+    WALL: { label: "Castle Wall", x: 430, y: 1680, r: 90, box: [318, 1400, 224, 290], scaffold: [430, 1690, 260] },
     // From Iron Crown. Painted in 4 stages, on the plot between the Hospital and the Farmstead.
     FORGE: { label: "Forge", x: 1205, y: 1212, sprites: ["forge_1.webp", "forge_2.webp", "forge_3.webp", "forge_4.webp"], w: [183, 191, 199, 207] },
     // From Iron Crown. Painted in 4 stages, on the west plot inside the gate.

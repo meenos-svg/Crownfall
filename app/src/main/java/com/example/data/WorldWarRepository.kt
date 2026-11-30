@@ -181,6 +181,12 @@ class WorldWarRepository(
         GameSignals.poke()
     }
 
+    /** Hurry a marching army: FAST cuts 25% of the time left (1 hourglass), FASTER 50% (2 hourglasses). */
+    suspend fun speedupMarch(march: WorldMarch, pace: String): Result<Unit> = supabaseResult {
+        client.postgrest.rpc("speedup_march", buildJsonObject { put("p_march", march.id); put("p_pace", pace) })
+        GameSignals.poke()
+    }
+
     /** Asks the server to settle anything due, then returns this march's battle report. */
     suspend fun resolveMarch(
         empire: PlayerEmpire,

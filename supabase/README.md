@@ -3,7 +3,7 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `41` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `42` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -54,3 +54,4 @@ throwaway project, never on the live game.
 | 39 | VIP: login-streak points, VIP time, bonuses (yield, free build finish, training, march, hospital, attack, defence) |
 | 40 | Chat: World and Kingdom channels, private group rooms, friends and blocking |
 | 41 | Battle report details: armies, bonuses, walls and traps recorded with every battle |
+| 42 | Speed up a marching army with hourglasses (Fast / Faster pace) |

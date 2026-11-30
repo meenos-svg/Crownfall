@@ -474,6 +474,7 @@ fun CrownfallMainShell(
                                         onDispatchMarch = viewModel::dispatchMarch,
                                         onRecallMarch = viewModel::recallMarch,
                                         onResolveMarch = viewModel::resolveMarchNow,
+                                        onSpeedupMarch = viewModel::speedupMarch,
                                         onLaunchRally = viewModel::launchAllianceRally,
                                         strongholds = strongholds,
                                         pactAllianceIds = pacts.filter { it.status == "ACTIVE" }

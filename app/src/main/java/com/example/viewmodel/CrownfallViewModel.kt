@@ -1003,6 +1003,29 @@ class CrownfallViewModel(
         }
     }
 
+    private val _arena = MutableStateFlow<com.example.data.ArenaState?>(null)
+    val arena: StateFlow<com.example.data.ArenaState?> = _arena
+    private val _expedition = MutableStateFlow<com.example.data.ExpeditionState?>(null)
+    val expedition: StateFlow<com.example.data.ExpeditionState?> = _expedition
+    private fun arenaDo(call: suspend () -> Result<com.example.data.ArenaState>, ok: String? = null) {
+        runAction { call().onSuccess { _arena.value = it; ok?.let(::postMessage) }.onFailure { postMessage(it.localizedMessage ?: "Arena error.") } }
+    }
+    fun loadArena() { viewModelScope.launch { empireRepository.myArena().onSuccess { _arena.value = it } } }
+    fun setArenaTeam(heroes: List<String>) = arenaDo({ empireRepository.setArenaTeam(heroes) }, "Arena team saved.")
+    fun arenaBuyTicket() = arenaDo({ empireRepository.arenaBuyTicket() }, "Ticket bought.")
+    fun claimArenaReward(kind: String) = arenaDo({ empireRepository.claimArenaReward(kind) }, "Arena reward claimed.")
+    fun arenaShop(item: String) = arenaDo({ empireRepository.arenaShop(item) }, "Bought from the Arena Shop.")
+    fun arenaFight(rival: String) {
+        runAction { empireRepository.arenaFight(rival).onSuccess { (msg, st) -> _arena.value = st; postMessage(msg) }.onFailure { postMessage(it.localizedMessage ?: "Arena error.") } }
+    }
+    fun loadExpedition() { viewModelScope.launch { empireRepository.myExpedition().onSuccess { _expedition.value = it } } }
+    fun expeditionFight(army: com.example.data.Army) {
+        runAction { empireRepository.expeditionFight(army).onSuccess { (msg, st) -> _expedition.value = st; postMessage(msg) }.onFailure { postMessage(it.localizedMessage ?: "Expedition error.") } }
+    }
+    fun claimExpeditionIdle() {
+        runAction { empireRepository.claimExpeditionIdle().onSuccess { (msg, st) -> _expedition.value = st; postMessage(msg) }.onFailure { postMessage(it.localizedMessage ?: "Not yet.") } }
+    }
+
     fun claimDailyChest() {
         runAction {
             empireRepository.claimDailyChest()

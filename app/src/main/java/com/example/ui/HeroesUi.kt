@@ -59,7 +59,9 @@ data class HeroActions(
     val onTomes: (String, Int) -> Unit = { _, _ -> },
     val onSkill: (String, Int) -> Unit = { _, _ -> },
     val onSetMarch: (List<String>) -> Unit = {},
-    val onOpenTavern: () -> Unit = {}
+    val onOpenTavern: () -> Unit = {},
+    val onOpenArena: () -> Unit = {},
+    val onOpenExpedition: () -> Unit = {}
 )
 
 @Composable
@@ -80,6 +82,10 @@ fun HeroesScreen(actions: HeroActions, onDismiss: () -> Unit) {
                     color = WeatheredAsh, fontSize = 12.sp)
                 Text("Leading heroes add their bonuses to every battle and march. Castle 10 and 20 open more slots.",
                     color = WeatheredAsh, fontSize = 11.sp)
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    OutlinedButton(onClick = actions.onOpenArena, border = BorderStroke(1.dp, CrownGold), modifier = Modifier.weight(1f).testTag("heroes_arena")) { Text("🏟 Arena", color = CrownGold) }
+                    OutlinedButton(onClick = actions.onOpenExpedition, border = BorderStroke(1.dp, CrownGold), modifier = Modifier.weight(1f).testTag("heroes_expedition")) { Text("🗺 Expedition", color = CrownGold) }
+                }
                 Spacer(Modifier.height(8.dp))
                 LazyVerticalGrid(columns = GridCells.Fixed(3), horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)) {

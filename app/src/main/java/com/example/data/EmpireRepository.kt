@@ -405,6 +405,45 @@ class EmpireRepository(
         runCatching { refreshOwnEmpire() }; s
     }
 
+    // ---------------------------------------------------------------- Arena & Expedition (part 71)
+    private suspend fun arenaCall(fn: String, params: JsonObject = JsonObject(emptyMap())): ArenaState {
+        val o = client.postgrest.rpc(fn, params).decodeAs<JsonObject>()
+        runCatching { refreshOwnEmpire() }
+        return ArenaState.parse((o["arena"] as? JsonObject) ?: o)
+    }
+    suspend fun myArena(): Result<ArenaState> = supabaseResult { arenaCall("my_arena") }
+    suspend fun setArenaTeam(heroes: List<String>): Result<ArenaState> = supabaseResult {
+        arenaCall("set_arena_team", buildJsonObject { put("p_heroes", kotlinx.serialization.json.JsonArray(heroes.map { kotlinx.serialization.json.JsonPrimitive(it) })) })
+    }
+    suspend fun arenaFight(rival: String): Result<Pair<String, ArenaState>> = supabaseResult {
+        val o = client.postgrest.rpc("arena_fight", buildJsonObject { put("p_rival", rival) }).decodeAs<JsonObject>()
+        runCatching { refreshOwnEmpire() }
+        val win = (o["victory"] as? kotlinx.serialization.json.JsonPrimitive)?.content == "true"
+        val d = (o["delta"] as? kotlinx.serialization.json.JsonPrimitive)?.content ?: "0"
+        val who = (o["rival"] as? kotlinx.serialization.json.JsonPrimitive)?.content ?: "the rival"
+        (if (win) "Victory over $who! Rating +$d." else "Defeated by $who. Rating $d.") to ArenaState.parse(o["arena"] as JsonObject)
+    }
+    suspend fun arenaBuyTicket(): Result<ArenaState> = supabaseResult { arenaCall("arena_buy_ticket") }
+    suspend fun claimArenaReward(kind: String): Result<ArenaState> = supabaseResult { arenaCall("claim_arena_reward", buildJsonObject { put("p_kind", kind) }) }
+    suspend fun arenaShop(item: String): Result<ArenaState> = supabaseResult { arenaCall("arena_shop_buy", buildJsonObject { put("p_item", item) }) }
+
+    suspend fun myExpedition(): Result<ExpeditionState> = supabaseResult { ExpeditionState.parse(client.postgrest.rpc("my_expedition").decodeAs<JsonObject>()) }
+    suspend fun expeditionFight(army: Army): Result<Pair<String, ExpeditionState>> = supabaseResult {
+        val o = client.postgrest.rpc("expedition_fight", buildJsonObject { put("p_troops", army.toJson()) }).decodeAs<JsonObject>()
+        val win = (o["victory"] as? kotlinx.serialization.json.JsonPrimitive)?.content == "true"
+        val stage = (o["stage"] as? kotlinx.serialization.json.JsonPrimitive)?.content
+        val prize = (o["prize"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.takeIf { it != "null" }
+        runCatching { refreshOwnEmpire() }
+        (if (win) "Stage $stage cleared!" + (prize?.let { " First clear: $it." } ?: "") else "Stage $stage held. Try a different mix.") to
+            ExpeditionState.parse(o["expedition"] as JsonObject)
+    }
+    suspend fun claimExpeditionIdle(): Result<Pair<String, ExpeditionState>> = supabaseResult {
+        val o = client.postgrest.rpc("claim_expedition_idle").decodeAs<JsonObject>()
+        runCatching { refreshOwnEmpire() }
+        fun v(k: String) = (o[k] as? kotlinx.serialization.json.JsonPrimitive)?.content ?: "0"
+        "Idle chest: ${v("xp")} hero XP, ${v("medals")} medals, ${v("gold")} Gold." to ExpeditionState.parse(o["expedition"] as JsonObject)
+    }
+
     suspend fun myActivity(): Result<ActivityState> = supabaseResult { ActivityState.parse(client.postgrest.rpc("my_activity").decodeAs<JsonObject>()) }
 
     suspend fun claimActivityChest(pts: Int): Result<ActivityState> = supabaseResult {

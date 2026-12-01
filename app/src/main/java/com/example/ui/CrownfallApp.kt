@@ -246,9 +246,11 @@ fun CrownfallMainShell(
     var talentsOpen by rememberSaveable { mutableStateOf(false) }
     var heroesOpen by rememberSaveable { mutableStateOf(false) }
     var tavernOpen by rememberSaveable { mutableStateOf(false) }
+    var arenaOpen by rememberSaveable { mutableStateOf(false) }
+    var expeditionOpen by rememberSaveable { mutableStateOf(false) }
     val heroState by viewModel.heroState.collectAsStateWithLifecycle()
     val heroActions = HeroActions(state = heroState, onLoad = viewModel::loadHeroes, onAscend = viewModel::ascendHero,
-        onTomes = viewModel::useHeroTomes, onSkill = viewModel::upgradeHeroSkill, onSetMarch = viewModel::setMarchHeroes, onOpenTavern = { tavernOpen = true })
+        onTomes = viewModel::useHeroTomes, onSkill = viewModel::upgradeHeroSkill, onSetMarch = viewModel::setMarchHeroes, onOpenTavern = { tavernOpen = true }, onOpenArena = { arenaOpen = true }, onOpenExpedition = { expeditionOpen = true })
     var campaignOpen by rememberSaveable { mutableStateOf(false) }
     var eventsOpen by rememberSaveable { mutableStateOf(false) }
     var courtOpen by rememberSaveable { mutableStateOf(false) }
@@ -297,6 +299,17 @@ fun CrownfallMainShell(
             onDismiss = { viewModel.showScoutReport(null) })
     }
     if (heroesOpen) HeroesScreen(actions = heroActions, onDismiss = { heroesOpen = false })
+    if (arenaOpen) {
+        val arena by viewModel.arena.collectAsStateWithLifecycle()
+        ArenaScreen(st = arena, heroes = heroState, onLoad = { viewModel.loadArena(); viewModel.loadHeroes() }, onSetTeam = viewModel::setArenaTeam,
+            onFight = viewModel::arenaFight, onBuyTicket = viewModel::arenaBuyTicket, onClaim = viewModel::claimArenaReward, onShop = viewModel::arenaShop,
+            onDismiss = { arenaOpen = false })
+    }
+    if (expeditionOpen && empire != null) {
+        val exp by viewModel.expedition.collectAsStateWithLifecycle()
+        ExpeditionScreen(st = exp, empire = empire, onLoad = viewModel::loadExpedition, onFight = viewModel::expeditionFight,
+            onClaimIdle = viewModel::claimExpeditionIdle, onDismiss = { expeditionOpen = false })
+    }
     if (tavernOpen) {
         val tavern by viewModel.tavern.collectAsStateWithLifecycle()
         val pulls by viewModel.pulls.collectAsStateWithLifecycle()

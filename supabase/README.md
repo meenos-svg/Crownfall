@@ -3,7 +3,7 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `70` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `71` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -83,3 +83,4 @@ throwaway project, never on the live game.
 | 68 | Central event hook (cf_emit) and Daily Activity: 12 tasks worth 145 points (login, collect, build, research, train / traps, gather, monsters, rally boss, donate, help, arena, forge / expedition), 5 chests at 20 / 40 / 60 / 80 / 100 with Gems, VIP points, speed-ups, shards, Gold Key and crates (×1 / ×3 / ×8 / ×18 by Castle bracket); replaces the old daily quests and chest |
 | 69 | Chapters 1–15 (4 tasks each, grand rewards at 3 / 6 / 9 / 12 / 15: Vaelen, shield + teleport, Seraphina, Kaelor, Legendary shards); Rise of the Citadel 7-day event (5 tasks a day, 3 points each, milestones 25 / 50 / 75 / 100: Gems, 3★ Lyra, +2% HP castle skin, 3,000 Gems; closes day 10); lifetime counters; reward items you can use later from the Gem Shop |
 | 70 | Weekly 6-day Duel (Mon–Sat, 00:00 UTC): day themes Base & Gather, Academy & Forge, Monster & Boss, Hero Ascension, Total Mobilization, Kill Event with the spec's point values; 3 personal chests a day; alliances paired by power (1 v 2, 3 v 4…) with days-won tally; replaces the old weekly event screen |
+| 71 | Hero Vanguard Arena: 5-hero teams (front 2 / back 3), 1,000-troop retinues by class and stars, no losses; 5 free tickets a day + 5 more at 50 Gems; Elo (K 32) with ladder rivals when few lords; tier daily coins and weekly Gems / shards; Arena Shop (500 coins: Legendary shard or Epic material). Solo Expedition: stages 1–60 (T1–T4 bands, the spec's power ranges, rotating class pairs), first-clear prizes every 5th stage, 24 h idle chest (hero XP, medals, Gold by band) |

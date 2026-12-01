@@ -961,6 +961,17 @@ class CrownfallViewModel(
         }
     }
 
+    private val _activity = MutableStateFlow<com.example.data.ActivityState?>(null)
+    val activity: StateFlow<com.example.data.ActivityState?> = _activity
+    fun loadActivity() { viewModelScope.launch { empireRepository.myActivity().onSuccess { _activity.value = it } } }
+    fun claimActivityChest(pts: Int) {
+        runAction {
+            empireRepository.claimActivityChest(pts)
+                .onSuccess { _activity.value = it; postMessage("$pts-point chest opened: rewards added (crates are in your 🎒 bag).") }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't open the chest.") }
+        }
+    }
+
     fun claimDailyChest() {
         runAction {
             empireRepository.claimDailyChest()

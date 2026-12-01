@@ -90,6 +90,5 @@ object Daily {
 
     /** Red-dot count for the Quests button. */
     fun badge(e: PlayerEmpire, nowMs: Long): Int =
-        DailyQuest.entries.count { canClaim(e, it, nowMs) } +
-            (if (canOpenChest(e, nowMs)) 1 else 0) + (if (canClaimLogin(e, nowMs)) 1 else 0)
+        Activity.readyChests(e, nowMs) + (if (canClaimLogin(e, nowMs)) 1 else 0)   // part 68: Daily Activity chests
 }

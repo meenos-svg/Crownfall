@@ -98,6 +98,10 @@ data class PlayerEmpire(
     val materials: Map<String, Long> = emptyMap(),
     /** Bag resource crates {"food:10000": 3} (part 64): safe from upkeep and plunder until opened. */
     val bag: Map<String, Long> = emptyMap(),
+    /** Daily Activity (part 68). */
+    val activityDay: String = "",
+    val activityPts: Int = 0,
+    val activityClaimed: List<Int> = emptyList(),
     /** WAR / ECONOMY, the preset last applied or saved. */
     val activePreset: String = "",
     /** Traps on the Castle Wall, by TrapType name. */

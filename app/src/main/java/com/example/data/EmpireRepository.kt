@@ -389,6 +389,14 @@ class EmpireRepository(
 
     suspend fun claimDailyChest(): Result<Unit> = supabaseResult { act("claim_daily_chest"); Unit }
 
+    suspend fun myActivity(): Result<ActivityState> = supabaseResult { ActivityState.parse(client.postgrest.rpc("my_activity").decodeAs<JsonObject>()) }
+
+    suspend fun claimActivityChest(pts: Int): Result<ActivityState> = supabaseResult {
+        val o = client.postgrest.rpc("claim_activity_chest", buildJsonObject { put("p_tier", pts) }).decodeAs<JsonObject>()
+        runCatching { refreshOwnEmpire() }
+        ActivityState.parse(o)
+    }
+
     suspend fun claimLoginReward(): Result<Unit> = supabaseResult { act("claim_login_reward"); Unit }
 
     // ---------------------------------------------------------------- hospital & wall

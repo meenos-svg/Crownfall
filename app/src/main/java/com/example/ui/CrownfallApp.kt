@@ -346,6 +346,7 @@ fun CrownfallMainShell(
     }
     val tutorialCtx = LocalContext.current
     if (questsOpen) LaunchedEffect(Unit) { com.example.data.Tutorial.mark(tutorialCtx, com.example.data.TutorialStep.QUESTS) }
+    val activityState by viewModel.activity.collectAsStateWithLifecycle()
     if (questsOpen && empire != null) {
         DailyQuestsScreen(
             empire = empire,
@@ -353,7 +354,10 @@ fun CrownfallMainShell(
             onClaimQuest = viewModel::claimDailyQuest,
             onClaimChest = viewModel::claimDailyChest,
             onClaimLogin = viewModel::claimLoginReward,
-            onDismiss = { questsOpen = false }
+            onDismiss = { questsOpen = false },
+            activity = activityState,
+            onLoadActivity = viewModel::loadActivity,
+            onClaimActivity = viewModel::claimActivityChest
         )
     }
     val pickerContext = LocalContext.current

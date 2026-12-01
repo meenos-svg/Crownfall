@@ -77,6 +77,7 @@ data class PlayerRow(
     @SerialName("gear_stats") val gearStats: Map<String, Double> = emptyMap(),
     val materials: Map<String, Long> = emptyMap(),
     val bag: Map<String, Long> = emptyMap(),
+    val activity: kotlinx.serialization.json.JsonObject = kotlinx.serialization.json.JsonObject(emptyMap()),
     @SerialName("active_preset") val activePreset: String? = null,
     val traps: Map<String, Long> = emptyMap(),
     @SerialName("troop_tiers") val troopTiers: Map<String, Long> = emptyMap(),
@@ -187,6 +188,10 @@ fun PlayerRow.toEmpire(): PlayerEmpire = PlayerEmpire(
     gearStats = gearStats,
     materials = materials,
     bag = bag,
+    activityDay = (activity["day"] as? kotlinx.serialization.json.JsonPrimitive)?.content.orEmpty(),
+    activityPts = (activity["pts"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.toIntOrNull() ?: 0,
+    activityClaimed = (activity["claimed"] as? kotlinx.serialization.json.JsonArray).orEmpty()
+        .mapNotNull { (it as? kotlinx.serialization.json.JsonPrimitive)?.content?.toIntOrNull() },
     activePreset = activePreset.orEmpty(),
     traps = traps,
     troopTiers = troopTiers,

@@ -64,7 +64,10 @@ class ResearchTreeTest {
         assertEquals(80_000.0, Research.stat(m, "beds"), 1e-9)
         assertEquals(105.0, Research.stat(m, "load"), 1e-9)
         assertEquals(155.0, Research.stat(m, "vault"), 1e-9)
-        assertEquals(41.0 + 45.0, Research.stat(m, "atk_infantry") + Research.stat(m, "atk_global"), 1e-9)   // +86%
+        assertEquals(50.0, Research.stat(m, "atk_infantry"), 1e-9)   // every type tops out at +50% (part 82)
+        assertEquals(50.0, Research.stat(m, "atk_archers"), 1e-9); assertEquals(50.0, Research.stat(m, "atk_mages"), 1e-9)
+        assertEquals(25.0, Research.stat(m, "hp_siege"), 1e-9); assertEquals(25.0, Research.stat(m, "hp_mages"), 1e-9)
+        assertEquals(67.5, Research.stat(m, "atk_global"), 1e-9)   // + Arcane Mastery IV for everyone
         assertEquals(105.0, Research.stat(m, "trap_cap"), 1e-9)
         assertEquals(1500L + 1000L, Fortifications.beds(PlayerEmpire(research = mapOf("WARD_EXPANSION_I" to 2L))))
     }

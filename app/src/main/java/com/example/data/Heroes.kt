@@ -85,7 +85,7 @@ object Heroes {
         h("MIRA", "Mira Timberbow", 1, "archers", "Ranged · Gathering", listOf("Splitting Volley", "Timber Sense", "Pack Column"),
             mapOf("atk_archers" to 10, "gather_timber" to 18), "Silver Key"),
         h("DELVER", "Aldric Delver", 1, "siege", "Siege · Load", listOf("Sapper Charge", "Deep Packs", "Pack Column"),
-            mapOf("load" to 25, "gather_gold" to 18), "Silver Key"),
+            mapOf("load" to 25, "gather_gold" to 18, "atk_siege" to 16, "hp_siege" to 16), "Silver Key"),
         h("GARRICK", "Sir Garrick", 2, "infantry", "Infantry · Wall", listOf("Bastion Phalanx", "Shieldwall", "Iron Column", "Unyielding"),
             mapOf("def_infantry" to 16, "hp_infantry" to 16, "trap_hp" to 10), "Chapter 1"),
         h("VAELEN", "Vaelen Thorne", 2, "cavalry", "Cavalry · Monsters", listOf("Flank Skewer", "Beastbane", "Iron Column", "Hunter Unbound"),
@@ -95,7 +95,7 @@ object Heroes {
         h("SERAPHINA", "Seraphina Hex", 2, "mages", "Mage", listOf("Void Nova", "Hexcraft", "Iron Column", "Null Crown"),
             mapOf("atk_mages" to 16, "pierce_mages" to 8), "Chapter 9"),
         h("TORVIN", "Torvin Crank", 2, "siege", "Siege · Traps", listOf("Breaching Shot", "Gearwright", "Iron Column", "Wallsplitter"),
-            mapOf("atk_siege" to 16, "trap_atk" to 15), "Gold Key"),
+            mapOf("atk_siege" to 24, "def_siege" to 24, "hp_siege" to 24, "trap_atk" to 15), "Gold Key"),
         h("KAELOR", "Thane Kaelor", 3, "infantry", "Infantry · Garrison", listOf("Iron Judgment", "Thane's Oath", "Grand Column", "Unbroken"),
             mapOf("atk_infantry" to 24, "def_infantry" to 24, "hp_infantry" to 24), "Chapter 12 · Gold Key"),
         h("DRAVEN", "Lord Draven", 3, "cavalry", "Cavalry · Rally", listOf("Dread Stampede", "Dread Riders", "Grand Column", "Trample"),
@@ -109,7 +109,7 @@ object Heroes {
             "Throne War · Sovereign Key", listOf("cavalry", "infantry")),
         h("AURELIA", "Empress Aurelia", 4, "mages", "Mage & Ranged · All", listOf("Crimson Eclipse", "Empress's Gaze", "Sovereign Host", "Sovereign Aura"),
             mapOf("atk_mages" to 32, "def_mages" to 32, "hp_mages" to 32, "atk_archers" to 32, "def_archers" to 32, "hp_archers" to 32, "all" to 5),
-            "Sovereign Key · VIP", listOf("mages", "archers"))
+            "Sovereign Key · VIP", listOf("mages", "archers", "siege"))
     )
     fun def(key: String): HeroDef? = ROSTER.firstOrNull { it.key == key }
 

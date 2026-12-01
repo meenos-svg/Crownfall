@@ -71,11 +71,11 @@ enum class ResearchType(
     QUARRY_PICKS(1, ResearchBranch.ECONOMY, "Quarry Picks", "⚒", "gather_so", 3.0, 5, 5, 5000L, 5000L, 1500L, 0L, 240L, mapOf("PACK_MULES_I" to 3), 2, 3, 120, 0),
     TEMPERED_BLADES_I(1, ResearchBranch.COMBAT, "Tempered Blades I", "🗡", "atk_inf", 2.0, 3, 1, 2000L, 1500L, 0L, 0L, 90L, emptyMap(), 0, 0, 250, 0),
     LIGHT_BARDING_I(1, ResearchBranch.COMBAT, "Light Barding I", "🐎", "atk_cav", 2.0, 3, 1, 2000L, 1500L, 0L, 0L, 90L, emptyMap(), 2, 0, 250, 0),
-    BODKIN_TIPS_I(1, ResearchBranch.COMBAT, "Bodkin Tips I", "🏹", "atk_rng", 2.0, 3, 2, 2000L, 2000L, 0L, 0L, 120L, mapOf("TEMPERED_BLADES_I" to 1), 0, 1, 250, 0),
-    TORSION_SPRINGS_I(1, ResearchBranch.COMBAT, "Torsion Springs I", "🪃", "atk_sie", 2.0, 3, 2, 2000L, 2000L, 500L, 0L, 120L, mapOf("LIGHT_BARDING_I" to 1), 2, 1, 250, 0),
-    SHIELD_WALL_I(1, ResearchBranch.COMBAT, "Shield Wall I", "🛡", "def_inf", 2.0, 5, 3, 3000L, 2500L, 500L, 0L, 150L, mapOf("TEMPERED_BLADES_I" to 2), 0, 2, 250, 0),
-    FLANK_DISCIPLINE_I(1, ResearchBranch.COMBAT, "Flank Discipline I", "🏇", "def_cav", 2.0, 5, 3, 3000L, 2500L, 500L, 0L, 150L, mapOf("LIGHT_BARDING_I" to 2), 2, 2, 250, 0),
-    PADDED_GAMBESONS_I(1, ResearchBranch.COMBAT, "Padded Gambesons I", "🧥", "def_rs", 2.0, 5, 4, 3500L, 3500L, 800L, 0L, 180L, mapOf("BODKIN_TIPS_I" to 2, "TORSION_SPRINGS_I" to 2), 1, 2, 250, 0),
+    BODKIN_TIPS_I(1, ResearchBranch.COMBAT, "Bodkin Tips I", "🏹", "atk_rng", 5.0, 3, 2, 2000L, 2000L, 0L, 0L, 120L, mapOf("TEMPERED_BLADES_I" to 1), 0, 1, 250, 0),
+    TORSION_SPRINGS_I(1, ResearchBranch.COMBAT, "Torsion Springs I", "🪃", "atk_sie", 5.0, 3, 2, 2000L, 2000L, 500L, 0L, 120L, mapOf("LIGHT_BARDING_I" to 1), 2, 1, 250, 0),
+    SHIELD_WALL_I(1, ResearchBranch.COMBAT, "Shield Wall I", "🛡", "def_inf", 5.0, 5, 3, 3000L, 2500L, 500L, 0L, 150L, mapOf("TEMPERED_BLADES_I" to 2), 0, 2, 250, 0),
+    FLANK_DISCIPLINE_I(1, ResearchBranch.COMBAT, "Flank Discipline I", "🏇", "def_cav", 5.0, 5, 3, 3000L, 2500L, 500L, 0L, 150L, mapOf("LIGHT_BARDING_I" to 2), 2, 2, 250, 0),
+    PADDED_GAMBESONS_I(1, ResearchBranch.COMBAT, "Padded Gambesons I", "🧥", "def_rs", 5.0, 5, 4, 3500L, 3500L, 800L, 0L, 180L, mapOf("BODKIN_TIPS_I" to 2, "TORSION_SPRINGS_I" to 2), 1, 2, 250, 0),
     VITALITY_CONDITIONING(1, ResearchBranch.COMBAT, "Vitality Conditioning", "❤", "hp_all", 1.5, 3, 4, 5000L, 5000L, 1500L, 0L, 240L, mapOf("SHIELD_WALL_I" to 2, "FLANK_DISCIPLINE_I" to 2), 1, 3, 250, 0),
     BANNER_COMMAND_I(1, ResearchBranch.COMBAT, "Banner Command I", "🚩", "march_cap", 500.0, 3, 5, 8000L, 8000L, 2500L, 500L, 300L, mapOf("VITALITY_CONDITIONING" to 1, "PADDED_GAMBESONS_I" to 2), 1, 4, 250, 0),
     MASONRY_TOOLS_II(2, ResearchBranch.DEVELOPMENT, "Masonry Tools II", "🔨", "build_speed", 2.5, 5, 6, 18000L, 18000L, 5000L, 0L, 480L, mapOf("MASONRY_TOOLS" to 3), 0, 0, 450, 0),
@@ -96,9 +96,9 @@ enum class ResearchType(
     T2_INFANTRY_DRILLS(2, ResearchBranch.COMBAT, "Tier 2 Infantry Drills", "⚔", "unlock_inf", 2.0, 1, 6, 40000L, 35000L, 15000L, 2000L, 1200L, mapOf("TEMPERED_BLADES_I" to 3, "SHIELD_WALL_I" to 3), 0, 0, 0, 2500),
     RECON_COUNTER_SPY(2, ResearchBranch.COMBAT, "Recon & Counter-Spy", "🔭", "recon", 5.0, 5, 8, 28000L, 28000L, 12000L, 1500L, 840L, mapOf("DRAFTING_TABLES_II" to 1), 1, 0, 600, 0),
     T2_CAVALRY_DRILLS(2, ResearchBranch.COMBAT, "Tier 2 Cavalry Drills", "🐎", "unlock_cav", 2.0, 1, 6, 40000L, 35000L, 15000L, 2000L, 1200L, mapOf("LIGHT_BARDING_I" to 3, "FLANK_DISCIPLINE_I" to 3), 2, 0, 0, 2500),
-    TEMPERED_BLADES_II(2, ResearchBranch.COMBAT, "Tempered Blades II", "🗡", "atk_inf", 3.0, 5, 9, 35000L, 30000L, 15000L, 2000L, 960L, mapOf("T2_INFANTRY_DRILLS" to 1), 0, 1, 600, 0),
+    TEMPERED_BLADES_II(2, ResearchBranch.COMBAT, "Tempered Blades II", "🗡", "atk_inf", 4.8, 5, 9, 35000L, 30000L, 15000L, 2000L, 960L, mapOf("T2_INFANTRY_DRILLS" to 1), 0, 1, 600, 0),
     MONSTER_TRACKING(2, ResearchBranch.COMBAT, "Monster Tracking", "🐉", "monster", 4.0, 5, 10, 45000L, 45000L, 18000L, 3000L, 1080L, mapOf("RECON_COUNTER_SPY" to 2, "FORCED_MARCH_I" to 3), 1, 1, 600, 0),
-    LIGHT_BARDING_II(2, ResearchBranch.COMBAT, "Light Barding II", "🏇", "atk_cav", 3.0, 5, 9, 35000L, 30000L, 15000L, 2000L, 960L, mapOf("T2_CAVALRY_DRILLS" to 1), 2, 1, 600, 0),
+    LIGHT_BARDING_II(2, ResearchBranch.COMBAT, "Light Barding II", "🏇", "atk_cav", 4.8, 5, 9, 35000L, 30000L, 15000L, 2000L, 960L, mapOf("T2_CAVALRY_DRILLS" to 1), 2, 1, 600, 0),
     T2_RANGED_DRILLS(2, ResearchBranch.COMBAT, "Tier 2 Ranged Drills", "🏹", "unlock_rng", 2.0, 1, 7, 45000L, 45000L, 18000L, 2500L, 1500L, mapOf("BODKIN_TIPS_I" to 3, "PADDED_GAMBESONS_I" to 3), 0, 2, 0, 2500),
     T2_SIEGE_DRILLS(2, ResearchBranch.COMBAT, "Tier 2 Siege Drills", "🪨", "unlock_sie", 2.0, 1, 7, 45000L, 45000L, 20000L, 2500L, 1500L, mapOf("TORSION_SPRINGS_I" to 3, "PADDED_GAMBESONS_I" to 3), 2, 2, 0, 2500),
     BODKIN_SIEGE_MASTERY_II(2, ResearchBranch.COMBAT, "Bodkin & Siege Mastery II", "🎯", "atk_rs", 3.0, 5, 11, 50000L, 50000L, 22000L, 4000L, 1200L, mapOf("T2_RANGED_DRILLS" to 1, "T2_SIEGE_DRILLS" to 1), 1, 3, 600, 0),
@@ -159,14 +159,14 @@ enum class ResearchType(
     MANA_WARDS_I(1, ResearchBranch.ARCANE, "Mana Wards I", "💠", "mward", 2.0, 5, 3, 3000L, 3000L, 1000L, 0L, 150L, mapOf("ARCANE_FOCUS_I" to 2), 1, 1, 250, 0),
     T2_MAGE_DRILLS(2, ResearchBranch.ARCANE, "Tier 2 Mage Drills", "🧙", "unlock_mag", 2.0, 1, 6, 40000L, 38000L, 16000L, 2000L, 1200L, mapOf("ARCANE_FOCUS_I" to 3, "MANA_WARDS_I" to 3), 1, 0, 0, 2500),
     ARCANE_FOCUS_II(2, ResearchBranch.ARCANE, "Arcane Focus II", "🔮", "atk_mage", 3.5, 5, 8, 30000L, 30000L, 12000L, 2000L, 840L, mapOf("T2_MAGE_DRILLS" to 1), 0, 1, 600, 0),
-    LEYLINE_CONDUIT(2, ResearchBranch.ARCANE, "Leyline Conduit", "🌀", "mage_dmg", 3.0, 5, 10, 45000L, 45000L, 18000L, 3000L, 1080L, mapOf("ARCANE_FOCUS_II" to 3, "MANA_WARDS_I" to 5), 1, 2, 600, 0),
+    LEYLINE_CONDUIT(2, ResearchBranch.ARCANE, "Leyline Conduit", "🌀", "warcry", 3.0, 5, 10, 45000L, 45000L, 18000L, 3000L, 1080L, mapOf("ARCANE_FOCUS_II" to 3, "MANA_WARDS_I" to 5), 1, 2, 600, 0),
     MANA_WARDS_II(2, ResearchBranch.ARCANE, "Mana Wards II", "💠", "mward", 3.0, 5, 12, 60000L, 60000L, 25000L, 5000L, 1320L, mapOf("LEYLINE_CONDUIT" to 3), 1, 3, 600, 0),
     T3_MAGE_DRILLS(3, ResearchBranch.ARCANE, "Tier 3 Mage Drills", "🧙", "unlock_mag", 3.0, 1, 14, 340000L, 320000L, 140000L, 30000L, 9000L, mapOf("ARCANE_FOCUS_II" to 5, "MANA_WARDS_II" to 3), 1, 0, 0, 8500),
-    ARCANE_FOCUS_III(3, ResearchBranch.ARCANE, "Arcane Focus III", "🔮", "atk_mage", 4.5, 5, 16, 220000L, 220000L, 95000L, 22000L, 5400L, mapOf("T3_MAGE_DRILLS" to 1), 1, 1, 1600, 0),
+    ARCANE_FOCUS_III(3, ResearchBranch.ARCANE, "Arcane Focus III", "🔮", "atk_mage", 5.0, 5, 16, 220000L, 220000L, 95000L, 22000L, 5400L, mapOf("T3_MAGE_DRILLS" to 1), 1, 1, 1600, 0),
     SPELL_SHATTER(3, ResearchBranch.ARCANE, "Spell Shatter", "💥", "mage_pierce", 3.0, 5, 18, 300000L, 300000L, 130000L, 30000L, 7200L, mapOf("ARCANE_FOCUS_III" to 3, "MANA_WARDS_II" to 5), 1, 2, 1600, 0),
     T4_ARCHMAGE(4, ResearchBranch.ARCANE, "Tier 4 Archmage", "🧙", "unlock_mag", 4.0, 1, 22, 1700000L, 1700000L, 750000L, 180000L, 50400L, mapOf("ARCANE_FOCUS_III" to 5, "SPELL_SHATTER" to 3), 1, 0, 0, 35000),
-    ARCANE_MASTERY_IV(4, ResearchBranch.ARCANE, "Arcane Mastery IV", "✨", "arcane_m", 4.5, 5, 24, 1300000L, 1300000L, 600000L, 150000L, 28800L, mapOf("T4_ARCHMAGE" to 1), 0, 1, 5000, 0),
-    CATACLYSMIC_SURGE(4, ResearchBranch.ARCANE, "Cataclysmic Surge", "☄", "surge", 4.0, 5, 25, 1800000L, 1800000L, 850000L, 220000L, 39600L, mapOf("ARCANE_MASTERY_IV" to 3, "SPELL_SHATTER" to 5), 1, 2, 5000, 0),
+    ARCANE_MASTERY_IV(4, ResearchBranch.ARCANE, "Arcane Mastery IV", "✨", "dominion", 4.5, 5, 24, 1300000L, 1300000L, 600000L, 150000L, 28800L, mapOf("T4_ARCHMAGE" to 1), 0, 1, 5000, 0),
+    CATACLYSMIC_SURGE(4, ResearchBranch.ARCANE, "Cataclysmic Surge", "☄", "warcry", 4.0, 5, 25, 1800000L, 1800000L, 850000L, 220000L, 39600L, mapOf("ARCANE_MASTERY_IV" to 3, "SPELL_SHATTER" to 5), 1, 2, 5000, 0),
     PERIMETER_STAKES(1, ResearchBranch.TRAPS, "Perimeter Stakes", "🪵", "trap_atk", 3.0, 3, 1, 1000L, 1500L, 500L, 0L, 60L, emptyMap(), 1, 0, 250, 0),
     PIT_PALISADE_CRAFT(1, ResearchBranch.TRAPS, "Pit & Palisade Craft", "🕳", "pit_palisade", 4.0, 5, 3, 2500L, 3500L, 1500L, 0L, 150L, mapOf("PERIMETER_STAKES" to 2), 1, 1, 250, 0),
     REINFORCED_TRAPS_II(2, ResearchBranch.TRAPS, "Reinforced Traps II", "🪤", "trap_ah", 4.0, 5, 7, 22000L, 30000L, 12000L, 1500L, 660L, mapOf("PIT_PALISADE_CRAFT" to 5), 1, 0, 600, 0),
@@ -233,15 +233,15 @@ object Research {
         want in setOf("atk_infantry", "atk_pikemen") && have in setOf("atk_inf", "atk_ic") -> 1.0
         want == "atk_cavalry" && have in setOf("atk_cav", "atk_ic") -> 1.0
         want == "atk_archers" && have in setOf("atk_rng", "atk_rs") -> 1.0
-        want == "atk_mages" && have in setOf("atk_mage", "arcane_m") -> 1.0
+        want == "atk_mages" && have == "atk_mage" -> 1.0
         want == "spell" && have in setOf("mage_dmg", "surge") -> 1.0
-        want == "def_mages" && have in setOf("mward", "arcane_m") -> 1.0
-        want == "hp_mages" && have in setOf("mward", "arcane_m") -> 1.0
+        want == "def_mages" && have == "mward" -> 1.0
+        want == "hp_mages" && have == "mward" -> 1.0
         want == "pierce_mages" && have == "mage_pierce" -> 1.0
         want == "atk_siege" && have in setOf("atk_sie", "atk_rs") -> 1.0
-        want in setOf("def_infantry", "def_pikemen") && have == "def_inf" -> 1.0
-        want == "def_cavalry" && have == "def_cav" -> 1.0
-        want in setOf("def_archers", "def_siege") && have == "def_rs" -> 1.0
+        want in setOf("def_infantry", "def_pikemen", "hp_infantry", "hp_pikemen") && have == "def_inf" -> 1.0   // + HP (part 82)
+        want in setOf("def_cavalry", "hp_cavalry") && have == "def_cav" -> 1.0
+        want in setOf("def_archers", "def_siege", "hp_archers", "hp_siege") && have == "def_rs" -> 1.0
         want == "atk_global" && have in setOf("atk_all", "dominion") -> 1.0
         want == "def_global" && have in setOf("def_all", "aegis", "bulwark", "dominion") -> 1.0
         want == "hp_global" && have in setOf("hp_all", "aegis", "bulwark", "dominion") -> 1.0
@@ -424,7 +424,7 @@ object Research {
         "stone_yield" -> "Stone production"; "gather_fw" -> "Food & timber gathering speed"; "load" -> "Troop load"
         "vault" -> "Storehouse protection"; "gather_so" -> "Stone & gold gathering speed"
         "atk_inf" -> "Infantry attack"; "atk_cav" -> "Cavalry attack"; "atk_rng" -> "Ranged attack"; "atk_sie" -> "Siege attack"
-        "def_inf" -> "Infantry defence"; "def_cav" -> "Cavalry defence"; "def_rs" -> "Ranged & siege defence"
+        "def_inf" -> "Infantry defence & health"; "def_cav" -> "Cavalry defence & health"; "def_rs" -> "Ranged & siege defence & health"
         "hp_all" -> "All troop health"; "march_cap" -> "March capacity"; "rally_cap" -> "Rally capacity"
         "recon" -> "Scout intel & counter-scouting"; "monster" -> "Dragon damage"; "atk_rs" -> "Ranged & siege attack"
         "aegis" -> "All troop defence & health"; "reinforce_cap" -> "Reinforcement capacity"

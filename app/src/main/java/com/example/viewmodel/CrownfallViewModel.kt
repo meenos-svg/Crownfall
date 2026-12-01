@@ -993,6 +993,16 @@ class CrownfallViewModel(
         }
     }
 
+    private val _duel = MutableStateFlow<com.example.data.DuelState?>(null)
+    val duel: StateFlow<com.example.data.DuelState?> = _duel
+    fun loadDuel() { viewModelScope.launch { empireRepository.myDuel().onSuccess { _duel.value = it } } }
+    fun claimDuelChest(day: Int, chest: Int) {
+        runAction {
+            empireRepository.claimDuelChest(day, chest).onSuccess { _duel.value = it; postMessage("Duel chest $chest opened!") }
+                .onFailure { postMessage(it.localizedMessage ?: "Not yet.") }
+        }
+    }
+
     fun claimDailyChest() {
         runAction {
             empireRepository.claimDailyChest()

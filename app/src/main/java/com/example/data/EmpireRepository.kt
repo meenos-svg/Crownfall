@@ -399,6 +399,12 @@ class EmpireRepository(
         runCatching { refreshOwnEmpire() }; s
     }
 
+    suspend fun myDuel(): Result<DuelState> = supabaseResult { DuelState.parse(client.postgrest.rpc("my_duel").decodeAs<JsonObject>()) }
+    suspend fun claimDuelChest(day: Int, chest: Int): Result<DuelState> = supabaseResult {
+        val s = DuelState.parse(client.postgrest.rpc("claim_duel_chest", buildJsonObject { put("p_day", day); put("p_chest", chest) }).decodeAs<JsonObject>())
+        runCatching { refreshOwnEmpire() }; s
+    }
+
     suspend fun myActivity(): Result<ActivityState> = supabaseResult { ActivityState.parse(client.postgrest.rpc("my_activity").decodeAs<JsonObject>()) }
 
     suspend fun claimActivityChest(pts: Int): Result<ActivityState> = supabaseResult {

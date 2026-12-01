@@ -707,3 +707,10 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Chapter 3 gives 10 Vaelen shards + 300 Gems; chapter 6 puts an 8h shield and a Territory Teleport in your items (Gem Shop shows "You own 1: tap to use one free")
 - [ ] New accounts (first 10 days) see "Rise of the Citadel": days open one per day; each done task claims +3 points; milestones at 25 / 50 / 75 / 100
 - [ ] The 75-point castle skin adds +2% HP to every troop
+
+## Weekly Duel (SQL 70)
+- [ ] Run SQL part 70 after part 69
+- [ ] Events button opens the Kingdom Duel: today's theme, how to score, your points per day and 3 chests
+- [ ] Today's actions score (e.g. Tuesday: research speed-ups, research power, fusing materials); other days' actions don't
+- [ ] In an alliance: your rival alliance (paired by power) and each day's alliance totals; days won tally
+- [ ] Chest 1 / 2 / 3 open at the day's point goals; crates go to the bag

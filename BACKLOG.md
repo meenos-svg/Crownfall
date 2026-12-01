@@ -14,7 +14,6 @@ What's still to build, and what to keep an eye on. Update this with every part.
 | Sanctuary revive rules | Part 59 | Ours: once a day after 3 daily quests, a quarter of the pool, 30 Food + 30 Wood a troop, pool kept 7 days. |
 | Alliance help on research from the Research screen | Part 56 | The server takes research help (`request_alliance_help('RESEARCH')`); the app only has the button on builds. |
 | Mages at higher tiers | Part 52 | More troop tiers were promised; the roster stops at T4. |
-| Weekly 6-day Kingdom / Alliance Duel | Spec sent with heroes | Scoring for 6 themed days, 3 personal chests a day, alliance vs alliance tally. Needs Gems. |
 | Typed speed-ups | Part 61 | The Gem Shop sells universal speed-ups only; typed (build / research / train / heal) at -25% need their own inventory. |
 | VIP perks not built | Part 61 | VIP 1 auto-collect is already everyone's; not yet: instant-return gatherers (VIP 2), monster multi-hit (VIP 3), batch quick-heal (VIP 5), gear preset swap (VIP 9). |
 | Gem sources | Part 61 / 68 | 1,000 starting Gems, Daily Activity chests (500 a day), 10–150 per alliance chest. (The old daily quest chest's 300 Gems and keys went with it.) No Gem → VIP point purchases. |
@@ -39,6 +38,7 @@ What's still to build, and what to keep an eye on. Update this with every part.
 | Territory rules that are ours | Part 67 | Banner price (25,000 Stone), banners can stand anywhere (no need to touch your other land), strongholds count as banners, the mine never runs dry and moves when rebuilt. Turf Supremacy only applies when defending your castle on your land, not to fights out on it. |
 | Daily Activity gaps | Part 68 | The Arena task can't be done until the Hero Arena exists (100 is still reachable: 130 points without it). Research doesn't auto-complete when all research is maxed. Silver / Gold keys now come only from the 100-point chest (Gold) and free daily pulls. |
 | Chapter & 7-day details that are ours | Part 69 | The spec gave groups of 3 chapters; each chapter's 4 tasks, its title and the 100-Gem + crate rewards between grand rewards are ours. The 7-day bar counts points (3 a task, 35 tasks) for its 25 / 50 / 75 / 100 milestones; the 3★ commander is 64 Lyra shards, the 25-point reward is ours. Arena tasks wait for the Arena. |
+| Duel details that are ours | Part 70 | Kill points use the victim's best troop tier (battle logs keep totals only) and go to the rally leader, not every member. Banners can't be burned yet, so that 15,000 is unused. No weekly prize for the winning alliance (the spec has only the tally). The old weekly event (part 30) still exists on the server but its screen is gone. |
 | Battle-report coordinates | Part 57 | Reports still show 100-square coordinates, not the 600-tile grid. |
 
 ## Things to watch (balance)

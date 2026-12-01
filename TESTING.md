@@ -449,3 +449,11 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Each option shows "Total after: …"; past 30 days it says "Shields stack up to 30 days"
 - [ ] War Room shield card has the same options
 - [ ] Attacking someone drops the whole shield
+## VIP Store (SQL part 49)
+- [ ] Run p49.sql first
+- [ ] VIP screen has a third button: "♛ Store" (or "🔒 Store" when VIP is off)
+- [ ] With VIP off the store shows a Closed sign with Activate VIP
+- [ ] With VIP on: buy an Hourglass, gold goes down, "Today: x / y left" counts down
+- [ ] Items above your VIP level show 🔒 VIP n and can't be bought
+- [ ] Sold-out items grey out; limits reset after midnight UTC
+- [ ] Field Surgeon heals up to 1,000 wounded; Royal Ward adds 8h shield

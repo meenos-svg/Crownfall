@@ -192,6 +192,17 @@ class EmpireRepository(
         Unit
     }
 
+    /** Today's VIP Store purchases, e.g. {"HOURGLASS": 2} (part 49). */
+    suspend fun myVipStore(): Result<Map<String, Int>> = supabaseResult {
+        val o = client.postgrest.rpc("my_vip_store").decodeAs<JsonObject>()
+        o.mapValues { (it.value as? kotlinx.serialization.json.JsonPrimitive)?.content?.toIntOrNull() ?: 0 }
+    }
+
+    suspend fun buyVipItem(key: String): Result<Unit> = supabaseResult {
+        act("buy_vip_item", buildJsonObject { put("p_item", key) })
+        Unit
+    }
+
     suspend fun vipFinishBuild(empire: PlayerEmpire): Result<String> = supabaseResult {
         val type = BuildingType.fromRaw((empireFlow.value ?: empire).activeBuildKey)
             ?: throw IllegalStateException("No active construction.")

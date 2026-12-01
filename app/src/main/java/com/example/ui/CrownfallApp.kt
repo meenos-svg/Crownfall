@@ -196,7 +196,9 @@ fun CrownfallMainShell(
         ShieldDialog(empire = empire, nowEpochMs = nowEpochMs, onActivate = viewModel::activateShield, onDismiss = { shieldOpen = false })
     }
     if (vipOpen && empire != null) {
-        VipScreen(empire = empire, nowMs = nowEpochMs, onActivate = viewModel::activateVip, onDismiss = { vipOpen = false })
+        val storeBuys by viewModel.vipStoreBuys.collectAsStateWithLifecycle()
+        VipScreen(empire = empire, nowMs = nowEpochMs, onActivate = viewModel::activateVip, onDismiss = { vipOpen = false },
+            storeBuys = storeBuys, onOpenStore = viewModel::loadVipStore, onBuy = viewModel::buyVipItem)
     }
     var talentsOpen by rememberSaveable { mutableStateOf(false) }
     var campaignOpen by rememberSaveable { mutableStateOf(false) }

@@ -464,3 +464,14 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Unforged pieces show greyed art; locked ones a 🔒 with the Forge level needed
 - [ ] Tap a piece: now → next rarity pictures, bonus, cost, Forge/Refine button works
 - [ ] Lord Profile gear tiles and gear dialog show the same art
+
+## Alliance window (no SQL)
+- [ ] Alliance screen has its own bottom bar: Alliance | Members | Manage
+- [ ] Alliance tab: crest banner in your colour with the tag, (TAG)Name, 👑 Lord, power, members/30, realm, open/ask + rank chips
+- [ ] Alliance Level bar (one level per alliance tech level, out of 40)
+- [ ] Herald notice on parchment; R4/R5 tap it to edit
+- [ ] Picture tiles: Alliance Chat, Technology, Alliance Help (badge = open requests), Rallies & War (badge = rallies)
+- [ ] Icon tiles: Territory, Activity (count), Pacts, Rankings — each opens a page with a back arrow (phone back works too)
+- [ ] Members tab: red leader banner with crown, then Officers / Rank 3 / 2 / 1 groups that open and close; tap a member for their profile
+- [ ] Join requests show as a red bar for R4/R5 and open Permissions
+- [ ] Manage tab: big crest banner over the castle, round buttons: View Alliance, Other Alliances, Alliance Messages, Alliance Log, Permissions, Settings (leader), Quit/Disband (asks first)

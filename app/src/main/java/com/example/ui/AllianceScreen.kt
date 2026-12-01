@@ -49,6 +49,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -142,8 +143,6 @@ fun AllianceScreen(
             onCancelApplication = onCancelApplication
         )
     } else {
-        // 0 Home, 1 Chat, 2 Rallies, 3 Aid & Tech, 4 Members, 5 Pacts, 6 Rankings
-        var subTab by remember { mutableIntStateOf(0) }
         val myRank = members.firstOrNull { it.id == empire.userId }?.rank
             ?: when (currentAlliance.roleOf(empire.userId)) { "LEADER" -> 5; "OFFICER" -> 4; else -> 1 }
         var showSettings by remember { mutableStateOf(false) }
@@ -163,163 +162,80 @@ fun AllianceScreen(
             )
         }
 
-        Column(modifier = Modifier.fillMaxSize()) {
-            // Compact Alliance Banner Header
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(112.dp)
-                    .padding(horizontal = 14.dp, vertical = 8.dp)
-                    .clip(RoundedCornerShape(14.dp))
-            ) {
-                Image(
-                    painter = painterResource(id = R.drawable.img_alliance_banner_1795493494497),
-                    contentDescription = stringResource(R.string.cd_alliance_banner),
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize()
-                )
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.horizontalGradient(
-                                listOf(ObsidianVoid.copy(alpha = 0.88f), ObsidianVoid.copy(alpha = 0.45f))
+        var bottom by rememberSaveable { mutableIntStateOf(0) }
+        var page by remember { mutableStateOf<AlliancePage?>(null) }
+        val openPage = page
+        if (openPage != null) {
+            androidx.activity.compose.BackHandler { page = null }
+            Column(modifier = Modifier.fillMaxSize()) {
+                AlliancePageBar(openPage.title) { page = null }
+                Box(Modifier.weight(1f)) {
+                    when (openPage) {
+                        AlliancePage.HOME -> AllianceHomePanel(
+                            overview = overview, myRank = myRank, nowEpochMs = nowEpochMs,
+                            onEditSettings = { showSettings = true }, onEditAnnouncement = { showAnnouncement = true }
+                        )
+                        AlliancePage.CHAT -> AllianceChatPanel(
+                            messages = messages, currentUserId = empire.userId, onSendMessage = onSendMessage,
+                            members = members, overview = overview, myRank = myRank, nowEpochMs = nowEpochMs,
+                            onEditAnnouncement = { showAnnouncement = true }
+                        )
+                        AlliancePage.WAR -> AllianceRalliesPanel(
+                            empire = empire, rallies = rallies, nowEpochMs = nowEpochMs,
+                            onLaunchQuickRally = onLaunchQuickRally, onJoinRally = onJoinRally, onResolveRally = onResolveRally
+                        )
+                        AlliancePage.TECH -> AllianceAidAndTechPanel(
+                            empire = empire, alliance = currentAlliance, aidRequests = aidRequests,
+                            onRequestAid = onRequestAid, onDonateAid = onDonateAid, onContributeTech = onContributeTech
+                        )
+                        AlliancePage.PACTS -> AlliancePactsPanel(
+                            empire = empire, alliance = currentAlliance, allAlliances = allAlliances, pacts = pacts,
+                            ownStronghold = ownStronghold, onProposePact = onProposePact, onRespondPact = onRespondPact, onEndPact = onEndPact
+                        )
+                        AlliancePage.RANKINGS -> AllianceLeaderboardPanel(
+                            myAllianceId = currentAlliance.id, myRealmId = currentAlliance.realmId, onLoad = onLoadLeaderboard
+                        )
+                        AlliancePage.ACTIVITY -> AllianceLogPage(overview, nowEpochMs)
+                        AlliancePage.TERRITORY -> AllianceTerritoryPage(overview)
+                        AlliancePage.ROSTER -> if (members.isEmpty()) {
+                            AllianceRosterPanel(
+                                empire = empire, alliance = currentAlliance, kingdoms = kingdoms, onInviteLord = onInviteLord,
+                                onToggleOfficer = onToggleOfficer, onTransferLeadership = onTransferLeadership, onKickMember = onKickMember,
+                                onLeaveOrDisband = onLeaveOrDisband, onViewProfile = onViewProfile
                             )
-                        )
-                )
-                Row(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "[${currentAlliance.tag}] ${currentAlliance.name}",
-                            style = MaterialTheme.typography.headlineSmall,
-                            color = CrownGold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            text = currentAlliance.motto,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = ParchmentIvory,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            text = "${currentAlliance.memberCount}/30 Lords • PWR ${formatCompact(currentAlliance.totalPower)} • You: R$myRank",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = WeatheredAsh
-                        )
+                        } else {
+                            AllianceMembersPanel(
+                                empire = empire, members = members, applications = applications, kingdoms = kingdoms,
+                                allianceTag = currentAlliance.tag, nowEpochMs = nowEpochMs, onInviteLord = onInviteLord,
+                                onToggleOfficer = onToggleOfficer, onTransferLeadership = onTransferLeadership, onKickMember = onKickMember,
+                                onSetRank = onSetRank, onRespondApplication = onRespondApplication, onLeaveOrDisband = onLeaveOrDisband,
+                                onViewProfile = onViewProfile
+                            )
+                        }
                     }
                 }
             }
-
-            // Sub-tabs (scroll sideways)
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 14.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                AllianceSubTabChip(subTab == 0, "Home", Icons.Filled.Home, { subTab = 0 }, Modifier.testTag("alliance_tab_home"))
-                AllianceSubTabChip(subTab == 1, "Chat", Icons.Filled.Chat, { subTab = 1 }, Modifier.testTag("alliance_tab_chat"))
-                AllianceSubTabChip(subTab == 2, "Rallies", Icons.Filled.Whatshot, { subTab = 2 }, Modifier.testTag("alliance_tab_rallies"))
-                AllianceSubTabChip(subTab == 3, "Aid/Tech", Icons.Filled.Science, { subTab = 3 }, Modifier.testTag("alliance_tab_tech"))
-                AllianceSubTabChip(
-                    subTab == 4,
-                    if (myRank >= 4 && applications.isNotEmpty()) "Members (${applications.size})" else "Members",
-                    Icons.Filled.Groups, { subTab = 4 }, Modifier.testTag("alliance_tab_roster")
-                )
-                AllianceSubTabChip(subTab == 5, "Pacts", Icons.Filled.Handshake, { subTab = 5 }, Modifier.testTag("alliance_tab_pacts"))
-                AllianceSubTabChip(subTab == 6, "Rankings", Icons.Filled.EmojiEvents, { subTab = 6 }, Modifier.testTag("alliance_tab_rankings"))
-            }
-
-            Spacer(Modifier.height(6.dp))
-
-            when (subTab) {
-                0 -> AllianceHomePanel(
-                    overview = overview,
-                    myRank = myRank,
-                    nowEpochMs = nowEpochMs,
-                    onEditSettings = { showSettings = true },
-                    onEditAnnouncement = { showAnnouncement = true }
-                )
-                1 -> AllianceChatPanel(
-                    messages = messages,
-                    currentUserId = empire.userId,
-                    onSendMessage = onSendMessage,
-                    members = members,
-                    overview = overview,
-                    myRank = myRank,
-                    nowEpochMs = nowEpochMs,
-                    onEditAnnouncement = { showAnnouncement = true }
-                )
-                2 -> AllianceRalliesPanel(
-                    empire = empire,
-                    rallies = rallies,
-                    nowEpochMs = nowEpochMs,
-                    onLaunchQuickRally = onLaunchQuickRally,
-                    onJoinRally = onJoinRally,
-                    onResolveRally = onResolveRally
-                )
-                3 -> AllianceAidAndTechPanel(
-                    empire = empire,
-                    alliance = currentAlliance,
-                    aidRequests = aidRequests,
-                    onRequestAid = onRequestAid,
-                    onDonateAid = onDonateAid,
-                    onContributeTech = onContributeTech
-                )
-                4 -> if (members.isEmpty()) {
-                    AllianceRosterPanel(
-                        empire = empire,
-                        alliance = currentAlliance,
-                        kingdoms = kingdoms,
-                        onInviteLord = onInviteLord,
-                        onToggleOfficer = onToggleOfficer,
-                        onTransferLeadership = onTransferLeadership,
-                        onKickMember = onKickMember,
-                        onLeaveOrDisband = onLeaveOrDisband,
-                        onViewProfile = onViewProfile
-                    )
-                } else {
-                    AllianceMembersPanel(
-                        empire = empire,
-                        members = members,
-                        applications = applications,
-                        kingdoms = kingdoms,
-                        allianceTag = currentAlliance.tag,
-                        nowEpochMs = nowEpochMs,
-                        onInviteLord = onInviteLord,
-                        onToggleOfficer = onToggleOfficer,
-                        onTransferLeadership = onTransferLeadership,
-                        onKickMember = onKickMember,
-                        onSetRank = onSetRank,
-                        onRespondApplication = onRespondApplication,
-                        onLeaveOrDisband = onLeaveOrDisband,
-                        onViewProfile = onViewProfile
-                    )
+        } else {
+            Column(modifier = Modifier.fillMaxSize()) {
+                Box(Modifier.weight(1f)) {
+                    when (bottom) {
+                        0 -> AllianceHallTab(
+                            alliance = currentAlliance, overview = overview, myRank = myRank, nowEpochMs = nowEpochMs,
+                            aidOpen = aidRequests.count { it.requesterUid != empire.userId },
+                            activeRallies = rallies.size,
+                            onOpen = { page = it }, onEditAnnouncement = { showAnnouncement = true }
+                        )
+                        1 -> AllianceRanksTab(
+                            members = members, applications = applications.size, myRank = myRank, nowEpochMs = nowEpochMs,
+                            onViewProfile = onViewProfile, onManage = { page = AlliancePage.ROSTER }
+                        )
+                        else -> AllianceManageTab(
+                            alliance = currentAlliance, myRank = myRank, applications = applications.size,
+                            onOpen = { page = it }, onSettings = { showSettings = true }, onQuit = onLeaveOrDisband
+                        )
+                    }
                 }
-                5 -> AlliancePactsPanel(
-                    empire = empire,
-                    alliance = currentAlliance,
-                    allAlliances = allAlliances,
-                    pacts = pacts,
-                    ownStronghold = ownStronghold,
-                    onProposePact = onProposePact,
-                    onRespondPact = onRespondPact,
-                    onEndPact = onEndPact
-                )
-                6 -> AllianceLeaderboardPanel(
-                    myAllianceId = currentAlliance.id,
-                    myRealmId = currentAlliance.realmId,
-                    onLoad = onLoadLeaderboard
-                )
+                AllianceBottomTabs(bottom, membersBadge = if (myRank >= 4) applications.size else 0) { bottom = it }
             }
         }
     }

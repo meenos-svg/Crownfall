@@ -225,6 +225,15 @@ class EmpireRepository(
     }
 
     // ---------------------------------------------------------------- heroes (part 58)
+    suspend fun tavernStatus(): Result<TavernStatus> = supabaseResult { TavernStatus.parse(client.postgrest.rpc("tavern_status").decodeAs<JsonObject>()) }
+
+    /** Summon on a Tavern banner; returns the new status and what came out. */
+    suspend fun tavernSummon(banner: Banner, count: Int): Result<Pair<TavernStatus, List<PullResult>>> = supabaseResult {
+        val o = client.postgrest.rpc("tavern_summon", buildJsonObject { put("p_banner", banner.name); put("p_count", count) }).decodeAs<JsonObject>()
+        runCatching { refreshOwnEmpire() }
+        TavernStatus.parse(o["status"] as JsonObject) to PullResult.parseAll(o)
+    }
+
     suspend fun myHeroes(): Result<HeroState> = supabaseResult { HeroState.parse(client.postgrest.rpc("my_heroes").decodeAs<JsonObject>()) }
 
     private suspend fun heroCall(name: String, params: JsonObject): HeroState {

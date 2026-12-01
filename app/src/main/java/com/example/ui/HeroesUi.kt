@@ -58,7 +58,8 @@ data class HeroActions(
     val onAscend: (String) -> Unit = {},
     val onTomes: (String, Int) -> Unit = { _, _ -> },
     val onSkill: (String, Int) -> Unit = { _, _ -> },
-    val onSetMarch: (List<String>) -> Unit = {}
+    val onSetMarch: (List<String>) -> Unit = {},
+    val onOpenTavern: () -> Unit = {}
 )
 
 @Composable
@@ -71,6 +72,8 @@ fun HeroesScreen(actions: HeroActions, onDismiss: () -> Unit) {
             Column(Modifier.padding(14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("Heroes", color = CrownGold, fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                    OutlinedButton(onClick = actions.onOpenTavern, border = BorderStroke(1.dp, CrownGold), modifier = Modifier.testTag("heroes_tavern")) { Text("🍺 Tavern", color = CrownGold) }
+                    Spacer(Modifier.width(6.dp))
                     OutlinedButton(onClick = onDismiss, border = BorderStroke(1.dp, CrownGold)) { Text("Close", color = CrownGold) }
                 }
                 Text("🎖 ${formatCompact(st.medals)} medals • 📘 ${formatCompact(st.tomes)} XP tomes • leading ${st.march.size}/${st.slots}",
@@ -113,7 +116,7 @@ private fun HeroDetail(d: HeroDef, st: HeroState, a: HeroActions, onDismiss: () 
         Surface(color = ForgedIron, border = BorderStroke(2.dp, c), shape = RoundedCornerShape(12.dp)) {
             Column(Modifier.padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("${d.icon} ${d.name}", color = ParchmentIvory, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                Text("${d.rarity.title} • ${d.classLabel} • ${d.title}", color = c, fontSize = 12.sp)
+                Text("${d.rarity.title} • ${d.title} • from ${d.source}", color = c, fontSize = 12.sp)
                 if (!h.summoned) {
                     val cost = Heroes.starCost(d, 1)
                     Text("Shards ${h.shards} / $cost to summon.", color = WeatheredAsh, fontSize = 13.sp)
@@ -133,10 +136,7 @@ private fun HeroDetail(d: HeroDef, st: HeroState, a: HeroActions, onDismiss: () 
                         OutlinedButton(onClick = { a.onTomes(d.key, 10) }, enabled = st.tomes > 0 && h.level < cap) { Text("📘 +10", color = CrownGold) }
                         OutlinedButton(onClick = { a.onTomes(d.key, 9999) }, enabled = st.tomes > 0 && h.level < cap) { Text("📘 Max", color = CrownGold) }
                     }
-                    Text("Class ATK/DEF/HP +${"%.1f".format(Heroes.stat(d, h))}%" +
-                        (if (d.heroClass == "universal") " (half to every class)" else if (d.heroClass == "garrison") " (half, defending at home)" else "") +
-                        (Heroes.gather(d, h).takeIf { it > 0 }?.let { " • Gathering +${"%.1f".format(it)}%" } ?: "") +
-                        (Heroes.allTroops(d, h).takeIf { it > 0 }?.let { " • All troops +${"%.1f".format(it)}%" } ?: "") +
+                    Text(Heroes.passiveText(d, h) +
                         " • March +${formatCompact(Heroes.marchCap(d, h))} • Power ${formatCompact(Heroes.power(d, h))}",
                         color = WeatheredAsh, fontSize = 12.sp)
                     if (h.stars < 5) {
@@ -152,7 +152,7 @@ private fun HeroDetail(d: HeroDef, st: HeroState, a: HeroActions, onDismiss: () 
                         val cap2 = Heroes.skillCap(h.stars)
                         val what = when (idx) {
                             1 -> "Every 4th round +${"%.0f".format(Heroes.skillFactor(d, h) * 0.2)}% damage (factor ${"%.0f".format(Heroes.skillFactor(d, h))}%)"
-                            2 -> "Class ATK/DEF/HP"
+                            2 -> "Passive: " + d.passive.keys.joinToString(", ") { Heroes.passiveLabel(it) }
                             3 -> "March capacity +${formatCompact(Heroes.marchCap(d, h))}"
                             else -> "+${"%.1f".format(0.5 * lv)}% class damage"
                         }

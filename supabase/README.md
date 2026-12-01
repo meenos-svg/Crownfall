@@ -3,7 +3,7 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `62` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `63` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -75,3 +75,4 @@ throwaway project, never on the live game.
 | 60 | Sovereign Throne War: Citadel at the map centre (700, 700) with 4 Elemental Turrets; wars every 2 weeks (first Saturday 18:00 UTC 20+ days after the realm opens, 6 h window, 3 cumulative hours wins); Black Soil 40 × 40 (no shields, half march speed); Turret bolts 3% a minute on a rival Citadel garrison; 1,000,000 garrison cap led by the first lord's stats; casualties 75% hospital / 15% Sanctuary / 10% dead; High Sovereign (14-day reign) + 7 titles (Queen, Marshal, Architect, Scholar, Master of Arms, Jester, Traitor); weekly 24 h Server Decree (Builder / Harvest / Mobilization) |
 | 61 | Gems (everyone starts with 1,000; +300 from the daily chest, 10–150 from alliance chests); VIP 1–12 always on (200 → 420,000 points, login 100 → 300 a day) with output, gather, build, research, train, march, HP/ATK/DEF, hospital, stamina, march-capacity and triage bonuses; 2nd builder queue (VIP 6 or 48 h Builder Hammer), +1 march queue at VIP 8, daily VIP chest (VIP 7 / 10 / 12); Gem Shop: shields 500 / 1,200 / 3,000, random / territory / precise teleports, anti-scout cloak, War Horn / Iron Ward, 25% march recall, rally recall, speed-ups, Builder Hammer, Talent Reset; new-player 72 h shield (drops at Castle 9 or on attacking) |
 | 62 | Power spec lock: troops by class and tier (Infantry 17/36/74/163, Cavalry 15/30/65/143, Ranged 13/26/56/122, Mage 13/26/56/123, Siege 18/35/72/159), traps 2/4/8/16 by tier, buildings = Castle curve (200 → 225,000) × category weight (1.00 / 0.65 / 0.45 / 0.42 / 0.35 / 0.22 / 0.14); everyone's power is recounted |
+| 63 | The 15 launch heroes (Bram, Rowan, Mira, Aldric Delver · Garrick, Vaelen, Lyra, Seraphina, Torvin · Kaelor, Draven, Sylva, Malakor · Vulkan, Aurelia) with their own passives; old heroes move to the new roster; Tavern: Silver (5 free a day, 100 Gems), Gold (1 free a day, 300 / 2,700 Gems, 10 Legendary shards every 30), Sovereign Ember (realm day 21 + Castle 20, 500 Gems, 10 Sovereign shards every 40); daily quest chest adds 2 Silver keys + 1 Gold key |

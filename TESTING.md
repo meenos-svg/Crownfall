@@ -653,3 +653,11 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Castle 10 shows 11,000 building power in its drawer; a Lv 25 Barracks 94,500
 - [ ] A T4 trap adds 16 power (T1 2, T2 4, T3 8)
 - [ ] Profile power roughly matches the Castle 25 audit as you level up
+
+## Launch heroes & Tavern (SQL 63)
+- [ ] Run SQL part 63 after part 62; your old heroes (stars, levels, shards) now show as the new 15
+- [ ] Each hero card shows its rarity, title and where it comes from; the passive line lists its own bonuses
+- [ ] Heroes → 🍺 Tavern: Silver ×1 is free 5 times a day (5 min apart), then 1 key or 100 Gems
+- [ ] Gold ×1 is free once a day; ×10 costs 2,700 Gems; every 30th Gold pull gives 10 Legendary shards (⭐ in the results)
+- [ ] Sovereign Ember stays locked until realm day 21 and Castle 20
+- [ ] The daily quest chest gives 2 Silver keys and 1 Gold key

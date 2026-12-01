@@ -1079,6 +1079,25 @@ class CrownfallViewModel(
     private val _heroState = MutableStateFlow(com.example.data.HeroState())
     val heroState: StateFlow<com.example.data.HeroState> = _heroState
 
+    private val _tavern = MutableStateFlow<com.example.data.TavernStatus?>(null)
+    val tavern: StateFlow<com.example.data.TavernStatus?> = _tavern
+    private val _pulls = MutableStateFlow<List<com.example.data.PullResult>?>(null)
+    val pulls: StateFlow<List<com.example.data.PullResult>?> = _pulls
+
+    fun loadTavern() {
+        viewModelScope.launch { empireRepository.tavernStatus().onSuccess { _tavern.value = it } }
+    }
+
+    fun summon(banner: com.example.data.Banner, count: Int) {
+        runAction {
+            empireRepository.tavernSummon(banner, count)
+                .onSuccess { (st, res) -> _tavern.value = st; _pulls.value = res; loadHeroes() }
+                .onFailure { postMessage(it.localizedMessage ?: "The summon failed.") }
+        }
+    }
+
+    fun clearPulls() { _pulls.value = null }
+
     fun loadHeroes() {
         viewModelScope.launch { empireRepository.myHeroes().onSuccess { _heroState.value = it } }
     }

@@ -95,6 +95,8 @@ data class PlayerEmpire(
     val gearStats: Map<String, Double> = emptyMap(),
     /** Forging materials by grade "1".."5". */
     val materials: Map<String, Long> = emptyMap(),
+    /** Bag resource crates {"food:10000": 3} (part 64): safe from upkeep and plunder until opened. */
+    val bag: Map<String, Long> = emptyMap(),
     /** WAR / ECONOMY, the preset last applied or saved. */
     val activePreset: String = "",
     /** Traps on the Castle Wall, by TrapType name. */

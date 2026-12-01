@@ -661,3 +661,10 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Gold ×1 is free once a day; ×10 costs 2,700 Gems; every 30th Gold pull gives 10 Legendary shards (⭐ in the results)
 - [ ] Sovereign Ember stays locked until realm day 21 and Castle 20
 - [ ] The daily quest chest gives 2 Silver keys and 1 Gold key
+
+## Upkeep & bag crates (SQL 64)
+- [ ] Run SQL part 64 after part 63; everyone gets a starter bag (5 × 10K Food and Wood, 5 × 5K Stone, 5 × 2K Gold)
+- [ ] Top bar 🎒 opens the bag: shows how much Food the army eats an hour; Open 1 / All adds the crate to loose resources
+- [ ] With a big army, loose Food drops each hour and stops at 0; troops never vanish
+- [ ] A building you can't afford but the bag covers shows "🎒 Open crates (…) & upgrade": it opens only what's missing and starts the build
+- [ ] Silver Tavern crates land in the bag, not as loose resources

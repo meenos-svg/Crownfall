@@ -201,6 +201,7 @@ fun CrownfallMainShell(
     var mailComposeTo by remember { mutableStateOf<String?>(null) }
     var vipOpen by rememberSaveable { mutableStateOf(false) }
     var gemShopOpen by rememberSaveable { mutableStateOf(false) }
+    var bagOpen by rememberSaveable { mutableStateOf(false) }
     var shieldOpen by rememberSaveable { mutableStateOf(false) }
     var chatOpen by rememberSaveable { mutableStateOf(false) }
     if (chatOpen) {
@@ -214,6 +215,10 @@ fun CrownfallMainShell(
     }
     if (shieldOpen && empire != null) {
         ShieldDialog(empire = empire, nowEpochMs = nowEpochMs, onActivate = viewModel::activateShield, onDismiss = { shieldOpen = false })
+    }
+    if (bagOpen && empire != null) {
+        val upkeep by viewModel.upkeep.collectAsStateWithLifecycle()
+        BagScreen(empire = empire, upkeepPerHour = upkeep, onLoad = viewModel::loadUpkeep, onOpen = viewModel::openCrates, onDismiss = { bagOpen = false })
     }
     if (gemShopOpen && empire != null) {
         GemShopScreen(empire = empire, nowMs = nowEpochMs, onBuy = { item, arg -> viewModel.buyGemItem(item, arg) }, onDismiss = { gemShopOpen = false })
@@ -375,6 +380,7 @@ fun CrownfallMainShell(
                         onAvatarClick = { profileUid = viewModel.currentUserId },
                         onVipClick = { vipOpen = true },
                         onGemsClick = { gemShopOpen = true },
+                        onBagClick = { bagOpen = true },
                         onShieldClick = { shieldOpen = true }
                     )
                     IncomingBanner(incoming, nowEpochMs) { incomingOpen = true }
@@ -493,6 +499,7 @@ fun CrownfallMainShell(
                                         onUpgradeBuilding = viewModel::upgradeBuilding,
                                         onSpeedupBuilding = viewModel::speedupBuilding,
                                         onSpeedupBuild2 = viewModel::speedupBuild2,
+                                        onUnpackUpgrade = viewModel::unpackAndUpgrade,
                                         onTrainTroops = viewModel::trainTroops,
                                         onSpeedupTraining = viewModel::speedupTraining,
                                         onStartResearch = viewModel::startResearch,

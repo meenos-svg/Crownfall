@@ -185,6 +185,22 @@ class EmpireRepository(
         else "${type.displayName} reached Level ${after.buildingLevel(type)}!"
     }
 
+    // ---------------------------------------------------------------- Bag & upkeep (part 64)
+
+    suspend fun openCrates(res: String, size: Long, count: Int?): Result<Unit> = supabaseResult {
+        act("open_crates", buildJsonObject { put("p_res", res); put("p_size", size); put("p_count", count) }); Unit
+    }
+
+    /** Open just enough crates to cover [c]. */
+    suspend fun unpackFor(c: ResourceCost): Result<Unit> = supabaseResult {
+        act("unpack_for", buildJsonObject { put("p_food", c.food); put("p_timber", c.timber); put("p_stone", c.stone); put("p_gold", c.gold) }); Unit
+    }
+
+    suspend fun myUpkeep(): Result<Double> = supabaseResult {
+        val o = client.postgrest.rpc("my_upkeep").decodeAs<JsonObject>()
+        (o["per_hour"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.toDoubleOrNull() ?: 0.0
+    }
+
     // ---------------------------------------------------------------- Gems (part 61)
 
     /** Buy and use a Gem Shop item. [arg]: {"march_id": ...}, {"rally_id": ...} or {"x": .., "y": ..}. */

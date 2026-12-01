@@ -90,6 +90,7 @@ fun CrownfallTopResourceHud(
     onAvatarClick: () -> Unit = {},
     onVipClick: () -> Unit = {},
     onGemsClick: () -> Unit = {},
+    onBagClick: () -> Unit = {},
     onShieldClick: () -> Unit = {}
 ) {
     val pending = if (empire != null) {
@@ -180,6 +181,7 @@ fun CrownfallTopResourceHud(
                             Modifier.clickable(onClick = onShieldClick).testTag("hud_shield"))
                     }
                     HudChip(Icons.Filled.HourglassTop, GildedHighlight, empire?.let { com.example.data.Speedups.short(it) } ?: "0m", "Speed-ups (5, 15 and 60 minutes)")
+                    Text("🎒", fontSize = 16.sp, modifier = Modifier.clickable(onClick = onBagClick).padding(horizontal = 4.dp).testTag("hud_bag"))
                 }
             }
         }

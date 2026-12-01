@@ -7,7 +7,6 @@ What's still to build, and what to keep an eye on. Update this with every part.
 | Item | Where it came from | Notes |
 | :--- | :--- | :--- |
 | Several plots of one building | Part 56 | Up to 4 Field Hospitals, 4 Drill Grounds and several resource plots of each type. Right now there's one of each, so hospital beds stop at 45,000 (the spec says 4 × 45,000 = 180,000). |
-| Army upkeep | Part 56 | There's no upkeep system. The Lv 25 Farm bonus (−2% upkeep) and the Drill Grounds' upkeep efficiency do nothing yet; the snapshot reports `upkeep` for later. |
 | Material fusion time | Part 56 | Fusing is instant, so the Forge's fusion-time cut (−2% a level, −50% at Lv 25) doesn't apply. |
 | Painted art for the Embassy and Mage Spire | Part 56 | Placeholder: recoloured Hall (teal) and Academy (violet). |
 | Scout reports no longer list buildings / research | Part 59 | The new intel tiers replace them; add them back if wanted. |
@@ -36,6 +35,9 @@ What's still to build, and what to keep an eye on. Update this with every part.
 | Hero passives not used in battle yet | Part 63 | Troop load, monster damage, damage vs Infantry, flank damage and hero march speed are on each hero but nothing reads them yet; Kaelor's -10% damage taken and Garrick's +10% shield aren't in the active skill. Trap HP / ATK, lethality, spell pen, gathering and class stats are live. |
 | Tavern details that are ours | Part 63 | Silver crates give 10K Food / 10K Wood / 5K Stone / a 5m speed-up until bag crates exist; Gold bundles are 2×15m, 100 medals, a Rare material or 60m; Ember rates (55 / 30 / 13 / 2%) and its 10-pull price (5,000) aren't in the spec. Keys: daily quest chest gives 2 Silver + 1 Gold until the activity chests come. |
 | Hero sources by chapter | Part 63 | Garrick (Chapter 1) is a starter hero until chapters exist; Vaelen / Seraphina / Kaelor drop from the Tavern and monsters like everyone else. |
+| Upkeep reductions | Part 64 | Only the Lv 25 Farm (-2%) cuts upkeep. The Economy talent (-15%), VIP / alliance / item cuts (-27%) and the Drill Grounds' upkeep efficiency aren't wired; cap is 50%. Upkeep counts at most 10 hours offline, like production. |
+| Auto-unpack for research and training | Part 64 | Only buildings have the "open crates & upgrade" button; research and troop batches still need loose resources. |
+| Crate sources | Part 64 | Starter bag, Silver Tavern crates. Chests, events and quests still pay loose resources. |
 | Battle-report coordinates | Part 57 | Reports still show 100-square coordinates, not the 600-tile grid. |
 
 ## Things to watch (balance)

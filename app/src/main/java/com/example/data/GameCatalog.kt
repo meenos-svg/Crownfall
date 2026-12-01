@@ -354,8 +354,9 @@ object GameCatalog {
         cartographyPct: Long = 0L
     ): Long {
         val dist = hypot((toX - fromX).toDouble(), (toY - fromY).toDouble())
-        val speedBonus = 1.0 - ((alliance?.techMarchLevel ?: 0L) * 0.05 + cartographyPct / 100.0).coerceAtMost(0.6)
-        val seconds = ((10.0 + dist * 0.45) * speedBonus).roundToLong().coerceIn(8L, 45L)
+        // part 54: distance in tiles / (speed x (1 + march speed bonus) x 0.01), at speed 120 (TroopRoster.travelMs scales to the army)
+        val bonus = ((alliance?.techMarchLevel ?: 0L) * 5L + cartographyPct) / 100.0
+        val seconds = maxOf(kotlin.math.ceil(dist / (120.0 * (1 + bonus) * 0.01) - 1e-9).toLong(), 3L)
         return seconds * 1000L
     }
 

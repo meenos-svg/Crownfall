@@ -22,7 +22,7 @@ class TalentsTest {
     fun `talents stack onto research and beds`() {
         val e = PlayerEmpire(honor = 1000, talents = mapOf("MASONS" to 2L, "SURGEONS" to 3L), research = mapOf("MASONRY" to 1L))
         assertEquals(12L, Lord.pointsEarned(e)); assertEquals(7L, Lord.pointsFree(e))
-        assertEquals(3L + 6L, Research.bonusPct(e, ResearchType.MASONRY))
+        assertEquals(3L + 6L + 1L, Research.bonusPct(e, ResearchType.MASONRY))   // + Academy Lv 1 passive
         assertEquals(400L * 2 * 115 / 100, Fortifications.beds(e.copy(hospitalLevel = 2)))
         assertEquals(0L, Lord.pct(e, LordTalent.WARLORD))
     }

@@ -30,10 +30,11 @@ class ResearchTest {
 
     @Test
     fun `research speed cuts the time`() {
-        // Academy 6 (+6%) and Drafting Tables 3 (+6%): 480 s x 0.88 = 422.4 -> 423 s
+        // Academy passive caps at 5% (+1% a level again from 21); Drafting Tables 3 (+6%): 480 s x 0.89 = 427.2 -> 428 s
         val e = rich.copy(academyLevel = 6, research = mapOf("DRAFTING_TABLES" to 3L))
-        assertEquals(12.0, Research.speedPct(e), 1e-9)
-        assertEquals(423_000L, Research.timeMs(e, ResearchType.MASONRY_TOOLS_II, 1))
+        assertEquals(11.0, Research.speedPct(e), 1e-9)
+        assertEquals(428_000L, Research.timeMs(e, ResearchType.MASONRY_TOOLS_II, 1))
+        assertEquals(10.0, Research.speedPct(PlayerEmpire(academyLevel = 25)), 1e-9)
         assertEquals(60_000L, Research.timeMs(rich, ResearchType.MASONRY_TOOLS, 1))   // 59.4 s -> 60 s
     }
 

@@ -45,11 +45,26 @@ class ResearchTreeTest {
     @Test fun capsSlotsAndStats() {
         val e = PlayerEmpire(keepLevel = 5, research = mapOf("SIGNAL_RUNNERS" to 1L, "SIGNAL_RUNNERS_II" to 1L, "BANNER_COMMAND_I" to 3L))
         assertEquals(3, Research.marchSlots(e))   // 1 + Signal Runners I and II
-        assertEquals(1200L + 350L * 5 + 1500L, Research.marchCap(e))
+        assertEquals(10_500L + 1500L, Research.marchCap(e))                                    // Keep 5 base + Banner Command I
+        assertEquals(5_000L, Research.marchCap(PlayerEmpire(keepLevel = 1)))
+        assertEquals(650_000L, Research.rallyCap(PlayerEmpire(keepLevel = 25, research = mapOf("WAR_STANDARDS" to 5L, "WAR_STANDARDS_II" to 5L, "WAR_STANDARDS_III" to 5L))))
+        val all = PlayerEmpire(keepLevel = 25, research = ResearchType.entries.filter { !it.isLegacy }.associate { it.name to it.maxLevel.toLong() })
+        assertEquals(135_000L, Research.marchCap(all))
         val d = PlayerEmpire(research = mapOf("SOVEREIGN_DOMINION" to 5L, "GRAND_ARCHITECTURE" to 2L, "MASTER_APOTHECARIES" to 4L))
         assertEquals(20.0, Research.stat(d, "def_global"), 1e-9)
         assertEquals(7.0, Research.stat(d, "research_speed"), 1e-9)
         assertEquals(20.0, Research.stat(d, "heal_speed"), 1e-9)
+        // master spectrum, everything maxed (part 54)
+        val m = PlayerEmpire(academyLevel = 25, research = ResearchType.entries.filter { !it.isLegacy }.associate { it.name to it.maxLevel.toLong() })
+        assertEquals(56L, Research.bonusPct(m, ResearchType.MASONRY))      // construction +56%
+        assertEquals(61.0, Research.speedPct(m), 1e-9)                       // research +61%
+        assertEquals(57.5, Research.stat(m, "train_speed"), 1e-9)
+        assertEquals(71.5, Research.stat(m, "march_speed"), 1e-9)
+        assertEquals(80_000.0, Research.stat(m, "beds"), 1e-9)
+        assertEquals(105.0, Research.stat(m, "load"), 1e-9)
+        assertEquals(155.0, Research.stat(m, "vault"), 1e-9)
+        assertEquals(41.0 + 45.0, Research.stat(m, "atk_infantry") + Research.stat(m, "atk_global"), 1e-9)   // +86%
+        assertEquals(105.0, Research.stat(m, "trap_cap"), 1e-9)
         assertEquals(400L + 1000L, Fortifications.beds(PlayerEmpire(research = mapOf("WARD_EXPANSION_I" to 2L))))
     }
 

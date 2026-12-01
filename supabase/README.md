@@ -60,3 +60,4 @@ throwaway project, never on the live game.
 | 45 | Battle reports show both sides in full: each lord's attack and defence bonuses, troop tiers, lord levels, power lost |
 | 46 | Round-by-round battles (from Iron Crown): castle attacks, camp raids and castle rallies fight up to 20 rounds with rows, flanks, wall HP and traps; reports save every round |
 | 47 | Farms and mines produce about 2.2x more, shown as real per-hour figures |
+| 49 | VIP Store: Gold shop open only while VIP is active, daily limits, items unlock by VIP level |

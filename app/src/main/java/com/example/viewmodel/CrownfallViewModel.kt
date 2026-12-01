@@ -929,6 +929,26 @@ class CrownfallViewModel(
         }
     }
 
+    private val _vipStoreBuys = MutableStateFlow<Map<String, Int>>(emptyMap())
+    /** Today's VIP Store purchases by item key. */
+    val vipStoreBuys: StateFlow<Map<String, Int>> = _vipStoreBuys
+
+    fun loadVipStore() {
+        viewModelScope.launch { empireRepository.myVipStore().onSuccess { _vipStoreBuys.value = it } }
+    }
+
+    fun buyVipItem(item: com.example.data.VipItem) {
+        runAction {
+            empireRepository.buyVipItem(item.key)
+                .onSuccess {
+                    _vipStoreBuys.value = _vipStoreBuys.value + (item.key to ((_vipStoreBuys.value[item.key] ?: 0) + 1))
+                    postMessage("Bought ${item.title}!")
+                }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't buy that.") }
+            loadVipStore()
+        }
+    }
+
     fun activateVip(days: Int, payWithGold: Boolean) {
         runAction {
             empireRepository.activateVip(days, payWithGold)

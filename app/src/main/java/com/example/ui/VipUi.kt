@@ -93,9 +93,13 @@ fun VipScreen(
     empire: PlayerEmpire,
     nowMs: Long,
     onActivate: (days: Int, payWithGold: Boolean) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    storeBuys: Map<String, Int> = emptyMap(),
+    onOpenStore: () -> Unit = {},
+    onBuy: (com.example.data.VipItem) -> Unit = {}
 ) {
     val level = Vip.level(empire.vipPoints)
+    var storeOpen by remember { mutableStateOf(false) }
     val active = Vip.active(empire, nowMs)
     var page by remember { mutableIntStateOf(level.coerceAtMost(Vip.MAX_LEVEL - 1)) }   // compares page -> page+1
     var activateOpen by remember { mutableStateOf(false) }
@@ -164,9 +168,12 @@ fun VipScreen(
                     Diamond("$next", level >= Vip.MAX_LEVEL, 34)
                 }
                 // ---- buttons
-                Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     VipButton("Earn Points", gold = true, modifier = Modifier.weight(1f).testTag("vip_earn")) { earnOpen = true }
                     VipButton(if (active) "Extend VIP" else "Activate VIP", gold = false, modifier = Modifier.weight(1f).testTag("vip_activate")) { activateOpen = true }
+                    VipButton(if (active) "♛ Store" else "🔒 Store", gold = true, modifier = Modifier.weight(1f).testTag("vip_store")) {
+                        onOpenStore(); storeOpen = true
+                    }
                 }
 
                 // ---- comparison header
@@ -203,7 +210,9 @@ fun VipScreen(
             }
         }
 
-        if (activateOpen) ActivateDialog(empire, onPick = { d, g -> onActivate(d, g); activateOpen = false }, onDismiss = { activateOpen = false })
+        if (storeOpen) VipStoreScreen(empire, nowMs, storeBuys, onBuy = onBuy,
+                    onActivate = { storeOpen = false; activateOpen = true }, onDismiss = { storeOpen = false })
+                if (activateOpen) ActivateDialog(empire, onPick = { d, g -> onActivate(d, g); activateOpen = false }, onDismiss = { activateOpen = false })
         if (earnOpen) EarnDialog(empire) { earnOpen = false }
     }
 }
@@ -278,7 +287,7 @@ private fun SideArrow(glyph: String, modifier: Modifier, onClick: () -> Unit) {
 }
 
 @Composable
-private fun VipButton(text: String, gold: Boolean, modifier: Modifier, onClick: () -> Unit) {
+internal fun VipButton(text: String, gold: Boolean, modifier: Modifier, onClick: () -> Unit) {
     Box(
         modifier.height(50.dp).clip(RoundedCornerShape(6.dp))
             .background(if (gold) Brush.verticalGradient(listOf(Color(0xFF8C6E40), Color(0xFF4E3A20))) else Brush.verticalGradient(listOf(Color(0xFF4A6FB5), Color(0xFF2B4478))))

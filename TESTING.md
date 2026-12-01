@@ -457,3 +457,10 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Items above your VIP level show 🔒 VIP n and can't be bought
 - [ ] Sold-out items grey out; limits reset after midnight UTC
 - [ ] Field Surgeon heals up to 1,000 wounded; Royal Ward adds 8h shield
+
+## Gear art and the Armory (no SQL)
+- [ ] Forge drawer: "Open the Armory" opens a full screen with the forge banner and armoury backdrop
+- [ ] Six pieces in rarity frames, all with painted art
+- [ ] Unforged pieces show greyed art; locked ones a 🔒 with the Forge level needed
+- [ ] Tap a piece: now → next rarity pictures, bonus, cost, Forge/Refine button works
+- [ ] Lord Profile gear tiles and gear dialog show the same art

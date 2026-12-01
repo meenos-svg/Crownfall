@@ -396,8 +396,8 @@ private fun GearTile(slot: GearSlot, e: PlayerEmpire, size: androidx.compose.ui.
                 .clickable(onClick = onClick),
             contentAlignment = Alignment.Center
         ) {
-            Text(if (locked) "🔒" else slot.icon, fontSize = (size.value * 0.42f).sp,
-                color = if (r == GearRarity.UNFORGED) Color.White.copy(alpha = 0.35f) else Color.White)
+            if (locked) Text("🔒", fontSize = (size.value * 0.42f).sp, color = Color.White)
+            else GearArt(slot, r, size * 0.82f, Modifier.padding(bottom = 8.dp))
             Text(
                 if (locked) "Forge ${slot.forgeReq}" else r.title,
                 color = if (locked) WeatheredAsh else ProfileGold, fontSize = 9.sp, fontWeight = FontWeight.Bold, maxLines = 1,
@@ -545,9 +545,13 @@ private fun GearDialog(e: PlayerEmpire, slot: GearSlot, onForge: () -> Unit, onD
         onDismissRequest = onDismiss,
         containerColor = ForgedIron,
         title = {
-            Column {
-                Text("${slot.icon}  ${slot.itemName}", color = CrownGold, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold)
-                Text("${slot.title} • ${r.title}", color = Color(r.color), fontSize = 13.sp)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                GearArt(slot, r, 56.dp)
+                Spacer(Modifier.width(10.dp))
+                Column {
+                    Text(slot.itemName, color = CrownGold, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold)
+                    Text("${slot.title} • ${r.title}", color = Color(r.color), fontSize = 13.sp)
+                }
             }
         },
         text = {

@@ -64,7 +64,7 @@ import com.example.ui.theme.ParchmentIvory
 import com.example.ui.theme.WeatheredAsh
 
 /**
- * Painted art for a gear piece at a rarity, or 0 when that picture isn't made yet (the emoji is used).
+ * Painted art for a gear piece at a rarity (0 would fall back to the emoji).
  * Unforged pieces show the Common picture, greyed out by [GearArt].
  */
 @DrawableRes
@@ -91,7 +91,16 @@ fun gearArt(slot: GearSlot, rarity: GearRarity): Int {
             GearRarity.EPIC -> R.drawable.gear_armor_epic; GearRarity.LEGENDARY -> R.drawable.gear_armor_legendary
             else -> R.drawable.gear_armor_sovereign
         }
-        GearSlot.WEAPON, GearSlot.HELM -> 0   // still to paint
+        GearSlot.WEAPON -> when (r) {
+            GearRarity.COMMON -> R.drawable.gear_weapon_common; GearRarity.RARE -> R.drawable.gear_weapon_rare
+            GearRarity.EPIC -> R.drawable.gear_weapon_epic; GearRarity.LEGENDARY -> R.drawable.gear_weapon_legendary
+            else -> R.drawable.gear_weapon_sovereign
+        }
+        GearSlot.HELM -> when (r) {
+            GearRarity.COMMON -> R.drawable.gear_helm_common; GearRarity.RARE -> R.drawable.gear_helm_rare
+            GearRarity.EPIC -> R.drawable.gear_helm_epic; GearRarity.LEGENDARY -> R.drawable.gear_helm_legendary
+            else -> R.drawable.gear_helm_sovereign
+        }
     }
 }
 

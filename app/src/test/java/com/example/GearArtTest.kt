@@ -9,15 +9,9 @@ import org.junit.Test
 
 class GearArtTest {
     @Test
-    fun `painted pieces have art and the rest fall back to emoji`() {
-        for (r in GearRarity.entries) {
-            assertNotEquals(0, gearArt(GearSlot.TALISMAN, r))
-            assertNotEquals(0, gearArt(GearSlot.RING, r))
-            assertNotEquals(0, gearArt(GearSlot.BOOTS, r))
-            assertNotEquals(0, gearArt(GearSlot.ARMOR, r))
-        }
+    fun `every piece has painted art at every rarity`() {
+        for (r in GearRarity.entries) for (slot in GearSlot.entries) assertNotEquals(0, gearArt(slot, r))
         assertEquals(gearArt(GearSlot.RING, GearRarity.COMMON), gearArt(GearSlot.RING, GearRarity.UNFORGED))
-        assertEquals(0, gearArt(GearSlot.WEAPON, GearRarity.SOVEREIGN))
-        assertEquals(0, gearArt(GearSlot.HELM, GearRarity.COMMON))
+        assertNotEquals(gearArt(GearSlot.HELM, GearRarity.EPIC), gearArt(GearSlot.HELM, GearRarity.LEGENDARY))
     }
 }

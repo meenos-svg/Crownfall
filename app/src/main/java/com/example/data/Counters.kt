@@ -4,26 +4,31 @@ package com.example.data
 typealias TroopClass = TroopType
 
 /**
- * The 5-class counter matrix (part 53), the same as cf_counter_bonus: damage x1.25 when the attacker
- * counters the target, x0.85 when the target counters the attacker, x1.0 otherwise.
- * Siege also hits walls and traps x1.25. Research and skills change damage on top of this
- * (Shock Charge, Armor Piercing, Spell Shatter, per-class attack...), not the matrix itself.
+ * The counter wheel (part 81), the same as cf_counter_bonus. Three groups, each beats the next:
+ * Foot (Infantry, Pikemen) beat Cavalry & Siege; Cavalry & Siege beat Ranged & Mages; Ranged & Mages beat Foot.
+ * Strong = x1.25 damage (Pikemen x1.35 vs Cavalry and x1.15 vs Siege; Infantry x1.35 vs Siege and x1.15 vs Cavalry),
+ * weak = x0.85, even otherwise. Siege also hits walls and traps x1.25.
  */
 object Counters {
     const val ADVANTAGE = 1.25
     const val NEUTRAL = 1.0
     const val DISADVANTAGE = 0.85
 
-    private fun cls(t: TroopClass) = if (t == TroopType.PIKEMEN) TroopType.INFANTRY else t
+    private val FOOT = setOf(TroopType.INFANTRY, TroopType.PIKEMEN)
+    private val MOBILE = setOf(TroopType.CAVALRY, TroopType.SIEGE)
+    private val RANGED = setOf(TroopType.ARCHERS, TroopType.MAGES)
 
-    fun getCounterMultiplier(attacker: TroopClass, defender: TroopClass): Double = when (cls(attacker)) {
-        TroopType.INFANTRY -> when (cls(defender)) { TroopType.CAVALRY -> ADVANTAGE; TroopType.ARCHERS -> DISADVANTAGE; else -> NEUTRAL }
-        TroopType.CAVALRY -> when (cls(defender)) { TroopType.INFANTRY -> DISADVANTAGE; TroopType.ARCHERS, TroopType.MAGES -> ADVANTAGE; else -> NEUTRAL }
-        TroopType.ARCHERS -> when (cls(defender)) { TroopType.INFANTRY -> ADVANTAGE; TroopType.CAVALRY -> DISADVANTAGE; else -> NEUTRAL }
-        TroopType.MAGES -> when (cls(defender)) { TroopType.INFANTRY, TroopType.ARCHERS -> ADVANTAGE; else -> NEUTRAL }
-        TroopType.SIEGE -> when (cls(defender)) { TroopType.CAVALRY -> DISADVANTAGE; TroopType.SIEGE -> ADVANTAGE; else -> NEUTRAL }
-        TroopType.PIKEMEN -> NEUTRAL
+    fun getCounterMultiplier(attacker: TroopClass, defender: TroopClass): Double = when {
+        attacker == TroopType.PIKEMEN && defender == TroopType.CAVALRY -> 1.35
+        attacker == TroopType.PIKEMEN && defender == TroopType.SIEGE -> 1.15
+        attacker == TroopType.INFANTRY && defender == TroopType.SIEGE -> 1.35
+        attacker == TroopType.INFANTRY && defender == TroopType.CAVALRY -> 1.15
+        attacker in MOBILE && defender in RANGED || attacker in RANGED && defender in FOOT -> ADVANTAGE
+        attacker in FOOT && defender in RANGED || attacker in MOBILE && defender in FOOT || attacker in RANGED && defender in MOBILE -> DISADVANTAGE
+        else -> NEUTRAL
     }
+
+    private fun cls(t: TroopClass) = if (t == TroopType.PIKEMEN) TroopType.INFANTRY else t
 
     /** Battle lane (part 53): 1 Infantry, 2 Cavalry, 3 Mages, 4 Ranged & Siege. */
     fun lane(t: TroopClass): Int = when (cls(t)) {

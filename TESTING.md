@@ -783,3 +783,10 @@ Most need a second Google account (a friend or a second phone).
 - [ ] A new battle report shows grid coordinates (0–599) like the map's tiles
 - [ ] A monster report's loot section says "Crates Won (in your bag)"
 - [ ] Scout a castle at intel Lv 24+: the report lists building levels and research (levels, power, top 6)
+
+## Counters & Siege (SQL 81)
+- [ ] Run SQL part 81 after part 80
+- [ ] Troop info shows the new strong / weak lines (e.g. Siege: strong vs Ranged & Mages, weak to Infantry & Pikemen)
+- [ ] A Siege army now beats an equal-power Ranged or Mage army in the field
+- [ ] Mages lose to Cavalry and Siege; Cavalry loses to Infantry and Pikemen
+- [ ] Expedition stages now also field Pikemen

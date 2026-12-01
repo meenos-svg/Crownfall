@@ -121,10 +121,10 @@ object BuildingStats {
     fun unlocks(type: BuildingType): List<BuildingUnlock> {
         val out = mutableListOf<BuildingUnlock>()
         TroopType.entries.filter { it.building == type && it != TroopType.PIKEMEN }.forEach { t ->
-            out += BuildingUnlock(if (t.unlockBuilding == type) t.unlockLevel else 1L, "Train ${t.displayName}", "⚔")
+            out += BuildingUnlock(if (t.unlockBuilding == type) t.unlockLevel else 1L, "Train ${TroopRoster.of(t, 1).name} (${t.displayName})", "⚔")
             for (tier in 2..TroopTiers.MAX_TIER) {
                 val at = maxOf(TroopTiers.unlockLevel(tier, t), if (t.unlockBuilding == type) t.unlockLevel else 1L)
-                out += BuildingUnlock(at, "Tier ${TroopTiers.roman(tier)} ${t.displayName}", "⭐")
+                out += BuildingUnlock(at, "Tier ${TroopTiers.roman(tier)} ${TroopRoster.of(t, tier).name} (with Academy drills)", "⭐")
             }
         }
         when (type) {

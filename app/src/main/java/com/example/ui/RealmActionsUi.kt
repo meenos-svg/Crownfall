@@ -202,7 +202,8 @@ fun MarchPill(title: String, leftMs: Long, progress: Float, scout: Boolean, onSp
 
 /** Speed up / recall a marching army. */
 @Composable
-fun MarchSpeedupDialog(leftMs: Long, progress: Float, hourglasses: Long, onPace: (faster: Boolean) -> Unit, onRecall: () -> Unit, onDismiss: () -> Unit) {
+fun MarchSpeedupDialog(leftMs: Long, progress: Float, hourglasses: Long, onPace: (faster: Boolean) -> Unit, onRecall: () -> Unit, onDismiss: () -> Unit,
+                       onInstantReturn: (() -> Unit)? = null) {
     Dialog(onDismissRequest = onDismiss) {
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp)).background(Color(0xFF1E2126)).border(BorderStroke(1.dp, Color(0xFF4A4A50)), RoundedCornerShape(6.dp)).padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -213,6 +214,10 @@ fun MarchSpeedupDialog(leftMs: Long, progress: Float, hourglasses: Long, onPace:
             }
             PaceRow("🐎", "Faster Pace", "Cut the march time left by 50%.", 2, hourglasses) { onPace(true) }
             PaceRow("🐴", "Fast Pace", "Cut the march time left by 25%.", 1, hourglasses) { onPace(false) }
+            onInstantReturn?.let { go ->   // VIP 2 (part 74)
+                Text("⚡ Return now with ${(progress.coerceIn(0f, 1f) * 100).toInt()}% of the load • VIP 2, once a day", color = RingGold, fontSize = 14.sp,
+                    modifier = Modifier.fillMaxWidth().background(Color(0xFF15181C), RoundedCornerShape(4.dp)).clickable(onClick = go).padding(12.dp).testTag("march_instant_return"))
+            }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text("Recall army", color = Color(0xFFFF8A80), fontSize = 15.sp, modifier = Modifier.clickable(onClick = onRecall).padding(8.dp).testTag("march_recall"))
                 Text("Close", color = RingGold, fontSize = 15.sp, modifier = Modifier.clickable(onClick = onDismiss).padding(8.dp))

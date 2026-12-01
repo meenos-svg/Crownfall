@@ -12,12 +12,12 @@ What's still to build, and what to keep an eye on. Update this with every part.
 | Anti-Scout Cloak, Gem extinguish (100 Gems) | Part 59 | `cloak_until` is checked but nothing sets it yet (needs the Gem / Honor shop). |
 | Sanctuary revive rules | Part 59 | Ours: once a day after 3 daily quests, a quarter of the pool, 30 Food + 30 Wood a troop, pool kept 7 days. |
 | Mages at higher tiers | Part 52 | More troop tiers were promised; the roster stops at T4. |
-| VIP perks not built | Part 61 | VIP 1 auto-collect is already everyone's; not yet: instant-return gatherers (VIP 2), monster multi-hit (VIP 3), batch quick-heal (VIP 5), gear preset swap (VIP 9). |
 | Gem sources | Part 61 / 68 | 1,000 starting Gems, Daily Activity chests (500 a day), 10–150 per alliance chest. (The old daily quest chest's 300 Gems and keys went with it.) No Gem → VIP point purchases. |
 | Precise teleport zone pass | Part 61 | No zone pass check yet; precise teleports only refuse blocked ground, other castles and the Black Soil. |
 | Research-cost title | Part 60 | The research-cost title is defined but research costs don't read it yet. |
 | Banner burning rules that are ours | Part 72 | 50,000 militia guard (+ Turf Supremacy), any member can burn, attackers' wounded go 60% to hospital; the spec gives only the 15,000 Duel points. |
 | Economy rules that are ours | Part 73 | Fusion times (5 min Rare, 20 min Epic, 1 h Legendary, 4 h Sovereign each); trap building uses Training speed-ups; upkeep cuts: Royal Stewards 0.5% a point (15%), VIP 6–12 2% → 10%, Ration Seal 10% for 24 h (300 Gems / 15,000 Honor), 7% on your own turf. Typed speed-ups come from the Gem Shop only. |
+| VIP perk rules that are ours | Part 74 | Instant return pays the share of the trip already done and works on resource tiles and the Alliance Mine; multi-hit is 1–5 monsters, the next one is the nearest free monster of the same level within 100 map units; Heal + Speed Up stays open to everyone, VIP 5 adds a one-tap heal-all-you-can-afford. |
 | Heroes lead all marches | Part 58 | Leading heroes boost every march and the castle's defence; picking heroes per march comes later. |
 | Alliance chest contents | Part 57 | The spec names the tiers only; contents are ours (Bronze 15K Food & Wood + 5m … Sovereign 600K each + 2×60m + Legendary material). |
 | Throne War rewards and events | Part 60 | No war chests, kill points or alliance rankings for the war yet; the winner gets the crown only. |

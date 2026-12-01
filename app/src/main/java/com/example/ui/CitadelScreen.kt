@@ -224,6 +224,7 @@ fun CitadelScreen(
     onOpenEvents: () -> Unit = {},
     onHealWounded: () -> Unit = {},
     onStartHeal: (Map<String, Long>) -> Unit = {},
+    onQuickHealAll: (Map<String, Long>) -> Unit = {},
     embassy: com.example.data.EmbassyState = com.example.data.EmbassyState(),
     onLoadEmbassy: () -> Unit = {},
     onFinishTraps: () -> Unit = {},
@@ -645,7 +646,8 @@ fun CitadelScreen(
             onHeal = { healOpen = false; onStartHeal(it) },
             onHealNow = { healOpen = false; onHealNow(it) },
             onSpeedup = onSpeedupHeal,
-            onDismiss = { healOpen = false }
+            onDismiss = { healOpen = false },
+            onQuickHealAll = { healOpen = false; onQuickHealAll(it) }
         )
     }
     hallTroop?.let { t ->

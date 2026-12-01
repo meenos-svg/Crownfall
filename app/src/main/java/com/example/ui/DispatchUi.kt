@@ -80,8 +80,12 @@ fun DispatchScreen(
     gather: Boolean,
     travelMs: Long,
     onDispatch: (Army) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    /** VIP 3 monster multi-hit (part 74): more than 1 shows the hits picker; [onHits] hears the pick before [onDispatch]. */
+    maxHits: Int = 1,
+    onHits: (Int) -> Unit = {}
 ) {
+    var hits by remember { mutableStateOf(1) }
     val home = Army.of(empire)
     var army by remember { mutableStateOf(home.scaled(if (gather) 0.3f else 0.65f)) }
     var frontOpen by remember { mutableStateOf(true) }
@@ -122,9 +126,16 @@ fun DispatchScreen(
                 Spacer(Modifier.width(6.dp))
                 Text("%,d".format(army.carry), color = DGold, fontSize = 17.sp)
             }
+            if (maxHits > 1) Row(Modifier.fillMaxWidth().background(Color(0xFF1C1A18)).padding(horizontal = 14.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                Text("⚔ Multi-hit (VIP 3): $hits monster${if (hits == 1) "" else "s"} in a row, stamina each", color = DGold, fontSize = 14.sp, modifier = Modifier.weight(1f))
+                SquareBtn("−") { hits = (hits - 1).coerceAtLeast(1) }
+                Spacer(Modifier.width(8.dp))
+                SquareBtn("+") { hits = (hits + 1).coerceAtMost(maxHits) }
+            }
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                 BigBtn("Fast Pick", gold = true, enabled = true, modifier = Modifier.weight(1f).testTag("dispatch_fast_pick")) { army = home }
-                BigBtn("Dispatch\n⏱ ${formatCountdown(travelMs)}", gold = false, enabled = !army.isEmpty, modifier = Modifier.weight(1f).testTag("dispatch_go")) { onDispatch(army) }
+                BigBtn("Dispatch\n⏱ ${formatCountdown(travelMs)}", gold = false, enabled = !army.isEmpty, modifier = Modifier.weight(1f).testTag("dispatch_go")) { onHits(hits); onDispatch(army) }
             }
         }
     }

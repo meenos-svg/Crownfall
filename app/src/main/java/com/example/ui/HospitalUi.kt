@@ -65,7 +65,8 @@ fun HospitalHealScreen(
     onHeal: (Map<String, Long>) -> Unit,
     onHealNow: (Map<String, Long>) -> Unit,
     onSpeedup: () -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    onQuickHealAll: ((Map<String, Long>) -> Unit)? = null
 ) {
     val wounded = TroopType.entries.filter { (empire.wounded[it.firestoreField] ?: 0L) > 0 }
     // Start with every wounded troop picked, like the reference.
@@ -129,6 +130,12 @@ fun HospitalHealScreen(
                 else -> null
             }
             if (why != null) Text(why, color = Color(0xFFFF8A80), fontSize = 13.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
+            if (onQuickHealAll != null && com.example.data.Vip.level(empire.vipPoints) >= 5) {   // VIP 5 batch quick-heal (part 74)
+                val all = Fortifications.maxAffordablePick(empire, nowEpochMs)
+                HallButton("⚡ Quick-heal all I can afford (${formatCompact(all.values.sum())})", gold = true,
+                    enabled = !healing && all.isNotEmpty() && com.example.data.Speedups.any(empire, "HEAL"),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp).testTag("heal_quick_all")) { onQuickHealAll(all) }
+            }
             Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 HallButton("Cancel", gold = false, modifier = Modifier.weight(0.8f).testTag("heal_cancel")) { onDismiss() }
                 val canNow = why == null && com.example.data.Speedups.any(empire)

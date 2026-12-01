@@ -138,6 +138,8 @@ fun CrownfallMainShell(
     val rallies by viewModel.allianceRallies.collectAsStateWithLifecycle()
     val aidRequests by viewModel.allianceAidRequests.collectAsStateWithLifecycle()
     val strongholds by viewModel.strongholds.collectAsStateWithLifecycle()
+    val embassyState by viewModel.embassy.collectAsStateWithLifecycle()
+    val tradeState by viewModel.tradeStatus.collectAsStateWithLifecycle()
     val pacts by viewModel.alliancePacts.collectAsStateWithLifecycle()
     val realms by viewModel.realms.collectAsStateWithLifecycle()
     val camps by viewModel.camps.collectAsStateWithLifecycle()
@@ -460,6 +462,10 @@ fun CrownfallMainShell(
                                         onOpenEvents = { eventsOpen = true },
                                         onHealWounded = viewModel::healWounded,
                                         onStartHeal = viewModel::startHeal,
+                                        embassy = embassyState,
+                                        onLoadEmbassy = viewModel::loadEmbassy,
+                                        onRecallReinforcement = viewModel::recallReinforcement,
+                                        onDismissReinforcement = viewModel::dismissReinforcement,
                                         onHealNow = viewModel::healNow,
                                         onSpeedupHeal = viewModel::speedUpHeal,
                                         onPromoteTroops = viewModel::promoteTroops,
@@ -491,6 +497,9 @@ fun CrownfallMainShell(
                                             .map { it.otherAllianceId }.toSet(),
                                         onFoundStronghold = viewModel::foundStronghold,
                                         onReinforceStronghold = viewModel::reinforceStronghold,
+                                        tradeStatus = tradeState,
+                                        onOpenTrade = viewModel::loadTradeStatus,
+                                        onSendResources = viewModel::sendResources,
                                         onWithdrawGarrison = viewModel::withdrawGarrison,
                                         onCallForAid = viewModel::callForAid,
                                         onEndCallForAid = viewModel::endCallForAid,

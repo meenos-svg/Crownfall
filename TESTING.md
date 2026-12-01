@@ -506,3 +506,14 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Trap research raises the wall's trap room and shows "−x% from research" on trap prices
 - [ ] Promoting troops to Tier II needs the Tier 2 drills (Combat book; Arcane for mages); Tier IV needs the building at 21 (22 for archers, siege, mages)
 - [ ] Power goes up after each research (e.g. +180 for a Development level, +1,000 for Signal Runners)
+
+## Embassy, trade, march slots from 1 (SQL 51)
+- [ ] Run SQL part 51 (p51a, p51b… in order) after part 50
+- [ ] With no Signal Runners you have 1 march slot (Quick Find shows 1 march row); each Signal Runners adds one, up to 5
+- [ ] Tap an ally's castle on the map: army picker, Reinforce and Send Resources
+- [ ] Reinforce: the army marches there and is stationed; their Alliance Hall → Embassy lists your troops
+- [ ] Embassy shows room (2,000 per Alliance Hall level + Allied Garrisoning); a march bigger than the room left is refused
+- [ ] When the ally's castle is raided, your stationed troops fight too and take losses (some go to your hospital)
+- [ ] Recall from your Embassy brings them home; the host can Send home too; leaving the alliance sends everyone home
+- [ ] Send Resources: sliders stop at what you have and today's limit (100,000 per Alliance Hall level); shows 20% tax and what arrives
+- [ ] Guild Supply Lines lowers the tax; the alliance chat gets a "sent resources" line

@@ -34,7 +34,7 @@ data class QuickSection(val icon: String, val title: String, val rows: List<Quic
 object QuickFind {
     private val TRAINING_BUILDINGS = listOf(BuildingType.BARRACKS, BuildingType.STABLES, BuildingType.ARCHERY, BuildingType.SIEGE, BuildingType.KEEP)
     /** Base march slots; Signal Runners add more (Research.marchSlots). */
-    const val MARCH_SLOTS = 3
+    const val MARCH_SLOTS = 1
 
     private fun left(ms: Long) = formatCountdown(ms.coerceAtLeast(0L))
 

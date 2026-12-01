@@ -933,6 +933,44 @@ class CrownfallViewModel(
     /** Today's VIP Store purchases by item key. */
     val vipStoreBuys: StateFlow<Map<String, Int>> = _vipStoreBuys
 
+    // ---------------------------------------------------------------- embassy & trade (part 51)
+    private val _embassy = MutableStateFlow(com.example.data.EmbassyState())
+    val embassy: StateFlow<com.example.data.EmbassyState> = _embassy
+    private val _tradeStatus = MutableStateFlow(com.example.data.TradeStatus())
+    val tradeStatus: StateFlow<com.example.data.TradeStatus> = _tradeStatus
+
+    fun loadEmbassy() {
+        viewModelScope.launch { empireRepository.myEmbassy().onSuccess { _embassy.value = it } }
+    }
+
+    fun recallReinforcement(hostId: String, hostName: String) {
+        runAction {
+            empireRepository.recallReinforcement(hostId)
+                .onSuccess { postMessage("Your troops left $hostName's castle and are home."); loadEmbassy() }
+                .onFailure { postMessage(it.localizedMessage ?: "Could not recall the troops.") }
+        }
+    }
+
+    fun dismissReinforcement(playerId: String, name: String) {
+        runAction {
+            empireRepository.dismissReinforcement(playerId)
+                .onSuccess { postMessage("$name's troops were sent home."); loadEmbassy() }
+                .onFailure { postMessage(it.localizedMessage ?: "Could not send them home.") }
+        }
+    }
+
+    fun loadTradeStatus() {
+        viewModelScope.launch { empireRepository.tradeStatus().onSuccess { _tradeStatus.value = it } }
+    }
+
+    fun sendResources(toId: String, toName: String, food: Long, timber: Long, stone: Long, gold: Long) {
+        runAction {
+            empireRepository.sendResources(toId, food, timber, stone, gold)
+                .onSuccess { postMessage("Resources on their way to $toName."); loadTradeStatus() }
+                .onFailure { postMessage(it.localizedMessage ?: "Could not send resources.") }
+        }
+    }
+
     fun loadVipStore() {
         viewModelScope.launch { empireRepository.myVipStore().onSuccess { _vipStoreBuys.value = it } }
     }

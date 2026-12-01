@@ -88,7 +88,8 @@ fun CrownfallTopResourceHud(
     modifier: Modifier = Modifier,
     perResourceLastHarvestMs: Map<ResourceType, Long> = emptyMap(),
     onAvatarClick: () -> Unit = {},
-    onVipClick: () -> Unit = {}
+    onVipClick: () -> Unit = {},
+    onShieldClick: () -> Unit = {}
 ) {
     val pending = if (empire != null) {
         GameCatalog.accruedPendingResources(empire, alliance, nowEpochMs, perResourceLastHarvestMs)
@@ -170,8 +171,11 @@ fun CrownfallTopResourceHud(
                     }
                     if (empire != null) VipBadge(empire, nowEpochMs, onClick = onVipClick)
                     Spacer(Modifier.weight(1f))
-                    if ((empire?.shieldUntilEpochMs ?: 0L) > nowEpochMs) {
-                        HudChip(Icons.Filled.Shield, ArcaneEmerald, formatCountdown((empire?.shieldUntilEpochMs ?: 0L) - nowEpochMs), "Peace Shield active")
+                    if (empire != null) {   // tap to stack more shield time
+                        val on = empire.shieldUntilEpochMs > nowEpochMs
+                        HudChip(Icons.Filled.Shield, if (on) ArcaneEmerald else WeatheredAsh,
+                            if (on) com.example.data.Shield.format(empire.shieldUntilEpochMs - nowEpochMs) else "+", "Peace Shield",
+                            Modifier.clickable(onClick = onShieldClick).testTag("hud_shield"))
                     }
                     HudChip(Icons.Filled.HourglassTop, GildedHighlight, "${empire?.speedups ?: 0}", "Speedup hourglasses")
                 }
@@ -190,9 +194,9 @@ private fun HudResource(icon: ImageVector, tint: Color, value: Long, label: Stri
 }
 
 @Composable
-private fun HudChip(icon: ImageVector, tint: Color, text: String, desc: String) {
+private fun HudChip(icon: ImageVector, tint: Color, text: String, desc: String, modifier: Modifier = Modifier) {
     Row(
-        Modifier.background(Color(0xB315100C), RoundedCornerShape(10.dp))
+        modifier.background(Color(0xB315100C), RoundedCornerShape(10.dp))
             .border(BorderStroke(1.dp, tint.copy(alpha = 0.6f)), RoundedCornerShape(10.dp))
             .padding(horizontal = 7.dp, vertical = 3.dp),
         verticalAlignment = Alignment.CenterVertically

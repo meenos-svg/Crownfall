@@ -36,7 +36,7 @@ class FortificationsTest {
     @Test
     fun `new buildings and traps count toward power`() {
         val base = PlayerEmpire()
-        assertEquals(base.computeTotalPower() + 102 + 180,   // wall power row 140 -> 242
+        assertEquals(base.computeTotalPower() + 78 + 20,   // wall 130 -> 208, 10 T1 traps x 2 (part 62)
             base.copy(wallLevel = 2, traps = mapOf("SPIKE_STAKES" to 10L)).computeTotalPower())
         assertEquals(3L, base.copy(hospitalLevel = 3).buildingLevel(BuildingType.HOSPITAL))
     }

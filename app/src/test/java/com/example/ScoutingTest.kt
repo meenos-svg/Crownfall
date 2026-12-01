@@ -40,7 +40,7 @@ class ScoutingTest {
     @Test
     fun `watchtower counts toward power`() {
         val a = PlayerEmpire()
-        assertEquals(a.computeTotalPower() + 66L, a.copy(watchtowerLevel = 2L).computeTotalPower())   // power row 90 -> 156 (part 56)
+        assertEquals(a.computeTotalPower() + 42L, a.copy(watchtowerLevel = 2L).computeTotalPower())   // 70 -> 112 (part 62)
         assertEquals(2L, a.copy(watchtowerLevel = 2L).buildingLevel(BuildingType.WATCHTOWER))
     }
 }

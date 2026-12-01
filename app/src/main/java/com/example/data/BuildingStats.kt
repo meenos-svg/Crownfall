@@ -120,7 +120,7 @@ object BuildingStats {
     /** Everything this building opens up, level by level (troops, tiers, traps, gear, scout intel, research). */
     fun unlocks(type: BuildingType): List<BuildingUnlock> {
         val out = mutableListOf<BuildingUnlock>()
-        TroopType.entries.filter { it.building == type }.forEach { t ->
+        TroopType.entries.filter { it.building == type && it != TroopType.PIKEMEN }.forEach { t ->
             out += BuildingUnlock(if (t.unlockBuilding == type) t.unlockLevel else 1L, "Train ${t.displayName}", "⚔")
             for (tier in 2..TroopTiers.MAX_TIER) {
                 val at = maxOf(TroopTiers.unlockLevel(tier, t), if (t.unlockBuilding == type) t.unlockLevel else 1L)

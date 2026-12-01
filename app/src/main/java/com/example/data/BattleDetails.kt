@@ -73,7 +73,8 @@ class BattleDetails(private val d: JsonObject) {
     val wallPower: Long get() = num(obj("def_bonus"), "wall_power").toLong()
     val keepPower: Long get() = num(obj("def_bonus"), "keep_power").toLong()
     val traps: Map<TrapType, Long> get() = ((obj("def_bonus")?.get("traps")) as? JsonObject)?.let { t ->
-        TrapType.entries.associateWith { (t[it.name] as? JsonPrimitive)?.longOrNull ?: 0L }.filterValues { it > 0 }
+        t.entries.mapNotNull { (k, v) -> TrapType.fromRaw(k)?.let { it to ((v as? JsonPrimitive)?.longOrNull ?: 0L) } }
+            .groupBy({ it.first }, { it.second }).mapValues { it.value.sum() }.filterValues { it > 0 }
     } ?: emptyMap()
 }
 

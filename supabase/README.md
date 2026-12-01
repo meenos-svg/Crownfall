@@ -3,7 +3,7 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `51` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `52` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -64,3 +64,4 @@ throwaway project, never on the live game.
 | 49 | VIP Store: Gold shop open only while VIP is active, daily limits, items unlock by VIP level |
 | 50 | Academy in four tiers: 121 researches in Development, Economy, Combat, Arcane and Traps books (Academy 1–25), Tier II gate, research power, march slots/capacity, rally capacity, gathering speed, load, vaults, troop-tier drills, scout intel, trap research and new battle hooks |
 | 51 | March slots start at 1 (+1 per Signal Runners), Embassy reinforcements in allies' castles (fight with the host, recall/send home), alliance resource trade with tax and daily limit |
+| 52 | Troop roster: 5 classes × T1–T4 with their own ATK/DEF/HP, march speed, load, train time and cost; pikemen merge into infantry; mages train at the Academy; 8 traps T1–T4 with a build queue; new troop and trap power |

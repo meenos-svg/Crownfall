@@ -55,6 +55,10 @@ data class PlayerEmpire(
     /** Troops the hospital is healing right now (start_heal), and when they are done. */
     val healTroops: Map<String, Long> = emptyMap(),
     val healEndsAtMs: Long = 0L,
+    /** Trap queue (part 52). */
+    val trapKey: String = "",
+    val trapQty: Long = 0L,
+    val trapEndsAtMs: Long = 0L,
     /** Traps on the Castle Wall, by TrapType name. */
     val traps: Map<String, Long> = emptyMap(),
     /** Troop tier per type (infantry -> 2 means T2). Missing = T1. */
@@ -133,7 +137,7 @@ data class PlayerEmpire(
         val buildingScore = (keepLevel * 450L) +
             (barracksLevel + stablesLevel + archeryLevel + siegeLevel + allianceHallLevel + drillLevel + academyLevel + watchtowerLevel + hospitalLevel + wallLevel + forgeLevel + storehouseLevel) * 160L +
             (farmLevel + lumberLevel + quarryLevel + mintLevel) * 110L
-        return buildingScore + garrisonPower() + Fortifications.trapPower(this) + Gear.power(this) + honor
+        return buildingScore + garrisonPower() + Fortifications.trapPower(this) + Gear.power(this) + honor + Research.power(this)
     }
 
     fun toCreateMap(): Map<String, Any> = mapOf(

@@ -1,35 +1,32 @@
 package com.example.data
 
-/** Troop tiers T1-T5 (from Iron Crown). Mirrors supabase/26_troop_tiers.sql. */
+/** Troop tiers T1-T4. Each class has its own stats per tier (TroopRoster, part 52). */
 object TroopTiers {
-    const val MAX_TIER = 5
+    const val MAX_TIER = 4
 
-    private val MULT = doubleArrayOf(1.00, 1.25, 1.55, 1.90, 2.30)
-    private val ROMAN = arrayOf("I", "II", "III", "IV", "V")
+    private val ROMAN = arrayOf("I", "II", "III", "IV")
 
     fun tier(e: PlayerEmpire, t: TroopType): Int = (e.troopTiers[t.firestoreField] ?: 1L).toInt().coerceIn(1, MAX_TIER)
-    fun mult(tier: Int): Double = MULT[tier.coerceIn(1, MAX_TIER) - 1]
+    /** How much stronger a tier is than T1, by power (for old power-based fights). */
+    fun mult(tier: Int, t: TroopType = TroopType.INFANTRY): Double = TroopRoster.of(t, tier).power.toDouble() / TroopRoster.of(t, 1).power
     fun roman(tier: Int): String = ROMAN[tier.coerceIn(1, MAX_TIER) - 1]
     fun label(e: PlayerEmpire, t: TroopType): String = "T${tier(e, t)}"
 
-    /** Building level needed for a tier: T2 at 5, T3 at 10, T4 at 21 (22 for ranged, siege and mages), T5 at 25.
-     *  Same as cf_tier_unlock_level (part 50). */
+    /** Building level needed for a tier (part 52): T2 at 6 (7 for ranged and siege), T3 at 13 (14 for ranged,
+     *  mages and siege), T4 at 21 (22). Catapults need the Workshop at 2 even at T1. Same as cf_tier_unlock_level. */
     fun unlockLevel(tier: Int, field: String = "infantry"): Long = when {
-        tier <= 1 -> 1L
-        tier == 2 -> 5L
-        tier == 3 -> 10L
-        tier == 4 -> if (field in setOf("archers", "mages", "siege")) 22L else 21L
-        else -> 25L
+        tier <= 1 -> if (field == "siege") 2L else 1L
+        tier == 2 -> if (field in setOf("archers", "siege")) 7L else 6L
+        tier == 3 -> if (field in setOf("infantry", "pikemen", "cavalry")) 13L else 14L
+        else -> if (field in setOf("infantry", "pikemen", "cavalry")) 21L else 22L
     }
     fun unlockLevel(tier: Int, t: TroopType): Long = unlockLevel(tier, t.firestoreField)
 
-    /** Training cost multiplier: +40% per tier above T1. */
-    fun costMult(tier: Int): Double = 1.0 + 0.4 * (tier - 1)
 
     /** Unit power at this player's tier. */
-    fun unitPower(e: PlayerEmpire, t: TroopType): Double = t.power * mult(tier(e, t))
+    fun unitPower(e: PlayerEmpire, t: TroopType): Double = TroopRoster.of(t, tier(e, t)).power.toDouble()
 
-    /** One-off cost to promote to the next tier: base unit cost x 300 x tier². */
+    /** One-off cost to promote to the next tier: the T1 unit cost x 300 x tier². */
     fun promoteCost(t: TroopType, nextTier: Int): ResourceCost {
         val m = 300L * nextTier * nextTier
         return ResourceCost(food = t.foodCost * m, timber = t.timberCost * m, stone = t.stoneCost * m, gold = t.goldCost * m)
@@ -38,6 +35,7 @@ object TroopTiers {
     /** Why the next promotion can't happen now, or null. */
     fun promoteBlocker(e: PlayerEmpire, t: TroopType): String? {
         val cur = tier(e, t)
+        if (t == TroopType.PIKEMEN) return "Pikemen have joined the Infantry"
         if (cur >= MAX_TIER) return "Highest tier reached"
         val next = cur + 1
         val need = unlockLevel(next, t)

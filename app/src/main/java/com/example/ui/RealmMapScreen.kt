@@ -1189,7 +1189,8 @@ fun RealmMapScreen(
                             )
                         }
                         Text(
-                            text = "Coordinates (${target.coordX}, ${target.coordY}) • March ETA ${formatCountdown(travelMs)}",
+                            text = "Coordinates (${target.coordX}, ${target.coordY}) • March ETA ${formatCountdown(com.example.data.TroopRoster.travelMs(travelMs, empire, army))}" +
+                                " • speed ${com.example.data.TroopRoster.armySpeed(empire, army)} • load ${formatCompact(com.example.data.TroopRoster.armyLoad(empire, army))}",
                             style = MonoStatStyle,
                             color = CrownGold
                         )

@@ -485,3 +485,7 @@ Most need a second Google account (a friend or a second phone).
 - [ ] The rider faces the way it's heading (mirrored when marching left), gallops with a small rock and a shadow
 - [ ] Line behind the army is solid (road covered), ahead is dashed; scouts the same
 - [ ] Enemy army dots move smoothly too
+
+## Galloping knight (no SQL)
+- [ ] Your marching armies show the armoured knight galloping (8 frames, smooth loop) along the road
+- [ ] Marching left, the knight faces left; scouts still show the archer

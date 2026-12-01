@@ -117,27 +117,34 @@ private fun RingButton(a: RingAction, modifier: Modifier) {
 /** The little rider walking along a march line. */
 @Composable
 fun MarchRider(pos: Offset, scout: Boolean, faceLeft: Boolean = false) {
-    val px = with(androidx.compose.ui.platform.LocalDensity.current) { 38.dp.toPx() }
-    // a gallop: bob up and down and rock a little, facing the way the army is heading
+    val sizeDp = if (scout) 38.dp else 46.dp
+    val px = with(androidx.compose.ui.platform.LocalDensity.current) { sizeDp.toPx() }
     val gait = rememberInfiniteTransition(label = "gait")
+    // armies: the 8-frame knight gallop (90 ms a frame); scouts: the archer bobbing along
+    val frame by gait.animateFloat(0f, GallopFrames.size.toFloat(),
+        infiniteRepeatable(tween(GallopFrames.size * 90, easing = LinearEasing)), label = "frame")
     val dy by gait.animateFloat(0f, -5f, infiniteRepeatable(tween(220, easing = LinearEasing), RepeatMode.Reverse), label = "dy")
-    val rock by gait.animateFloat(-4f, 4f, infiniteRepeatable(tween(440, easing = LinearEasing), RepeatMode.Reverse), label = "rock")
-    Box(Modifier.offset { androidx.compose.ui.unit.IntOffset((pos.x - px / 2).roundToInt(), (pos.y - px).roundToInt()) }.size(38.dp)) {
-        // dust under the hooves
-        Canvas(Modifier.fillMaxSize()) {
-            drawOval(Color(0x55000000), topLeft = Offset(size.width * 0.2f, size.height * 0.86f),
-                size = androidx.compose.ui.geometry.Size(size.width * 0.6f, size.height * 0.12f))
+    Box(Modifier.offset { androidx.compose.ui.unit.IntOffset((pos.x - px / 2).roundToInt(), (pos.y - px).roundToInt()) }.size(sizeDp)) {
+        Canvas(Modifier.fillMaxSize()) {   // shadow and dust under the hooves
+            drawOval(Color(0x55000000), topLeft = Offset(size.width * 0.18f, size.height * 0.86f),
+                size = androidx.compose.ui.geometry.Size(size.width * 0.64f, size.height * 0.12f))
         }
         Image(
-            painterResource(if (scout) R.drawable.troop_archers else R.drawable.troop_cavalry), null, contentScale = ContentScale.Fit,
+            painterResource(if (scout) R.drawable.troop_archers else GallopFrames[frame.toInt().coerceIn(0, GallopFrames.size - 1)]),
+            null, contentScale = ContentScale.Fit,
             modifier = Modifier.fillMaxSize().graphicsLayer {
-                translationY = dy * density
-                rotationZ = rock
+                if (scout) translationY = dy * density
                 scaleX = if (faceLeft) -1f else 1f
             }
         )
     }
 }
+
+/** The knight gallop, frame by frame (cut from the sprite sheet). */
+private val GallopFrames = listOf(
+    R.drawable.march_cav_0, R.drawable.march_cav_1, R.drawable.march_cav_2, R.drawable.march_cav_3,
+    R.drawable.march_cav_4, R.drawable.march_cav_5, R.drawable.march_cav_6, R.drawable.march_cav_7
+)
 
 /** Fire, smoke and clashing swords over a castle for a few seconds after a battle. */
 @Composable

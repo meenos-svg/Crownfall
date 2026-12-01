@@ -874,7 +874,10 @@ private fun WallSection(empire: PlayerEmpire, onBuild: (com.example.data.TrapTyp
 @Composable
 private fun ForgeSection(empire: PlayerEmpire, onForge: (com.example.data.GearSlot) -> Unit) {
     val G = com.example.data.Gear
+    var armoryOpen by remember { mutableStateOf(false) }
+    if (armoryOpen) ArmoryScreen(empire, onForge = onForge, onDismiss = { armoryOpen = false })
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        GildedButton(text = "Open the Armory", onClick = { armoryOpen = true }, modifier = Modifier.fillMaxWidth().testTag("open_armory"))
         Text(
             "Gear bonus: +${"%.1f".format(G.attackPct(empire))}% attack • +${"%.1f".format(G.defensePct(empire))}% defence" +
                 (if (G.siegePct(empire) > 0) " • +${"%.1f".format(G.siegePct(empire))}% vs strongholds" else ""),
@@ -891,7 +894,8 @@ private fun ForgeSection(empire: PlayerEmpire, onForge: (com.example.data.GearSl
             ) {
                 Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(slot.icon, modifier = Modifier.width(30.dp))
+                        GearArt(slot, r, 40.dp)
+                        Spacer(Modifier.width(8.dp))
                         Column(Modifier.weight(1f)) {
                             Text(slot.itemName, style = MaterialTheme.typography.bodyMedium, color = ParchmentIvory)
                             Text(

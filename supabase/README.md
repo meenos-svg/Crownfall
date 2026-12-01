@@ -3,7 +3,7 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `77` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `78` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -90,3 +90,4 @@ throwaway project, never on the live game.
 | 75 | Several plots of one building: up to 4 Field Hospitals, 4 Drill Grounds and 4 each of Farm / Sawmill / Quarry / Gold Mine (keys HOSPITAL2..4 etc., level 0 until built, same costs, times and power). Plot 2 opens at Castle 10, 3 at 15, 4 at 20. Every plot adds its beds, batch quarter, output, Lv 25 bonus and power |
 | 76 | Small gaps: zone pass on precise teleports (zone 2 / 3 / 4 need Castle 10 / 16 / 22), Extinguisher (100 Gems) puts out a burning city, VIP points for Gems (100 for 100, 1,000 for 900) |
 | 77 | Throne War rewards: war points (5 a troop knocked out at the Citadel or a Turret during the war; rallies split by troops sent; garrison kills go to the holding alliance; +100 a minute holding the Citadel), live ranking in the Royal Court, war chests for the top 3 alliances (1,500 / 1,000 / 600 Gems + speed-ups + materials; 200 Gems for the rest) and 1,000 / 600 / 300 Gems for the 10 best lords |
+| 78 | Heroes per march: every march carries its own heroes (default: your free leading heroes; the Dispatch screen can pick others, up to your hero slots). A hero out on a march boosts only that march and doesn't defend the castle until it's home. Rallies keep the leader's leading heroes |

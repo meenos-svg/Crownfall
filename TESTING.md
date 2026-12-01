@@ -765,3 +765,9 @@ Most need a second Google account (a friend or a second phone).
 - [ ] During a Throne War, attack the Citadel or a Turret: Royal Court → 🏆 War ranking shows your alliance's points and you among the top lords
 - [ ] Holding the Citadel adds 100 points a minute to the holder
 - [ ] When the war closes: alliance chat says the place; members' Gems / speed-ups / materials go up; the board says "Last war's ranking"
+
+## Heroes per march (SQL 78)
+- [ ] Run SQL part 78 after part 77
+- [ ] Dispatch (attack): a 🦸 row shows your summoned heroes with your leading ones ticked; pick others up to your hero slots
+- [ ] Send a second march: heroes already out show "(out)" and can't be picked
+- [ ] The battle report for each march reflects only its own heroes; when they're all out, the castle defends without them

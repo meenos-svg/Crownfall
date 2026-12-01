@@ -1415,8 +1415,10 @@ class CrownfallViewModel(
                 toY = toY,
                 army = army,
                 fromCamp = isVisiting(),
-                hits = if (targetType == "MONSTER") nextHits.also { nextHits = 1 } else 1
+                hits = if (targetType == "MONSTER") nextHits.also { nextHits = 1 } else 1,
+                heroes = nextHeroes.also { nextHeroes = null }
             ).onSuccess {
+                loadHeroes()
                 postMessage("Army marching on $targetName ($toX, $toY)!")
             }.onFailure {
                 postMessage(it.localizedMessage ?: "Failed to dispatch march.")
@@ -1427,6 +1429,9 @@ class CrownfallViewModel(
     /** Monster multi-hit picked on the Dispatch screen (VIP 3, part 74), used by the next dispatch. */
     private var nextHits = 1
     fun setNextHits(n: Int) { nextHits = n.coerceIn(1, 5) }
+    /** Heroes picked on the Dispatch screen (part 78), used by the next dispatch. */
+    private var nextHeroes: List<String>? = null
+    fun setNextHeroes(keys: List<String>) { nextHeroes = keys }
 
     fun instantReturn(march: WorldMarch) {
         runAction {

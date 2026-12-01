@@ -67,9 +67,9 @@ class HuntingTest {
 
     @Test fun speedupsCutLargestFirst() {
         val e = PlayerEmpire(speedups = 2, speedup15 = 1, speedup5 = 3)
-        assertEquals(215L, Speedups.totalMinutes(e))
+        assertEquals(150L, Speedups.totalMinutes(e))
         assertEquals(9000L, Speedups.cutSecs(e, 3 * 3600L))         // 2 x 60 + 15 + 3 x 5
         assertEquals(300L, Speedups.cutSecs(e, 120L))                // a 5 for a short timer
-        assertEquals("3h 35m", Speedups.short(e))
+        assertEquals("2h 30m", Speedups.short(e))
     }
 }

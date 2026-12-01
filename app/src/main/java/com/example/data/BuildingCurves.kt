@@ -80,7 +80,7 @@ object BuildingCurves {
 
     fun baseSecs(type: BuildingType, level: Long): Long = rows.getValue(family(type)).secs[i(level)]
 
-    fun power(type: BuildingType, level: Long): Long = rows.getValue(family(type)).power[i(level)]
+    fun power(type: BuildingType, level: Long): Long = PowerSpec.building(type, level)   // part 62: Castle curve x weight
 
     fun value(table: String, level: Long): Long = values.getValue(table)[i(level)]
 

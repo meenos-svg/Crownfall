@@ -26,7 +26,7 @@ class TroopTiersTest {
     fun `tiers raise power`() {
         val e = PlayerEmpire(infantry = 979, cavalry = 0, archers = 0, siege = 0)
         assertEquals(979L * 17, e.garrisonPower())                                         // Militia: power 17
-        assertEquals(979L * 34, e.copy(troopTiers = mapOf("infantry" to 2L)).garrisonPower())   // Heavy Infantry: 34
+        assertEquals(979L * 36, e.copy(troopTiers = mapOf("infantry" to 2L)).garrisonPower())   // Heavy Infantry: 36 (part 62)
     }
 
     @Test

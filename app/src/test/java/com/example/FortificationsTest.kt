@@ -29,14 +29,14 @@ class FortificationsTest {
         assertEquals(500L, Fortifications.maxTraps(rich, TrapType.SPIKE_STAKES))
         assertNotNull(Fortifications.trapBlocker(rich.copy(trapKey = "SPIKE_STAKES", trapQty = 5), TrapType.SPIKE_STAKES, 1))   // queue busy
         assertEquals(30L, Fortifications.trapSeconds(rich, TrapType.SPIKE_STAKES, 10))
-        assertEquals(190L, TrapType.HELLFIRE_BRAZIER.power)
+        assertEquals(16L, TrapType.HELLFIRE_BRAZIER.power)
         assertEquals(TrapType.SPIKE_STAKES, TrapType.fromRaw("SPIKES"))
     }
 
     @Test
     fun `new buildings and traps count toward power`() {
         val base = PlayerEmpire()
-        assertEquals(base.computeTotalPower() + 102 + 180,   // wall power row 140 -> 242
+        assertEquals(base.computeTotalPower() + 78 + 20,   // wall 130 -> 208, 10 T1 traps x 2 (part 62)
             base.copy(wallLevel = 2, traps = mapOf("SPIKE_STAKES" to 10L)).computeTotalPower())
         assertEquals(3L, base.copy(hospitalLevel = 3).buildingLevel(BuildingType.HOSPITAL))
     }

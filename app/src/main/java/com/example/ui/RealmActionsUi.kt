@@ -36,6 +36,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -115,14 +116,27 @@ private fun RingButton(a: RingAction, modifier: Modifier) {
 
 /** The little rider walking along a march line. */
 @Composable
-fun MarchRider(pos: Offset, scout: Boolean) {
-    val px = with(androidx.compose.ui.platform.LocalDensity.current) { 34.dp.toPx() }
-    val bob = rememberInfiniteTransition(label = "bob")
-    val dy by bob.animateFloat(0f, -4f, infiniteRepeatable(tween(260, easing = LinearEasing), RepeatMode.Reverse), label = "dy")
-    Image(
-        painterResource(if (scout) R.drawable.troop_archers else R.drawable.troop_cavalry), null, contentScale = ContentScale.Fit,
-        modifier = Modifier.offset { androidx.compose.ui.unit.IntOffset((pos.x - px / 2).roundToInt(), (pos.y - px + dy).roundToInt()) }.size(34.dp)
-    )
+fun MarchRider(pos: Offset, scout: Boolean, faceLeft: Boolean = false) {
+    val px = with(androidx.compose.ui.platform.LocalDensity.current) { 38.dp.toPx() }
+    // a gallop: bob up and down and rock a little, facing the way the army is heading
+    val gait = rememberInfiniteTransition(label = "gait")
+    val dy by gait.animateFloat(0f, -5f, infiniteRepeatable(tween(220, easing = LinearEasing), RepeatMode.Reverse), label = "dy")
+    val rock by gait.animateFloat(-4f, 4f, infiniteRepeatable(tween(440, easing = LinearEasing), RepeatMode.Reverse), label = "rock")
+    Box(Modifier.offset { androidx.compose.ui.unit.IntOffset((pos.x - px / 2).roundToInt(), (pos.y - px).roundToInt()) }.size(38.dp)) {
+        // dust under the hooves
+        Canvas(Modifier.fillMaxSize()) {
+            drawOval(Color(0x55000000), topLeft = Offset(size.width * 0.2f, size.height * 0.86f),
+                size = androidx.compose.ui.geometry.Size(size.width * 0.6f, size.height * 0.12f))
+        }
+        Image(
+            painterResource(if (scout) R.drawable.troop_archers else R.drawable.troop_cavalry), null, contentScale = ContentScale.Fit,
+            modifier = Modifier.fillMaxSize().graphicsLayer {
+                translationY = dy * density
+                rotationZ = rock
+                scaleX = if (faceLeft) -1f else 1f
+            }
+        )
+    }
 }
 
 /** Fire, smoke and clashing swords over a castle for a few seconds after a battle. */

@@ -261,6 +261,15 @@ fun RealmMapScreen(
     var targetsOpen by remember { mutableStateOf(false) }
     var ringTarget by remember { mutableStateOf<MapTarget?>(null) }
     val scoutRuns = remember { mutableStateListOf<ScoutRun>() }
+    // Smooth movement: the game clock ticks once a second, so armies would hop. While anything is on the
+    // move, redraw every frame and add the time since the last tick (same server-synced clock, just finer).
+    val moving = activeMarches.isNotEmpty() || scoutRuns.isNotEmpty()
+    val tickWall = remember(nowEpochMs) { System.currentTimeMillis() }
+    var frameWall by remember { androidx.compose.runtime.mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(moving) {
+        while (moving) androidx.compose.runtime.withFrameMillis { frameWall = System.currentTimeMillis() }
+    }
+    val smoothNow = if (moving) nowEpochMs + (frameWall - tickWall).coerceIn(0L, 1500L) else nowEpochMs
     val flashes = remember { mutableStateListOf<BattleFlash>() }
     val settled = remember { mutableStateListOf<String>() }
     var notice by remember { mutableStateOf<Pair<String, Long>?>(null) }
@@ -559,7 +568,7 @@ fun RealmMapScreen(
                 val start = worldToScreen(march.fromX, march.fromY, canvasSize)
                 val end = worldToScreen(march.toX, march.toY, canvasSize)
                 val totalMs = (march.arrivesAtEpochMs - march.departedAtEpochMs).coerceAtLeast(1000L)
-                val progress = ((nowEpochMs - march.departedAtEpochMs).toFloat() / totalMs.toFloat())
+                val progress = ((smoothNow - march.departedAtEpochMs).toFloat() / totalMs.toFloat())
                     .coerceIn(0f, 1f)
                 val currentPos = Offset(
                     start.x + (end.x - start.x) * progress,
@@ -570,13 +579,9 @@ fun RealmMapScreen(
                     march.marchType == "GATHER" -> ArcaneEmerald
                     else -> EmberCrimson
                 }
-                drawLine(
-                    color = lineColor.copy(alpha = 0.7f),
-                    start = start,
-                    end = end,
-                    strokeWidth = 3.5f,
-                    pathEffect = dashEffect
-                )
+                // road still ahead: dashed; road already covered: solid trail behind the army
+                drawLine(color = lineColor.copy(alpha = 0.7f), start = currentPos, end = end, strokeWidth = 3.5f, pathEffect = dashEffect)
+                drawLine(color = lineColor.copy(alpha = 0.35f), start = start, end = currentPos, strokeWidth = 5f)
                 if (march.ownerUid != empire.userId) {
                     drawCircle(color = lineColor.copy(alpha = 0.35f), radius = 15f, center = currentPos)
                     drawCircle(color = lineColor, radius = 7f, center = currentPos)
@@ -584,8 +589,11 @@ fun RealmMapScreen(
             }
             // scout riders' paths
             scoutRuns.forEach { r ->
-                drawLine(Color(0xFF3FE04A).copy(alpha = 0.7f), worldToScreen(r.fromX, r.fromY, canvasSize), worldToScreen(r.toX, r.toY, canvasSize),
-                    strokeWidth = 3.5f, pathEffect = dashEffect)
+                val a0 = worldToScreen(r.fromX, r.fromY, canvasSize); val b0 = worldToScreen(r.toX, r.toY, canvasSize)
+                val sp = ((smoothNow - r.startMs).toFloat() / (r.endMs - r.startMs).coerceAtLeast(1)).coerceIn(0f, 1f)
+                val at = Offset(a0.x + (b0.x - a0.x) * sp, a0.y + (b0.y - a0.y) * sp)
+                drawLine(Color(0xFF3FE04A).copy(alpha = 0.7f), at, b0, strokeWidth = 3.5f, pathEffect = dashEffect)
+                drawLine(Color(0xFF3FE04A).copy(alpha = 0.35f), a0, at, strokeWidth = 5f)
             }
 
             // Map markers scale with zoom but stay readable
@@ -901,12 +909,12 @@ fun RealmMapScreen(
         if (canvasSize.width > 0) {
             myMarches.forEach { m ->
                 val total = (m.arrivesAtEpochMs - m.departedAtEpochMs).coerceAtLeast(1000L)
-                val p = ((nowEpochMs - m.departedAtEpochMs).toFloat() / total).coerceIn(0f, 1f)
-                MarchRider(along(m.fromX, m.fromY, m.toX, m.toY, p), scout = false)
+                val p = ((smoothNow - m.departedAtEpochMs).toFloat() / total).coerceIn(0f, 1f)
+                MarchRider(along(m.fromX, m.fromY, m.toX, m.toY, p), scout = false, faceLeft = m.toX < m.fromX)
             }
             scoutRuns.forEach { r ->
-                val p = ((nowEpochMs - r.startMs).toFloat() / (r.endMs - r.startMs).coerceAtLeast(1)).coerceIn(0f, 1f)
-                MarchRider(along(r.fromX, r.fromY, r.toX, r.toY, p), scout = true)
+                val p = ((smoothNow - r.startMs).toFloat() / (r.endMs - r.startMs).coerceAtLeast(1)).coerceIn(0f, 1f)
+                MarchRider(along(r.fromX, r.fromY, r.toX, r.toY, p), scout = true, faceLeft = r.toX < r.fromX)
             }
             flashes.filter { it.untilMs > nowEpochMs }.forEach { f -> BattleFire(worldToScreen(f.x, f.y, canvasSize)) }
         }

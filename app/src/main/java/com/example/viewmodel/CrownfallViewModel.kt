@@ -750,6 +750,14 @@ class CrownfallViewModel(
         }
     }
 
+    fun issueDecree(kind: com.example.data.ServerDecree) {
+        runAction {
+            empireRepository.issueDecree(kind)
+                .onSuccess { postMessage("${kind.title} proclaimed: ${kind.effect} for 24 hours, the whole server."); loadRoyalCourt() }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't issue that decree.") }
+        }
+    }
+
     fun revokeTitle(title: com.example.data.RoyalTitle) {
         runAction {
             empireRepository.revokeTitle(title)

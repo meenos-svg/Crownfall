@@ -294,7 +294,7 @@ fun DrawScope.drawCamp(c: Offset, s: Float, canvas: Color, flag: Color, arriving
  * A landmark (control point): a stone plinth with a picture of what it is, and a banner
  * in the holder's colour (none while it is still held by its guardians).
  */
-fun DrawScope.drawLandmark(c: Offset, s: Float, kind: String, holder: Color?) {
+fun DrawScope.drawLandmark(c: Offset, s: Float, kind: String, holder: Color?, id: String = "") {
     groundShadow(c, s * 1.05f)
     val x = c.x
     val y = c.y
@@ -342,6 +342,26 @@ fun DrawScope.drawLandmark(c: Offset, s: Float, kind: String, holder: Color?) {
                 val sx = x - 0.6f * s + i * 0.24f * s
                 drawLine(Color(0xFF8A6A1F), Offset(sx, y + 0.42f * s), Offset(sx, y - 0.22f * s), strokeWidth = s * 0.05f)
             }
+        }
+        "CITADEL" -> { // the Sovereign Citadel: a gold-roofed keep on black soil
+            drawCircle(Color(0xFF1A1410), radius = 1.1f * s, center = Offset(x, y + 0.1f * s))
+            drawRect(StoneLight, Offset(x - 0.55f * s, y - 0.7f * s), Size(1.1f * s, 1.1f * s))
+            drawRect(Outline, Offset(x - 0.55f * s, y - 0.7f * s), Size(1.1f * s, 1.1f * s), style = Stroke(s * 0.06f))
+            val roof = Path().apply { moveTo(x - 0.7f * s, y - 0.7f * s); lineTo(x, y - 1.35f * s); lineTo(x + 0.7f * s, y - 0.7f * s); close() }
+            drawPath(roof, Color(0xFFE2B44A)); drawPath(roof, Outline, style = Stroke(s * 0.06f))
+            drawRect(GateDark, Offset(x - 0.18f * s, y - 0.05f * s), Size(0.36f * s, 0.45f * s))
+        }
+        "TURRET" -> { // an Elemental Turret: a slim tower with a coloured crystal
+            val glow = when {
+                id.endsWith(":fire") -> Color(0xFFFF6A3D)
+                id.endsWith(":frost") -> Color(0xFF7FD6FF)
+                id.endsWith(":storm") -> Color(0xFFB79CFF)
+                else -> Color(0xFF3A3A44)
+            }
+            drawRect(StoneMid, Offset(x - 0.25f * s, y - 0.9f * s), Size(0.5f * s, 1.3f * s))
+            drawRect(Outline, Offset(x - 0.25f * s, y - 0.9f * s), Size(0.5f * s, 1.3f * s), style = Stroke(s * 0.06f))
+            drawCircle(glow.copy(alpha = 0.35f), radius = 0.45f * s, center = Offset(x, y - 1.1f * s))
+            drawCircle(glow, radius = 0.2f * s, center = Offset(x, y - 1.1f * s))
         }
         else -> { // SHRINE: a glowing obelisk
             drawCircle(Color(0xFF9B7BFF).copy(alpha = 0.3f), radius = 0.6f * s, center = Offset(x, y - 0.4f * s))

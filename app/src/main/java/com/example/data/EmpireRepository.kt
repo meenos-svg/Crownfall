@@ -420,6 +420,10 @@ class EmpireRepository(
         client.postgrest.rpc("grant_title", buildJsonObject { put("p_title", title.name); put("p_name", name) }); Unit
     }
 
+    suspend fun issueDecree(kind: ServerDecree): Result<Unit> = supabaseResult {
+        client.postgrest.rpc("issue_decree", buildJsonObject { put("p_kind", kind.name) }); Unit
+    }
+
     suspend fun revokeTitle(title: RoyalTitle): Result<Unit> = supabaseResult {
         client.postgrest.rpc("revoke_title", buildJsonObject { put("p_title", title.name) }); Unit
     }

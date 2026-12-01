@@ -2,15 +2,35 @@ package com.example.data
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
 
-/** Royal titles (from Iron Crown's Throne War). Mirrors supabase/32_throne.sql. */
-enum class RoyalTitle(val title: String, val icon: String, val effect: String, val debuff: Boolean) {
-    MARSHAL("Grand Marshal", "⚔", "+15% attack", false),
-    WARDEN("High Warden", "🛡", "+15% castle defence", false),
-    ARCHITECT("Royal Architect", "🏗", "+20% build speed and production", false),
-    TRAITOR("Exiled Traitor", "🗡", "-15% attack", true),
-    FOOL("Branded Fool", "🃏", "-15% castle defence", true),
-    TAXED("Taxed Vassal", "💸", "-20% build speed and production", true);
+/**
+ * Royal titles granted by the High Sovereign (part 60: Sovereign Throne War). Mirrors cf_title_pct in
+ * supabase/60_throne_war.sql. SOVEREIGN is the crown itself and cannot be granted.
+ */
+enum class RoyalTitle(val title: String, val icon: String, val effect: String, val debuff: Boolean, val grantable: Boolean = true) {
+    SOVEREIGN("High Sovereign", "👑", "+15% attack, defence and HP, +25,000 march size", false, false),
+    QUEEN("Queen / Regent", "👸", "+10% defence and HP, +15% production", false),
+    MARSHAL("Grand Marshal", "⚔", "+12% attack, +10% rally size", false),
+    ARCHITECT("Prime Architect", "🏗", "+15% build speed, +10% production", false),
+    SCHOLAR("High Scholar", "📜", "+15% research speed", false),
+    MASTER_OF_ARMS("Master of Arms", "🛡", "+15% training speed, +10% healing", false),
+    JESTER("Court Jester", "🃏", "-8% training speed, -5% march speed", true),
+    TRAITOR("Branded Traitor", "🗡", "-8% attack, -10% gathering", true);
+
+    /** Ally titles go to your own alliance; debuffs only to rivals. */
+    val allyOnly get() = this == QUEEN || this == MARSHAL
+
+    companion object { fun fromRaw(raw: String?) = entries.firstOrNull { it.name == raw } }
+}
+
+/** The weekly Server Decree: 24 hours, whole server. */
+enum class ServerDecree(val title: String, val icon: String, val effect: String) {
+    BUILDER("Builder's Decree", "🔨", "+15% build and research speed"),
+    HARVEST("Harvest Decree", "🌾", "+25% gathering speed"),
+    MOBILIZATION("Mobilization Decree", "🎺", "+15% training speed");
 
     companion object { fun fromRaw(raw: String?) = entries.firstOrNull { it.name == raw } }
 }
@@ -22,12 +42,44 @@ data class CourtKing(val id: String = "", val name: String = "", val tag: String
 data class CourtTitle(val title: String = "", @SerialName("player_id") val playerId: String = "", val name: String = "")
 
 @Serializable
+data class ThroneWar(
+    @SerialName("ends_at") val endsAt: String = "",
+    val holder: String? = null,
+    /** Alliance tag → seconds held so far. 3 hours wins at once. */
+    val holds: JsonObject = JsonObject(emptyMap())
+) {
+    fun heldSeconds(): Map<String, Long> = holds.mapValues { it.value.jsonPrimitive.longOrNull ?: 0L }
+    fun leader(): Pair<String, Long>? = heldSeconds().maxByOrNull { it.value }?.toPair()
+
+    companion object {
+        const val WIN_SECONDS = 3 * 3600L
+        fun progress(seconds: Long) = (seconds.toFloat() / WIN_SECONDS).coerceIn(0f, 1f)
+    }
+}
+
+@Serializable
+data class DecreeState(val kind: String = "", val until: String = "")
+
+@Serializable
 data class RoyalCourt(
     @SerialName("realm_id") val realmId: String = "",
     val king: CourtKing? = null,
+    @SerialName("reign_until") val reignUntil: String? = null,
     @SerialName("is_king") val isKing: Boolean = false,
     val titles: List<CourtTitle> = emptyList(),
-    @SerialName("my_title") val myTitle: String? = null
+    @SerialName("my_title") val myTitle: String? = null,
+    val war: ThroneWar? = null,
+    @SerialName("next_war") val nextWar: String? = null,
+    val decree: DecreeState? = null,
+    @SerialName("decree_ready") val decreeReady: Boolean? = null
 ) {
     fun holder(t: RoyalTitle): CourtTitle? = titles.firstOrNull { it.title == t.name }
+    val activeDecree get() = ServerDecree.fromRaw(decree?.kind)
+    val canDecree get() = isKing && decreeReady == true
+}
+
+/** The Black Soil: the 40 x 40 square round the Sovereign Citadel (map units 680..720). No shields, half speed. */
+object BlackSoil {
+    fun contains(x: Double, y: Double) = x in 680.0..720.0 && y in 680.0..720.0
+    const val GARRISON_CAP = 1_000_000L
 }

@@ -3,7 +3,7 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `59` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `60` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -72,3 +72,4 @@ throwaway project, never on the live game.
 | 57 | Realm map as a 600×600 grid with 4 zones; spawner for solo monsters Lv 1–25, rally bosses (tiers 1–5) and resource tiles Lv 1–7; stamina; sequential monster unlocks, class weaknesses, PvE casualties to hospital, monster/boss loot (XP, crates, speed-ups, materials), alliance chests; tile gathering with clean-sweep bonus; timed 5/15/60-minute speed-ups replace instant finish |
 | 58 | Heroes: 15-hero starter roster in 4 rarities, shards & 1–5★ ascension, XP to 1.85M (capped by Lord level), 4 skills with star caps and medal costs, leading heroes in the Castle's march hero slots feed the stat snapshot and fire active skills every 4th battle round; hero drops from monsters, bosses, chests and the daily chest; Lord power 2,000 a level |
 | 59 | Watchtower: travelling scouts (1K–25K Gold, speed 450), scout vs anti-scout scores, intel tiers 1–25, early warning of incoming marches/rallies/scouts; War Frenzy (15 min, breaks and blocks shields, +5% ATK); city siege: current wall HP, 30% plunder bite above the Storehouse with 15% war tax, 30 min city fires (100 HP/min), 0 HP forced teleport to the Outer Borderlands, free 2,500 HP repairs; Royal Sanctuary for half of hospital overflow |
+| 60 | Sovereign Throne War: Citadel at the map centre (700, 700) with 4 Elemental Turrets; wars every 2 weeks (first Saturday 18:00 UTC 20+ days after the realm opens, 6 h window, 3 cumulative hours wins); Black Soil 40 × 40 (no shields, half march speed); Turret bolts 3% a minute on a rival Citadel garrison; 1,000,000 garrison cap led by the first lord's stats; casualties 75% hospital / 15% Sanctuary / 10% dead; High Sovereign (14-day reign) + 7 titles (Queen, Marshal, Architect, Scholar, Master of Arms, Jester, Traitor); weekly 24 h Server Decree (Builder / Harvest / Mobilization) |

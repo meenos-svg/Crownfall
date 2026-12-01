@@ -28,8 +28,8 @@ class BuildingStatsTest {
     @Test
     fun `bonus shows what the next level adds`() {
         val farm = BuildingStats.bonuses(BuildingType.FARM, 1L).first()
-        assertEquals("+580", farm.now)
-        assertEquals("+220", farm.nextGain)
+        assertEquals("+11,000", farm.now)
+        assertEquals("+5,000", farm.nextGain)
         assertEquals(null, BuildingStats.bonuses(BuildingType.FARM, 25L).first().nextGain)
     }
 

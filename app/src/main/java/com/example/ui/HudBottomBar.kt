@@ -43,7 +43,6 @@ import com.example.ui.theme.RoyalAzure
 private data class BarItem(val index: Int, val icon: String, val label: String, val tag: String)
 
 private val BarItems = listOf(
-    BarItem(-1, "👑", "Lord", "nav_lord"),
     BarItem(2, "🛡", "Alliance", "nav_alliance"),
     BarItem(3, "⚔", "War Room", "nav_war_room"),
     BarItem(4, "✉", "Mail", "nav_mail")
@@ -52,7 +51,7 @@ private val BarItems = listOf(
 /**
  * The bottom of the screen: a line of alliance chat you can tap, then the bar itself. On the left a
  * painted map tile takes you between your citadel and the realm (it shows where you'll go);
- * then Lord, Alliance, War Room and Mail.
+ * then Alliance, War Room and Mail. (Your profile opens from the avatar in the top bar.)
  */
 @Composable
 fun CrownfallBottomBar(

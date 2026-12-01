@@ -324,13 +324,8 @@ fun CrownfallMainShell(
         )
     }
     if (eventsOpen) {
-        val ev by viewModel.eventStatus.collectAsStateWithLifecycle()
-        EventsScreen(
-            status = ev, nowEpochMs = nowEpochMs,
-            onRefresh = viewModel::loadEventStatus,
-            onClaim = viewModel::claimEventChest,
-            onDismiss = { eventsOpen = false }
-        )
+        val duel by viewModel.duel.collectAsStateWithLifecycle()   // part 70: the weekly Duel replaces the old weekly event
+        DuelScreen(st = duel, nowMs = nowEpochMs, onLoad = viewModel::loadDuel, onClaim = viewModel::claimDuelChest, onDismiss = { eventsOpen = false })
     }
     if (campaignOpen && empire != null) {
         CampaignScreen(empire = empire, onAttack = viewModel::campaignAttack, onDismiss = { campaignOpen = false })

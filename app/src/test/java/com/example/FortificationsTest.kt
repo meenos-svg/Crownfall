@@ -29,7 +29,7 @@ class FortificationsTest {
         assertEquals(500L, Fortifications.maxTraps(rich, TrapType.SPIKE_STAKES))
         assertNotNull(Fortifications.trapBlocker(rich.copy(trapKey = "SPIKE_STAKES", trapQty = 5), TrapType.SPIKE_STAKES, 1))   // queue busy
         assertEquals(30L, Fortifications.trapSeconds(rich, TrapType.SPIKE_STAKES, 10))
-        assertEquals(190L, TrapType.HELLFIRE_BRAZIER.power)
+        assertEquals(16L, TrapType.HELLFIRE_BRAZIER.power)
         assertEquals(TrapType.SPIKE_STAKES, TrapType.fromRaw("SPIKES"))
     }
 

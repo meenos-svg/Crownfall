@@ -9,8 +9,8 @@ data class TroopStat(
     val atk: Int, val def: Int, val hp: Int, val speed: Int, val load: Int, val secs: Int,
     val food: Long, val timber: Long, val stone: Long, val gold: Long
 ) {
-    /** round(ATK x 0.35 + DEF x 0.35 + HP x 0.30 + Load x 0.15) */
-    val power: Long get() = Math.round(atk * 0.35 + def * 0.35 + hp * 0.30 + load * 0.15)
+    /** The locked per-unit power table (part 62), from round(ATK x 0.35 + DEF x 0.35 + HP x 0.30 + Load x 0.15). */
+    val power: Long get() = PowerSpec.troop(type, tier)
     val cost: ResourceCost get() = ResourceCost(food = food, timber = timber, stone = stone, gold = gold)
 }
 

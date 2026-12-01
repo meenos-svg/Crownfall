@@ -24,8 +24,8 @@ class BuildingStatsTest {
         assertEquals(listOf(6500L, 65_000L), BuildingStats.values(BuildingType.FARM, 10L))      // per hour, 10 h store
         assertEquals(listOf(400_000L), BuildingStats.values(BuildingType.ALLIANCE_HALL, 25L))
         assertEquals(listOf(200_000L, 30L), BuildingStats.values(BuildingType.EMBASSY, 25L))
-        assertEquals(8500L, BuildingStats.power(BuildingType.KEEP, 10L))
-        assertEquals(95_000L, BuildingStats.power(BuildingType.BARRACKS, 25L))
+        assertEquals(11_000L, BuildingStats.power(BuildingType.KEEP, 10L))
+        assertEquals(94_500L, BuildingStats.power(BuildingType.BARRACKS, 25L))
     }
 
     @Test

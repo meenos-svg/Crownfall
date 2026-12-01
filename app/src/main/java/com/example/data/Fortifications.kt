@@ -16,7 +16,7 @@ enum class TrapType(
     ARCANE_SNARE_OBELISK("Arcane Snare Obelisk", "🔮", "cavalry & mages", 4, 185, 195, 23, 23, 30, 600L, 850L, 420L, 85L);
 
     /** round(ATK x 0.45 + HP x 0.55) */
-    val power: Long get() = Math.round(atk * 0.45 + hp * 0.55)
+    val power: Long get() = PowerSpec.trap(tier)   // 2 / 4 / 8 / 16 (part 62)
     /** Older code reads a trap's defence: its attack. */
     val defense: Long get() = atk
 

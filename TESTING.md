@@ -647,3 +647,9 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Random teleport moves the castle to zones 1–2; precise teleport to the square you type; both refused with marches out
 - [ ] Talent reset costs 1,000 Gems; the daily quest chest gives 300 Gems
 - [ ] A brand-new account starts with a 72 h shield; it drops when the Castle reaches 9
+
+## Power spec lock (SQL 62)
+- [ ] Run SQL part 62 after part 61; everyone's power is recounted
+- [ ] Castle 10 shows 11,000 building power in its drawer; a Lv 25 Barracks 94,500
+- [ ] A T4 trap adds 16 power (T1 2, T2 4, T3 8)
+- [ ] Profile power roughly matches the Castle 25 audit as you level up

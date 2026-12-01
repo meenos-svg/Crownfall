@@ -56,10 +56,11 @@ What's still to build, and what to keep an eye on. Update this with every part.
 | Monster power vs troop power | Part 57 | The spec's monster power (2,500 at Lv 1) is far below troop power (3,000 T1 infantry ≈ 51,000 power), so early monsters are very easy. Rescale one side if hunts should be harder. |
 | Marches 6x longer | Part 57 | Counting distance in the 600-tile grid made every march about 6x longer (bots, rallies, gathering too). |
 | Instant finish gone | Part 57 | Speed-ups only cut timers now; gold no longer finishes anything. Watch whether players can keep up with 72 h builds. |
-| Power sanity check (Castle 25 maxed) | Part 58 | Buildings ~1.83M (target ~1.45M); research ~1.25M (~1.35M); Lord 100K + gear 510K (now matches); heroes ~0.99M (~0.95M); T4 troops 163 / unit (162). Traps are far off: a T4 trap is worth ~190 power (round(ATK×0.45 + HP×0.55) from the trap spec), so 92,250 traps ≈ 17.5M instead of ~1.6M (~17.5 each). Pick which spec wins. |
+| Building power total | Part 62 | The spec's 2,328,750 counts 16 resource plots and 4 Hospitals / Drill Grounds; this game has one of each, so a maxed city is 1,653,750. |
 | Wall fires vs. wall level | Part 59 | 3,000 burn per fire is small against a Lv 25 wall (500,000 HP); zeroing mostly comes from siege damage in battle. |
 | Throne War pace | Part 60 | 3 % a minute from each rival Turret is harsh: 4 rival Turrets strip ~70 % of a garrison in 30 min. Watch whether holding the Citadel for 3 hours is possible. |
 | Decrees are server-wide | Part 60 | One realm's Sovereign buffs every realm; two kings can stack different decree kinds. |
 | Stat ceiling audit (Castle 25 maxed) | Spec, 1 Dec | Targets: single-class ATK ~+415–425%, DEF ~+361%, HP ~+350.5%, lethality +58% (+73% mage), PvP mitigation capped at 40%, build/research ~+296–301%, training ~+267.5%, march 256,000, rally 1,000,000, 6 march queues. Not yet checked against the snapshot; lethality and PvP mitigation don't exist yet, and VIP/alliance/turf are still missing. |
 | VIP is now always on | Part 61 | The old VIP time (and its gold / hourglass activation) is gone; existing players keep their points but the 12-level table needs 200 points for VIP 1. |
+| Event scoring on building power | Part 62 | The spec's +50 points per building power gained (delta on completion) waits for the 6-day Duel. |
 | SQL piece size | p56e is 12.6 KB because `cf_resolve_march` is one statement and can't be split. |

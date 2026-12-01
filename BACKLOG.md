@@ -29,6 +29,9 @@ What's still to build, and what to keep an eye on. Update this with every part.
 | Throne War rewards and events | Part 60 | No war chests, kill points or alliance rankings for the war yet; the winner gets the crown only. |
 | Citadel garrison troops on the map | Part 60 | The Citadel's 1,000,000 cap counts troops; no per-player share limit inside it. |
 | Turret art & Citadel painting | Part 60 | Drawn shapes for now (gold-roof keep, coloured-crystal towers). |
+| Daily Activity Quests 2.0 | Spec, 1 Dec | 12 tasks worth 145 pts, 5 chests at 20/40/60/80/100, resource crates ×1/×3/×8/×18 by Castle bracket; 500 Gems + 400 VIP pts a full day. Replaces the part 24 daily quests. Needs Gems, Alliance donations, Hero Arena, Expedition idle loot, Gold Summon Keys. |
+| Story Chapters 1–15 + 7-day "Rise of the Citadel" | Spec, 1 Dec | Chapter tasks and grand rewards (commander shards, shields, teleport, Gems); 7 themed days, closes day 10, milestone bar 25/50/75/100 (3★ Epic commander, starter castle skin +2% troop HP, 3,000 Gems). Overlaps the tutorial. |
+| Hero Arena & Solo Expedition | Spec, 1 Dec | Async 5-hero arena with 1,000-unit retinues, 5 tickets/day, ELO tiers with daily Arena Coins and weekly Gems, Arena Shop; Expedition stages 1–60 with first-clear rewards and a 24 h idle chest. |
 | Battle-report coordinates | Part 57 | Reports still show 100-square coordinates, not the 600-tile grid. |
 
 ## Things to watch (balance)

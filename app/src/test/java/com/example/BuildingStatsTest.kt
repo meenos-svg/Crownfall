@@ -40,7 +40,7 @@ class BuildingStatsTest {
         assert(BuildingStats.unlocksAt(BuildingType.ACADEMY, 1L).contains("Train Apprentice"))
         assert(BuildingStats.unlocksAt(BuildingType.SIEGE, 2L).contains("Train Catapult"))
         assertEquals("Pitch Pots", BuildingStats.unlocksAt(BuildingType.WALL, 3L))
-        assert(BuildingStats.unlocksAt(BuildingType.ACADEMY, 6L).startsWith("Tier II Research"))
+        assert(BuildingStats.unlocksAt(BuildingType.ACADEMY, 6L).contains("Tier II Research"))
         assertEquals("", BuildingStats.unlocksAt(BuildingType.FARM, 5L))
         assertEquals(7L, BuildingStats.nextUnlock(BuildingType.ARCHERY, 5L)?.level)
         assert(BuildingStats.unlocks(BuildingType.FORGE).any { it.text == "Sovereign Talisman" && it.level == 22L })

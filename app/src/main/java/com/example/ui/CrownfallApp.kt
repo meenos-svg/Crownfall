@@ -147,6 +147,8 @@ fun CrownfallMainShell(
     )
     val helpRequests by viewModel.helpRequests.collectAsStateWithLifecycle()
     val hunting by viewModel.hunting.collectAsStateWithLifecycle()
+    val incoming by viewModel.incoming.collectAsStateWithLifecycle()
+    var incomingOpen by remember { mutableStateOf(false) }
     val helpActions = com.example.data.AllianceHelpActions(
         requests = helpRequests, myId = viewModel.currentUserId, onLoad = viewModel::loadHelps,
         onRequest = viewModel::requestHelp, onHelpAll = viewModel::helpAllAllies,
@@ -166,6 +168,7 @@ fun CrownfallMainShell(
     val allianceApplications by viewModel.allianceApplications.collectAsStateWithLifecycle()
     val myApplications by viewModel.myApplications.collectAsStateWithLifecycle()
     val nowEpochMs by viewModel.nowEpochMs.collectAsStateWithLifecycle()
+    if (incomingOpen) IncomingDialog(incoming, nowEpochMs) { incomingOpen = false }
     val perResourceLastHarvestMs by viewModel.perResourceLastHarvestMs.collectAsStateWithLifecycle()
     val snackbarMsg by viewModel.snackbarMessage.collectAsStateWithLifecycle()
     val mail by viewModel.mail.collectAsStateWithLifecycle()
@@ -350,15 +353,18 @@ fun CrownfallMainShell(
             snackbarHost = { SnackbarHost(snackbarHostState) },
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             topBar = {
-                CrownfallTopResourceHud(
-                    empire = empire,
-                    alliance = currentAlliance,
-                    nowEpochMs = nowEpochMs,
-                    perResourceLastHarvestMs = perResourceLastHarvestMs,
-                    onAvatarClick = { profileUid = viewModel.currentUserId },
-                    onVipClick = { vipOpen = true },
-                    onShieldClick = { shieldOpen = true }
-                )
+                Column {
+                    CrownfallTopResourceHud(
+                        empire = empire,
+                        alliance = currentAlliance,
+                        nowEpochMs = nowEpochMs,
+                        perResourceLastHarvestMs = perResourceLastHarvestMs,
+                        onAvatarClick = { profileUid = viewModel.currentUserId },
+                        onVipClick = { vipOpen = true },
+                        onShieldClick = { shieldOpen = true }
+                    )
+                    IncomingBanner(incoming, nowEpochMs) { incomingOpen = true }
+                }
             },
             bottomBar = {
                 if (!useRail) {
@@ -499,6 +505,8 @@ fun CrownfallMainShell(
                                         onOpenRealm = { selectedTab = 1 },
                                         onOpenTalents = { talentsOpen = true },
                                         onOpenHeroes = { heroesOpen = true },
+                                        onRepairWall = viewModel::repairWall,
+                                        onReviveSanctuary = viewModel::reviveSanctuary,
                                         onOpenVip = { vipOpen = true },
                                         hudPadding = if (fullBleed) innerPadding else PaddingValues(0.dp)
                                     )

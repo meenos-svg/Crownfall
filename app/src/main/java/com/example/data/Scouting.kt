@@ -13,23 +13,30 @@ data class ScoutTier(val level: Long, val label: String)
 
 /** Scouting rules. Mirrors scout_castle in supabase/23_watchtower.sql. */
 object Scouting {
+    /** What each intel tier reveals (part 59). */
     val TIERS = listOf(
-        ScoutTier(1, "Keep level, power, alliance"),
-        ScoutTier(3, "Rough resources"),
-        ScoutTier(5, "Exact resources"),
-        ScoutTier(7, "Rough army size"),
-        ScoutTier(10, "Rough troops by type"),
-        ScoutTier(13, "Exact troops"),
-        ScoutTier(16, "Building levels"),
-        ScoutTier(19, "Research levels"),
-        ScoutTier(22, "What they're building, training and researching")
+        ScoutTier(1, "Resources open to plunder (above the Storehouse)"),
+        ScoutTier(4, "Rough army and trap count (±25%)"),
+        ScoutTier(8, "Wall HP, trap classes, garrison heroes"),
+        ScoutTier(12, "Troops by class"),
+        ScoutTier(16, "Exact troops and tiers, traps, reinforcements"),
+        ScoutTier(20, "Wounded and war buffs"),
+        ScoutTier(24, "Full ledger: ATK / DEF / HP by class")
     )
 
-    fun cost(targetKeepLevel: Long): Long = 25L * targetKeepLevel.coerceAtLeast(1L)
+    /** 1,000 Gold at Castle 1 up to 25,000 at Castle 25. */
+    fun cost(targetKeepLevel: Long): Long = 1000L * targetKeepLevel.coerceIn(1L, 25L)
 
-    /** Intel you get against a castle: a taller enemy tower costs you 1 level per 2 levels it is above yours. */
-    fun intelLevel(myTower: Long, theirTower: Long): Long =
-        (myTower - ((theirTower - myTower).coerceAtLeast(0L) / 2)).coerceAtLeast(1L)
+    fun scoutScore(tower: Long, reconPct: Double): Double = tower * (1 + reconPct / 100)
+    fun antiScoutScore(tower: Long, reconPct: Double): Double = tower * (1 + reconPct / 100 + tower / 100.0)
+    /** 0 = the scouts are caught; otherwise the intel tier 1..25. */
+    fun intelTier(myTower: Long, myRecon: Double, theirTower: Long, theirRecon: Double): Long {
+        val a = scoutScore(myTower, myRecon); val d = antiScoutScore(theirTower, theirRecon)
+        if (a < d - 8) return 0L
+        return (myTower - maxOf(0L, kotlin.math.floor((d - a) / 2).toLong())).coerceIn(1L, 25L)
+    }
+    /** Old rule kept for the tower screen: a taller enemy tower costs 1 level per 2. */
+    fun intelLevel(myTower: Long, theirTower: Long): Long = intelTier(myTower, 0.0, theirTower, 0.0).coerceAtLeast(1L)
 
     fun nextTier(level: Long): ScoutTier? = TIERS.firstOrNull { it.level > level }
 }
@@ -78,6 +85,26 @@ data class ScoutReport(
     val research: Map<ResearchType, Long>? get() = obj("research")?.let { r ->
         ResearchType.entries.associateWith { num(r, it.name) ?: 0L }
     }
+    /** Part 59 fields. */
+    val failed: Boolean get() = flag("failed")
+    val failReason: String get() = (report["why"] as? JsonPrimitive)?.contentOrNull.orEmpty()
+    val trapsTotal: Long? get() = num(report, "traps_total")
+    val wallHp: Long? get() = num(obj("wall"), "hp")
+    val wallMax: Long? get() = num(obj("wall"), "max")
+    val trapClasses: List<String>? get() = (report["trap_classes"] as? kotlinx.serialization.json.JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
+    val heroes: List<String>? get() = (report["heroes"] as? kotlinx.serialization.json.JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
+    val reinforcements: Long? get() = num(report, "reinforcements")
+    val wounded: Long? get() = num(report, "wounded")
+    val frenzy: Boolean get() = (obj("buffs")?.get("frenzy") as? JsonPrimitive)?.booleanOrNull == true
+    val traps: Map<String, Long>? get() = obj("traps")?.mapNotNull { (k, v) -> (v as? JsonPrimitive)?.longOrNull?.let { k to it } }?.toMap()
+    val tiers: Map<String, Long>? get() = obj("tiers")?.mapNotNull { (k, v) -> (v as? JsonPrimitive)?.longOrNull?.let { k to it } }?.toMap()
+    /** class -> (atk, def, hp) final %. */
+    val ledger: Map<String, Triple<Double, Double, Double>>? get() = obj("ledger")?.mapNotNull { (k, v) ->
+        val o = v as? JsonObject ?: return@mapNotNull null
+        fun d(x: String) = (o[x] as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull() ?: 0.0
+        k to Triple(d("atk"), d("def"), d("hp"))
+    }?.toMap()
+
     val activity: ScoutActivity? get() = obj("activity")?.let { a ->
         fun s(k: String): String? = (a[k] as? JsonPrimitive)?.contentOrNull
         ScoutActivity(

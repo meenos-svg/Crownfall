@@ -13,10 +13,13 @@ import org.junit.Test
 class ScoutingTest {
     @Test
     fun `taller enemy tower hides intel like the server`() {
-        assertEquals(12L, Scouting.intelLevel(12, 5))
-        assertEquals(16L, Scouting.intelLevel(19, 25))   // 6 levels taller -> -3
+        // part 59: scout score = tower x (1 + recon); anti-scout = tower x (1 + recon + tower %)
+        assertEquals(12L, Scouting.intelTier(12, 0.0, 5, 0.0))
+        assertEquals(0L, Scouting.intelTier(19, 0.0, 25, 0.0))            // 19 < 31.25 - 8: caught
+        assertEquals(22L, Scouting.intelTier(25, 95.0, 25, 95.0))         // 48.75 vs 55: -3
+        assertEquals(17L, Scouting.intelTier(20, 0.0, 20, 0.0))           // 20 vs 24: -2
         assertEquals(1L, Scouting.intelLevel(1, 25))
-        assertEquals(75L, Scouting.cost(3))
+        assertEquals(3000L, Scouting.cost(3)); assertEquals(25_000L, Scouting.cost(30))
     }
 
     @Test

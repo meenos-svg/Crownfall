@@ -983,11 +983,27 @@ class CrownfallViewModel(
     fun scoutCastle(targetId: String, targetName: String) {
         runAction {
             empireRepository.scoutCastle(targetId)
-                .onSuccess { r ->
-                    _openScoutReport.value = r
-                    _scoutReports.value = listOf(r) + _scoutReports.value.filter { it.id != r.id }
-                }
+                .onSuccess { ms -> postMessage("Scouts are riding to $targetName (${com.example.data.formatCountdown(ms)}). War Frenzy: no shield for 15 min.") }
                 .onFailure { postMessage(it.localizedMessage ?: "Your scouts couldn't reach $targetName.") }
+        }
+    }
+
+    /** Early warning (part 59): what is heading for my castle. */
+    val incoming: StateFlow<List<com.example.data.IncomingMarch>> = com.example.data.pollingFlow(TAG, 15_000L) {
+        empireRepository.myIncoming().getOrThrow()
+    }.catch { emit(emptyList()) }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), emptyList())
+
+    fun repairWall() {
+        runAction {
+            empireRepository.repairWall().onSuccess { postMessage("Masons patched 2,500 wall HP.") }
+                .onFailure { postMessage(it.localizedMessage ?: "Could not repair the wall.") }
+        }
+    }
+
+    fun reviveSanctuary() {
+        runAction {
+            empireRepository.reviveSanctuary().onSuccess { n -> postMessage("${formatCompact(n)} troops return from the Royal Sanctuary.") }
+                .onFailure { postMessage(it.localizedMessage ?: "Could not revive troops.") }
         }
     }
 

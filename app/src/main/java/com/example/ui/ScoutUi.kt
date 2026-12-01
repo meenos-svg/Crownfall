@@ -45,6 +45,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.data.ResourceType
 import com.example.data.ScoutReport
+import com.example.data.TroopType
 import com.example.data.Scouting
 import com.example.data.formatCompact
 import com.example.ui.theme.CrownGold
@@ -111,26 +112,35 @@ fun ScoutReportDialog(report: ScoutReport, myUid: String, nowEpochMs: Long, onDi
                         }
                     }
 
-                    // ---- resources
+                    if (report.failed) {
+                        TanHeader("Scouts Lost", "🌫")
+                        PaperPanel {
+                            Text(if (report.failReason == "shielded") "A shield or cloak turned your scouts back."
+                                 else "Their lookouts caught your scouts and the lord was warned. Taller Watchtowers and recon research help.",
+                                color = PaperRed, fontSize = 15.sp, modifier = Modifier.padding(14.dp), textAlign = TextAlign.Center)
+                        }
+                    } else {
+                    // ---- Lv 1: plunderable resources
                     val res = report.resources
-                    TanHeader(if (res == null || report.exactResources) "Resources Available for Plunder" else "Resources (rough)",
-                        if (res == null) "🔒" else null)
+                    TanHeader("Resources Open to Plunder", if (res == null) "🔒" else null)
                     PaperPanel {
-                        if (res == null) LockedNote("Watchtower intel Lv 3 shows their vaults.")
+                        if (res == null) LockedNote("Watchtower intel Lv 1 shows their vaults.")
+                        else ResourceType.entries.forEachIndexed { i, r -> PaperRow(resIcon(r), r.displayName, "%,d".format(res[r] ?: 0L), shaded = i % 2 == 1) }
+                    }
+
+                    // ---- Lv 8: city defence
+                    TanHeader("City Defense", report.wallHp?.let { "Wall ${"%,d".format(it)} / ${"%,d".format(report.wallMax ?: it)}" } ?: "🔒")
+                    PaperPanel {
+                        if (report.wallHp == null) LockedNote("Watchtower intel Lv 8 shows the wall, trap types and garrison heroes.")
                         else {
-                            val pre = if (report.exactResources) "" else "~"
-                            ResourceType.entries.forEachIndexed { i, r ->
-                                PaperRow(resIcon(r), r.displayName, pre + "%,d".format(res[r] ?: 0L), shaded = i % 2 == 1)
-                            }
+                            PaperRow("🪤", "Traps", (if (report.traps != null) "" else "~") + "%,d".format(report.trapsTotal ?: 0L))
+                            PaperRow("⚙", "Trap types", report.trapClasses.orEmpty().joinToString(", ") { c ->
+                                com.example.data.TrapType.entries.firstOrNull { it.name == c }?.title ?: c }.ifBlank { "None" }, shaded = true, valueColor = PaperInk)
+                            PaperRow("🦸", "Garrison heroes", report.heroes.orEmpty().joinToString(", ").ifBlank { "None" }, valueColor = PaperInk)
                         }
                     }
 
-                    // ---- defences
-                    val wall = report.buildings?.get(BuildingType.WALL)
-                    TanHeader("City Defense", wall?.let { "Wall Lv $it" } ?: "🔒")
-                    if (wall == null) PaperPanel { LockedNote("Watchtower intel Lv 16 shows building levels, including the wall.") }
-
-                    // ---- troops
+                    // ---- Lv 4 / 12 / 16: troops
                     val troops = report.troops
                     val army = report.armySize
                     val pre = if (report.exactTroops) "" else "~"
@@ -140,44 +150,37 @@ fun ScoutReportDialog(report: ScoutReport, myUid: String, nowEpochMs: Long, onDi
                             troops != null -> {
                                 val home = troops.filter { it.value > 0 }
                                 if (home.isEmpty()) Text("No troops at home.", color = PaperRed, fontSize = 15.sp, modifier = Modifier.fillMaxWidth().padding(14.dp), textAlign = TextAlign.Center)
-                                home.entries.forEachIndexed { i, (t, n) -> PaperRow(troopEmblem(t), t.displayName, pre + "%,d".format(n), shaded = i % 2 == 1) }
+                                home.entries.forEachIndexed { i, (t, n) ->
+                                    val tier = report.tiers?.get(t.firestoreField)
+                                    PaperRow(troopEmblem(t), t.displayName + (tier?.let { " T$it" } ?: ""), pre + "%,d".format(n), shaded = i % 2 == 1)
+                                }
+                                report.reinforcements?.let { PaperRow("🤝", "Allied reinforcements", "%,d".format(it), valueColor = PaperInk) }
                             }
-                            army != null -> LockedNote("Watchtower intel Lv 10 shows troops by type.")
-                            else -> LockedNote("Watchtower intel Lv 7 shows the size of their army.")
+                            army != null -> LockedNote("Watchtower intel Lv 12 shows troops by class.")
+                            else -> LockedNote("Watchtower intel Lv 4 shows the rough size of their army.")
                         }
                     }
 
-                    // ---- buildings
-                    val buildings = report.buildings
-                    TanHeader("Buildings", if (buildings == null) "🔒" else null)
+                    // ---- Lv 20: hospital & buffs
+                    TanHeader("Hospital & War Buffs", if (report.wounded == null) "🔒" else null)
                     PaperPanel {
-                        if (buildings == null) LockedNote("Watchtower intel Lv 16 shows building levels.")
-                        else buildings.entries.sortedByDescending { it.value }.forEachIndexed { i, (b, l) -> PaperRow("🏛", b.displayName, "Lv $l", shaded = i % 2 == 1, valueColor = PaperInk) }
-                    }
-
-                    // ---- research
-                    val research = report.research
-                    TanHeader("Research", if (research == null) "🔒" else null)
-                    PaperPanel {
-                        if (research == null) LockedNote("Watchtower intel Lv 19 shows research.")
+                        if (report.wounded == null) LockedNote("Watchtower intel Lv 20 shows their wounded and war buffs.")
                         else {
-                            val done = research.filter { it.value > 0 }
-                            if (done.isEmpty()) Text("No research yet.", color = PaperDim, fontSize = 15.sp, modifier = Modifier.padding(8.dp))
-                            done.entries.forEachIndexed { i, (r, l) -> PaperRow(r.icon, r.title, "Lv $l (+${l * r.perLevel}%)", shaded = i % 2 == 1, valueColor = PaperInk) }
+                            PaperRow("🩹", "Wounded", "%,d".format(report.wounded ?: 0L))
+                            PaperRow("🔥", "War Frenzy (+5% ATK)", if (report.frenzy) "Active" else "No", shaded = true, valueColor = PaperInk)
                         }
                     }
 
-                    // ---- under way
-                    val act = report.activity
-                    TanHeader("Under Way", if (act == null) "🔒" else null)
+                    // ---- Lv 24: full ledger
+                    val ledger = report.ledger
+                    TanHeader("Full Ledger", if (ledger == null) "🔒" else null)
                     PaperPanel {
-                        if (act == null) LockedNote("Watchtower intel Lv 22 shows what they're working on.")
-                        else {
-                            PaperRow("🔨", "Building", act.building?.displayName ?: "Nothing", valueColor = PaperInk)
-                            PaperRow("⚔", "Training", act.training?.let { "${formatCompact(act.trainingQty)} ${it.displayName}" } ?: "Nothing", shaded = true, valueColor = PaperInk)
-                            PaperRow("📜", "Researching", act.research?.title ?: "Nothing", valueColor = PaperInk)
-                            PaperRow("⌛", "Hourglasses", "${act.hourglasses}", shaded = true, valueColor = PaperInk)
+                        if (ledger == null) LockedNote("Watchtower intel Lv 24 shows their ATK / DEF / HP by class.")
+                        else TroopType.entries.filter { ledger.containsKey(it.firestoreField) }.forEachIndexed { i, t ->
+                            val (a, d, h) = ledger.getValue(t.firestoreField)
+                            PaperRow(troopEmblem(t), t.displayName, "+${"%.0f".format(a)}% / +${"%.0f".format(d)}% / +${"%.0f".format(h)}%", shaded = i % 2 == 1, valueColor = PaperInk)
                         }
+                    }
                     }
 
                     if (!iWasScouted) {

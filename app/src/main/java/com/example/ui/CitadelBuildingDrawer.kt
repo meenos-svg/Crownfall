@@ -128,6 +128,8 @@ fun CitadelBuildingDrawer(
     onOpenEmbassy: () -> Unit = {},
     help: com.example.data.AllianceHelpActions = com.example.data.AllianceHelpActions(),
     onOpenHeroes: () -> Unit = {},
+    onRepairWall: () -> Unit = {},
+    onReviveSanctuary: () -> Unit = {},
     onFinishTraps: () -> Unit = {},
     onRepairTraps: () -> Unit = {},
     onBuildTraps: (com.example.data.TrapType, Long) -> Unit = { _, _ -> }
@@ -327,13 +329,13 @@ fun CitadelBuildingDrawer(
                     )
                 }
 
-                building == BuildingType.HOSPITAL -> HospitalSection(empire = empire, nowEpochMs = nowEpochMs, onOpen = onOpenHospital)
+                building == BuildingType.HOSPITAL -> HospitalSection(empire = empire, nowEpochMs = nowEpochMs, onOpen = onOpenHospital, onRevive = onReviveSanctuary)
 
                 building == BuildingType.FORGE -> ForgeSection(empire = empire, armory = armory)
 
                 building == BuildingType.STOREHOUSE -> StorehouseSection(empire = empire)
 
-                building == BuildingType.WALL -> WallSection(empire = empire, nowEpochMs = nowEpochMs, onBuild = onBuildTraps, onFinish = onFinishTraps, onRepair = onRepairTraps)
+                building == BuildingType.WALL -> WallSection(empire = empire, nowEpochMs = nowEpochMs, onBuild = onBuildTraps, onFinish = onFinishTraps, onRepair = onRepairTraps, onRepairWall = onRepairWall)
 
                 building == BuildingType.WATCHTOWER -> {
                     WatchtowerSection(empire = empire)
@@ -823,7 +825,7 @@ private fun WatchtowerSection(empire: PlayerEmpire) {
 
 /** Field Hospital: beds in use, who is healing, and the way into the heal screen. */
 @Composable
-private fun HospitalSection(empire: PlayerEmpire, nowEpochMs: Long, onOpen: () -> Unit) {
+private fun HospitalSection(empire: PlayerEmpire, nowEpochMs: Long, onOpen: () -> Unit, onRevive: () -> Unit = {}) {
     val F = com.example.data.Fortifications
     val n = F.woundedTotal(empire)
     val healing = F.isHealing(empire, nowEpochMs)
@@ -857,20 +859,43 @@ private fun HospitalSection(empire: PlayerEmpire, nowEpochMs: Long, onOpen: () -
             enabled = n > 0 || healing,
             modifier = Modifier.fillMaxWidth()
         )
+        // part 59: the Royal Sanctuary keeps half of the overflow dead from castle defences for 7 days
+        val sanct = com.example.data.City.sanctuaryCount(empire, nowEpochMs)
+        if (sanct > 0) {
+            Text("Royal Sanctuary: ${formatCompact(sanct)} troops • ${formatCountdown(empire.sanctuaryUntilMs - nowEpochMs)} left. " +
+                "Once a day, after 3 daily quests, revive up to ${formatCompact(com.example.data.City.reviveCount(empire, nowEpochMs))} for 30 Food + 30 Wood each.",
+                style = MaterialTheme.typography.bodySmall, color = WeatheredAsh)
+            OutlinedButton(onClick = onRevive, border = BorderStroke(1.dp, CrownGold), modifier = Modifier.fillMaxWidth().testTag("revive_sanctuary")) {
+                Text("Revive from the Sanctuary", color = CrownGold)
+            }
+        }
     }
 }
 
 /** Castle Wall: defence, trap room, and building each kind of trap. */
 @Composable
-private fun WallSection(empire: PlayerEmpire, nowEpochMs: Long, onBuild: (com.example.data.TrapType, Long) -> Unit, onFinish: () -> Unit, onRepair: () -> Unit) {
+private fun WallSection(empire: PlayerEmpire, nowEpochMs: Long, onBuild: (com.example.data.TrapType, Long) -> Unit, onFinish: () -> Unit, onRepair: () -> Unit,
+                        onRepairWall: () -> Unit = {}) {
     val F = com.example.data.Fortifications
     val total = F.trapsTotal(empire)
     val cap = F.trapCapacity(empire)
     val building = empire.trapKey.isNotBlank()
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Wall HP: ${formatCompact(F.wallHp(empire.wallLevel))}",
-            style = MaterialTheme.typography.titleSmall, color = ParchmentIvory)
-        Text("Traps: ${formatCompact(total)} / ${formatCompact(cap)} (150 per Wall level + 100 per Workshop level). In a castle defence every trap " +
+        val C = com.example.data.City
+        val hpNow = C.wallNow(empire, nowEpochMs)
+        Text("Wall HP: ${formatCompact(hpNow)} / ${formatCompact(C.wallMax(empire))}",
+            style = MaterialTheme.typography.titleSmall, color = if (hpNow < C.wallMax(empire)) EmberCrimson else ParchmentIvory)
+        if (C.burning(empire, nowEpochMs)) {
+            Text("🔥 The city is burning: -100 wall HP a minute for ${formatCountdown(empire.fireUntilMs - nowEpochMs)}. At 0 the castle is driven " +
+                "to the Outer Borderlands.", style = MaterialTheme.typography.bodySmall, color = EmberCrimson)
+        } else if (hpNow < C.wallMax(empire)) {
+            val wait = C.repairIn(empire, nowEpochMs)
+            OutlinedButton(onClick = onRepairWall, enabled = wait == 0L, border = BorderStroke(1.dp, CrownGold),
+                modifier = Modifier.fillMaxWidth().testTag("repair_wall")) {
+                Text(if (wait == 0L) "Repair 2,500 wall HP (free)" else "Next free repair in ${formatCountdown(wait)}", color = CrownGold)
+            }
+        }
+        Text("Traps: ${formatCompact(total)} / ${formatCompact(cap)}. In a castle defence every trap " +
             "fires in rounds 1-5, 30% harder against the troops it counters. Only enemy siege destroys traps; broken ones can be repaired here.",
             style = MaterialTheme.typography.bodySmall, color = WeatheredAsh)
         if (building) {

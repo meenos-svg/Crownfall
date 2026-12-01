@@ -433,3 +433,10 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Raid a camp and run a rally on a castle: same round-by-round report
 - [ ] Bastions, strongholds and gathering still work as before
 - [ ] Castle Wall info shows Wall HP per level; Keep shows Defender Health
+
+## More estate production (SQL part 47)
+- [ ] Run p47.sql first
+- [ ] Farm info: Lv 10 shows +56,000 per hour (was 2,560 shown / 25,600 real)
+- [ ] Resource drawer "+N / hr" matches how fast the top bar actually climbs
+- [ ] Leave for a long time (over 8 hours), come back: all of it was added, no cap
+- [ ] Scout an inactive lord: their resources keep growing hour by hour

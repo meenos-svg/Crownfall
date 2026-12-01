@@ -24,8 +24,8 @@ class ResearchTest {
     fun `research adds to production`() {
         val base = PlayerEmpire(farmLevel = 10L)
         val boosted = base.copy(research = mapOf("FOOD_YIELD" to 4L))
-        assertEquals(2560L, GameCatalog.hourlyRates(base, null).food)
-        assertEquals(3072L, GameCatalog.hourlyRates(boosted, null).food)   // +20 %
+        assertEquals(56000L, GameCatalog.hourlyRates(base, null).food)
+        assertEquals(67200L, GameCatalog.hourlyRates(boosted, null).food)   // +20 %
     }
 
     @Test

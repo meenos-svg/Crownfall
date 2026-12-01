@@ -50,10 +50,8 @@ object BuildingStats {
     private fun trainSpeedPct(level: Long): Long = ((level - 1) * 4L).coerceIn(0L, 55L)
 
     private fun hourly(type: BuildingType, level: Long): Long = when (type) {
-        BuildingType.FARM -> 360L + level * 220L
-        BuildingType.LUMBER -> 340L + level * 210L
-        BuildingType.QUARRY -> 280L + level * 185L
-        BuildingType.MINT -> 180L + level * 135L
+        BuildingType.FARM, BuildingType.LUMBER, BuildingType.QUARRY, BuildingType.MINT ->
+            GameCatalog.yieldBase(GameCatalog.resourceTypeFor(type)!!, level)
         else -> 0L
     }
 

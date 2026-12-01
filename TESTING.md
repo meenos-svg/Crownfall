@@ -610,3 +610,15 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Battle reports show "⚡ heroes' skills fire" every 4th round when a leading hero has Skill 1
 - [ ] Monster wins give XP tomes, medals and sometimes a shard; leading heroes gain XP from hunts and PvP
 - [ ] Power: Lord level counts 2,000 per level; summoned heroes add their power
+
+## Scouting, early warning & city siege (SQL 59)
+- [ ] Run SQL part 59 (p59a…) after part 58
+- [ ] Scout an enemy castle: costs 1,000 Gold per target Castle level; scouts ride for a while, the report lands in the Watchtower
+- [ ] Right after scouting or attacking a castle, a Peace Shield is refused (War Frenzy 15 min); any shield you had is gone
+- [ ] A much taller enemy Watchtower catches your scouts: "Scouts Lost" report, their alliance chat is told
+- [ ] Report sections open by intel tier: plunderable resources (1), rough army & traps (4), wall/trap types/heroes (8), troops by class (12), exact tiers & reinforcements (16), wounded & buffs (20), full ledger (24)
+- [ ] The target sees a red "⚠ incoming" strip under the HUD; tap it: arrival time always, lord name at Watchtower 4, kind at 8, size at 12, heroes at 16, troops at 20, gear & stats at 24
+- [ ] Win a castle attack: loot is up to 30% of what is above their Storehouse (limited by load), you receive 85%
+- [ ] The beaten city burns 30 min (Wall drawer shows -100 HP/min); at 0 wall HP the castle jumps to the Outer Borderlands with half its wall
+- [ ] Out of combat: Wall drawer → Repair 2,500 wall HP (free, every 30 min)
+- [ ] A defender whose hospital overflows gets half of the overflow in the Royal Sanctuary (Hospital drawer); after 3 daily quests, Revive brings back a quarter of the pool for 30 Food + 30 Wood each

@@ -240,6 +240,8 @@ fun CitadelScreen(
     onOpenRealm: () -> Unit = {},
     onOpenTalents: () -> Unit = {},
     onOpenHeroes: () -> Unit = {},
+    onRepairWall: () -> Unit = {},
+    onReviveSanctuary: () -> Unit = {},
     onOpenVip: () -> Unit = {}
 ) {
     val scope = rememberCoroutineScope()
@@ -593,6 +595,8 @@ fun CitadelScreen(
             onOpenEmbassy = { selectedBuilding = null; onLoadEmbassy(); help.onLoad(); embassyOpen = true },
             help = help,
             onOpenHeroes = { selectedBuilding = null; onOpenHeroes() },
+            onRepairWall = onRepairWall,
+            onReviveSanctuary = onReviveSanctuary,
             onFinishTraps = onFinishTraps,
             onRepairTraps = onRepairTraps,
             onPromoteTroops = onPromoteTroops,

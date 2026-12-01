@@ -430,12 +430,24 @@ class EmpireRepository(
 
     // ---------------------------------------------------------------- scouting
 
-    /** Sends scouts to another lord's castle and returns the report. */
-    suspend fun scoutCastle(targetId: String): Result<ScoutReport> = supabaseResult {
-        val id = client.postgrest.rpc("scout_castle", buildJsonObject { put("p_target", targetId) })
-            .decodeAs<String>()
+    /** Sends scouts (part 59: they travel at speed 450; the report arrives with them). Returns ms until they arrive. */
+    suspend fun scoutCastle(targetId: String): Result<Long> = supabaseResult {
+        val id = client.postgrest.rpc("scout_castle", buildJsonObject { put("p_target", targetId) }).decodeAs<String>()
         runCatching { refreshOwnEmpire() }
-        client.from("scout_reports").select { filter { eq("id", id) } }.decodeSingle<ScoutReport>()
+        val row = client.from("scout_missions").select { filter { eq("id", id) } }.decodeSingle<JsonObject>()
+        ((row["arrives_at"] as? kotlinx.serialization.json.JsonPrimitive)?.content.toEpochMs() - System.currentTimeMillis()).coerceAtLeast(0L)
+    }
+
+    /** Marches, rallies and scouts heading for my castle (part 59). */
+    suspend fun myIncoming(): Result<List<IncomingMarch>> = supabaseResult {
+        IncomingMarch.parseList(client.postgrest.rpc("my_incoming").decodeAs<JsonArray>())
+    }
+
+    suspend fun repairWall(): Result<Unit> = supabaseResult { act("repair_wall", buildJsonObject { }); Unit }
+    suspend fun reviveSanctuary(): Result<Long> = supabaseResult {
+        val before = empireFlow.value?.sanctuary?.values?.sum() ?: 0L
+        val after = act("revive_sanctuary", buildJsonObject { })
+        before - after.sanctuary.values.sum()
     }
 
     /** Your newest scout reports, plus reports from lords who scouted you. */

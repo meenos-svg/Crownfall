@@ -9,15 +9,15 @@ What's still to build, and what to keep an eye on. Update this with every part.
 | Several plots of one building | Part 56 | Up to 4 Field Hospitals, 4 Drill Grounds and several resource plots of each type. Right now there's one of each, so hospital beds stop at 45,000 (the spec says 4 × 45,000 = 180,000). |
 | Army upkeep | Part 56 | There's no upkeep system. The Lv 25 Farm bonus (−2% upkeep) and the Drill Grounds' upkeep efficiency do nothing yet; the snapshot reports `upkeep` for later. |
 | Material fusion time | Part 56 | Fusing is instant, so the Forge's fusion-time cut (−2% a level, −50% at Lv 25) doesn't apply. |
-| Watchtower early warning | Part 56 | No incoming-march warning exists. The Watchtower's +1% a level (lead time, anti-scout) is only shown in the snapshot (`watch`); scouting is unchanged. |
 | Painted art for the Embassy and Mage Spire | Part 56 | Placeholder: recoloured Hall (teal) and Academy (violet). |
-| Embassy / Mage Spire in scout reports | Part 56 | Watchtower Lv 16+ reports still list only the older buildings. |
+| Scout reports no longer list buildings / research | Part 59 | The new intel tiers replace them; add them back if wanted. |
+| Anti-Scout Cloak, Gem extinguish (100 Gems) | Part 59 | `cloak_until` is checked but nothing sets it yet (needs the Gem / Honor shop). |
+| Sanctuary revive rules | Part 59 | Ours: once a day after 3 daily quests, a quarter of the pool, 30 Food + 30 Wood a troop, pool kept 7 days. |
 | Alliance help on research from the Research screen | Part 56 | The server takes research help (`request_alliance_help('RESEARCH')`); the app only has the button on builds. |
 | Mages at higher tiers | Part 52 | More troop tiers were promised; the roster stops at T4. |
 | VIP 1–12, 2nd builder queue, 6th march queue | Part 57 request | Next PR (VIP spectrum folded into the stat snapshot). |
 | Weekly 6-day Kingdom / Alliance Duel | Spec sent with heroes | Scoring for 6 themed days, 3 personal chests a day, alliance vs alliance tally. Needs Gems. |
 | Gems / Crowns and Honor Coins, Gem Shop & Alliance Shop | Economy spec | Shields 8h / 24h / 3d, random / territory / precise teleports, anti-scout cloak, War Horn, Iron Ward, march & rally recall, typed speed-ups, 8h speed-up, 2nd builder hammer, talent reset tome. |
-| War Frenzy (15 min) | Economy spec | Scout / attack / PvP rally gives +5% ATK, breaks the shield and blocks new shields for 15 min. |
 | New-player 72 h shield | Economy spec | Breaks at Castle 9 or on attacking a castle. |
 | Hero skills are generic | Part 58 | All heroes share the same skill templates (active burst, class stats, march capacity, awakened damage); names are flavour. Unique effects per hero later. |
 | Heroes lead all marches | Part 58 | Leading heroes boost every march and the castle's defence; picking heroes per march comes later. |
@@ -47,4 +47,5 @@ What's still to build, and what to keep an eye on. Update this with every part.
 | Marches 6x longer | Part 57 | Counting distance in the 600-tile grid made every march about 6x longer (bots, rallies, gathering too). |
 | Instant finish gone | Part 57 | Speed-ups only cut timers now; gold no longer finishes anything. Watch whether players can keep up with 72 h builds. |
 | Power sanity check (Castle 25 maxed) | Part 58 | Buildings ~1.83M (target ~1.45M); research ~1.25M (~1.35M); Lord 100K + gear 510K (now matches); heroes ~0.99M (~0.95M); T4 troops 163 / unit (162). Traps are far off: a T4 trap is worth ~190 power (round(ATK×0.45 + HP×0.55) from the trap spec), so 92,250 traps ≈ 17.5M instead of ~1.6M (~17.5 each). Pick which spec wins. |
+| Wall fires vs. wall level | Part 59 | 3,000 burn per fire is small against a Lv 25 wall (500,000 HP); zeroing mostly comes from siege damage in battle. |
 | SQL piece size | p56e is 12.6 KB because `cf_resolve_march` is one statement and can't be split. |

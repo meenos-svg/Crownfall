@@ -27,6 +27,19 @@ data class PlayerEmpire(
     val staminaAtMs: Long = 0L,
     /** Highest monster level beaten (the next one up is unlocked). */
     val monsterLevel: Int = 0,
+    /** War Frenzy (part 59): +5% ATK and no Peace Shield until then. */
+    val frenzyUntilMs: Long = 0L,
+    val cloakUntilMs: Long = 0L,
+    /** Wall HP when last written (null = full), and since when; the city burns until [fireUntilMs]. */
+    val wallHpCur: Long? = null,
+    val wallAtMs: Long = 0L,
+    val fireUntilMs: Long = 0L,
+    val wallRepairAtMs: Long = 0L,
+    /** Royal Sanctuary (part 59). */
+    val sanctuary: Map<String, Long> = emptyMap(),
+    val sanctuarySize: Long = 0L,
+    val sanctuaryUntilMs: Long = 0L,
+    val sanctuaryDay: String = "",
     val lastHarvestEpochMs: Long = 0L,
     val coordX: Long = 50L,
     val coordY: Long = 50L,

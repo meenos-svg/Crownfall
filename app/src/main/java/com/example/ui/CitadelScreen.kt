@@ -232,6 +232,7 @@ fun CitadelScreen(
     onSpeedupHeal: () -> Unit = {},
     onPromoteTroops: (TroopType) -> Unit = {},
     armory: ArmoryActions = ArmoryActions(),
+    help: com.example.data.AllianceHelpActions = com.example.data.AllianceHelpActions(),
     onBuildTraps: (com.example.data.TrapType, Long) -> Unit = { _, _ -> },
     hudPadding: androidx.compose.foundation.layout.PaddingValues = androidx.compose.foundation.layout.PaddingValues(0.dp),
     onQuickTrain: (TroopType, Long) -> Unit = { _, _ -> },
@@ -588,7 +589,8 @@ fun CitadelScreen(
             onOpenScoutReports = { selectedBuilding = null; onOpenScoutReports() },
             onHealWounded = onHealWounded,
             onOpenHospital = { selectedBuilding = null; healOpen = true },
-            onOpenEmbassy = { selectedBuilding = null; onLoadEmbassy(); embassyOpen = true },
+            onOpenEmbassy = { selectedBuilding = null; onLoadEmbassy(); help.onLoad(); embassyOpen = true },
+            help = help,
             onFinishTraps = onFinishTraps,
             onRepairTraps = onRepairTraps,
             onPromoteTroops = onPromoteTroops,
@@ -605,6 +607,7 @@ fun CitadelScreen(
     if (embassyOpen) {
         EmbassyScreen(
             state = embassy,
+            help = help,
             onRecall = onRecallReinforcement,
             onSendHome = onDismissReinforcement,
             onDismiss = { embassyOpen = false }

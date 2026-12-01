@@ -24,8 +24,8 @@ class GearTest {
         assertNotNull(Gear.forgeBlocker(rich, 3))                                         // Epic needs Lord Lv 20
         assertNull(Gear.forgeBlocker(rich.copy(honor = Lord.honorForLevel(20)), 3))
         assertNotNull(Gear.forgeBlocker(rich.copy(materials = mapOf("1" to 5L)), 1))      // 6 materials
-        assertEquals(5_000L, Gear.forgeGold(PlayerEmpire(), 1))
-        assertEquals(400_000L, Gear.forgeGold(PlayerEmpire(forgeLevel = 30), 5))          // -50% max
+        assertEquals(4_950L, Gear.forgeGold(PlayerEmpire(), 1))                          // Forge Lv 1: -1%
+        assertEquals(600_000L, Gear.forgeGold(PlayerEmpire(forgeLevel = 30), 5))          // -25% max
         assertEquals(listOf(1_200L, 3_800L, 11_500L, 32_000L, 85_000L), (1..5).map { GearRarity.of(it).power })
     }
 
@@ -38,7 +38,8 @@ class GearTest {
         val s = StatSnapshot.of(e)
         assertEquals(5.0, s.atk[TroopType.INFANTRY]!!, 1e-9)          // 1.5 talent + 3.5 gear (same as the server's snapshot)
         assertEquals(1.5, s.atk[TroopType.ARCHERS]!!, 1e-9)
-        assertEquals(15.5, s.researchSpeed, 1e-9)                       // Academy passive 5 + gear 10.5
+        assertEquals(16.5, s.researchSpeed, 1e-9)                       // Academy passive 6 (+1% a level, part 56) + gear 10.5
+        assertEquals(1.5, StatSnapshot.of(e.copy(mintLevel = 25)).atk[TroopType.CAVALRY]!! - s.atk[TroopType.CAVALRY]!!, 1e-9)   // Lv 25 Gold Mine
         assertEquals(1.3, s.lethality, 1e-9)
     }
 

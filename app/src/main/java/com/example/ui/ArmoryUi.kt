@@ -295,7 +295,7 @@ private fun ForgeTab(e: PlayerEmpire, a: ArmoryActions) {
     val blocker = Gear.forgeBlocker(e, grade, a.state.items.size)
     Panel {
         Text("Cost: ${Gear.MATERIALS_PER_FORGE} grade-$grade materials (have ${Gear.materials(e, grade)}) + ${"%,d".format(Gear.forgeGold(e, grade))} Gold" +
-            if (e.forgeLevel > 1) " (Forge Lv ${e.forgeLevel} discount)" else "", color = ParchmentIvory, fontSize = 12.sp)
+            " (Forge Lv ${e.forgeLevel}: -${e.forgeLevel.coerceIn(1L, 25L)}%)", color = ParchmentIvory, fontSize = 12.sp)
         blocker?.let { Text(it, color = EmberCrimson, fontSize = 12.sp) }
         Box(Modifier.fillMaxWidth().height(46.dp).clip(RoundedCornerShape(8.dp))
             .background(if (blocker == null) Brush.verticalGradient(listOf(Color(0xFFE0A040), Color(0xFF9C5A1A))) else Brush.verticalGradient(listOf(Color(0xFF4A4238), Color(0xFF2E2820))))

@@ -21,6 +21,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -198,6 +199,21 @@ class EmpireRepository(
         o.mapValues { (it.value as? kotlinx.serialization.json.JsonPrimitive)?.content?.toIntOrNull() ?: 0 }
     }
 
+    // ---------------------------------------------------------------- alliance help (part 56)
+    suspend fun allianceHelpList(): Result<List<HelpRequest>> = supabaseResult {
+        HelpRequest.parseList(client.postgrest.rpc("alliance_help_list").decodeAs<JsonArray>())
+    }
+
+    suspend fun requestAllianceHelp(kind: String): Result<Unit> = supabaseResult {
+        client.postgrest.rpc("request_alliance_help", buildJsonObject { put("p_kind", kind) }); Unit
+    }
+
+    /** Helps every open request once; returns how many were helped. */
+    suspend fun helpAllAllies(): Result<Int> = supabaseResult {
+        val n = client.postgrest.rpc("help_all_allies").decodeAs<Int>()
+        n
+    }
+
     // ---------------------------------------------------------------- embassy & trade (part 51)
     suspend fun myEmbassy(): Result<EmbassyState> = supabaseResult {
         EmbassyState.parse(client.postgrest.rpc("my_embassy").decodeAs<JsonObject>())
@@ -240,7 +256,7 @@ class EmpireRepository(
             "start_troop_training",
             buildJsonObject {
                 put("p_troop", type.name)
-                put("p_qty", qty.coerceIn(1L, GameCatalog.trainBatchCap(empire)).toInt())
+                put("p_qty", qty.coerceIn(1L, GameCatalog.trainBatchCap(empire, type)).toInt())
             }
         )
         Unit
@@ -259,7 +275,7 @@ class EmpireRepository(
     suspend fun quickTrain(empire: PlayerEmpire, type: TroopType, qty: Long): Result<String> = supabaseResult {
         act("start_troop_training", buildJsonObject {
             put("p_troop", type.name)
-            put("p_qty", qty.coerceIn(1L, GameCatalog.trainBatchCap(empire)).toInt())
+            put("p_qty", qty.coerceIn(1L, GameCatalog.trainBatchCap(empire, type)).toInt())
         })
         act("complete_troop_training", buildJsonObject { put("p_use_speedup", true) })
         "+$qty ${type.displayName} joined your garrison!"

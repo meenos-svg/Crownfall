@@ -43,17 +43,18 @@ class ArmyTest {
     }
 
     @Test
-    fun `barracks trains infantry, academy trains mages`() {
+    fun `barracks trains infantry, the mage spire trains mages`() {
         assertEquals(listOf(TroopType.INFANTRY), GameCatalog.troopTypesFor(BuildingType.BARRACKS))
-        assertEquals(listOf(TroopType.MAGES), GameCatalog.troopTypesFor(BuildingType.ACADEMY))
+        assertEquals(listOf(TroopType.MAGES), GameCatalog.troopTypesFor(BuildingType.MAGE_SPIRE))
+        assertEquals(emptyList<TroopType>(), GameCatalog.troopTypesFor(BuildingType.ACADEMY))
         assertEquals(emptyList<TroopType>(), GameCatalog.troopTypesFor(BuildingType.KEEP))
     }
 
     @Test
-    fun `drill grounds add 50 troops per batch each level`() {
-        // Same as cf_train_batch_cap in supabase/20_drill_grounds.sql
-        assertEquals(250L, GameCatalog.trainBatchCap(PlayerEmpire(drillLevel = 1L)))
-        assertEquals(700L, GameCatalog.trainBatchCap(PlayerEmpire(drillLevel = 10L)))
-        assertEquals(1450L, GameCatalog.trainBatchCap(PlayerEmpire(drillLevel = 25L)))
+    fun `batch size comes from the hall plus a quarter of the drill grounds`() {
+        // Same as cf_batch_cap (part 56)
+        assertEquals(63L, GameCatalog.trainBatchCap(PlayerEmpire(drillLevel = 1L), TroopType.INFANTRY))      // 50 + 13
+        assertEquals(350L + 88L, GameCatalog.trainBatchCap(PlayerEmpire(barracksLevel = 10L, drillLevel = 10L), TroopType.INFANTRY))
+        assertEquals(2500L, GameCatalog.trainBatchCap(PlayerEmpire(stablesLevel = 25L, drillLevel = 25L), TroopType.CAVALRY))
     }
 }

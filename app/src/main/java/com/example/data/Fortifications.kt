@@ -28,27 +28,28 @@ enum class TrapType(
 }
 
 object Fortifications {
-    fun beds(hospitalLevel: Long): Long = 400L * hospitalLevel.coerceAtLeast(1L)
+    /** One hospital ward: 1,500 -> 45,000 beds (part 56). */
+    fun beds(hospitalLevel: Long): Long = BuildingCurves.wardCap(hospitalLevel)
     /** Beds including the Field Surgeons talent (floor, like the server). */
     fun beds(e: PlayerEmpire): Long = beds(e.hospitalLevel) * (100L + Research.bonusPct(e, ResearchType.FIELD_MEDICINE)) / 100L +
         Research.stat(e, "beds").toLong()   // Ward Expansion and Sanctuary Wards add flat beds (cf_player_beds)
-    /** What the Storehouse hides with Hidden Cellars and Obsidian Vaults (cf_vault_safe). */
-    fun vaultSafe(e: PlayerEmpire): Long = Math.round(storehouseSafe(e.storehouseLevel) * (1 + Research.stat(e, "vault") / 100.0))
-    /** Trap room: 150 per Wall level + 100 per Workshop level, with the trap researches (cf_player_trap_cap). */
+    /** What the Storehouse hides of food & timber, with Hidden Cellars and Obsidian Vaults (cf_vault_safe). */
+    fun vaultSafe(e: PlayerEmpire): Long = vaultSafe(e, ResourceType.FOOD)
+    fun vaultSafe(e: PlayerEmpire, resource: ResourceType): Long =
+        Math.round(BuildingCurves.vault(e.storehouseLevel, resource) * (1 + Research.stat(e, "vault") / 100.0))
+    /** Trap room: the Wall's row with the trap researches (cf_player_trap_cap, part 56). */
     fun trapCapacity(e: PlayerEmpire): Long =
-        Math.round((trapCapacity(e.wallLevel) + 100L * e.siegeLevel.coerceAtLeast(1L)) * (1 + Research.stat(e, "trap_cap") / 100.0))
+        Math.round(trapCapacity(e.wallLevel) * (1 + Research.stat(e, "trap_cap") / 100.0))
     /** Share of the trap price you pay: research now speeds building and cheapens repairs instead (part 53). */
     @Suppress("UNUSED_PARAMETER")
     fun trapPriceMult(e: PlayerEmpire): Double = 1.0
-    /** Each resource up to this much is safe from raids (cf_storehouse_safe: 5000 x 1.3^(level-1), rounded). */
-    fun storehouseSafe(level: Long): Long =
-        java.math.BigDecimal("1.3").pow((level - 1).toInt().coerceAtLeast(0)).multiply(java.math.BigDecimal(5000))
-            .setScale(0, java.math.RoundingMode.HALF_UP).toLong()
+    /** Food & timber safe from raids at a Storehouse level (stone 40% of it, gold 10%). */
+    fun storehouseSafe(level: Long): Long = BuildingCurves.vault(level, ResourceType.FOOD)
 
-    fun trapCapacity(wallLevel: Long): Long = 150L * wallLevel.coerceAtLeast(1L)
+    fun trapCapacity(wallLevel: Long): Long = BuildingCurves.trapCap(wallLevel)
     fun wallFlatDefense(wallLevel: Long): Long = wallLevel * 120L
-    /** Wall hit points in a battle: 1,500 a level (cf_wall_hp, before Fortification). */
-    fun wallHp(wallLevel: Long): Long = wallLevel.coerceAtLeast(0L) * 1500L
+    /** Wall hit points in a battle: 2,000 -> 500,000 (cf_wall_hp, before Fortification). */
+    fun wallHp(wallLevel: Long): Long = if (wallLevel < 1) 0L else BuildingCurves.wallHp(wallLevel)
 
     fun woundedTotal(e: PlayerEmpire): Long = e.wounded.values.sumOf { it.coerceAtLeast(0L) }
     fun trapsTotal(e: PlayerEmpire): Long = e.traps.values.sumOf { it.coerceAtLeast(0L) }

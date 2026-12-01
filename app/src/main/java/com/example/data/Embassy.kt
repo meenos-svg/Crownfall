@@ -49,8 +49,12 @@ data class TradeStatus(val taxPct: Double = 20.0, val dailyCap: Long = 100_000L,
 
 /** Embassy and trade rules (part 51). */
 object Embassy {
-    /** Allied troops your castle holds: 2,000 per Alliance Hall level + Allied Garrisoning. */
-    fun cap(e: PlayerEmpire): Long = 2000L * e.allianceHallLevel.coerceAtLeast(1L) + Research.stat(e, "reinforce_cap").toLong()
+    /** Allied troops your castle holds: the Embassy's row (10,000 -> 200,000) + Allied Garrisoning (part 56). */
+    fun cap(e: PlayerEmpire): Long = BuildingCurves.reinforceBase(e.embassyLevel) + Research.stat(e, "reinforce_cap").toLong()
+    /** Alliance helps one timer can take: 10 (Embassy Lv 1) .. 30 (Lv 25). */
+    fun maxHelps(e: PlayerEmpire): Long = BuildingCurves.maxHelps(e.embassyLevel)
+    /** What one help cuts: 1% of the time left, at least a minute (never more than what's left). */
+    fun helpCutSecs(leftSecs: Long): Long = minOf(maxOf(60L, kotlin.math.ceil(leftSecs * 0.01).toLong()), leftSecs.coerceAtLeast(0L))
     /** Trade tax: 20%, less Guild Supply Lines. */
     fun tradeTax(e: PlayerEmpire): Double = (20.0 - Research.stat(e, "trade_tax")).coerceAtLeast(0.0)
     /** Resources you can send a day (before tax): 100,000 per Alliance Hall level. */

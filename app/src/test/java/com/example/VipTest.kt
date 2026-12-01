@@ -37,9 +37,11 @@ class VipTest {
     @Test fun freeFinishWithinVipMinutes() {
         val now = 1_000_000_000L
         val e = PlayerEmpire(vipPoints = 0, vipUntilMs = now + 3_600_000, activeBuildKey = "FARM", activeBuildEndsAtMs = now + 4 * 60_000)
-        assertTrue(Vip.canFreeFinish(e, now))                                           // VIP 1: 5 minutes
-        assertFalse(Vip.canFreeFinish(e.copy(activeBuildEndsAtMs = now + 6 * 60_000), now))
-        assertFalse(Vip.canFreeFinish(e.copy(vipUntilMs = 0), now))
+        assertTrue(Vip.canFreeFinish(e, now))                                           // 5 free minutes + VIP 1's 5
+        assertTrue(Vip.canFreeFinish(e.copy(activeBuildEndsAtMs = now + 9 * 60_000), now))
+        assertFalse(Vip.canFreeFinish(e.copy(activeBuildEndsAtMs = now + 11 * 60_000), now))
+        assertTrue(Vip.canFreeFinish(e.copy(vipUntilMs = 0), now))                      // everyone gets 5 minutes (part 56)
+        assertFalse(Vip.canFreeFinish(e.copy(vipUntilMs = 0, activeBuildEndsAtMs = now + 6 * 60_000), now))
     }
 
     @Test fun tomorrowsLoginPoints() {

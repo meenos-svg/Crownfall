@@ -592,10 +592,11 @@ class CrownfallViewModel(
     fun speedupBuilding() {
         val emp = currentEmpireOrWarn() ?: return
         if (com.example.data.Vip.canFreeFinish(emp, System.currentTimeMillis())) {
+            // 5 minutes (+VIP) or less left: the server finishes it free (part 56)
             runAction {
-                empireRepository.vipFinishBuild(emp)
+                empireRepository.completeBuildingUpgrade(emp, useSpeedup = false)
                     .onSuccess { postMessage(it) }
-                    .onFailure { postMessage(it.localizedMessage ?: "VIP finish failed.") }
+                    .onFailure { postMessage(it.localizedMessage ?: "Free finish failed.") }
             }
             return
         }
@@ -975,6 +976,30 @@ class CrownfallViewModel(
     private val _vipStoreBuys = MutableStateFlow<Map<String, Int>>(emptyMap())
     /** Today's VIP Store purchases by item key. */
     val vipStoreBuys: StateFlow<Map<String, Int>> = _vipStoreBuys
+
+    // ---------------------------------------------------------------- alliance help (part 56)
+    private val _helpRequests = MutableStateFlow<List<com.example.data.HelpRequest>>(emptyList())
+    val helpRequests: StateFlow<List<com.example.data.HelpRequest>> = _helpRequests
+
+    fun loadHelps() {
+        viewModelScope.launch { empireRepository.allianceHelpList().onSuccess { _helpRequests.value = it } }
+    }
+
+    fun requestHelp(kind: String) {
+        runAction {
+            empireRepository.requestAllianceHelp(kind)
+                .onSuccess { postMessage("Your alliance has been asked for help."); loadHelps() }
+                .onFailure { postMessage(it.localizedMessage ?: "Could not ask for help.") }
+        }
+    }
+
+    fun helpAllAllies() {
+        runAction {
+            empireRepository.helpAllAllies()
+                .onSuccess { n -> postMessage(if (n > 0) "You helped $n alli${if (n == 1) "y" else "es"}." else "Nobody needs help right now."); loadHelps() }
+                .onFailure { postMessage(it.localizedMessage ?: "Could not help.") }
+        }
+    }
 
     // ---------------------------------------------------------------- embassy & trade (part 51)
     private val _embassy = MutableStateFlow(com.example.data.EmbassyState())

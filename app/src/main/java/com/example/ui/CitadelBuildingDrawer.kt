@@ -126,6 +126,7 @@ fun CitadelBuildingDrawer(
     onHealWounded: () -> Unit = {},
     onOpenHospital: () -> Unit = {},
     onOpenEmbassy: () -> Unit = {},
+    help: com.example.data.AllianceHelpActions = com.example.data.AllianceHelpActions(),
     onFinishTraps: () -> Unit = {},
     onRepairTraps: () -> Unit = {},
     onBuildTraps: (com.example.data.TrapType, Long) -> Unit = { _, _ -> }
@@ -138,8 +139,9 @@ fun CitadelBuildingDrawer(
     val durationMs = GameCatalog.upgradeDurationMs(building, level, Research.bonusPct(empire, ResearchType.MASONRY))
     val isUpgradingThis = empire.activeBuildKey == building.name && empire.activeBuildEndsAtMs > nowEpochMs
     val otherBuildBusy = empire.activeBuildKey.isNotBlank() && empire.activeBuildKey != building.name
-    val requiresKeep = building != BuildingType.KEEP && level >= empire.keepLevel + 2L
     val isMaxLevel = level >= 25L
+    val blocker = if (isMaxLevel) null else GameCatalog.upgradeBlocker(empire, building)   // Castle gate, prerequisites, unlock (part 56)
+    val requiresKeep = blocker != null
     val canUpgrade = !isUpgradingThis && !otherBuildBusy && !requiresKeep && !isMaxLevel && cost.canAfford(empire)
 
     ModalBottomSheet(
@@ -232,10 +234,22 @@ fun CitadelBuildingDrawer(
                     subtitle = "Remaining",
                     remainingMs = empire.activeBuildEndsAtMs - nowEpochMs,
                     accentColor = CrownGold,
-                    speedupLabel = if (com.example.data.Vip.canFreeFinish(empire, nowEpochMs)) "Free (VIP)" else if (empire.speedups > 0) "Speed Up" else "100 Gold",
+                    speedupLabel = if (com.example.data.Vip.canFreeFinish(empire, nowEpochMs)) "Free" else if (empire.speedups > 0) "Speed Up" else "100 Gold",
                     onSpeedup = onSpeedupBuilding,
                     modifier = Modifier.testTag("drawer_speedup_build")
                 )
+                if (empire.allianceId.isNotBlank()) {
+                    val asked = help.mine("BUILD", building.name)
+                    OutlinedButton(
+                        onClick = { help.onRequest("BUILD") },
+                        enabled = asked == null,
+                        border = BorderStroke(1.dp, CrownGold),
+                        modifier = Modifier.fillMaxWidth().testTag("drawer_ask_help")
+                    ) {
+                        Text(if (asked == null) "Ask Alliance for Help (up to ${com.example.data.Embassy.maxHelps(empire)})"
+                            else "Helps received: ${asked.helps}/${asked.maxHelps}", color = CrownGold)
+                    }
+                }
             }
 
             // Contextual Section (Troop Training / Economy Harvest / Keep Garrison / Alliance Council)
@@ -325,14 +339,20 @@ fun CitadelBuildingDrawer(
                     )
                 }
 
-                building == BuildingType.ALLIANCE_HALL -> {
-                    AllianceHallOverviewSection(empire = empire, alliance = alliance)
+                building == BuildingType.EMBASSY -> {
+                    Text("Room for ${formatCompact(com.example.data.Embassy.cap(empire))} allied troops • " +
+                        "${com.example.data.Embassy.maxHelps(empire)} helps per timer • ${help.canHelp.size} allies need help",
+                        style = MaterialTheme.typography.bodyMedium, color = ParchmentIvory)
                     GildedButton(
-                        text = "Embassy • room for ${formatCompact(com.example.data.Embassy.cap(empire))} allied troops",
+                        text = "Open Embassy",
                         icon = Icons.Filled.Groups,
                         onClick = onOpenEmbassy,
                         modifier = Modifier.fillMaxWidth().testTag("open_embassy")
                     )
+                }
+
+                building == BuildingType.ALLIANCE_HALL -> {
+                    AllianceHallOverviewSection(empire = empire, alliance = alliance)
                 }
             }
 
@@ -381,7 +401,7 @@ fun CitadelBuildingDrawer(
                             val activeName = BuildingType.fromRaw(empire.activeBuildKey)?.displayName ?: "Structure"
                             "Builder busy on $activeName."
                         }
-                        requiresKeep -> "Requires Obsidian Keep Lv.${(level - 1).coerceAtLeast(1)}."
+                        blocker != null -> "$blocker."
                         !cost.canAfford(empire) -> "Gather more resources to start construction."
                         else -> null
                     }
@@ -456,24 +476,24 @@ private fun TrainingHallEntry(
 
 @Composable
 private fun DrillGroundsSection(empire: PlayerEmpire) {
-    val now = GameCatalog.trainBatchCap(empire)
-    val next = GameCatalog.trainBatchCap(empire.drillLevel + 1L)
+    val now = GameCatalog.drillBonus(empire.drillLevel)
+    val next = GameCatalog.drillBonus(empire.drillLevel + 1L)
     ObsidianCard(highlightBorder = WarCrimson.copy(alpha = 0.65f)) {
-        Text("Training batch size", style = MaterialTheme.typography.titleMedium, color = ParchmentIvory)
+        Text("Bigger training batches", style = MaterialTheme.typography.titleMedium, color = ParchmentIvory)
         Spacer(Modifier.height(4.dp))
         Text(
-            text = "Up to ${formatCompact(now)} troops per batch",
+            text = "+${formatCompact(now)} troops per batch in every hall",
             style = MonoStatStyle,
             color = GildedHighlight
         )
         Text(
-            text = if (empire.drillLevel < 25L) "Next level: ${formatCompact(next)} per batch" else "Maximum level reached",
+            text = if (empire.drillLevel < 25L) "Next level: +${formatCompact(next)} per batch" else "Maximum level reached",
             style = MaterialTheme.typography.bodySmall,
             color = WeatheredAsh
         )
         Spacer(Modifier.height(4.dp))
         Text(
-            text = "Applies to every unit: Infantry, Cavalry, Archers, Siege, Pikemen and Mages.",
+            text = "Applies to every hall: Barracks, Stables, Archery Range, Siege Workshop and Mage Spire.",
             style = MaterialTheme.typography.bodySmall,
             color = WeatheredAsh
         )
@@ -567,7 +587,7 @@ private fun KeepDominionOverviewSection(empire: PlayerEmpire, nowEpochMs: Long) 
             Column {
                 Text("Dominion Strength", style = MaterialTheme.typography.titleMedium, color = ParchmentIvory)
                 Text(
-                    text = "Unlocks buildings up to Lv.${(empire.keepLevel + 2L).coerceAtMost(25L)}",
+                    text = "Buildings can rise to Lv.${empire.keepLevel} • ${com.example.data.BuildingCurves.heroSlots(empire.keepLevel)} hero slot(s)",
                     style = MaterialTheme.typography.bodySmall,
                     color = WeatheredAsh
                 )
@@ -649,7 +669,7 @@ private fun AllianceHallOverviewSection(empire: PlayerEmpire, alliance: Alliance
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                text = "${alliance.memberUids.size} Lords • Rally Capacity Tier ${empire.allianceHallLevel}",
+                text = "${alliance.memberUids.size} Lords • Rally Capacity ${formatCompact(com.example.data.BuildingCurves.rallyBase(empire.allianceHallLevel))}",
                 style = MaterialTheme.typography.bodySmall,
                 color = WeatheredAsh
             )
@@ -757,6 +777,8 @@ internal fun buildingDrawerIcon(type: BuildingType): ImageVector = when (type) {
     BuildingType.LUMBER -> Icons.Filled.Forest
     BuildingType.QUARRY -> Icons.Filled.Hardware
     BuildingType.MINT -> Icons.Filled.AccountBalance
+    BuildingType.EMBASSY -> Icons.Filled.Groups
+    BuildingType.MAGE_SPIRE -> Icons.Filled.School
 }
 
 internal fun resourceIcon(type: ResourceType): ImageVector = when (type) {
@@ -918,7 +940,7 @@ private fun ForgeSection(empire: PlayerEmpire, armory: ArmoryActions) {
     if (armoryOpen) ArmoryScreen(empire, armory, onDismiss = { armoryOpen = false })
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         GildedButton(text = "Open the Armory", onClick = { armoryOpen = true }, modifier = Modifier.fillMaxWidth().testTag("open_armory"))
-        Text("Gear power ${formatCompact(G.power(empire))} • forging gold -${((empire.forgeLevel - 1) * 2).coerceIn(0L, 50L)}%",
+        Text("Gear power ${formatCompact(G.power(empire))} • forging gold -${empire.forgeLevel.coerceIn(1L, 25L)}%",
             style = MaterialTheme.typography.titleSmall, color = ParchmentIvory)
         com.example.data.GearSlot.entries.forEach { slot ->
             val r = G.rarity(empire, slot)
@@ -937,13 +959,15 @@ private fun ForgeSection(empire: PlayerEmpire, armory: ArmoryActions) {
 /** Storehouse (from Iron Crown): how much of each resource raiders can't take. */
 @Composable
 private fun StorehouseSection(empire: PlayerEmpire) {
-    val safe = com.example.data.Fortifications.vaultSafe(empire)
+    val f = com.example.data.Fortifications
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text("Safe from raids: ${formatCompact(safe)} of each resource", style = MaterialTheme.typography.titleSmall, color = ParchmentIvory)
-        listOf("Food" to empire.food, "Timber" to empire.timber, "Stone" to empire.stone, "Gold" to empire.gold).forEach { (name, have) ->
+        Text("Safe from raids (each resource has its own vault)", style = MaterialTheme.typography.titleSmall, color = ParchmentIvory)
+        listOf(Triple("Food", empire.food, ResourceType.FOOD), Triple("Wood", empire.timber, ResourceType.TIMBER),
+            Triple("Stone", empire.stone, ResourceType.STONE), Triple("Gold", empire.gold, ResourceType.GOLD)).forEach { (name, have, res) ->
+            val safe = f.vaultSafe(empire, res)
             val exposed = (have - safe).coerceAtLeast(0L)
             Row {
-                Text(name, style = MaterialTheme.typography.bodyMedium, color = WeatheredAsh, modifier = Modifier.weight(1f))
+                Text("$name (safe ${formatCompact(safe)})", style = MaterialTheme.typography.bodyMedium, color = WeatheredAsh, modifier = Modifier.weight(1f))
                 Text(if (exposed == 0L) "All safe" else "${formatCompact(exposed)} at risk",
                     style = MaterialTheme.typography.bodyMedium, color = if (exposed == 0L) ArcaneEmerald else EmberCrimson)
             }

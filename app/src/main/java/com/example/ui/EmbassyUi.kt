@@ -102,6 +102,7 @@ private fun TradeRow(label: String, value: Long, max: Long, onChange: (Long) -> 
 @Composable
 fun EmbassyScreen(
     state: EmbassyState,
+    help: com.example.data.AllianceHelpActions = com.example.data.AllianceHelpActions(),
     onRecall: (hostId: String, hostName: String) -> Unit,
     onSendHome: (playerId: String, name: String) -> Unit,
     onDismiss: () -> Unit
@@ -113,7 +114,19 @@ fun EmbassyScreen(
                     modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
                 Text("Allied troops: ${formatCompact(state.used)} / ${formatCompact(state.cap)}", color = ParchmentIvory, fontSize = 15.sp)
                 Text("Alliance members can station troops here. They fight beside yours when the castle is attacked. " +
-                    "Room grows with the Alliance Hall and Allied Garrisoning research.", color = Dim, fontSize = 12.sp)
+                    "Room grows with the Embassy and Allied Garrisoning research.", color = Dim, fontSize = 12.sp)
+                Text("ALLIANCE HELP", color = CrownGold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                val open = help.canHelp
+                if (open.isEmpty()) Text("No allies need help right now.", color = Dim, fontSize = 13.sp)
+                open.forEach { r ->
+                    Text("${r.playerName} • ${r.label()} • ${r.helps}/${r.maxHelps} helps", color = ParchmentIvory, fontSize = 13.sp)
+                }
+                if (open.isNotEmpty()) {
+                    GildedButton(text = "Help all (${open.size})", onClick = help.onHelpAll, modifier = Modifier.fillMaxWidth().testTag("help_all"))
+                }
+                help.requests.filter { it.playerId == help.myId }.forEach { r ->
+                    Text("Your ${r.label()}: ${r.helps}/${r.maxHelps} helps received", color = Dim, fontSize = 12.sp)
+                }
                 Text("STATIONED WITH YOU", color = CrownGold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 if (state.guests.isEmpty()) Text("No allied troops yet.", color = Dim, fontSize = 13.sp)
                 state.guests.forEach { g -> EmbassyRow(g, "Send home") { onSendHome(g.playerId, g.name) } }

@@ -827,7 +827,7 @@ private fun HospitalSection(empire: PlayerEmpire, nowEpochMs: Long, onOpen: () -
 @Composable
 private fun WallSection(empire: PlayerEmpire, onBuild: (com.example.data.TrapType, Long) -> Unit) {
     val total = com.example.data.Fortifications.trapsTotal(empire)
-    val cap = com.example.data.Fortifications.trapCapacity(empire.wallLevel)
+    val cap = com.example.data.Fortifications.trapCapacity(empire)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("Wall HP: ${formatCompact(com.example.data.Fortifications.wallHp(empire.wallLevel))}",
             style = MaterialTheme.typography.titleSmall, color = ParchmentIvory)
@@ -854,7 +854,8 @@ private fun WallSection(empire: PlayerEmpire, onBuild: (com.example.data.TrapTyp
                             t.food.takeIf { it > 0 }?.let { "$it F" }, t.timber.takeIf { it > 0 }?.let { "$it T" },
                             t.stone.takeIf { it > 0 }?.let { "$it S" }, t.gold.takeIf { it > 0 }?.let { "$it G" }
                         ).joinToString(" ")
-                        Text("Each: $cost", style = MaterialTheme.typography.labelSmall, color = WeatheredAsh)
+                        val cut = Math.round((1 - com.example.data.Fortifications.trapPriceMult(empire)) * 100)
+                        Text("Each: $cost" + if (cut > 0) " (−$cut% from research)" else "", style = MaterialTheme.typography.labelSmall, color = WeatheredAsh)
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             listOf(10L, 50L).forEach { q ->
                                 OutlinedButton(onClick = { onBuild(t, q) }, enabled = max >= q, modifier = Modifier.weight(1f)) { Text("+$q") }
@@ -923,7 +924,7 @@ private fun ForgeSection(empire: PlayerEmpire, onForge: (com.example.data.GearSl
 /** Storehouse (from Iron Crown): how much of each resource raiders can't take. */
 @Composable
 private fun StorehouseSection(empire: PlayerEmpire) {
-    val safe = com.example.data.Fortifications.storehouseSafe(empire.storehouseLevel)
+    val safe = com.example.data.Fortifications.vaultSafe(empire)
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text("Safe from raids: ${formatCompact(safe)} of each resource", style = MaterialTheme.typography.titleSmall, color = ParchmentIvory)
         listOf("Food" to empire.food, "Timber" to empire.timber, "Stone" to empire.stone, "Gold" to empire.gold).forEach { (name, have) ->

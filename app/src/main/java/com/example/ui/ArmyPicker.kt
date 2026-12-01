@@ -45,17 +45,33 @@ fun ArmyPicker(
     army: Army,
     onChange: (Army) -> Unit,
     accent: Color = WarCrimson,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    cap: Long? = null
 ) {
+    // March capacity (Banner Command research raises it): never pick more than one march holds.
+    fun fit(a: Army): Army {
+        if (cap == null || a.units <= cap) return a
+        var left = cap
+        var out = Army()
+        TroopType.entries.forEach { t ->
+            val n = minOf(left, (a[t].toDouble() * cap / a.units).toLong())
+            out = out.with(t, n); left -= n
+        }
+        return out
+    }
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text("Troops to send", style = MaterialTheme.typography.titleSmall, color = ParchmentIvory,
                 modifier = Modifier.weight(1f))
             Text("PWR ${formatCompact(army.power)}", style = MonoStatStyle, color = GildedHighlight)
         }
+        if (cap != null) {
+            Text("March capacity ${formatCompact(army.units)} / ${formatCompact(cap)}", style = MonoStatStyle,
+                color = if (army.units >= cap) CrownGold else WeatheredAsh)
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(vertical = 2.dp)) {
-            QuickChip("All") { onChange(home) }
-            QuickChip("Half") { onChange(home.scaled(0.5f)) }
+            QuickChip("All") { onChange(fit(home)) }
+            QuickChip("Half") { onChange(fit(home.scaled(0.5f))) }
             QuickChip("None") { onChange(Army()) }
         }
         val owned = TroopType.entries.filter { home[it] > 0L }
@@ -70,7 +86,10 @@ fun ArmyPicker(
                     modifier = Modifier.width(78.dp))
                 Slider(
                     value = value.toFloat(),
-                    onValueChange = { onChange(army.with(type, it.roundToLong().coerceIn(0L, max))) },
+                    onValueChange = {
+                        val room = if (cap == null) max else (cap - (army.units - army[type])).coerceIn(0L, max)
+                        onChange(army.with(type, it.roundToLong().coerceIn(0L, room)))
+                    },
                     valueRange = 0f..max.toFloat(),
                     colors = SliderDefaults.colors(
                         thumbColor = CrownGold,

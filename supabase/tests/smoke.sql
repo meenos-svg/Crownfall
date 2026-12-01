@@ -14,7 +14,7 @@ SELECT set_config('request.jwt.claim.sub', 'aaaaaaaa-1111-1111-1111-111111111111
 SELECT 'collect', (collect_resources()).food > 0;
 SELECT 'build', (start_building_upgrade('FARM')).build_key;
 SELECT 'train', (start_troop_training('INFANTRY', 50)).train_key;
-SELECT 'research', (start_research('FOOD_YIELD')).research_key;
+SELECT 'research', (start_research('CROP_ROTATION_I')).research_key;
 SELECT 'scout', scout_castle((SELECT id FROM players WHERE username='Target')) IS NOT NULL;
 SELECT 'campaign', (campaign_attack()).campaign_stage;
 SELECT 'traps', (build_traps('SPIKES', 10)).traps;

@@ -489,3 +489,20 @@ Most need a second Google account (a friend or a second phone).
 ## Galloping knight (no SQL)
 - [ ] Your marching armies show the armoured knight galloping (8 frames, smooth loop) along the road
 - [ ] Marching left, the knight faces left; scouts still show the archer
+
+## Academy tiers (SQL 50)
+- [ ] Run SQL part 50 (p50a, p50b… in order). The Academy home shows six books: Development, Economy, Combat, Arcane, Traps, Mastery, with research speed and research power
+- [ ] Each book has Tier I–IV tabs; tiers you can't open yet show the Academy level they need
+- [ ] Nodes show Lv x/max, lines from what they need; locked ones are grey with a 🔒
+- [ ] Tap a node: ✓/✗ list of Academy level, Tier II gate and each research it needs, effect now → next, power, cost and time
+- [ ] Academy 1: Masonry Tools Lv1 takes about 1 min and costs 1.5K Food / 1.5K Timber; Lv3 costs about 3.2K each
+- [ ] Field Triage says it needs Academy 2 and Masonry Tools Lv1
+- [ ] Old researches (Crop Rotation, Masonry, Cartography…) are gone from the books; earlier levels still count
+- [ ] Tier II nodes and Mastery say they need Banner Command I, Signal Runners and Academy 6 until you have them
+- [ ] After Signal Runners: Quick Find shows 4 march rows and a 4th army can march; a 5th says all 4 slots are busy
+- [ ] Army picker shows "March capacity x / cap"; All and Half stop at the cap; the server refuses bigger marches
+- [ ] Ward Expansion adds 500 beds a level (Hospital and its drawer agree)
+- [ ] Field Triage makes heals shorter; Hidden Cellars raises "Safe from raids" in the Storehouse
+- [ ] Trap research raises the wall's trap room and shows "−x% from research" on trap prices
+- [ ] Promoting troops to Tier II needs the Tier 2 drills (Combat book; Arcane for mages); Tier IV needs the building at 21 (22 for archers, siege, mages)
+- [ ] Power goes up after each research (e.g. +180 for a Development level, +1,000 for Signal Runners)

@@ -17,7 +17,7 @@ What's still to build, and what to keep an eye on. Update this with every part.
 | Weekly 6-day Kingdom / Alliance Duel | Spec sent with heroes | Scoring for 6 themed days, 3 personal chests a day, alliance vs alliance tally. Needs Gems. |
 | Typed speed-ups | Part 61 | The Gem Shop sells universal speed-ups only; typed (build / research / train / heal) at -25% need their own inventory. |
 | VIP perks not built | Part 61 | VIP 1 auto-collect is already everyone's; not yet: instant-return gatherers (VIP 2), monster multi-hit (VIP 3), batch quick-heal (VIP 5), gear preset swap (VIP 9). |
-| Gem sources | Part 61 | Stopgap until daily activity / arena / chapters: 1,000 starting Gems, 300 from the daily quest chest, 10–150 per alliance chest. No Gem → VIP point purchases. |
+| Gem sources | Part 61 / 68 | 1,000 starting Gems, Daily Activity chests (500 a day), 10–150 per alliance chest. (The old daily quest chest's 300 Gems and keys went with it.) No Gem → VIP point purchases. |
 | Precise teleport zone pass | Part 61 | No zone pass check yet; precise teleports only refuse blocked ground, other castles and the Black Soil. |
 | 2nd queue and alliance help | Part 61 | Alliance help only speeds the first construction queue. |
 | VIP 11 march capacity in the app | Part 61 | The server adds +10%; the app's march-size slider doesn't yet. |
@@ -27,7 +27,6 @@ What's still to build, and what to keep an eye on. Update this with every part.
 | Throne War rewards and events | Part 60 | No war chests, kill points or alliance rankings for the war yet; the winner gets the crown only. |
 | Citadel garrison troops on the map | Part 60 | The Citadel's 1,000,000 cap counts troops; no per-player share limit inside it. |
 | Turret art & Citadel painting | Part 60 | Drawn shapes for now (gold-roof keep, coloured-crystal towers). |
-| Daily Activity Quests 2.0 | Spec, 1 Dec | 12 tasks worth 145 pts, 5 chests at 20/40/60/80/100, resource crates ×1/×3/×8/×18 by Castle bracket; 500 Gems + 400 VIP pts a full day. Replaces the part 24 daily quests. Needs Gems, Alliance donations, Hero Arena, Expedition idle loot, Gold Summon Keys. |
 | Story Chapters 1–15 + 7-day "Rise of the Citadel" | Spec, 1 Dec | Chapter tasks and grand rewards (commander shards, shields, teleport, Gems); 7 themed days, closes day 10, milestone bar 25/50/75/100 (3★ Epic commander, starter castle skin +2% troop HP, 3,000 Gems). Overlaps the tutorial. |
 | Hero Arena & Solo Expedition | Spec, 1 Dec | Async 5-hero arena with 1,000-unit retinues, 5 tickets/day, ELO tiers with daily Arena Coins and weekly Gems, Arena Shop; Expedition stages 1–60 with first-clear rewards and a 24 h idle chest. |
 | Hero passives not used in battle yet | Part 63 | Troop load, monster damage, damage vs Infantry, flank damage and hero march speed are on each hero but nothing reads them yet; Kaelor's -10% damage taken and Garrick's +10% shield aren't in the active skill. Trap HP / ATK, lethality, spell pen, gathering and class stats are live. |
@@ -39,6 +38,7 @@ What's still to build, and what to keep an eye on. Update this with every part.
 | Old alliance techs retired | Part 66 | Warhorn Logistics, Imperial Harvest, Crimson Vanguard and Citadel Defense levels no longer count; the new tree starts from 0 for every alliance. |
 | Alliance tech numbers that are ours | Part 66 | Levels per node (3 / 5 / 10), XP per level (3,000 × 1.5^level, double for 3-level nodes), donation price and rewards, coins per help (30) and rally (500). |
 | Territory rules that are ours | Part 67 | Banner price (25,000 Stone), banners can stand anywhere (no need to touch your other land), strongholds count as banners, the mine never runs dry and moves when rebuilt. Turf Supremacy only applies when defending your castle on your land, not to fights out on it. |
+| Daily Activity gaps | Part 68 | The Arena task can't be done until the Hero Arena exists (100 is still reachable: 130 points without it). Research doesn't auto-complete when all research is maxed. Silver / Gold keys now come only from the 100-point chest (Gold) and free daily pulls. |
 | Battle-report coordinates | Part 57 | Reports still show 100-square coordinates, not the 600-tile grid. |
 
 ## Things to watch (balance)

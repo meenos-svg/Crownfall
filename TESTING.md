@@ -691,3 +691,12 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Long-press inside your land: build the Alliance Mine (pick a resource); it shows on the map as "Alliance … Mine"
 - [ ] Gather at the mine: one march each, it never runs out; gathering on your own land is 20% faster
 - [ ] Castle inside your land: production goes up 15% (Farm drawer rates)
+
+## Daily Activity (SQL 68)
+- [ ] Run SQL part 68 after part 67
+- [ ] Quests button opens DAILY ACTIVITY: the login calendar, a 0–100 point bar, 5 chests and 12 tasks
+- [ ] Opening the app gives Log in (+10); tapping 5 resource bubbles gives Collect (+10); starting a build gives +10
+- [ ] Train 200 troops or build 100 traps (+15); gather 100K on the map (+15); beat 3 monsters (+15); join a rally boss (+15)
+- [ ] Donate 5 times (+10), help 10 times (+10), fuse a forge material (+10)
+- [ ] Open the 20-point chest: Gems, VIP points, speed-ups, a material, and Food / Wood crates in the 🎒 bag (bigger at higher Castle levels)
+- [ ] The Quests red dot counts chests ready to open

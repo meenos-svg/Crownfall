@@ -411,8 +411,11 @@ class EmpireRepository(
         Unit
     }
 
-    suspend fun activatePeaceShield(empire: PlayerEmpire): Result<Unit> = supabaseResult {
-        act("activate_peace_shield")
+    suspend fun activatePeaceShield(empire: PlayerEmpire): Result<Unit> = activateShield(8)
+
+    /** Buy a Peace Shield of 8, 24 or 72 hours; it stacks on top of the current one (part 48). */
+    suspend fun activateShield(hours: Int): Result<Unit> = supabaseResult {
+        act("activate_shield", buildJsonObject { put("p_hours", hours) })
         Unit
     }
 

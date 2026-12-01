@@ -1240,11 +1240,14 @@ class CrownfallViewModel(
         }
     }
 
-    fun activatePeaceShield() {
-        val emp = currentEmpireOrWarn() ?: return
+    fun activatePeaceShield() = activateShield(8)
+
+    /** Add an 8h, 24h or 3-day Peace Shield on top of the current one. */
+    fun activateShield(hours: Int) {
+        currentEmpireOrWarn() ?: return
         runAction {
-            empireRepository.activatePeaceShield(emp)
-                .onSuccess { postMessage("1-Hour Obsidian Peace Shield activated!") }
+            empireRepository.activateShield(hours)
+                .onSuccess { postMessage(if (hours >= 72) "Peace Shield extended by 3 days!" else "Peace Shield extended by $hours hours!") }
                 .onFailure { postMessage(it.localizedMessage ?: "Cannot activate Peace Shield.") }
         }
     }

@@ -3,7 +3,7 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `47` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `48` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -60,3 +60,4 @@ throwaway project, never on the live game.
 | 45 | Battle reports show both sides in full: each lord's attack and defence bonuses, troop tiers, lord levels, power lost |
 | 46 | Round-by-round battles (from Iron Crown): castle attacks, camp raids and castle rallies fight up to 20 rounds with rows, flanks, wall HP and traps; reports save every round |
 | 47 | Farms and mines produce about 2.2x more, shown as real per-hour figures |
+| 48 | Stackable Peace Shields: 8h / 24h (Gold) or 3 days (hourglasses), stacking up to 30 days |

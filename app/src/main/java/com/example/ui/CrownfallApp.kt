@@ -181,6 +181,7 @@ fun CrownfallMainShell(
     var profileUid by remember { mutableStateOf<String?>(null) }
     var mailComposeTo by remember { mutableStateOf<String?>(null) }
     var vipOpen by rememberSaveable { mutableStateOf(false) }
+    var shieldOpen by rememberSaveable { mutableStateOf(false) }
     var chatOpen by rememberSaveable { mutableStateOf(false) }
     if (chatOpen) {
         ChatScreen(
@@ -190,6 +191,9 @@ fun CrownfallMainShell(
             onViewProfile = { uid -> chatOpen = false; profileUid = uid },
             onDismiss = { chatOpen = false }
         )
+    }
+    if (shieldOpen && empire != null) {
+        ShieldDialog(empire = empire, nowEpochMs = nowEpochMs, onActivate = viewModel::activateShield, onDismiss = { shieldOpen = false })
     }
     if (vipOpen && empire != null) {
         VipScreen(empire = empire, nowMs = nowEpochMs, onActivate = viewModel::activateVip, onDismiss = { vipOpen = false })
@@ -328,7 +332,8 @@ fun CrownfallMainShell(
                     nowEpochMs = nowEpochMs,
                     perResourceLastHarvestMs = perResourceLastHarvestMs,
                     onAvatarClick = { profileUid = viewModel.currentUserId },
-                    onVipClick = { vipOpen = true }
+                    onVipClick = { vipOpen = true },
+                    onShieldClick = { shieldOpen = true }
                 )
             },
             bottomBar = {
@@ -565,7 +570,7 @@ fun CrownfallMainShell(
                                         alliances = alliances,
                                         battleLogs = battleLogs,
                                         onRenameLord = viewModel::renameLord,
-                                        onActivateShield = viewModel::activatePeaceShield,
+                                        onActivateShield = viewModel::activateShield,
                                         onSignOut = {
                                             signOutUser(
                                                 credentialManager = credentialManager,

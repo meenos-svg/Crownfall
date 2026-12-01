@@ -57,6 +57,35 @@ data class ThroneWar(
     }
 }
 
+/** A Throne War's board (part 77): alliances by war points (kills + 100 a minute held) and the 10 best lords. */
+@Serializable
+data class WarBoard(
+    val status: String = "",
+    @SerialName("ends_at") val endsAt: String = "",
+    val winner: String? = null,
+    val alliances: List<WarAlliance> = emptyList(),
+    val lords: List<WarLord> = emptyList()
+) {
+    val done get() = status == "DONE"
+
+    companion object {
+        /** What each finishing place's members get, and the top lords' personal prizes (cf_throne_rewards). */
+        fun chest(rank: Int): String = when (rank) {
+            1 -> "1,500 Gems, 2 × 60m speed-ups, a Legendary material"
+            2 -> "1,000 Gems, a 60m speed-up, an Epic material"
+            3 -> "600 Gems, 3 × 15m speed-ups"
+            else -> "200 Gems"
+        }
+        fun lordPrize(place: Int): Long = when { place == 1 -> 1_000L; place <= 3 -> 600L; place <= 10 -> 300L; else -> 0L }
+    }
+}
+
+@Serializable
+data class WarAlliance(val rank: Int = 0, val tag: String? = null, val kills: Long = 0, val held: Long = 0, val points: Long = 0)
+
+@Serializable
+data class WarLord(val name: String = "", val tag: String? = null, val points: Long = 0)
+
 @Serializable
 data class DecreeState(val kind: String = "", val until: String = "")
 
@@ -70,6 +99,7 @@ data class RoyalCourt(
     @SerialName("my_title") val myTitle: String? = null,
     val war: ThroneWar? = null,
     @SerialName("next_war") val nextWar: String? = null,
+    val ranking: WarBoard? = null,
     val decree: DecreeState? = null,
     @SerialName("decree_ready") val decreeReady: Boolean? = null
 ) {

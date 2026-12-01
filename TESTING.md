@@ -683,3 +683,11 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Helping an ally gives 30 coins; joining a rally gives 500
 - [ ] 🏅 Shop sells shields, teleports, cloak, horn / ward, recalls, speed-ups, hammer and talent reset for Honor Coins
 - [ ] An alliance takes up to 50 members (Grand Charter raises it)
+
+## Alliance territory (SQL 67)
+- [ ] Run SQL part 67 after part 66
+- [ ] As an officer or leader, long-press the realm map: Plant a banner (25,000 Stone); a gold square shows your alliance's land (rivals' in red)
+- [ ] Banners can't go on another alliance's land or the Black Soil; 10 per alliance (Banner Expansion adds more)
+- [ ] Long-press inside your land: build the Alliance Mine (pick a resource); it shows on the map as "Alliance … Mine"
+- [ ] Gather at the mine: one march each, it never runs out; gathering on your own land is 20% faster
+- [ ] Castle inside your land: production goes up 15% (Farm drawer rates)

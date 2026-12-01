@@ -362,6 +362,30 @@ class CrownfallViewModel(
             .catch { error -> Log.w(TAG, "Error observing spawns", error); emit(emptyList()) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), emptyList())
 
+    /** Alliance banners of the realm on screen (part 67). */
+    val banners: StateFlow<List<com.example.data.TurfBanner>> =
+        combine(_viewedRealmId, empireState) { viewed, state -> viewed ?: (state as? UiState.Success)?.data?.homeRealmId }
+            .distinctUntilChanged()
+            .flatMapLatest { realm -> if (realm.isNullOrBlank()) flowOf(emptyList()) else spawnRepository.observeBanners(realm) }
+            .catch { error -> Log.w(TAG, "Error observing banners", error); emit(emptyList()) }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), emptyList())
+
+    fun plantBanner(x: Long, y: Long) {
+        runAction {
+            spawnRepository.plantBanner(x, y)
+                .onSuccess { postMessage("Banner planted at ($x, $y): the land around it is your alliance's.") }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't plant the banner.") }
+        }
+    }
+
+    fun buildAllianceMine(x: Long, y: Long, resource: String) {
+        runAction {
+            spawnRepository.buildMine(x, y, resource)
+                .onSuccess { postMessage("The Alliance Mine stands at ($x, $y).") }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't build the mine.") }
+        }
+    }
+
     val hunting: StateFlow<com.example.data.HuntingState> = spawnRepository.observeHunting()
         .catch { emit(com.example.data.HuntingState()) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), com.example.data.HuntingState())

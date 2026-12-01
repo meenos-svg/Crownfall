@@ -5,6 +5,8 @@ import io.github.jan.supabase.postgrest.postgrest
 import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 
 /** Unopened alliance chests and similar hunting state (my_hunting, part 57). */
 data class HuntingState(val chests: Long = 0L)
@@ -18,6 +20,28 @@ class SpawnRepository {
             filter { eq("realm_id", realmId) }
             limit(1000)
         }.decodeList<WorldSpawn>()
+    }
+
+    /** Alliance banners of a realm (part 67). */
+    fun observeBanners(realmId: String): Flow<List<TurfBanner>> = pollingFlow(TAG, 30_000L) {
+        client.from("alliance_banners").select { filter { eq("realm_id", realmId) }; limit(2000) }.decodeList<TurfBanner>()
+    }
+
+    suspend fun plantBanner(squareX: Long, squareY: Long): Result<Unit> = supabaseResult {
+        client.postgrest.rpc("plant_banner", buildJsonObject {
+            put("p_x", (squareX * SERVER_MAP_SCALE + SERVER_MAP_SCALE / 2).toInt()); put("p_y", (squareY * SERVER_MAP_SCALE + SERVER_MAP_SCALE / 2).toInt())
+        }); GameSignals.poke(); Unit
+    }
+
+    suspend fun removeBanner(id: String): Result<Unit> = supabaseResult {
+        client.postgrest.rpc("remove_banner", buildJsonObject { put("p_banner", id) }); GameSignals.poke(); Unit
+    }
+
+    suspend fun buildMine(squareX: Long, squareY: Long, resource: String): Result<Unit> = supabaseResult {
+        client.postgrest.rpc("build_alliance_mine", buildJsonObject {
+            put("p_x", (squareX * SERVER_MAP_SCALE + SERVER_MAP_SCALE / 2).toInt()); put("p_y", (squareY * SERVER_MAP_SCALE + SERVER_MAP_SCALE / 2).toInt())
+            put("p_resource", resource)
+        }); GameSignals.poke(); Unit
     }
 
     fun observeHunting(): Flow<HuntingState> = pollingFlow(TAG, 30_000L) {

@@ -19,7 +19,8 @@ data class WorldSpawn(
     val reserve: Long = 0L,
     val remaining: Long = 0L,
     val gatherer: String? = null,
-    val power: Long = 0L
+    val power: Long = 0L,
+    @SerialName("alliance_id") val allianceId: String? = null
 ) {
     val isMonster get() = kind == "MONSTER"
     val isBoss get() = kind == "BOSS"
@@ -28,7 +29,8 @@ data class WorldSpawn(
     val name: String get() = when (kind) {
         "MONSTER" -> "${Monsters.family(level)} Lv $level"
         "BOSS" -> Bosses.of(level).name
-        else -> "${(resource ?: "FOOD").lowercase().replaceFirstChar { it.uppercase() }} tile Lv $level"
+        else -> if (allianceId != null) "Alliance ${if (resource == "TIMBER") "Wood" else (resource ?: "FOOD").lowercase().replaceFirstChar { it.uppercase() }} Mine"
+                else "${(resource ?: "FOOD").lowercase().replaceFirstChar { it.uppercase() }} tile Lv $level"
     }
 
     val resourceType: ResourceType? get() = when (resource) {

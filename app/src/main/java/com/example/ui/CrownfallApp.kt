@@ -163,6 +163,7 @@ fun CrownfallMainShell(
     val landmarks by viewModel.landmarks.collectAsStateWithLifecycle()
     val dragons by viewModel.dragons.collectAsStateWithLifecycle()
     val spawns by viewModel.spawns.collectAsStateWithLifecycle()
+    val banners by viewModel.banners.collectAsStateWithLifecycle()
     val allianceOverview by viewModel.allianceOverview.collectAsStateWithLifecycle()
     val allianceMembers by viewModel.allianceMembers.collectAsStateWithLifecycle()
     val allianceApplications by viewModel.allianceApplications.collectAsStateWithLifecycle()
@@ -558,6 +559,9 @@ fun CrownfallMainShell(
                                         onResolveMarch = viewModel::resolveMarchNow,
                                         onSpeedupMarch = viewModel::speedupMarch,
                                         spawns = spawns,
+                                        banners = banners,
+                                        onPlantBanner = viewModel::plantBanner,
+                                        onBuildMine = viewModel::buildAllianceMine,
                                         onRallyBoss = viewModel::rallyBoss,
                                         onLaunchRally = viewModel::launchAllianceRally,
                                         strongholds = strongholds,

@@ -599,3 +599,14 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Gather a resource tile: time at the tile = amount / rate; emptying it gives +10% and maybe a material and the tile disappears; a half-gathered tile vanishes 30 min after you leave
 - [ ] HUD shows speed-ups as total time (old hourglasses count as 60m). Speed Up spends 60m, then 15m, then 5m pieces and cuts the timer; it no longer finishes instantly or costs gold
 - [ ] Builds still finish free inside the last 5 minutes
+
+## Heroes (SQL 58)
+- [ ] Run SQL part 58 (p58a…) after part 57. Everyone gets 10 Bramble and 10 Mara shards, 500 medals and 20 XP tomes
+- [ ] Profile → Heroes (or Castle drawer → Heroes): 15 heroes, rarity colours, shards / stars / level
+- [ ] Summon Mara (10 shards) → 1★, Skill 1 at Lv 1; ascend costs 15 / 39 / 93 / 193 more shards (Epic)
+- [ ] XP tomes (+1 / +10 / Max) raise the level, never past your Lord level
+- [ ] Skill upgrades cost medals (Epic Lv 2 = 38) and stop at the star cap (3 / 5 / 7 / 9 / 10)
+- [ ] Lead marches: up to 1 hero (2 at Castle 10, 3 at Castle 20); the stat sheet's ATK/DEF/HP and march capacity rise
+- [ ] Battle reports show "⚡ heroes' skills fire" every 4th round when a leading hero has Skill 1
+- [ ] Monster wins give XP tomes, medals and sometimes a shard; leading heroes gain XP from hunts and PvP
+- [ ] Power: Lord level counts 2,000 per level; summoned heroes add their power

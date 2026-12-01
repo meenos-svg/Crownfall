@@ -127,6 +127,7 @@ fun CitadelBuildingDrawer(
     onOpenHospital: () -> Unit = {},
     onOpenEmbassy: () -> Unit = {},
     help: com.example.data.AllianceHelpActions = com.example.data.AllianceHelpActions(),
+    onOpenHeroes: () -> Unit = {},
     onFinishTraps: () -> Unit = {},
     onRepairTraps: () -> Unit = {},
     onBuildTraps: (com.example.data.TrapType, Long) -> Unit = { _, _ -> }
@@ -306,6 +307,11 @@ fun CitadelBuildingDrawer(
 
                 building == BuildingType.KEEP -> {
                     KeepDominionOverviewSection(empire = empire, nowEpochMs = nowEpochMs)
+                    GildedButton(
+                        text = "Heroes • ${com.example.data.BuildingCurves.heroSlots(empire.keepLevel)} march hero slot(s)",
+                        onClick = onOpenHeroes,
+                        modifier = Modifier.fillMaxWidth().testTag("open_heroes")
+                    )
                 }
 
                 building == BuildingType.DRILL -> {

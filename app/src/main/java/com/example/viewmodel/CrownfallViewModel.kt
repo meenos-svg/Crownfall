@@ -1004,6 +1004,30 @@ class CrownfallViewModel(
     /** Today's VIP Store purchases by item key. */
     val vipStoreBuys: StateFlow<Map<String, Int>> = _vipStoreBuys
 
+    // ---------------------------------------------------------------- heroes (part 58)
+    private val _heroState = MutableStateFlow(com.example.data.HeroState())
+    val heroState: StateFlow<com.example.data.HeroState> = _heroState
+
+    fun loadHeroes() {
+        viewModelScope.launch { empireRepository.myHeroes().onSuccess { _heroState.value = it } }
+    }
+
+    private fun heroAction(msg: String, call: suspend () -> Result<com.example.data.HeroState>) {
+        runAction {
+            call().onSuccess { _heroState.value = it; postMessage(msg) }
+                .onFailure { postMessage(it.localizedMessage ?: "That didn't work.") }
+        }
+    }
+
+    fun ascendHero(key: String) {
+        val d = com.example.data.Heroes.def(key) ?: return
+        val summon = !_heroState.value.of(key).summoned
+        heroAction(if (summon) "${d.name} joins your court!" else "${d.name} gains a star!") { empireRepository.ascendHero(key) }
+    }
+    fun useHeroTomes(key: String, count: Int) = heroAction("XP Tomes used.") { empireRepository.useHeroTomes(key, count) }
+    fun upgradeHeroSkill(key: String, skill: Int) = heroAction("Skill upgraded.") { empireRepository.upgradeHeroSkill(key, skill) }
+    fun setMarchHeroes(keys: List<String>) = heroAction("Commanders set.") { empireRepository.setMarchHeroes(keys) }
+
     // ---------------------------------------------------------------- alliance help (part 56)
     private val _helpRequests = MutableStateFlow<List<com.example.data.HelpRequest>>(emptyList())
     val helpRequests: StateFlow<List<com.example.data.HelpRequest>> = _helpRequests

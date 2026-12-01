@@ -515,7 +515,8 @@ private fun RoundRow(r: com.example.data.SimRound, shaded: Boolean) {
             r.events.filter { it.text.isNotEmpty() }.forEach { e ->
                 val icon = when (e.kind) {
                     com.example.data.SimEventKind.FLANK -> "🐎"; com.example.data.SimEventKind.MAGE -> "🔮"
-                    com.example.data.SimEventKind.TRAPS -> "🪤"; com.example.data.SimEventKind.BREACH -> "🧱"; else -> "•"
+                    com.example.data.SimEventKind.TRAPS -> "🪤"; com.example.data.SimEventKind.BREACH -> "🧱"
+                    com.example.data.SimEventKind.HERO -> "⚡"; else -> "•"
                 }
                 Text("$icon ${e.text}", color = if (e.attacker) AtkRed else DefBlue, fontSize = 11.sp, modifier = Modifier.padding(start = 38.dp))
             }

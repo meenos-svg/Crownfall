@@ -217,6 +217,10 @@ fun CrownfallMainShell(
             storeBuys = storeBuys, onOpenStore = viewModel::loadVipStore, onBuy = viewModel::buyVipItem)
     }
     var talentsOpen by rememberSaveable { mutableStateOf(false) }
+    var heroesOpen by rememberSaveable { mutableStateOf(false) }
+    val heroState by viewModel.heroState.collectAsStateWithLifecycle()
+    val heroActions = HeroActions(state = heroState, onLoad = viewModel::loadHeroes, onAscend = viewModel::ascendHero,
+        onTomes = viewModel::useHeroTomes, onSkill = viewModel::upgradeHeroSkill, onSetMarch = viewModel::setMarchHeroes)
     var campaignOpen by rememberSaveable { mutableStateOf(false) }
     var eventsOpen by rememberSaveable { mutableStateOf(false) }
     var courtOpen by rememberSaveable { mutableStateOf(false) }
@@ -238,6 +242,7 @@ fun CrownfallMainShell(
             onSetMotto = viewModel::setMotto,
             onDismiss = { profileUid = null },
             onOpenTalents = { profileUid = null; talentsOpen = true },
+            onOpenHeroes = { profileUid = null; heroesOpen = true },
             myEmpire = empire,
             armory = armoryActions,
             onMail = { name -> profileUid = null; mailComposeTo = name; selectedTab = MAIL_TAB },
@@ -263,6 +268,7 @@ fun CrownfallMainShell(
         ScoutReportDialog(report = rep, myUid = viewModel.currentUserId, nowEpochMs = nowEpochMs,
             onDismiss = { viewModel.showScoutReport(null) })
     }
+    if (heroesOpen) HeroesScreen(actions = heroActions, onDismiss = { heroesOpen = false })
     // Lord talents (from Iron Crown), opened from your own profile
     if (talentsOpen && empire != null) {
         TalentsScreen(
@@ -492,6 +498,7 @@ fun CrownfallMainShell(
                                         myMarches = marches.filter { it.ownerUid == viewModel.currentUserId },
                                         onOpenRealm = { selectedTab = 1 },
                                         onOpenTalents = { talentsOpen = true },
+                                        onOpenHeroes = { heroesOpen = true },
                                         onOpenVip = { vipOpen = true },
                                         hudPadding = if (fullBleed) innerPadding else PaddingValues(0.dp)
                                     )

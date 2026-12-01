@@ -155,7 +155,7 @@ data class PlayerEmpire(
     fun computeTotalPower(): Long {
         // part 56: each building counts its level's power row; part 55: Lord level x 1,000
         val buildingScore = BuildingType.entries.sumOf { BuildingCurves.power(it, buildingLevel(it)) }
-        return buildingScore + garrisonPower() + Fortifications.trapPower(this) + Gear.power(this) + Lord.level(honor) * 1000L + Research.power(this)
+        return buildingScore + garrisonPower() + Fortifications.trapPower(this) + Gear.power(this) + Lord.level(honor) * 2000L + Research.power(this)   // part 58: 2,000 a Lord level; heroes count on the server
     }
 
     fun toCreateMap(): Map<String, Any> = mapOf(

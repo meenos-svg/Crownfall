@@ -6,7 +6,6 @@ What's still to build, and what to keep an eye on. Update this with every part.
 
 | Item | Where it came from | Notes |
 | :--- | :--- | :--- |
-| Heroes | Part 55 (hero caps), part 56 (March Hero slots) | The stat snapshot has `heroes = 0`. The Castle already opens 1 / 2 / 3 hero slots at Lv 1 / 10 / 20 (`cf_hero_slots`), but nothing uses them yet. |
 | Several plots of one building | Part 56 | Up to 4 Field Hospitals, 4 Drill Grounds and several resource plots of each type. Right now there's one of each, so hospital beds stop at 45,000 (the spec says 4 × 45,000 = 180,000). |
 | Army upkeep | Part 56 | There's no upkeep system. The Lv 25 Farm bonus (−2% upkeep) and the Drill Grounds' upkeep efficiency do nothing yet; the snapshot reports `upkeep` for later. |
 | Material fusion time | Part 56 | Fusing is instant, so the Forge's fusion-time cut (−2% a level, −50% at Lv 25) doesn't apply. |
@@ -16,6 +15,13 @@ What's still to build, and what to keep an eye on. Update this with every part.
 | Alliance help on research from the Research screen | Part 56 | The server takes research help (`request_alliance_help('RESEARCH')`); the app only has the button on builds. |
 | Mages at higher tiers | Part 52 | More troop tiers were promised; the roster stops at T4. |
 | VIP 1–12, 2nd builder queue, 6th march queue | Part 57 request | Next PR (VIP spectrum folded into the stat snapshot). |
+| Weekly 6-day Kingdom / Alliance Duel | Spec sent with heroes | Scoring for 6 themed days, 3 personal chests a day, alliance vs alliance tally. Needs Gems. |
+| Gems / Crowns and Honor Coins, Gem Shop & Alliance Shop | Economy spec | Shields 8h / 24h / 3d, random / territory / precise teleports, anti-scout cloak, War Horn, Iron Ward, march & rally recall, typed speed-ups, 8h speed-up, 2nd builder hammer, talent reset tome. |
+| War Frenzy (15 min) | Economy spec | Scout / attack / PvP rally gives +5% ATK, breaks the shield and blocks new shields for 15 min. |
+| New-player 72 h shield | Economy spec | Breaks at Castle 9 or on attacking a castle. |
+| Hero skills are generic | Part 58 | All heroes share the same skill templates (active burst, class stats, march capacity, awakened damage); names are flavour. Unique effects per hero later. |
+| Heroes lead all marches | Part 58 | Leading heroes boost every march and the castle's defence; picking heroes per march comes later. |
+| Hero sources | Part 58 | Starter roster and drops are ours: monsters 30% shard (Rare/Epic early, Legendary from Lv 21), tomes ceil(Lv/2), 10 medals a bracket; bosses 2–3 shards (Epic → Sovereign), 100 medals & 10 tomes per tier; chests 50–800 medals, 2–40 tomes; daily chest 1 Epic shard, 100 medals, 5 tomes. Everyone starts with Bramble and Mara shards. |
 | Alliance tech tree, donations, Honor Coins & shop, territory flags and turf buffs, Alliance Resource Mine | Part 57 request | PR after VIP. Homeland Harvest / territory gathering buffs wait for this. |
 | Monster multi-hit slider (VIP 3), +10% stamina recovery (VIP 4) | Part 57 | Comes with VIP 1–12. |
 | Alliance chest contents | Part 57 | The spec names the tiers only; contents are ours (Bronze 15K Food & Wood + 5m … Sovereign 600K each + 2×60m + Legendary material). |
@@ -40,4 +46,5 @@ What's still to build, and what to keep an eye on. Update this with every part.
 | Monster power vs troop power | Part 57 | The spec's monster power (2,500 at Lv 1) is far below troop power (3,000 T1 infantry ≈ 51,000 power), so early monsters are very easy. Rescale one side if hunts should be harder. |
 | Marches 6x longer | Part 57 | Counting distance in the 600-tile grid made every march about 6x longer (bots, rallies, gathering too). |
 | Instant finish gone | Part 57 | Speed-ups only cut timers now; gold no longer finishes anything. Watch whether players can keep up with 72 h builds. |
+| Power sanity check (Castle 25 maxed) | Part 58 | Buildings ~1.83M (target ~1.45M); research ~1.25M (~1.35M); Lord 100K + gear 510K (now matches); heroes ~0.99M (~0.95M); T4 troops 163 / unit (162). Traps are far off: a T4 trap is worth ~190 power (round(ATK×0.45 + HP×0.55) from the trap spec), so 92,250 traps ≈ 17.5M instead of ~1.6M (~17.5 each). Pick which spec wins. |
 | SQL piece size | p56e is 12.6 KB because `cf_resolve_march` is one statement and can't be split. |

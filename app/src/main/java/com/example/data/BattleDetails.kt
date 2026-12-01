@@ -87,7 +87,7 @@ data class SimRound(
 )
 
 /** What happened in a round, for the replay (part 53). */
-enum class SimEventKind { FLANK, MAGE, TRAPS, BREACH, OTHER }
+enum class SimEventKind { FLANK, MAGE, TRAPS, BREACH, HERO, OTHER }
 
 /**
  * One replay event: a cavalry flank charge, a mage volley, a trap volley ([count] traps firing)
@@ -95,7 +95,9 @@ enum class SimEventKind { FLANK, MAGE, TRAPS, BREACH, OTHER }
  */
 data class SimEvent(
     val kind: SimEventKind, val attacker: Boolean, val damage: Long = 0L, val kills: Long = 0L,
-    val count: Long = 0L, val wall: Long = 0L, val wallLeft: Long = 0L, val traps: Long = 0L
+    val count: Long = 0L, val wall: Long = 0L, val wallLeft: Long = 0L, val traps: Long = 0L,
+    /** Heroes whose active skill fired (part 58). */
+    val names: List<String> = emptyList()
 ) {
     val text: String get() = when (kind) {
         SimEventKind.FLANK -> "${if (attacker) "Attacking" else "Defending"} cavalry charged the flank: ${"%,d".format(kills)} down"
@@ -105,6 +107,7 @@ data class SimEvent(
             if (wall > 0) add(if (wallLeft == 0L) "Siege broke the wall" else "Wall -${"%,d".format(wall)} (${"%,d".format(wallLeft)} left)")
             if (traps > 0) add("siege smashed ${"%,d".format(traps)} traps")
         }.joinToString(", ").replaceFirstChar { it.uppercase() }
+        SimEventKind.HERO -> "${if (attacker) "Attacking" else "Defending"} heroes' skills fire: ${names.joinToString(", ")}"
         SimEventKind.OTHER -> ""
     }
 }
@@ -169,9 +172,11 @@ class SimDetails(private val s: JsonObject) {
             fun vl(k: String) = p(v, k)?.longOrNull ?: p(v, k)?.doubleOrNull?.toLong() ?: 0L
             val kind = when (p(v, "k")?.contentOrNull) {
                 "flank" -> SimEventKind.FLANK; "mage" -> SimEventKind.MAGE; "traps" -> SimEventKind.TRAPS; "breach" -> SimEventKind.BREACH
+                "hero" -> SimEventKind.HERO
                 else -> SimEventKind.OTHER
             }
-            SimEvent(kind, p(v, "s")?.contentOrNull != "def", vl("dmg"), vl("kills"), vl("n"), vl("wall"), vl("wall_left"), vl("traps"))
+            SimEvent(kind, p(v, "s")?.contentOrNull != "def", vl("dmg"), vl("kills"), vl("n"), vl("wall"), vl("wall_left"), vl("traps"),
+                (v["names"] as? JsonArray)?.mapNotNull { (it as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull }.orEmpty())
         }.orEmpty()
         SimRound(l("r").toInt(), l("ad"), l("dd"), l("ak"), l("dk"), b("fa"), b("fd"), l("wd"), l("w"), l("tf"), l("tb"), l("aa"), l("da"), events)
     } ?: emptyList()

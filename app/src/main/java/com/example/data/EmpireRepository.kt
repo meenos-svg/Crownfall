@@ -200,6 +200,24 @@ class EmpireRepository(
         o.mapValues { (it.value as? kotlinx.serialization.json.JsonPrimitive)?.content?.toIntOrNull() ?: 0 }
     }
 
+    // ---------------------------------------------------------------- heroes (part 58)
+    suspend fun myHeroes(): Result<HeroState> = supabaseResult { HeroState.parse(client.postgrest.rpc("my_heroes").decodeAs<JsonObject>()) }
+
+    private suspend fun heroCall(name: String, params: JsonObject): HeroState {
+        val o = client.postgrest.rpc(name, params).decodeAs<JsonObject>()
+        runCatching { refreshOwnEmpire() }
+        return HeroState.parse(o)
+    }
+
+    suspend fun ascendHero(key: String): Result<HeroState> = supabaseResult { heroCall("ascend_hero", buildJsonObject { put("p_hero", key) }) }
+    suspend fun useHeroTomes(key: String, count: Int): Result<HeroState> =
+        supabaseResult { heroCall("use_hero_tomes", buildJsonObject { put("p_hero", key); put("p_count", count) }) }
+    suspend fun upgradeHeroSkill(key: String, skill: Int): Result<HeroState> =
+        supabaseResult { heroCall("upgrade_hero_skill", buildJsonObject { put("p_hero", key); put("p_skill", skill) }) }
+    suspend fun setMarchHeroes(keys: List<String>): Result<HeroState> = supabaseResult {
+        heroCall("set_march_heroes", buildJsonObject { put("p_heroes", kotlinx.serialization.json.JsonArray(keys.map { kotlinx.serialization.json.JsonPrimitive(it) })) })
+    }
+
     // ---------------------------------------------------------------- alliance help (part 56)
     suspend fun allianceHelpList(): Result<List<HelpRequest>> = supabaseResult {
         HelpRequest.parseList(client.postgrest.rpc("alliance_help_list").decodeAs<JsonArray>())

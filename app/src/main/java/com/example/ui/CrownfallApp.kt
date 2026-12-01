@@ -536,6 +536,7 @@ fun CrownfallMainShell(
                                         onSpeedupBuilding = viewModel::speedupBuilding,
                                         onSpeedupBuild2 = viewModel::speedupBuild2,
                                         onUnpackUpgrade = viewModel::unpackAndUpgrade,
+                                        onUpgradePlot = viewModel::upgradePlot,
                                         onTrainTroops = viewModel::trainTroops,
                                         onSpeedupTraining = viewModel::speedupTraining,
                                         onStartResearch = viewModel::startResearch,

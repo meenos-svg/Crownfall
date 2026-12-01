@@ -31,7 +31,8 @@ object Fortifications {
     /** One hospital ward: 1,500 -> 45,000 beds (part 56). */
     fun beds(hospitalLevel: Long): Long = BuildingCurves.wardCap(hospitalLevel)
     /** Beds including the Field Surgeons talent (floor, like the server). */
-    fun beds(e: PlayerEmpire): Long = beds(e.hospitalLevel) * (100L + Research.bonusPct(e, ResearchType.FIELD_MEDICINE)) / 100L +
+    fun beds(e: PlayerEmpire): Long = (beds(e.hospitalLevel) + Plots.extras(e, BuildingType.HOSPITAL).sumOf { beds(it) }) *   // every Field Hospital (part 75)
+        (100L + Research.bonusPct(e, ResearchType.FIELD_MEDICINE)) / 100L +
         Research.stat(e, "beds").toLong()   // Ward Expansion and Sanctuary Wards add flat beds (cf_player_beds)
     /** What the Storehouse hides of food & timber, with Hidden Cellars and Obsidian Vaults (cf_vault_safe). */
     fun vaultSafe(e: PlayerEmpire): Long = vaultSafe(e, ResourceType.FOOD)

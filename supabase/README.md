@@ -3,7 +3,7 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `74` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `75` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -87,3 +87,4 @@ throwaway project, never on the live game.
 | 72 | Combat gaps: hero passives in battle (monster damage, damage vs Infantry, cavalry flank damage, hero march speed in travel time, Kaelor / Garrick -10% damage taken); burn rival banners (RAID on BANNER, 50,000+ militia, scores 15,000 on Duel Day 6, both alliances told); Master of Arms heals 10% faster |
 | 73 | Economy gaps: typed speed-ups (build / research / train / heal; 5m, 15m, 60m, 8h at 25% off; a timer spends its own kind first); Forge fusion timers (5 min Rare → 4 h Sovereign each, Forge -2% a level to -50%; collect or speed up); upkeep cuts to 50% (Lv 25 Farm, Royal Stewards, VIP 6+, Ration Seal, own turf); alliance help on the 2nd builder queue |
 | 74 | VIP perks: VIP 2 instant-return gatherers once a day (home now with the share of the trip done), VIP 3 monster multi-hit (2–5 monsters in a row, nearest free one of the same level, stamina each), VIP 5 batch quick-heal (heal what you can afford + speed-ups in one tap), VIP 9 third gear preset (Custom) |
+| 75 | Several plots of one building: up to 4 Field Hospitals, 4 Drill Grounds and 4 each of Farm / Sawmill / Quarry / Gold Mine (keys HOSPITAL2..4 etc., level 0 until built, same costs, times and power). Plot 2 opens at Castle 10, 3 at 15, 4 at 20. Every plot adds its beds, batch quarter, output, Lv 25 bonus and power |

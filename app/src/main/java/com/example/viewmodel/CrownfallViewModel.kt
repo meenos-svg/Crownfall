@@ -643,6 +643,23 @@ class CrownfallViewModel(
         }
     }
 
+    /** Build or upgrade plot [n] (2-4) of [type], opening bag crates for what's missing (part 75). */
+    fun upgradePlot(type: BuildingType, n: Int) {
+        val emp = currentEmpireOrWarn() ?: return
+        val key = com.example.data.Plots.key(type, n)
+        val lv = com.example.data.Plots.level(emp, type, n)
+        val cost = com.example.data.GameCatalog.upgradeCost(type, lv)
+        runAction {
+            if (com.example.data.Bag.canUnpackFor(emp, cost)) {
+                val opened = empireRepository.unpackFor(cost)
+                if (opened.isFailure) { postMessage(opened.exceptionOrNull()?.localizedMessage ?: "Couldn't open the crates."); return@runAction }
+            }
+            empireRepository.startPlotUpgrade(key)
+                .onSuccess { postMessage(if (lv == 0L) "Construction begun on ${com.example.data.Plots.name(key)}!" else "Upgrading ${com.example.data.Plots.name(key)} to Lv ${lv + 1}!") }
+                .onFailure { postMessage(it.localizedMessage ?: "Upgrade failed.") }
+        }
+    }
+
     fun upgradeBuilding(type: BuildingType) {
         val emp = currentEmpireOrWarn() ?: return
         runAction {

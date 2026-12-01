@@ -479,3 +479,7 @@ Most need a second Google account (a friend or a second phone).
 ## Bottom bar without Lord (no SQL)
 - [ ] Bottom bar shows Realm/Citadel tile, Alliance, War Room, Mail (no Lord)
 - [ ] Tapping your avatar at the top still opens your Lord profile
+
+## Galloping knight (no SQL)
+- [ ] Your marching armies show the armoured knight galloping (8 frames, smooth loop) along the road
+- [ ] Marching left, the knight faces left; scouts still show the archer

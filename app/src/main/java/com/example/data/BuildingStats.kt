@@ -19,8 +19,8 @@ object BuildingStats {
         BuildingType.ARCHERY -> "Trains Ashbowmen, who rain arrows on infantry and pikemen. Upgrade to train faster."
         BuildingType.SIEGE -> "Forges Iron Trebuchets that batter walls and wound the Red Dragon. Upgrade to build them faster."
         BuildingType.ALLIANCE_HALL -> "Where your banners meet your allies'. A grand hall adds to your power and standing in the realm."
-        BuildingType.ACADEMY -> "Scholars study new methods of farming, building and war. Each level lets you research one level " +
-            "deeper and unlocks new branches: Advanced at level 5, Superior at level 10."
+        BuildingType.ACADEMY -> "Scholars study new methods of farming, building and war. Each level speeds research by 1% and opens " +
+            "new research tiers: Tier II at level 6, Tier III at 13 and Tier IV at 21."
         BuildingType.WATCHTOWER -> "Lookouts watch the roads and your scouts slip into other lords' castles. The higher the tower, " +
             "the more a scout report reveals: resources, army size, troops by type, buildings, research and what they're working on. " +
             "A lord with a taller tower than yours hides some of it."
@@ -60,7 +60,7 @@ object BuildingStats {
         BuildingType.KEEP -> listOf("Defender Health", "Max Building Level")
         BuildingType.BARRACKS, BuildingType.STABLES, BuildingType.ARCHERY, BuildingType.SIEGE -> listOf("Training Speed")
         BuildingType.DRILL -> listOf("Troops per Batch")
-        BuildingType.ACADEMY -> listOf("Max Research Level")
+        BuildingType.ACADEMY -> listOf("Research Speed")
         BuildingType.WATCHTOWER -> listOf("Intel Level")
         BuildingType.HOSPITAL -> listOf("Beds")
         BuildingType.FORGE -> listOf("Gear Slots Open")
@@ -75,7 +75,7 @@ object BuildingStats {
         BuildingType.KEEP -> listOf(level, (level + 1L).coerceAtMost(MAX_LEVEL))
         BuildingType.BARRACKS, BuildingType.STABLES, BuildingType.ARCHERY, BuildingType.SIEGE -> listOf(trainSpeedPct(level))
         BuildingType.DRILL -> listOf(GameCatalog.trainBatchCap(level))
-        BuildingType.ACADEMY -> listOf(level.coerceAtMost(ResearchType.MAX_LEVEL))
+        BuildingType.ACADEMY -> listOf(level)
         BuildingType.WATCHTOWER -> listOf(level)
         BuildingType.HOSPITAL -> listOf(Fortifications.beds(level))
         BuildingType.FORGE -> listOf(GearSlot.entries.count { it.forgeReq <= level }.toLong())
@@ -89,7 +89,8 @@ object BuildingStats {
         type in setOf(BuildingType.BARRACKS, BuildingType.STABLES, BuildingType.ARCHERY, BuildingType.SIEGE) -> "+$v%"
         type == BuildingType.KEEP && column == 1 -> "$v"
         type == BuildingType.KEEP -> "+$v%"
-        type == BuildingType.ACADEMY || type == BuildingType.WATCHTOWER -> "$v"
+        type == BuildingType.ACADEMY -> "+$v%"
+        type == BuildingType.WATCHTOWER -> "$v"
         type == BuildingType.HOSPITAL || type == BuildingType.WALL -> "%,d".format(v)
         type == BuildingType.FORGE -> "$v / 6"
         type == BuildingType.STOREHOUSE -> "%,d".format(v)
@@ -106,7 +107,7 @@ object BuildingStats {
             BuildingBonus(
                 name,
                 format(type, i, now[i]),
-                gain?.let { if ((type == BuildingType.KEEP && i == 1) || type == BuildingType.ACADEMY || type == BuildingType.WATCHTOWER ||
+                gain?.let { if ((type == BuildingType.KEEP && i == 1) || type == BuildingType.WATCHTOWER ||
                     type == BuildingType.HOSPITAL || type == BuildingType.WALL) "+" + "%,d".format(it) else format(type, i, it) }
             )
         }.toMutableList()
@@ -122,13 +123,13 @@ object BuildingStats {
         TroopType.entries.filter { it.building == type }.forEach { t ->
             out += BuildingUnlock(if (t.unlockBuilding == type) t.unlockLevel else 1L, "Train ${t.displayName}", "⚔")
             for (tier in 2..TroopTiers.MAX_TIER) {
-                val at = maxOf(TroopTiers.unlockLevel(tier), if (t.unlockBuilding == type) t.unlockLevel else 1L)
+                val at = maxOf(TroopTiers.unlockLevel(tier, t), if (t.unlockBuilding == type) t.unlockLevel else 1L)
                 out += BuildingUnlock(at, "Tier ${TroopTiers.roman(tier)} ${t.displayName}", "⭐")
             }
         }
         when (type) {
             BuildingType.ACADEMY -> ResearchTier.entries.forEach { tier ->
-                val n = ResearchType.entries.count { it.tier == tier }
+                val n = ResearchType.entries.count { !it.isLegacy && it.tier == tier }
                 out += BuildingUnlock(tier.reqAcademy, "${tier.label} ($n studies)", "📚")
             }
             BuildingType.WATCHTOWER -> Scouting.TIERS.forEach { out += BuildingUnlock(it.level, "Scouts see: ${it.label}", "👁") }

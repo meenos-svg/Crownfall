@@ -189,7 +189,7 @@ fun StrongholdSheet(
             }
 
             if (canReinforce || canAttack) {
-                ArmyPicker(home = Army.of(empire), army = army, onChange = { army = it }, accent = if (canReinforce) RoyalAzure else WarCrimson)
+                ArmyPicker(home = Army.of(empire), army = army, onChange = { army = it }, accent = if (canReinforce) RoyalAzure else WarCrimson, cap = com.example.data.Research.marchCap(empire))
             }
 
             if (canReinforce) {
@@ -508,7 +508,7 @@ fun LandmarkSheet(
                 }
             }
 
-            ArmyPicker(home = Army.of(empire), army = army, onChange = { army = it }, accent = if (isFriendly) RoyalAzure else WarCrimson)
+            ArmyPicker(home = Army.of(empire), army = army, onChange = { army = it }, accent = if (isFriendly) RoyalAzure else WarCrimson, cap = com.example.data.Research.marchCap(empire))
 
             if (isFriendly) {
                 GildedButton(

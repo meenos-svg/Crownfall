@@ -498,11 +498,12 @@ private fun PromoteDialog(t: TroopType, e: PlayerEmpire, onPromote: () -> Unit, 
 @Composable
 private fun TierPreview(t: TroopType, view: Int, current: Int, e: PlayerEmpire, onBack: () -> Unit, onPromote: () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        val need = TroopTiers.unlockLevel(view)
+        val need = TroopTiers.unlockLevel(view, t)
         val msg = when {
             view < current -> "Your ${t.displayName} are Tier ${TroopTiers.roman(current)} now. New troops train at Tier ${TroopTiers.roman(current)}."
             e.buildingLevel(t.building) < need -> "Tier ${TroopTiers.roman(view)} unlocks at ${t.building.displayName} Lv $need " +
                 "(yours is Lv ${e.buildingLevel(t.building)}). Then promote to raise every ${t.displayName.substringAfter(" ")} you own."
+            !com.example.data.Research.tierResearched(e, t.firestoreField, view) -> "Tier ${TroopTiers.roman(view)} needs its drills researched in the Academy (Combat or Arcane book)."
             view == current + 1 -> "Tier ${TroopTiers.roman(view)} is ready. Promote to raise every ${t.displayName.substringAfter(" ")} you own and train new ones at this tier."
             else -> "Promote to Tier ${TroopTiers.roman(view - 1)} first."
         }

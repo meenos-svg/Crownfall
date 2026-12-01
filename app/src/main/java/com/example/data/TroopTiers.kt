@@ -12,8 +12,16 @@ object TroopTiers {
     fun roman(tier: Int): String = ROMAN[tier.coerceIn(1, MAX_TIER) - 1]
     fun label(e: PlayerEmpire, t: TroopType): String = "T${tier(e, t)}"
 
-    /** Building level needed for a tier: T2 at 5, T3 at 10, T4 at 15, T5 at 20. */
-    fun unlockLevel(tier: Int): Long = if (tier <= 1) 1L else (tier - 1) * 5L
+    /** Building level needed for a tier: T2 at 5, T3 at 10, T4 at 21 (22 for ranged, siege and mages), T5 at 25.
+     *  Same as cf_tier_unlock_level (part 50). */
+    fun unlockLevel(tier: Int, field: String = "infantry"): Long = when {
+        tier <= 1 -> 1L
+        tier == 2 -> 5L
+        tier == 3 -> 10L
+        tier == 4 -> if (field in setOf("archers", "mages", "siege")) 22L else 21L
+        else -> 25L
+    }
+    fun unlockLevel(tier: Int, t: TroopType): Long = unlockLevel(tier, t.firestoreField)
 
     /** Training cost multiplier: +40% per tier above T1. */
     fun costMult(tier: Int): Double = 1.0 + 0.4 * (tier - 1)
@@ -32,8 +40,9 @@ object TroopTiers {
         val cur = tier(e, t)
         if (cur >= MAX_TIER) return "Highest tier reached"
         val next = cur + 1
-        val need = unlockLevel(next)
+        val need = unlockLevel(next, t)
         if (e.buildingLevel(t.building) < need) return "Tier $next needs ${t.building.displayName} Lv $need"
+        if (!Research.tierResearched(e, t.firestoreField, next)) return "Tier $next needs its drills from the Academy"
         val c = promoteCost(t, next)
         if (e.food < c.food || e.timber < c.timber || e.stone < c.stone || e.gold < c.gold) return "Not enough resources"
         return null

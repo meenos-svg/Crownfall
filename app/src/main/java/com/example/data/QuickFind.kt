@@ -33,6 +33,7 @@ data class QuickSection(val icon: String, val title: String, val rows: List<Quic
  */
 object QuickFind {
     private val TRAINING_BUILDINGS = listOf(BuildingType.BARRACKS, BuildingType.STABLES, BuildingType.ARCHERY, BuildingType.SIEGE, BuildingType.KEEP)
+    /** Base march slots; Signal Runners add more (Research.marchSlots). */
     const val MARCH_SLOTS = 3
 
     private fun left(ms: Long) = formatCountdown(ms.coerceAtLeast(0L))
@@ -86,7 +87,7 @@ object QuickFind {
     fun sections(e: PlayerEmpire, now: Long, myMarches: List<WorldMarch>): Pair<List<QuickSection>, List<QuickSection>> {
         val wounded = Fortifications.woundedTotal(e)
         val traps = Fortifications.trapsTotal(e)
-        val trapCap = Fortifications.trapCapacity(e.wallLevel)
+        val trapCap = Fortifications.trapCapacity(e)
         val forgeable = GearSlot.entries.firstOrNull { Gear.forgeBlocker(e, it) == null }
         val questsReady = Daily.badge(e, now)
         val vipOn = Vip.active(e, now)
@@ -112,7 +113,7 @@ object QuickFind {
         )
 
         val marching = myMarches.filter { it.status == "MARCHING" }.sortedBy { it.arrivesAtEpochMs }
-        val marchRows = (0 until MARCH_SLOTS).map { i ->
+        val marchRows = (0 until Research.marchSlots(e)).map { i ->
             val m = marching.getOrNull(i)
             if (m != null) QuickRow("march_$i", "🐎", "March ${i + 1}", "${m.marchType.lowercase().replaceFirstChar { it.uppercase() }} → ${m.targetName} • ${left(m.arrivesAtEpochMs - now)}",
                 QuickState.BUSY, QuickAction.Realm)

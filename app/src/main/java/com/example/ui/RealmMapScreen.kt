@@ -1262,7 +1262,8 @@ fun RealmMapScreen(
                 if (!isOwnCastle && !isAllyCastle && !isShielded) {
                     ArmyPicker(
                         home = Army.of(empire), army = army, onChange = { army = it },
-                        accent = if (isResource) ArcaneEmerald else WarCrimson
+                        accent = if (isResource) ArcaneEmerald else WarCrimson,
+                        cap = com.example.data.Research.marchCap(empire)
                     )
 
                     Row(

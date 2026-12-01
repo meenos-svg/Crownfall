@@ -28,7 +28,8 @@ class TroopTiersTest {
     fun `promotion needs the building and resources`() {
         val rich = PlayerEmpire(food = 9_000_000, timber = 9_000_000, stone = 9_000_000, gold = 9_000_000)
         assertNotNull(TroopTiers.promoteBlocker(rich, TroopType.INFANTRY))           // barracks 1
-        assertNull(TroopTiers.promoteBlocker(rich.copy(barracksLevel = 5), TroopType.INFANTRY))
+        assertNotNull(TroopTiers.promoteBlocker(rich.copy(barracksLevel = 5), TroopType.INFANTRY))   // no drills yet
+        assertNull(TroopTiers.promoteBlocker(rich.copy(barracksLevel = 5, research = mapOf("T2_INFANTRY_DRILLS" to 1L)), TroopType.INFANTRY))
         assertEquals(14_400L, TroopTiers.promoteCost(TroopType.INFANTRY, 2).food)
     }
 }

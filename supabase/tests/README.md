@@ -12,4 +12,4 @@ apply cleanly in order on an empty database and that the main game actions work 
    the login reward, reads the event and royal court, finishes the tutorial and checks the player-data lockdown.
 4. Run `smoke_battle.sql` to send a raid between them and settle it.
 
-Last full run: parts 01 → 35 applied cleanly and every smoke check passed (29 Nov 2026).
+Last full run: parts 01 → 50 applied cleanly and the battle smoke check passed (1 Dec 2026).

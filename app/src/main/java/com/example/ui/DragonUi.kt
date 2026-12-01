@@ -144,7 +144,7 @@ fun DragonSheet(
                     style = MaterialTheme.typography.bodySmall, color = EmberCrimson)
             }
 
-            ArmyPicker(home = Army.of(empire), army = army, onChange = { army = it }, accent = WarCrimson)
+            ArmyPicker(home = Army.of(empire), army = army, onChange = { army = it }, accent = WarCrimson, cap = com.example.data.Research.marchCap(empire))
             Text("~${formatCompact(estDamage)} damage • ~${formatCompact(burnedUnits)} troops burned",
                 style = MonoStatStyle, color = WeatheredAsh)
 

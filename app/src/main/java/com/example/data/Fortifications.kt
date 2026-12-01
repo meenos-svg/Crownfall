@@ -18,7 +18,14 @@ enum class TrapType(
 object Fortifications {
     fun beds(hospitalLevel: Long): Long = 400L * hospitalLevel.coerceAtLeast(1L)
     /** Beds including the Field Surgeons talent (floor, like the server). */
-    fun beds(e: PlayerEmpire): Long = beds(e.hospitalLevel) * (100L + Lord.pct(e, LordTalent.SURGEONS) + Research.bonusPct(e, ResearchType.FIELD_MEDICINE)) / 100L
+    fun beds(e: PlayerEmpire): Long = beds(e.hospitalLevel) * (100L + Lord.pct(e, LordTalent.SURGEONS) + Research.bonusPct(e, ResearchType.FIELD_MEDICINE)) / 100L +
+        Research.stat(e, "beds").toLong()   // Ward Expansion and Sanctuary Wards add flat beds (cf_player_beds)
+    /** What the Storehouse hides with Hidden Cellars and Obsidian Vaults (cf_vault_safe). */
+    fun vaultSafe(e: PlayerEmpire): Long = Math.round(storehouseSafe(e.storehouseLevel) * (1 + Research.stat(e, "vault") / 100.0))
+    /** Wall trap capacity with the trap researches (cf_player_trap_cap). */
+    fun trapCapacity(e: PlayerEmpire): Long = Math.round(trapCapacity(e.wallLevel) * (1 + Research.stat(e, "trap_cap") / 100.0))
+    /** Share of the trap price you pay after trap research (build_traps, part 50). */
+    fun trapPriceMult(e: PlayerEmpire): Double = 1 - Research.stat(e, "trap_cost").coerceAtMost(75.0) / 100.0
     /** Each resource up to this much is safe from raids (cf_storehouse_safe: 5000 x 1.3^(level-1), rounded). */
     fun storehouseSafe(level: Long): Long =
         java.math.BigDecimal("1.3").pow((level - 1).toInt().coerceAtLeast(0)).multiply(java.math.BigDecimal(5000))
@@ -51,6 +58,13 @@ object Fortifications {
         return maxOf(ceilDiv(n * 2L * (100L - cut), 100L), 10L)
     }
 
+    /** Heal time with Field Triage and Master Apothecaries (start_heal, part 50). */
+    fun healSeconds(n: Long, e: PlayerEmpire): Long {
+        if (n <= 0) return 0
+        val base = healSeconds(n, e.hospitalLevel)
+        return maxOf(kotlin.math.ceil(base * (1 - Research.stat(e, "heal_speed").coerceAtMost(90.0) / 100.0) - 1e-9).toLong(), 10L)
+    }
+
     /** Hourglasses to finish s seconds of healing: 1 per 30 minutes, at least 1 (cf_heal_hourglasses). */
     fun healHourglasses(secs: Long): Long = maxOf(ceilDiv(secs.coerceAtLeast(0L), 1800L), 1L)
 
@@ -65,7 +79,7 @@ object Fortifications {
             if (q > 0) k to q else null
         }.toMap()
         val n = clean.values.sum()
-        val secs = healSeconds(n, e.hospitalLevel)
+        val secs = healSeconds(n, e)
         return HealPlan(clean, n, healFood(n, e, nowMs), healGold(n, e, nowMs), secs, if (n > 0) healHourglasses(secs) else 0)
     }
 

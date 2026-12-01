@@ -160,7 +160,7 @@ fun ExpeditionDialog(
                     style = MaterialTheme.typography.bodySmall,
                     color = ParchmentIvory
                 )
-                ArmyPicker(home = Army.of(homeEmpire), army = army, onChange = { army = it }, accent = RoyalAzure)
+                ArmyPicker(home = Army.of(homeEmpire), army = army, onChange = { army = it }, accent = RoyalAzure, cap = com.example.data.Research.marchCap(homeEmpire))
                 Spacer(Modifier.height(2.dp))
             }
         },

@@ -517,3 +517,18 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Recall from your Embassy brings them home; the host can Send home too; leaving the alliance sends everyone home
 - [ ] Send Resources: sliders stop at what you have and today's limit (100,000 per Alliance Hall level); shows 20% tax and what arrives
 - [ ] Guild Supply Lines lowers the tax; the alliance chat gets a "sent resources" line
+
+## Troop and trap roster (SQL 52)
+- [ ] Run SQL part 52 (p52a, p52b… in order) after part 51
+- [ ] Pikemen are gone: any you had are now Infantry; the Barracks only trains Infantry
+- [ ] Mages train from the Academy drawer (training + Open Research); Siege needs the Workshop at Lv 2
+- [ ] Training Hall banner shows ATK / DEF / HP / Speed / Load and the tier's name (Militia, Heavy Infantry, Royal Guard…)
+- [ ] 10 Militia cost 450 Food / 350 Wood; time is 4 s each, faster with Barracks levels and Drill research
+- [ ] Promote dialog shows old → new stats and the new unit cost; T2 needs Barracks 6 (Range/Workshop 7) plus the drills
+- [ ] Tiers stop at IV
+- [ ] Map sheet shows March ETA with the army's speed and load: siege armies are slower, cavalry faster
+- [ ] Raids carry home up to the army's total load
+- [ ] Wall drawer lists 8 traps with ATK/HP/power and the Wall + Workshop level they need; room = 150/Wall level + 100/Workshop level
+- [ ] Building traps starts a queue with a timer; Finish ⏳ uses hourglasses; when it's done the traps appear on the wall
+- [ ] Old Spikes/Oil/Crossbows show as Spike Stakes/Pitch Pots/Caltrop Fields; old battle reports still list their traps
+- [ ] Power changed for everyone (new troop and trap power formulas)

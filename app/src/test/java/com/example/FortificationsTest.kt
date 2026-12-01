@@ -16,21 +16,27 @@ class FortificationsTest {
     fun `beds and trap room match the server`() {
         assertEquals(800L, Fortifications.beds(2))
         assertEquals(750L, Fortifications.trapCapacity(5))
-        assertEquals(5L * 120 + 100 * 14 + 50 * 20, Fortifications.baseDefense(PlayerEmpire(wallLevel = 5, traps = mapOf("SPIKES" to 100L, "OIL" to 50L))))
+        assertEquals(750L + 300L, Fortifications.trapCapacity(PlayerEmpire(wallLevel = 5, siegeLevel = 3)))   // + 100 per Workshop level
+        assertEquals(5L * 120 + 100 * 14 + 50 * 17, Fortifications.baseDefense(PlayerEmpire(wallLevel = 5, traps = mapOf("SPIKE_STAKES" to 100L, "PITCH_POTS" to 50L))))
     }
 
     @Test
     fun `traps unlock with the wall and fit its capacity`() {
-        assertNotNull(Fortifications.trapBlocker(rich, TrapType.OIL, 10))
-        assertNull(Fortifications.trapBlocker(rich.copy(wallLevel = 4), TrapType.OIL, 10))
-        assertNotNull(Fortifications.trapBlocker(rich, TrapType.SPIKES, 151))
-        assertEquals(150L, Fortifications.maxTraps(rich, TrapType.SPIKES))
+        assertNotNull(Fortifications.trapBlocker(rich, TrapType.PITCH_POTS, 10))                         // wall 1
+        assertNotNull(Fortifications.trapBlocker(rich.copy(wallLevel = 3), TrapType.PITCH_POTS, 10))    // workshop 1
+        assertNull(Fortifications.trapBlocker(rich.copy(wallLevel = 3, siegeLevel = 3), TrapType.PITCH_POTS, 10))
+        assertNotNull(Fortifications.trapBlocker(rich, TrapType.SPIKE_STAKES, 251))                     // 150 + 100 room
+        assertEquals(250L, Fortifications.maxTraps(rich, TrapType.SPIKE_STAKES))
+        assertNotNull(Fortifications.trapBlocker(rich.copy(trapKey = "SPIKE_STAKES", trapQty = 5), TrapType.SPIKE_STAKES, 1))   // queue busy
+        assertEquals(30L, Fortifications.trapSeconds(rich, TrapType.SPIKE_STAKES, 10))
+        assertEquals(190L, TrapType.HELLFIRE_BRAZIER.power)
+        assertEquals(TrapType.SPIKE_STAKES, TrapType.fromRaw("SPIKES"))
     }
 
     @Test
     fun `new buildings and traps count toward power`() {
         val base = PlayerEmpire()
-        assertEquals(base.computeTotalPower() + 160 + 30, base.copy(wallLevel = 2, traps = mapOf("SPIKES" to 10L)).computeTotalPower())
+        assertEquals(base.computeTotalPower() + 160 + 180, base.copy(wallLevel = 2, traps = mapOf("SPIKE_STAKES" to 10L)).computeTotalPower())
         assertEquals(3L, base.copy(hospitalLevel = 3).buildingLevel(BuildingType.HOSPITAL))
     }
 }

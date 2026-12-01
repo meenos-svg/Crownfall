@@ -14,9 +14,9 @@ class ArmyTest {
 
     @Test
     fun `power matches the server's unit values`() {
-        // Same numbers as cf_unit_power in supabase/19_troops.sql
+        // Same numbers as cf_unit_power (T1 power, part 52); pikemen count as Militia
         val army = Army(infantry = 1, cavalry = 1, archers = 1, siege = 1, pikemen = 1, mages = 1)
-        assertEquals(10L + 16 + 12 + 30 + 11 + 22, army.power)
+        assertEquals(17L + 15 + 13 + 18 + 17 + 13, army.power)
         assertEquals(6L, army.units)
     }
 
@@ -34,19 +34,19 @@ class ArmyTest {
 
     @Test
     fun `new units unlock at the right levels`() {
-        val young = PlayerEmpire(barracksLevel = 2L, keepLevel = 4L)
-        val grown = PlayerEmpire(barracksLevel = 3L, keepLevel = 5L)
-        assertFalse(TroopType.PIKEMEN.isUnlocked(young))
-        assertFalse(TroopType.MAGES.isUnlocked(young))
-        assertTrue(TroopType.PIKEMEN.isUnlocked(grown))
-        assertTrue(TroopType.MAGES.isUnlocked(grown))
+        val young = PlayerEmpire(barracksLevel = 25L, siegeLevel = 1L)
+        assertFalse(TroopType.PIKEMEN.isUnlocked(young))          // retired
+        assertTrue(TroopType.MAGES.isUnlocked(young))             // Academy 1
+        assertFalse(TroopType.SIEGE.isUnlocked(young))            // Workshop 2
+        assertTrue(TroopType.SIEGE.isUnlocked(young.copy(siegeLevel = 2L)))
         assertTrue(TroopType.INFANTRY.isUnlocked(young))
     }
 
     @Test
-    fun `barracks trains infantry and pikemen, keep trains mages`() {
-        assertEquals(listOf(TroopType.INFANTRY, TroopType.PIKEMEN), GameCatalog.troopTypesFor(BuildingType.BARRACKS))
-        assertEquals(listOf(TroopType.MAGES), GameCatalog.troopTypesFor(BuildingType.KEEP))
+    fun `barracks trains infantry, academy trains mages`() {
+        assertEquals(listOf(TroopType.INFANTRY), GameCatalog.troopTypesFor(BuildingType.BARRACKS))
+        assertEquals(listOf(TroopType.MAGES), GameCatalog.troopTypesFor(BuildingType.ACADEMY))
+        assertEquals(emptyList<TroopType>(), GameCatalog.troopTypesFor(BuildingType.KEEP))
     }
 
     @Test

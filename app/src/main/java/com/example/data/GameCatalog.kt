@@ -123,31 +123,33 @@ enum class TroopType(
     val unlockBuilding: BuildingType? = null,
     val unlockLevel: Long = 1L
 ) {
+    // Costs, time and power below are Tier I; each tier's own numbers are in TroopRoster (part 52).
     INFANTRY(
-        "infantry", "Oathsworn Infantry", "Strong vs Cavalry & Mages • weak to Archers",
-        BuildingType.BARRACKS, 10L, 12L, 8L, 4L, 3L, 1L
+        "infantry", "Infantry", "Front line • strong vs Cavalry & Mages • weak to Ranged",
+        BuildingType.BARRACKS, 17L, 45L, 35L, 0L, 0L, 4L
     ),
     CAVALRY(
-        "cavalry", "Dread Lancers", "Strong vs Archers & Mages • weak to Pikemen",
-        BuildingType.STABLES, 16L, 18L, 10L, 6L, 8L, 1L
+        "cavalry", "Cavalry", "Fastest • flanks Ranged & Mages • weak to Infantry",
+        BuildingType.STABLES, 15L, 55L, 40L, 0L, 0L, 5L
     ),
     ARCHERS(
-        "archers", "Ashbowmen", "Strong vs Infantry & Pikemen • weak to Cavalry",
-        BuildingType.ARCHERY, 12L, 10L, 14L, 4L, 5L, 1L
+        "archers", "Ranged", "Strong vs Infantry • weak to Cavalry",
+        BuildingType.ARCHERY, 13L, 40L, 50L, 0L, 0L, 5L
     ),
     SIEGE(
-        "siege", "Iron Trebuchets", "Bonus vs Keeps & Bastions",
-        BuildingType.SIEGE, 30L, 14L, 28L, 24L, 16L, 2L
+        "siege", "Siege", "Batters walls & traps • carries the most",
+        BuildingType.SIEGE, 18L, 50L, 60L, 20L, 0L, 7L,
+        unlockBuilding = BuildingType.SIEGE, unlockLevel = 2L
     ),
+    /** Retired in part 52: pikemen joined the Infantry. Kept so old reports still read. */
     PIKEMEN(
-        "pikemen", "Ironwall Pikemen", "Crushes Cavalry • weak to Archers & Mages",
-        BuildingType.BARRACKS, 11L, 11L, 14L, 6L, 4L, 1L,
-        unlockBuilding = BuildingType.BARRACKS, unlockLevel = 3L
+        "pikemen", "Pikemen", "Joined the Infantry",
+        BuildingType.BARRACKS, 17L, 45L, 35L, 0L, 0L, 4L,
+        unlockBuilding = BuildingType.BARRACKS, unlockLevel = 99L
     ),
     MAGES(
-        "mages", "Emberveil Mages", "Burns Infantry & Pikemen • weak to Cavalry",
-        BuildingType.KEEP, 22L, 16L, 6L, 10L, 24L, 2L,
-        unlockBuilding = BuildingType.KEEP, unlockLevel = 5L
+        "mages", "Mages", "Huge attack, fragile • keep them behind Infantry & Siege",
+        BuildingType.ACADEMY, 13L, 45L, 45L, 10L, 0L, 6L
     );
 
     fun isUnlocked(empire: PlayerEmpire): Boolean =
@@ -241,21 +243,16 @@ object GameCatalog {
         return sec * 1000L
     }
 
-    /** Matches start_troop_training: each unit's cost goes up 40% per tier, rounded up. */
+    /** Matches start_troop_training (part 52): each tier has its own unit cost. */
     fun trainingCost(type: TroopType, qty: Long, tier: Int = 1): ResourceCost {
-        val m = TroopTiers.costMult(tier)
-        fun unit(c: Long) = kotlin.math.ceil(c * m - 1e-9).toLong()
-        return ResourceCost(
-            food = unit(type.foodCost) * qty,
-            timber = unit(type.timberCost) * qty,
-            stone = unit(type.stoneCost) * qty,
-            gold = unit(type.goldCost) * qty
-        )
+        val s = TroopRoster.of(type, tier)
+        return ResourceCost(food = s.food * qty, timber = s.timber * qty, stone = s.stone * qty, gold = s.gold * qty)
     }
 
-    fun trainingDurationMs(type: TroopType, qty: Long, buildingLevel: Long, drillPct: Long = 0L): Long {
-        val speedFactor = (1.0 - (buildingLevel - 1) * 0.04).coerceAtLeast(0.45) * (1.0 - drillPct / 100.0)
-        val rawSec = (qty * type.trainSecPerUnit * 0.65 * speedFactor).roundToLong().coerceIn(8L, 180L)
+    /** Matches start_troop_training (part 52): units x the tier's train time, -4% per building level (to -55%), less research. */
+    fun trainingDurationMs(type: TroopType, qty: Long, buildingLevel: Long, drillPct: Long = 0L, tier: Int = 1): Long {
+        val speedFactor = (1.0 - (buildingLevel - 1) * 0.04).coerceAtLeast(0.45) * (1.0 - drillPct.coerceAtMost(90L) / 100.0)
+        val rawSec = maxOf(kotlin.math.ceil(qty * TroopRoster.of(type, tier).secs * speedFactor - 1e-9).toLong(), 1L)
         return rawSec * 1000L
     }
 
@@ -298,9 +295,9 @@ object GameCatalog {
         ResourceType.GOLD -> BuildingType.MINT
     }
 
-    /** Every unit a building trains (the Barracks trains Infantry and Pikemen, the Keep trains Mages). */
+    /** Every unit a building trains (the Academy trains Mages, standing in for the Mage Spire). Pikemen are retired. */
     fun troopTypesFor(building: BuildingType): List<TroopType> =
-        TroopType.entries.filter { it.building == building }
+        TroopType.entries.filter { it.building == building && it != TroopType.PIKEMEN }
 
     fun canUpgradeBuilding(empire: PlayerEmpire, type: BuildingType): Boolean {
         if (empire.activeBuildKey.isNotBlank()) return false

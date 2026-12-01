@@ -126,6 +126,7 @@ fun CitadelBuildingDrawer(
     onHealWounded: () -> Unit = {},
     onOpenHospital: () -> Unit = {},
     onOpenEmbassy: () -> Unit = {},
+    onFinishTraps: () -> Unit = {},
     onBuildTraps: (com.example.data.TrapType, Long) -> Unit = { _, _ -> }
 ) {
     BackHandler(onBack = onDismiss)
@@ -275,7 +276,7 @@ fun CitadelBuildingDrawer(
             }
 
             when {
-                troopTypes.isNotEmpty() && building != BuildingType.KEEP -> Unit
+                troopTypes.isNotEmpty() && building != BuildingType.KEEP && building != BuildingType.ACADEMY -> Unit
 
                 resourceType != null -> {
                     EconomyProductionSection(
@@ -311,7 +312,7 @@ fun CitadelBuildingDrawer(
 
                 building == BuildingType.STOREHOUSE -> StorehouseSection(empire = empire)
 
-                building == BuildingType.WALL -> WallSection(empire = empire, onBuild = onBuildTraps)
+                building == BuildingType.WALL -> WallSection(empire = empire, nowEpochMs = nowEpochMs, onBuild = onBuildTraps, onFinish = onFinishTraps)
 
                 building == BuildingType.WATCHTOWER -> {
                     WatchtowerSection(empire = empire)
@@ -832,43 +833,58 @@ private fun HospitalSection(empire: PlayerEmpire, nowEpochMs: Long, onOpen: () -
 
 /** Castle Wall: defence, trap room, and building each kind of trap. */
 @Composable
-private fun WallSection(empire: PlayerEmpire, onBuild: (com.example.data.TrapType, Long) -> Unit) {
-    val total = com.example.data.Fortifications.trapsTotal(empire)
-    val cap = com.example.data.Fortifications.trapCapacity(empire)
+private fun WallSection(empire: PlayerEmpire, nowEpochMs: Long, onBuild: (com.example.data.TrapType, Long) -> Unit, onFinish: () -> Unit) {
+    val F = com.example.data.Fortifications
+    val total = F.trapsTotal(empire)
+    val cap = F.trapCapacity(empire)
+    val building = empire.trapKey.isNotBlank()
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Wall HP: ${formatCompact(com.example.data.Fortifications.wallHp(empire.wallLevel))}",
+        Text("Wall HP: ${formatCompact(F.wallHp(empire.wallLevel))}",
             style = MaterialTheme.typography.titleSmall, color = ParchmentIvory)
-        Text("Traps: ${formatCompact(total)} / ${formatCompact(cap)}. While the wall stands, 5% of each kind fire every battle round, " +
-            "75% harder against the troops they counter. Fired traps are used up, and enemy siege smashes more.",
+        Text("Traps: ${formatCompact(total)} / ${formatCompact(cap)} (150 per Wall level + 100 per Workshop level). While the wall stands, " +
+            "5% of each kind fire every battle round, much harder against the troops they counter. Fired traps are used up, and enemy siege smashes more.",
             style = MaterialTheme.typography.bodySmall, color = WeatheredAsh)
+        if (building) {
+            val t = com.example.data.TrapType.fromRaw(empire.trapKey)
+            val left = (empire.trapEndsAtMs - nowEpochMs).coerceAtLeast(0L)
+            val glasses = maxOf((left + 1_799_999L) / 1_800_000L, 1L)
+            Surface(color = Color(0x332E66A8), shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()) {
+                Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("${t?.icon ?: "🪤"}  Building ${formatCompact(empire.trapQty)} ${t?.title ?: "traps"} • ${formatCountdown(left)}",
+                        style = MaterialTheme.typography.bodyMedium, color = ParchmentIvory, modifier = Modifier.weight(1f))
+                    OutlinedButton(onClick = onFinish, enabled = left > 0 && empire.speedups >= glasses) { Text("Finish ⏳$glasses") }
+                }
+            }
+        }
         com.example.data.TrapType.entries.forEach { t ->
-            val locked = empire.wallLevel < t.unlockWall
-            val have = com.example.data.Fortifications.traps(empire, t)
-            val max = com.example.data.Fortifications.maxTraps(empire, t)
+            val locked = empire.wallLevel < t.unlockWall || empire.siegeLevel < t.unlockWorkshop
+            val have = F.traps(empire, t)
+            val max = if (building) 0L else F.maxTraps(empire, t)
             Surface(color = Color(0x22000000), shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(t.icon, modifier = Modifier.width(28.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(t.title, style = MaterialTheme.typography.bodyMedium, color = if (locked) WeatheredAsh else ParchmentIvory)
-                            Text(if (locked) "Unlocks at Wall Lv ${t.unlockWall}" else "+${t.defense} defence each • strong vs ${t.counters}",
+                            Text("T${t.tier} ${t.title}", style = MaterialTheme.typography.bodyMedium, color = if (locked) WeatheredAsh else ParchmentIvory)
+                            Text(if (locked) "Unlocks at Wall Lv ${t.unlockWall} and Workshop Lv ${t.unlockWorkshop}"
+                                else "ATK ${t.atk} • HP ${t.hp} • power ${t.power} • extra vs ${t.counters}",
                                 style = MaterialTheme.typography.labelSmall, color = WeatheredAsh)
                         }
                         Text(formatCompact(have), style = MaterialTheme.typography.titleSmall, color = ParchmentIvory)
                     }
                     if (!locked) {
                         val cost = listOfNotNull(
-                            t.food.takeIf { it > 0 }?.let { "$it F" }, t.timber.takeIf { it > 0 }?.let { "$it T" },
+                            t.food.takeIf { it > 0 }?.let { "$it F" }, t.timber.takeIf { it > 0 }?.let { "$it W" },
                             t.stone.takeIf { it > 0 }?.let { "$it S" }, t.gold.takeIf { it > 0 }?.let { "$it G" }
                         ).joinToString(" ")
-                        val cut = Math.round((1 - com.example.data.Fortifications.trapPriceMult(empire)) * 100)
-                        Text("Each: $cost" + if (cut > 0) " (−$cut% from research)" else "", style = MaterialTheme.typography.labelSmall, color = WeatheredAsh)
+                        val cut = Math.round((1 - F.trapPriceMult(empire)) * 100)
+                        Text("Each: $cost • ${t.secs}s" + if (cut > 0) " (−$cut% cost from research)" else "", style = MaterialTheme.typography.labelSmall, color = WeatheredAsh)
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             listOf(10L, 50L).forEach { q ->
                                 OutlinedButton(onClick = { onBuild(t, q) }, enabled = max >= q, modifier = Modifier.weight(1f)) { Text("+$q") }
                             }
                             OutlinedButton(onClick = { onBuild(t, max) }, enabled = max > 0, modifier = Modifier.weight(1f)) {
-                                Text("Max ${formatCompact(max)}")
+                                Text("Max ${formatCompact(max)} • ${formatCountdown(F.trapSeconds(empire, t, maxOf(max, 1L)) * 1000L)}")
                             }
                         }
                     }

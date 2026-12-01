@@ -315,6 +315,11 @@ class EmpireRepository(
         act("build_traps", buildJsonObject { put("p_type", type.name); put("p_qty", qty) }); Unit
     }
 
+    /** Collect finished traps, or finish now with hourglasses (part 52). */
+    suspend fun completeTraps(useSpeedup: Boolean): Result<Unit> = supabaseResult {
+        act("complete_traps", buildJsonObject { put("p_use_speedup", useSpeedup) }); Unit
+    }
+
     suspend fun promoteTroops(type: TroopType): Result<Unit> = supabaseResult {
         act("promote_troops", buildJsonObject { put("p_troop", type.name) }); Unit
     }

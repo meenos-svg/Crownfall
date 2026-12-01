@@ -17,7 +17,7 @@ SELECT 'train', (start_troop_training('INFANTRY', 50)).train_key;
 SELECT 'research', (start_research('CROP_ROTATION_I')).research_key;
 SELECT 'scout', scout_castle((SELECT id FROM players WHERE username='Target')) IS NOT NULL;
 SELECT 'campaign', (campaign_attack()).campaign_stage;
-SELECT 'traps', (build_traps('SPIKES', 10)).traps;
+SELECT 'traps', (build_traps('SPIKE_STAKES', 10)).trap_qty;
 SELECT 'forge', (forge_gear('WEAPON')).gear;
 SELECT 'talent', (learn_talent('WARLORD')).talents;
 SELECT 'quest', (claim_daily_quest('SCOUT')).daily_claimed;

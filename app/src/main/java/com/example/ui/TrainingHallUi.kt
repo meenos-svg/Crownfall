@@ -137,7 +137,7 @@ fun TrainingHallScreen(
     var qtyF by remember(troop) { mutableFloatStateOf(affordable.coerceAtLeast(1L).toFloat().coerceAtMost(cap.toFloat())) }
     val qty = qtyF.roundToLong().coerceIn(1L, cap)
     val cost = GameCatalog.trainingCost(troop, qty, viewTier)
-    val duration = GameCatalog.trainingDurationMs(troop, qty, empire.buildingLevel(troop.building), Research.bonusPct(empire, ResearchType.DRILL_DOCTRINE))
+    val duration = GameCatalog.trainingDurationMs(troop, qty, empire.buildingLevel(troop.building), Research.bonusPct(empire, ResearchType.DRILL_DOCTRINE), viewTier)
     val trainingThis = empire.activeTrainKey == troop.name && empire.activeTrainEndsAtMs > nowEpochMs
     val busyOther = empire.activeTrainKey.isNotBlank() && empire.activeTrainEndsAtMs > nowEpochMs && !trainingThis
     val canTrain = unlocked && !trainingThis && !busyOther && cost.canAfford(empire)
@@ -245,7 +245,7 @@ fun TrainingHallScreen(
                     }
                     HallArrow("▶", "hall_next", enabled = viewTier < TroopTiers.MAX_TIER) { viewTier = (viewTier + 1).coerceAtMost(TroopTiers.MAX_TIER) }
                 }
-                Text("${troop.displayName} • Tier ${TroopTiers.roman(viewTier)}", color = CrownGold, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 16.sp,
+                Text("${com.example.data.TroopRoster.of(troop, viewTier).name} • ${troop.displayName} T${TroopTiers.roman(viewTier)}", color = CrownGold, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 16.sp,
                     modifier = Modifier.align(Alignment.CenterHorizontally))
 
                 // ---- cost grid
@@ -348,9 +348,8 @@ private fun StoneDais(modifier: Modifier) {
 /** The hanging banner on the right: class emblem, name, tier stars, and stat bars. */
 @Composable
 private fun TroopBanner(t: TroopType, tier: Int, modifier: Modifier) {
-    val maxPower = TroopType.entries.maxOf { it.power } * TroopTiers.mult(TroopTiers.MAX_TIER)
-    val unitPower = t.power * TroopTiers.mult(tier)
-    val maxSpeed = TroopType.entries.maxOf { it.trainSecPerUnit }.toFloat()
+    val st = com.example.data.TroopRoster.of(t, tier)
+    val all = com.example.data.TroopRoster.ALL
     Box(modifier) {
         Canvas(Modifier.matchParentSize()) {
             val w = size.width; val h = size.height
@@ -363,13 +362,15 @@ private fun TroopBanner(t: TroopType, tier: Int, modifier: Modifier) {
             verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(troopEmblem(t), fontSize = 38.sp)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(t.displayName.substringAfter(" "), color = CrownGold, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                Text(t.displayName, color = CrownGold, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                 Text("  ★$tier", color = Color(0xFFFFD54F), fontSize = 14.sp, fontWeight = FontWeight.Bold)
             }
-            StatBar("⚔", "%.1f".format(unitPower).removeSuffix(".0"), (unitPower / maxPower).toFloat(), Color(0xFFE05252))
-            StatBar("✦", "x${"%.2f".format(TroopTiers.mult(tier))}", (TroopTiers.mult(tier) / TroopTiers.mult(TroopTiers.MAX_TIER)).toFloat(), Color(0xFF66BB6A))
-            StatBar("⏱", "${t.trainSecPerUnit}s", (1f - (t.trainSecPerUnit - 1) / maxSpeed).coerceIn(0.1f, 1f), Color(0xFF4FC3F7))
-            Text("Power per troop • tier strength • train time", color = WeatheredAsh, fontSize = 9.sp, textAlign = TextAlign.Center)
+            StatBar("⚔", "${st.atk}", st.atk.toFloat() / all.maxOf { it.atk }, Color(0xFFE05252))
+            StatBar("🛡", "${st.def}", st.def.toFloat() / all.maxOf { it.def }, Color(0xFF66BB6A))
+            StatBar("❤", "${st.hp}", st.hp.toFloat() / all.maxOf { it.hp }, Color(0xFFEC407A))
+            StatBar("🐎", "${st.speed}", st.speed.toFloat() / all.maxOf { it.speed }, Color(0xFF4FC3F7))
+            StatBar("🎒", "${st.load}", st.load.toFloat() / all.maxOf { it.load }, Color(0xFFFFB74D))
+            Text("${st.name} • power ${st.power} • ${st.secs}s each", color = WeatheredAsh, fontSize = 9.sp, textAlign = TextAlign.Center)
         }
     }
 }
@@ -477,8 +478,10 @@ private fun PromoteDialog(t: TroopType, e: PlayerEmpire, onPromote: () -> Unit, 
         title = { Text("Promote to Tier ${TroopTiers.roman(next)}", color = CrownGold, fontWeight = FontWeight.Bold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Every ${t.displayName}, now and trained later, fights at x${"%.2f".format(TroopTiers.mult(next))} strength " +
-                    "(now x${"%.2f".format(TroopTiers.mult(cur))}). Training costs ${((TroopTiers.costMult(next) - 1) * 100).toInt()}% more after.",
+                val a = com.example.data.TroopRoster.of(t, cur); val b = com.example.data.TroopRoster.of(t, next)
+                Text("Every ${a.name} you own becomes ${b.name}, and new ones train as ${b.name}.\n" +
+                    "ATK ${a.atk}→${b.atk} • DEF ${a.def}→${b.def} • HP ${a.hp}→${b.hp} • Speed ${a.speed}→${b.speed} • Load ${a.load}→${b.load}\n" +
+                    "Each one then costs ${formatCompact(b.food)} Food, ${formatCompact(b.timber)} Wood, ${formatCompact(b.stone)} Stone, ${formatCompact(b.gold)} Gold and ${b.secs}s.",
                     color = ParchmentIvory, fontSize = 14.sp)
                 ResourceCostRow(cost = c, empire = e)
                 if (blocker != null) Text(blocker, color = EmberCrimson, fontSize = 13.sp)

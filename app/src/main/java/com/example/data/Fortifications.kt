@@ -1,17 +1,29 @@
 package com.example.data
 
-/** Wall traps (from Iron Crown). Mirrors cf_trap_def in supabase/25_hospital_wall.sql. */
+/** Wall traps T1-T4 (part 52). Mirrors cf_trap_stats. [counters] = the troops each hits extra hard. */
 enum class TrapType(
     val title: String, val icon: String, val counters: String,
-    val defense: Long, val unlockWall: Long, val power: Long,
+    val tier: Int, val atk: Long, val hp: Long, val unlockWall: Long, val unlockWorkshop: Long, val secs: Long,
     val food: Long, val timber: Long, val stone: Long, val gold: Long
 ) {
-    SPIKES("Iron Cheval Spikes", "🗡", "cavalry", 14, 1, 3, 0, 60, 30, 0),
-    OIL("Boiling Pitch Cauldrons", "🔥", "infantry and pikemen", 20, 4, 4, 40, 60, 50, 0),
-    CROSSBOWS("Repeating Wall Crossbows", "🏹", "archers, siege and mages", 30, 7, 6, 0, 90, 60, 25);
+    SPIKE_STAKES("Spike Stakes", "🗡", "cavalry", 1, 14, 22, 1, 1, 3, 30L, 45L, 10L, 0L),
+    PITCH_POTS("Pitch Pots", "🔥", "infantry", 1, 17, 20, 3, 3, 4, 25L, 50L, 15L, 0L),
+    CALTROP_FIELDS("Caltrop Fields", "✴", "cavalry & ranged", 2, 32, 46, 6, 6, 7, 75L, 110L, 35L, 0L),
+    BOILING_OIL_VATS("Boiling Oil Vats", "🛢", "infantry & siege", 2, 38, 42, 8, 8, 8, 70L, 120L, 45L, 0L),
+    IRON_BEAR_TRAPS("Iron Bear-Traps", "🪤", "cavalry", 3, 72, 98, 13, 13, 14, 210L, 310L, 120L, 20L),
+    RUNED_WARD_STONES("Runed Ward-Stones", "🔯", "mages & siege", 3, 82, 90, 15, 15, 16, 220L, 320L, 150L, 25L),
+    HELLFIRE_BRAZIER("Hellfire Brazier", "☄", "infantry & siege", 4, 165, 210, 21, 21, 26, 560L, 820L, 360L, 75L),
+    ARCANE_SNARE_OBELISK("Arcane Snare Obelisk", "🔮", "cavalry & mages", 4, 185, 195, 23, 23, 30, 600L, 850L, 420L, 85L);
+
+    /** round(ATK x 0.45 + HP x 0.55) */
+    val power: Long get() = Math.round(atk * 0.45 + hp * 0.55)
+    /** Older code reads a trap's defence: its attack. */
+    val defense: Long get() = atk
 
     companion object {
-        fun fromRaw(raw: String?): TrapType? = entries.firstOrNull { it.name == raw }
+        /** Names before part 52. */
+        private val OLD = mapOf("SPIKES" to "SPIKE_STAKES", "OIL" to "PITCH_POTS", "CROSSBOWS" to "CALTROP_FIELDS")
+        fun fromRaw(raw: String?): TrapType? = (OLD[raw] ?: raw).let { k -> entries.firstOrNull { it.name == k } }
     }
 }
 
@@ -22,8 +34,9 @@ object Fortifications {
         Research.stat(e, "beds").toLong()   // Ward Expansion and Sanctuary Wards add flat beds (cf_player_beds)
     /** What the Storehouse hides with Hidden Cellars and Obsidian Vaults (cf_vault_safe). */
     fun vaultSafe(e: PlayerEmpire): Long = Math.round(storehouseSafe(e.storehouseLevel) * (1 + Research.stat(e, "vault") / 100.0))
-    /** Wall trap capacity with the trap researches (cf_player_trap_cap). */
-    fun trapCapacity(e: PlayerEmpire): Long = Math.round(trapCapacity(e.wallLevel) * (1 + Research.stat(e, "trap_cap") / 100.0))
+    /** Trap room: 150 per Wall level + 100 per Workshop level, with the trap researches (cf_player_trap_cap). */
+    fun trapCapacity(e: PlayerEmpire): Long =
+        Math.round((trapCapacity(e.wallLevel) + 100L * e.siegeLevel.coerceAtLeast(1L)) * (1 + Research.stat(e, "trap_cap") / 100.0))
     /** Share of the trap price you pay after trap research (build_traps, part 50). */
     fun trapPriceMult(e: PlayerEmpire): Double = 1 - Research.stat(e, "trap_cost").coerceAtMost(75.0) / 100.0
     /** Each resource up to this much is safe from raids (cf_storehouse_safe: 5000 x 1.3^(level-1), rounded). */
@@ -111,19 +124,36 @@ object Fortifications {
 
     fun trapPower(e: PlayerEmpire): Long = TrapType.entries.sumOf { traps(e, it) * it.power }
 
+    /** Traps still in the Wall/Workshop queue (part 52). */
+    fun trapsQueued(e: PlayerEmpire): Long = if (e.trapKey.isNotBlank()) e.trapQty else 0L
+
+    /** Price of one trap after trap research. */
+    fun trapUnitCost(e: PlayerEmpire, t: TrapType, qty: Long): ResourceCost {
+        val m = trapPriceMult(e)
+        fun c(v: Long) = kotlin.math.ceil(v * qty * m - 1e-9).toLong()
+        return ResourceCost(food = c(t.food), timber = c(t.timber), stone = c(t.stone), gold = c(t.gold))
+    }
+
+    /** Seconds to build [qty] traps: -2% per Workshop level, up to -50% (build_traps). */
+    fun trapSeconds(e: PlayerEmpire, t: TrapType, qty: Long): Long =
+        maxOf(kotlin.math.ceil(qty * t.secs * maxOf(1.0 - (e.siegeLevel - 1) * 0.02, 0.5) - 1e-9).toLong(), 1L)
+
     /** Why a trap order can't go through, or null. */
     fun trapBlocker(e: PlayerEmpire, t: TrapType, qty: Long): String? = when {
         e.wallLevel < t.unlockWall -> "Unlocks at Castle Wall Lv ${t.unlockWall}"
+        e.siegeLevel < t.unlockWorkshop -> "Needs the Workshop at Lv ${t.unlockWorkshop}"
+        e.trapKey.isNotBlank() -> "The Workshop is already building traps"
         qty < 1 -> "Choose how many to build"
-        trapsTotal(e) + qty > trapCapacity(e.wallLevel) -> "Your wall holds ${trapCapacity(e.wallLevel)} traps"
-        e.food < t.food * qty || e.timber < t.timber * qty || e.stone < t.stone * qty || e.gold < t.gold * qty -> "Not enough resources"
+        trapsTotal(e) + qty > trapCapacity(e) -> "Your wall holds ${trapCapacity(e)} traps"
+        !trapUnitCost(e, t, qty).canAfford(e) -> "Not enough resources"
         else -> null
     }
 
     /** Most traps of this kind you could build right now. */
     fun maxTraps(e: PlayerEmpire, t: TrapType): Long {
-        val room = (trapCapacity(e.wallLevel) - trapsTotal(e)).coerceAtLeast(0L)
-        fun by(have: Long, cost: Long) = if (cost == 0L) Long.MAX_VALUE else have / cost
+        val room = (trapCapacity(e) - trapsTotal(e)).coerceAtLeast(0L)
+        val m = trapPriceMult(e)
+        fun by(have: Long, cost: Long) = if (cost == 0L) Long.MAX_VALUE else (have / (cost * m)).toLong()
         return minOf(room, by(e.food, t.food), by(e.timber, t.timber), by(e.stone, t.stone), by(e.gold, t.gold))
     }
 }

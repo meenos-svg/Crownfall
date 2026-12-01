@@ -35,13 +35,14 @@ class BuildingStatsTest {
 
     @Test
     fun `info lists what each level unlocks`() {
-        assertEquals("Train Ironwall Pikemen", BuildingStats.unlocksAt(BuildingType.BARRACKS, 3L))
-        assert(BuildingStats.unlocksAt(BuildingType.ARCHERY, 10L).contains("Tier III Ashbowmen"))
-        assert(BuildingStats.unlocksAt(BuildingType.KEEP, 5L).contains("Train Emberveil Mages"))
-        assertEquals("Boiling Pitch Cauldrons", BuildingStats.unlocksAt(BuildingType.WALL, 4L))
-        assert(BuildingStats.unlocksAt(BuildingType.ACADEMY, 6L).startsWith("Tier II Research"))
+        assert(BuildingStats.unlocksAt(BuildingType.BARRACKS, 6L).startsWith("Tier II Heavy Infantry"))
+        assert(BuildingStats.unlocksAt(BuildingType.ARCHERY, 14L).contains("Tier III Crossbowmen"))
+        assert(BuildingStats.unlocksAt(BuildingType.ACADEMY, 1L).contains("Train Apprentice"))
+        assert(BuildingStats.unlocksAt(BuildingType.SIEGE, 2L).contains("Train Catapult"))
+        assertEquals("Pitch Pots", BuildingStats.unlocksAt(BuildingType.WALL, 3L))
+        assert(BuildingStats.unlocksAt(BuildingType.ACADEMY, 6L).contains("Tier II Research"))
         assertEquals("", BuildingStats.unlocksAt(BuildingType.FARM, 5L))
-        assertEquals(10L, BuildingStats.nextUnlock(BuildingType.ARCHERY, 5L)?.level)
+        assertEquals(7L, BuildingStats.nextUnlock(BuildingType.ARCHERY, 5L)?.level)
         assert(BuildingStats.unlocks(BuildingType.FORGE).any { it.text == "Sovereign Talisman" && it.level == 22L })
         assert(BuildingStats.bonuses(BuildingType.WALL, 1L).any { it.label == "Next unlock" })
     }

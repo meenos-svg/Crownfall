@@ -91,6 +91,7 @@ class CrownfallViewModel(
 
     private var completingBuild = false
     private var completingTrain = false
+    private var completingTraps = false
     private var completingHeal = false
     private var completingResearch = false
     private val resolvingMarchIds = mutableSetOf<String>()
@@ -484,6 +485,18 @@ class CrownfallViewModel(
             }
         }
 
+        if (emp.trapKey.isNotBlank() && emp.trapEndsAtMs in 1..now && !completingTraps) {
+            completingTraps = true
+            viewModelScope.launch {
+                try {
+                    empireRepository.completeTraps(useSpeedup = false)
+                        .onSuccess { postMessage("${emp.trapQty} ${com.example.data.TrapType.fromRaw(emp.trapKey)?.title ?: "traps"} are on the wall!") }
+                } finally {
+                    completingTraps = false
+                }
+            }
+        }
+
         if (emp.healEndsAtMs in 1..now && emp.healTroops.values.any { it > 0 } && !completingHeal) {
             completingHeal = true
             viewModelScope.launch {
@@ -751,8 +764,16 @@ class CrownfallViewModel(
     fun buildTraps(type: com.example.data.TrapType, qty: Long) {
         runAction {
             empireRepository.buildTraps(type, qty)
-                .onSuccess { postMessage("$qty ${type.title} set on the wall.") }
+                .onSuccess { postMessage("Building $qty ${type.title} in the Workshop.") }
                 .onFailure { postMessage(it.localizedMessage ?: "Couldn't build traps.") }
+        }
+    }
+
+    fun finishTraps() {
+        runAction {
+            empireRepository.completeTraps(useSpeedup = true)
+                .onSuccess { postMessage("Traps finished and set on the wall.") }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't finish the traps.") }
         }
     }
 

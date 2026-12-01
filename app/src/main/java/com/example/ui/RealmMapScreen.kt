@@ -693,7 +693,7 @@ fun RealmMapScreen(
                     val box = drawMapSprite(lmSprite, pos, markerS * 3.6f, anchorY = 0.62f)
                     if (holder != null) drawPennant(Offset(box.right - box.width * 0.18f, box.top + box.height * 0.35f), markerS * 0.65f, holder)
                 } else {
-                    drawLandmark(pos, markerS * 0.95f, lm.kind, holder)
+                    drawLandmark(pos, markerS * (if (lm.kind == "CITADEL") 1.4f else 0.95f), lm.kind, holder, lm.id)
                 }
                 if (showLabels) {
                     val label = if (lm.isHeld) "${lm.name} [${lm.holderTag}]" else lm.name
@@ -1160,7 +1160,11 @@ fun RealmMapScreen(
             onAttack = { army -> onAttackLandmark(live, army); selectedTarget = null },
             onReinforce = { army -> onReinforceLandmark(live, army); selectedTarget = null },
             onWithdraw = { onWithdrawLandmark(live); selectedTarget = null },
-            onOpenCourt = { selectedTarget = null; onOpenRoyalCourt() }
+            onOpenCourt = { selectedTarget = null; onOpenRoyalCourt() },
+            onRally = {
+                onLaunchRally("LANDMARK", live.id, live.name, live.coordX, live.coordY, live.defenseEstimate)
+                selectedTarget = null
+            }
         )
     }
 

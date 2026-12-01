@@ -288,6 +288,7 @@ fun CrownfallMainShell(
             onRefresh = viewModel::loadRoyalCourt,
             onGrant = viewModel::grantTitle,
             onRevoke = viewModel::revokeTitle,
+            onDecree = viewModel::issueDecree,
             onDismiss = { courtOpen = false }
         )
     }

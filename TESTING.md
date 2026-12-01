@@ -622,3 +622,15 @@ Most need a second Google account (a friend or a second phone).
 - [ ] The beaten city burns 30 min (Wall drawer shows -100 HP/min); at 0 wall HP the castle jumps to the Outer Borderlands with half its wall
 - [ ] Out of combat: Wall drawer → Repair 2,500 wall HP (free, every 30 min)
 - [ ] A defender whose hospital overflows gets half of the overflow in the Royal Sanctuary (Hospital drawer); after 3 daily quests, Revive brings back a quarter of the pool for 30 Food + 30 Wood each
+
+## Sovereign Throne War (SQL 60)
+- [ ] Run SQL part 60 (p60a…) after part 59
+- [ ] The map centre shows the Sovereign Citadel (gold roof) and 4 Turrets (fire, frost, storm, obsidian); the Ancient Shrine is a normal tech-XP landmark again
+- [ ] Royal Court (map 👑): before a war it shows when the next one opens (a Saturday, 18:00 UTC)
+- [ ] Attacking the Citadel or a Turret outside a war is refused with the opening time
+- [ ] During a war: take the Citadel (solo march or the new "Launch a rally on the Citadel" button); the Court shows each alliance's held time against 3:00:00
+- [ ] A rival holding a Turret knocks 3% off the Citadel garrison each minute (wounded go to hospital)
+- [ ] Reinforcing past 1,000,000 Citadel troops is refused
+- [ ] A Peace Shield is refused when your castle sits on the Black Soil; marches into the centre take a bit longer
+- [ ] After 3 hours held, the alliance leader becomes High Sovereign for 14 days: grants titles (Queen/Marshal to own alliance, Jester/Traitor to rivals; 1 h before a title can move)
+- [ ] The Sovereign issues one Server Decree a week (24 h, whole server); the Court shows it with time left

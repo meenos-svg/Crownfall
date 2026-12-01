@@ -25,6 +25,10 @@ What's still to build, and what to keep an eye on. Update this with every part.
 | Alliance tech tree, donations, Honor Coins & shop, territory flags and turf buffs, Alliance Resource Mine | Part 57 request | PR after VIP. Homeland Harvest / territory gathering buffs wait for this. |
 | Monster multi-hit slider (VIP 3), +10% stamina recovery (VIP 4) | Part 57 | Comes with VIP 1–12. |
 | Alliance chest contents | Part 57 | The spec names the tiers only; contents are ours (Bronze 15K Food & Wood + 5m … Sovereign 600K each + 2×60m + Legendary material). |
+| Heal-speed and research-cost titles | Part 60 | Master of Arms' +10% healing is defined but healing speed isn't wired into the hospital yet. |
+| Throne War rewards and events | Part 60 | No war chests, kill points or alliance rankings for the war yet; the winner gets the crown only. |
+| Citadel garrison troops on the map | Part 60 | The Citadel's 1,000,000 cap counts troops; no per-player share limit inside it. |
+| Turret art & Citadel painting | Part 60 | Drawn shapes for now (gold-roof keep, coloured-crystal towers). |
 | Battle-report coordinates | Part 57 | Reports still show 100-square coordinates, not the 600-tile grid. |
 
 ## Things to watch (balance)
@@ -48,4 +52,6 @@ What's still to build, and what to keep an eye on. Update this with every part.
 | Instant finish gone | Part 57 | Speed-ups only cut timers now; gold no longer finishes anything. Watch whether players can keep up with 72 h builds. |
 | Power sanity check (Castle 25 maxed) | Part 58 | Buildings ~1.83M (target ~1.45M); research ~1.25M (~1.35M); Lord 100K + gear 510K (now matches); heroes ~0.99M (~0.95M); T4 troops 163 / unit (162). Traps are far off: a T4 trap is worth ~190 power (round(ATK×0.45 + HP×0.55) from the trap spec), so 92,250 traps ≈ 17.5M instead of ~1.6M (~17.5 each). Pick which spec wins. |
 | Wall fires vs. wall level | Part 59 | 3,000 burn per fire is small against a Lv 25 wall (500,000 HP); zeroing mostly comes from siege damage in battle. |
+| Throne War pace | Part 60 | 3 % a minute from each rival Turret is harsh: 4 rival Turrets strip ~70 % of a garrison in 30 min. Watch whether holding the Citadel for 3 hours is possible. |
+| Decrees are server-wide | Part 60 | One realm's Sovereign buffs every realm; two kings can stack different decree kinds. |
 | SQL piece size | p56e is 12.6 KB because `cf_resolve_march` is one statement and can't be split. |

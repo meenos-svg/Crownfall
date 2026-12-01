@@ -36,10 +36,15 @@ object StatSnapshot {
         val types = TroopType.entries.filter { it != TroopType.PIKEMEN }
         fun k(t: TroopType) = t.firestoreField
         val stewards = Lord.pct(e, LordTalent.STEWARDS) + Gear.stat(e, "gather_speed")
+        // Lv 25 plots (part 56): Sawmill +1.5% ranged & siege DEF, Quarry +1.5% infantry HP, Gold Mine +1.5% cavalry & mage ATK
+        fun cap(on: Boolean) = if (on) 1.5 else 0.0
+        val capAtk = mapOf(TroopType.CAVALRY to cap(e.mintLevel >= 25), TroopType.MAGES to cap(e.mintLevel >= 25))
+        val capDef = mapOf(TroopType.ARCHERS to cap(e.lumberLevel >= 25), TroopType.SIEGE to cap(e.lumberLevel >= 25))
+        val capHp = mapOf(TroopType.INFANTRY to cap(e.quarryLevel >= 25))
         return PlayerStatSnapshot(
-            atk = types.associateWith { atkAll + Research.stat(r, "atk_${k(it)}") + Gear.stat(e, "atk_${k(it)}") + heroes },
-            def = types.associateWith { defAll + Research.stat(r, "def_${k(it)}") + Gear.stat(e, "def_${k(it)}") + heroes },
-            hp = types.associateWith { hpAll + Research.stat(r, "hp_${k(it)}") + heroes },
+            atk = types.associateWith { atkAll + Research.stat(r, "atk_${k(it)}") + Gear.stat(e, "atk_${k(it)}") + (capAtk[it] ?: 0.0) + heroes },
+            def = types.associateWith { defAll + Research.stat(r, "def_${k(it)}") + Gear.stat(e, "def_${k(it)}") + (capDef[it] ?: 0.0) + heroes },
+            hp = types.associateWith { hpAll + Research.stat(r, "hp_${k(it)}") + (capHp[it] ?: 0.0) + heroes },
             buildSpeed = Research.bonusPct(e, ResearchType.MASONRY).toDouble(),
             researchSpeed = Research.speedPct(e),
             trainSpeed = Research.bonusPct(e, ResearchType.DRILL_DOCTRINE).toDouble(),

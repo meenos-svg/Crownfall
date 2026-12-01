@@ -38,7 +38,8 @@ class GearTest {
         val s = StatSnapshot.of(e)
         assertEquals(5.0, s.atk[TroopType.INFANTRY]!!, 1e-9)          // 1.5 talent + 3.5 gear (same as the server's snapshot)
         assertEquals(1.5, s.atk[TroopType.ARCHERS]!!, 1e-9)
-        assertEquals(15.5, s.researchSpeed, 1e-9)                       // Academy passive 5 + gear 10.5
+        assertEquals(16.5, s.researchSpeed, 1e-9)                       // Academy passive 6 (+1% a level, part 56) + gear 10.5
+        assertEquals(1.5, StatSnapshot.of(e.copy(mintLevel = 25)).atk[TroopType.CAVALRY]!! - 3.2, 1e-9)   // Lv 25 Gold Mine
         assertEquals(1.3, s.lethality, 1e-9)
     }
 

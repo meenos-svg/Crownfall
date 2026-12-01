@@ -116,6 +116,7 @@ fun CitadelBuildingDrawer(
     onUpgradeBuilding: (BuildingType) -> Unit,
     onSpeedupBuilding: () -> Unit,
     onSpeedupBuild2: () -> Unit = {},
+    onUnpackUpgrade: (BuildingType) -> Unit = {},
     onTrainTroops: (TroopType, Long) -> Unit,
     onSpeedupTraining: () -> Unit,
     onCollectSingleResource: (ResourceType) -> Unit,
@@ -427,7 +428,16 @@ fun CitadelBuildingDrawer(
                         Spacer(Modifier.height(8.dp))
                     }
 
-                    GildedButton(
+                    val unpack = !isUpgradingThis && !otherBuildBusy && !requiresKeep && com.example.data.Bag.canUnpackFor(empire, cost)
+                    if (unpack) {   // auto-unpack (part 64): open just the missing crates, then build
+                        val miss = com.example.data.Bag.missing(empire, cost).entries.joinToString(", ") { (r, n) -> "${formatCompact(n)} ${com.example.data.Bag.label(r)}" }
+                        GildedButton(
+                            text = "🎒 Open crates ($miss) & upgrade",
+                            onClick = { onUnpackUpgrade(building) },
+                            icon = Icons.Filled.ArrowUpward,
+                            modifier = Modifier.fillMaxWidth().testTag("drawer_unpack_upgrade")
+                        )
+                    } else GildedButton(
                         text = if (isUpgradingThis) "Upgrading…" else "Upgrade to Lv.${level + 1}",
                         onClick = { onUpgradeBuilding(building) },
                         enabled = canUpgrade,

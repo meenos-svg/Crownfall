@@ -658,6 +658,33 @@ class CrownfallViewModel(
         }
     }
 
+    private val _upkeep = MutableStateFlow<Double?>(null)
+    val upkeep: StateFlow<Double?> = _upkeep
+    fun loadUpkeep() { viewModelScope.launch { empireRepository.myUpkeep().onSuccess { _upkeep.value = it } } }
+
+    fun openCrates(res: String, size: Long, count: Int?) {
+        runAction {
+            empireRepository.openCrates(res, size, count)
+                .onSuccess { postMessage("Crate${if (count == 1) "" else "s"} opened.") }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't open that.") }
+        }
+    }
+
+    /** Auto-unpack: open the missing crates, then start the upgrade. */
+    fun unpackAndUpgrade(type: BuildingType) {
+        val emp = currentEmpireOrWarn() ?: return
+        val cost = com.example.data.GameCatalog.upgradeCost(type, emp.buildingLevel(type))
+        runAction {
+            empireRepository.unpackFor(cost)
+                .onSuccess {
+                    empireRepository.startBuildingUpgrade(emp, type)
+                        .onSuccess { postMessage("Crates opened. Construction begun on ${type.displayName}!") }
+                        .onFailure { postMessage(it.localizedMessage ?: "Upgrade failed.") }
+                }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't open the crates.") }
+        }
+    }
+
     fun buyGemItem(item: com.example.data.GemItem, arg: kotlinx.serialization.json.JsonObject = kotlinx.serialization.json.JsonObject(emptyMap())) {
         runAction {
             empireRepository.gemShopBuy(item, arg)

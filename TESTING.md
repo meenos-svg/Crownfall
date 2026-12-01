@@ -759,3 +759,9 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Precise Teleport into a square near the centre with a low Castle: "Zone 3 needs Castle level 16"
 - [ ] While your city burns, Gem Shop → Protection → Extinguisher (100 Gems) puts it out; otherwise it says "Your city isn't burning"
 - [ ] Gem Shop → Other → 100 / 1,000 VIP Points raise your VIP points
+
+## Throne War rewards (SQL 77)
+- [ ] Run SQL part 77 after part 76
+- [ ] During a Throne War, attack the Citadel or a Turret: Royal Court → 🏆 War ranking shows your alliance's points and you among the top lords
+- [ ] Holding the Citadel adds 100 points a minute to the holder
+- [ ] When the war closes: alliance chat says the place; members' Gems / speed-ups / materials go up; the board says "Last war's ranking"

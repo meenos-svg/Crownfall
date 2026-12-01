@@ -18,7 +18,7 @@ What's still to build, and what to keep an eye on. Update this with every part.
 | Small rules that are ours | Part 76 | Zone pass for precise teleports: zone 2 from Castle 10, zone 3 from 16, zone 4 from 22. Extinguisher 100 Gems (Gem shop only). The research-cost title row was dropped: no Royal title in the spec changes research cost (High Scholar is +15% research speed, which is wired). |
 | Heroes lead all marches | Part 58 | Leading heroes boost every march and the castle's defence; picking heroes per march comes later. |
 | Alliance chest contents | Part 57 | The spec names the tiers only; contents are ours (Bronze 15K Food & Wood + 5m … Sovereign 600K each + 2×60m + Legendary material). |
-| Throne War rewards and events | Part 60 | No war chests, kill points or alliance rankings for the war yet; the winner gets the crown only. |
+| Throne War rewards that are ours | Part 77 | War points (5 a troop knocked out at the Citadel / Turrets, +100 a minute held), chest contents for places 1–3 and the rest, top-10 lord Gems. The crown still goes to the longest holder, not the top scorer. |
 | Citadel garrison troops on the map | Part 60 | The Citadel's 1,000,000 cap counts troops; no per-player share limit inside it. |
 | Turret art & Citadel painting | Part 60 | Drawn shapes for now (gold-roof keep, coloured-crystal towers). |
 | Tavern details that are ours | Part 63 | Silver crates give 10K Food / 10K Wood / 5K Stone / a 5m speed-up until bag crates exist; Gold bundles are 2×15m, 100 medals, a Rare material or 60m; Ember rates (55 / 30 / 13 / 2%) and its 10-pull price (5,000) aren't in the spec. Keys: daily quest chest gives 2 Silver + 1 Gold until the activity chests come. |

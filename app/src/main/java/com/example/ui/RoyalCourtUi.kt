@@ -49,6 +49,7 @@ import com.example.data.RoyalCourt
 import com.example.data.ServerDecree
 import com.example.data.ThroneWar
 import com.example.data.formatCountdown
+import com.example.data.formatCompact
 import com.example.data.toEpochMs
 import com.example.data.RoyalTitle
 import com.example.ui.theme.CrownGold
@@ -110,6 +111,7 @@ fun RoyalCourtScreen(
                         }
                     }
                     ThroneWarPanel(court)
+                    court.ranking?.let { WarBoardPanel(it) }
                     DecreePanel(court, onDecree)
                     Text("TITLES", color = CrownGold, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                     RoyalTitle.entries.filter { it.grantable }.forEach { t ->
@@ -153,6 +155,30 @@ fun RoyalCourtScreen(
             confirmButton = { TextButton(onClick = { onGrant(t, name); granting = null }, enabled = name.isNotBlank()) { Text("Grant") } },
             dismissButton = { TextButton(onClick = { granting = null }) { Text("Cancel") } }
         )
+    }
+}
+
+@Composable
+private fun WarBoardPanel(b: com.example.data.WarBoard) {   // part 77
+    Surface(color = RPanel, border = BorderStroke(1.dp, CrownGold.copy(alpha = 0.5f)), shape = RoundedCornerShape(10.dp)) {
+        Column(Modifier.padding(12.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(if (b.done) "🏆 LAST WAR'S RANKING" else "🏆 WAR RANKING", color = CrownGold, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+            if (b.alliances.isEmpty()) Text("No war points yet.", color = RDim, fontSize = 12.sp)
+            b.alliances.take(5).forEach { a ->
+                Text("#${a.rank} [${a.tag ?: "?"}]  ${formatCompact(a.points)} pts", color = if (a.rank <= 3) RGold else ParchmentIvory, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                Text("${formatCompact(a.kills)} from kills · held ${formatCountdown(a.held * 1000)} · chest: ${com.example.data.WarBoard.chest(a.rank)}",
+                    color = RDim, fontSize = 11.sp)
+            }
+            if (b.lords.isNotEmpty()) {
+                Text("Top lords", color = CrownGold, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp))
+                b.lords.forEachIndexed { i, l ->
+                    Text("${i + 1}. ${l.name}${l.tag?.let { " [$it]" } ?: ""}  ${formatCompact(l.points)} · +${com.example.data.WarBoard.lordPrize(i + 1)} Gems",
+                        color = ParchmentIvory, fontSize = 12.sp)
+                }
+            }
+            Text("War points: 5 for every troop knocked out at the Citadel or a Turret during the war, plus 100 a minute your alliance holds the Citadel. " +
+                 "When the war closes the top 3 alliances' members get war chests; every other alliance that scored gets 200 Gems.", color = RDim, fontSize = 11.sp)
+        }
     }
 }
 

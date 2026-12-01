@@ -231,7 +231,7 @@ fun CitadelScreen(
     onHealNow: (Map<String, Long>) -> Unit = {},
     onSpeedupHeal: () -> Unit = {},
     onPromoteTroops: (TroopType) -> Unit = {},
-    onForgeGear: (com.example.data.GearSlot) -> Unit = {},
+    armory: ArmoryActions = ArmoryActions(),
     onBuildTraps: (com.example.data.TrapType, Long) -> Unit = { _, _ -> },
     hudPadding: androidx.compose.foundation.layout.PaddingValues = androidx.compose.foundation.layout.PaddingValues(0.dp),
     onQuickTrain: (TroopType, Long) -> Unit = { _, _ -> },
@@ -593,7 +593,7 @@ fun CitadelScreen(
             onRepairTraps = onRepairTraps,
             onPromoteTroops = onPromoteTroops,
             onOpenTrainingHall = { t -> selectedBuilding = null; hallTroop = t },
-            onForgeGear = onForgeGear,
+            armory = armory,
             onBuildTraps = onBuildTraps,
             onCollectSingleResource = { resType ->
                 onCollectSingleResource(resType) { harvested ->

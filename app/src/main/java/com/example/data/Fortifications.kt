@@ -30,7 +30,7 @@ enum class TrapType(
 object Fortifications {
     fun beds(hospitalLevel: Long): Long = 400L * hospitalLevel.coerceAtLeast(1L)
     /** Beds including the Field Surgeons talent (floor, like the server). */
-    fun beds(e: PlayerEmpire): Long = beds(e.hospitalLevel) * (100L + Lord.pct(e, LordTalent.SURGEONS) + Research.bonusPct(e, ResearchType.FIELD_MEDICINE)) / 100L +
+    fun beds(e: PlayerEmpire): Long = beds(e.hospitalLevel) * (100L + Research.bonusPct(e, ResearchType.FIELD_MEDICINE)) / 100L +
         Research.stat(e, "beds").toLong()   // Ward Expansion and Sanctuary Wards add flat beds (cf_player_beds)
     /** What the Storehouse hides with Hidden Cellars and Obsidian Vaults (cf_vault_safe). */
     fun vaultSafe(e: PlayerEmpire): Long = Math.round(storehouseSafe(e.storehouseLevel) * (1 + Research.stat(e, "vault") / 100.0))

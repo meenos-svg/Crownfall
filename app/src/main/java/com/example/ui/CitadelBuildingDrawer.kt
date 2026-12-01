@@ -122,7 +122,7 @@ fun CitadelBuildingDrawer(
     onOpenScoutReports: () -> Unit = {},
     onPromoteTroops: (TroopType) -> Unit = {},
     onOpenTrainingHall: (TroopType) -> Unit = {},
-    onForgeGear: (com.example.data.GearSlot) -> Unit = {},
+    armory: ArmoryActions = ArmoryActions(),
     onHealWounded: () -> Unit = {},
     onOpenHospital: () -> Unit = {},
     onOpenEmbassy: () -> Unit = {},
@@ -309,7 +309,7 @@ fun CitadelBuildingDrawer(
 
                 building == BuildingType.HOSPITAL -> HospitalSection(empire = empire, nowEpochMs = nowEpochMs, onOpen = onOpenHospital)
 
-                building == BuildingType.FORGE -> ForgeSection(empire = empire, onForge = onForgeGear)
+                building == BuildingType.FORGE -> ForgeSection(empire = empire, armory = armory)
 
                 building == BuildingType.STOREHOUSE -> StorehouseSection(empire = empire)
 
@@ -910,53 +910,27 @@ private fun WallSection(empire: PlayerEmpire, nowEpochMs: Long, onBuild: (com.ex
     }
 }
 
-/** The Forge (from Iron Crown): six gear slots, each forged up through the rarities. */
+/** The Forge (part 55): opens the Armory; the Forge's level cuts forging gold (-2% a level, to -50%). */
 @Composable
-private fun ForgeSection(empire: PlayerEmpire, onForge: (com.example.data.GearSlot) -> Unit) {
+private fun ForgeSection(empire: PlayerEmpire, armory: ArmoryActions) {
     val G = com.example.data.Gear
     var armoryOpen by remember { mutableStateOf(false) }
-    if (armoryOpen) ArmoryScreen(empire, onForge = onForge, onDismiss = { armoryOpen = false })
+    if (armoryOpen) ArmoryScreen(empire, armory, onDismiss = { armoryOpen = false })
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         GildedButton(text = "Open the Armory", onClick = { armoryOpen = true }, modifier = Modifier.fillMaxWidth().testTag("open_armory"))
-        Text(
-            "Gear bonus: +${"%.1f".format(G.attackPct(empire))}% attack • +${"%.1f".format(G.defensePct(empire))}% defence" +
-                (if (G.siegePct(empire) > 0) " • +${"%.1f".format(G.siegePct(empire))}% vs strongholds" else ""),
-            style = MaterialTheme.typography.titleSmall, color = ParchmentIvory
-        )
+        Text("Gear power ${formatCompact(G.power(empire))} • forging gold -${((empire.forgeLevel - 1) * 2).coerceIn(0L, 50L)}%",
+            style = MaterialTheme.typography.titleSmall, color = ParchmentIvory)
         com.example.data.GearSlot.entries.forEach { slot ->
             val r = G.rarity(empire, slot)
-            val rc = Color(r.color)
-            val maxed = r == com.example.data.GearRarity.SOVEREIGN
-            val next = if (maxed) null else com.example.data.GearRarity.entries[r.ordinal + 1]
-            Surface(
-                color = Color(0x22000000), shape = RoundedCornerShape(8.dp),
-                border = BorderStroke(1.dp, rc.copy(alpha = 0.7f)), modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        GearArt(slot, r, 40.dp)
-                        Spacer(Modifier.width(8.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(slot.itemName, style = MaterialTheme.typography.bodyMedium, color = ParchmentIvory)
-                            Text(
-                                if (r == com.example.data.GearRarity.UNFORGED) "${slot.title} • not forged yet" else "${slot.title} • ${G.describe(slot, r)}",
-                                style = MaterialTheme.typography.labelSmall, color = WeatheredAsh
-                            )
-                        }
-                        Text(r.title, style = MaterialTheme.typography.labelMedium, color = rc)
-                    }
-                    if (next != null) {
-                        val blocker = G.forgeBlocker(empire, slot)
-                        Text("${next.title}: ${G.describe(slot, next)}", style = MaterialTheme.typography.labelSmall, color = Color(next.color))
-                        ResourceCostRow(cost = G.forgeCost(slot, next.ordinal), empire = empire)
-                        if (blocker != null) Text(blocker, style = MaterialTheme.typography.bodySmall, color = EmberCrimson)
-                        OutlinedButton(onClick = { onForge(slot) }, enabled = blocker == null, modifier = Modifier.fillMaxWidth()) {
-                            Text(if (r == com.example.data.GearRarity.UNFORGED) "Forge ${next.title}" else "Refine to ${next.title}")
-                        }
-                    }
-                }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                GearArt(slot, r, 34.dp)
+                Spacer(Modifier.width(8.dp))
+                Text(slot.title, style = MaterialTheme.typography.bodyMedium, color = ParchmentIvory, modifier = Modifier.weight(1f))
+                Text(r.title, style = MaterialTheme.typography.labelMedium, color = Color(r.color))
             }
         }
+        Text("Materials: " + (1..5).joinToString(" • ") { "${com.example.data.GearRarity.of(it).title.take(4)} ${G.materials(empire, it)}" },
+            style = MaterialTheme.typography.labelSmall, color = WeatheredAsh)
     }
 }
 

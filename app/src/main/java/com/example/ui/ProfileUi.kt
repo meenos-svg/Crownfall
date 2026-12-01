@@ -95,9 +95,9 @@ private val BannerRed = Color(0xFF5A1A17)
 private val BannerRedDark = Color(0xFF3A100E)
 private val ProfileGold = Color(0xFFF1DFAE)
 
-/** Gear slots down each side of the lord: weapon, helm, armour on the left; boots, ring, talisman on the right. */
-private val LeftSlots = listOf(GearSlot.WEAPON, GearSlot.HELM, GearSlot.ARMOR)
-private val RightSlots = listOf(GearSlot.BOOTS, GearSlot.RING, GearSlot.TALISMAN)
+/** Gear slots down each side of the lord: main-hand, helmet, chest on the left; off-hand, boots, accessory on the right. */
+private val LeftSlots = listOf(GearSlot.MAIN_HAND, GearSlot.HELMET, GearSlot.CHEST)
+private val RightSlots = listOf(GearSlot.OFF_HAND, GearSlot.BOOTS, GearSlot.ACCESSORY)
 
 /**
  * A lord's profile, full screen: the painted lord in the great hall with their gear down both sides,
@@ -120,7 +120,7 @@ fun LordProfileSheet(
     onDismiss: () -> Unit,
     onOpenTalents: () -> Unit = {},
     myEmpire: PlayerEmpire? = null,
-    onForgeGear: (GearSlot) -> Unit = {},
+    armory: ArmoryActions = ArmoryActions(),
     onMail: (String) -> Unit = {},
     onSetLordSkin: (LordSkin) -> Unit = {}
 ) {
@@ -131,6 +131,7 @@ fun LordProfileSheet(
     var editMotto by remember { mutableStateOf(false) }
     var editName by remember { mutableStateOf(false) }
     var gearOpen by remember { mutableStateOf<GearSlot?>(null) }
+    var armoryOpen by remember { mutableStateOf(false) }
     var recordOpen by remember { mutableStateOf(false) }
     var settingsOpen by remember { mutableStateOf(false) }
     var skinOverride by remember(playerId) { mutableStateOf<LordSkin?>(null) }
@@ -173,7 +174,10 @@ fun LordProfileSheet(
         val profile = result?.getOrNull()
         gearOpen?.let { slot ->
             val emp = myEmpire
-            if (emp != null) GearDialog(emp, slot, onForge = { onForgeGear(slot) }, onDismiss = { gearOpen = null })
+            if (emp != null) GearDialog(emp, slot, onOpenArmory = { gearOpen = null; armoryOpen = true }, onDismiss = { gearOpen = null })
+        }
+        if (armoryOpen && myEmpire != null) {
+            ArmoryScreen(myEmpire, armory, onDismiss = { armoryOpen = false })
         }
         if (pickerOpen) LordPicker(
             current = skinOverride ?: LordSkin.of(profile?.lordSkin),
@@ -377,37 +381,31 @@ private fun GearColumn(slots: List<GearSlot>, e: PlayerEmpire, tile: androidx.co
     }
 }
 
-/** One gear piece: rarity colour, level band, and an arrow when you can forge it now. Locked until the Forge reaches it. */
+/** One worn piece: grade colour and name; empty slots are greyed. */
 @Composable
 private fun GearTile(slot: GearSlot, e: PlayerEmpire, size: androidx.compose.ui.unit.Dp, onClick: () -> Unit) {
     val r = Gear.rarity(e, slot)
-    val locked = r == GearRarity.UNFORGED && e.forgeLevel < slot.forgeReq
-    val canForge = !locked && Gear.forgeBlocker(e, slot) == null
+    val empty = r == GearRarity.UNFORGED
     val c = Color(r.color)
     Box(Modifier.size(size).testTag("gear_${slot.name.lowercase()}")) {
         Box(
             Modifier.fillMaxSize().clip(RoundedCornerShape(8.dp))
                 .background(
-                    if (locked) Brush.verticalGradient(listOf(Color(0xEE1A1612), Color(0xEE0E0B09)))
+                    if (empty) Brush.verticalGradient(listOf(Color(0xEE1A1612), Color(0xEE0E0B09)))
                     else Brush.radialGradient(listOf(c.copy(alpha = 0.55f), Color(0xEE15100C)))
                 )
-                .border(BorderStroke(2.dp, if (locked) EtchedSteel else c), RoundedCornerShape(8.dp))
+                .border(BorderStroke(2.dp, if (empty) EtchedSteel else c), RoundedCornerShape(8.dp))
                 .border(BorderStroke(1.dp, CrownGold.copy(alpha = 0.35f)), RoundedCornerShape(5.dp))
                 .clickable(onClick = onClick),
             contentAlignment = Alignment.Center
         ) {
-            if (locked) Text("🔒", fontSize = (size.value * 0.42f).sp, color = Color.White)
-            else GearArt(slot, r, size * 0.82f, Modifier.padding(bottom = 8.dp))
+            GearArt(slot, r, size * 0.82f, Modifier.padding(bottom = 8.dp))
             Text(
-                if (locked) "Forge ${slot.forgeReq}" else r.title,
-                color = if (locked) WeatheredAsh else ProfileGold, fontSize = 9.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                if (empty) slot.title else r.title,
+                color = if (empty) WeatheredAsh else ProfileGold, fontSize = 9.sp, fontWeight = FontWeight.Bold, maxLines = 1,
                 modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Color(0xAA000000)).padding(vertical = 1.dp),
                 textAlign = TextAlign.Center
             )
-        }
-        if (canForge) {
-            Text("▲", color = Color(0xFF4FC3F7), fontSize = 16.sp, fontWeight = FontWeight.Bold,
-                modifier = Modifier.align(Alignment.TopStart).offset(x = (-4).dp, y = (-6).dp))
         }
     }
 }
@@ -537,10 +535,8 @@ private fun MiniStat(label: String, value: String) {
 }
 
 @Composable
-private fun GearDialog(e: PlayerEmpire, slot: GearSlot, onForge: () -> Unit, onDismiss: () -> Unit) {
+private fun GearDialog(e: PlayerEmpire, slot: GearSlot, onOpenArmory: () -> Unit, onDismiss: () -> Unit) {
     val r = Gear.rarity(e, slot)
-    val next = GearRarity.entries.getOrNull(r.ordinal + 1)
-    val blocker = Gear.forgeBlocker(e, slot)
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = ForgedIron,
@@ -556,26 +552,12 @@ private fun GearDialog(e: PlayerEmpire, slot: GearSlot, onForge: () -> Unit, onD
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                if (r != GearRarity.UNFORGED) Text("Now: ${Gear.describe(slot, r)}", color = ParchmentIvory, fontSize = 14.sp)
-                if (next != null) {
-                    Text("${next.title}: ${Gear.describe(slot, next)}", color = Color(next.color), fontSize = 14.sp)
-                    val cost = Gear.forgeCost(slot, next.ordinal)
-                    Text("Cost: " + listOfNotNull(
-                        cost.food.takeIf { it > 0 }?.let { "${formatCompact(it)} food" },
-                        cost.timber.takeIf { it > 0 }?.let { "${formatCompact(it)} timber" },
-                        cost.stone.takeIf { it > 0 }?.let { "${formatCompact(it)} stone" },
-                        cost.gold.takeIf { it > 0 }?.let { "${formatCompact(it)} gold" }
-                    ).joinToString(" • "), style = MonoStatStyle, color = WeatheredAsh)
-                }
-                blocker?.let { Text(it, color = EmberCrimson, fontSize = 13.sp) }
+                Text(slot.rolls, color = WeatheredAsh, fontSize = 12.sp)
+                Text("All worn gear: " + Gear.describe(e.gearStats.filterKeys { it != "power" && it != "set_bonus" }).ifEmpty { "nothing yet" },
+                    color = ParchmentIvory, fontSize = 13.sp)
             }
         },
-        confirmButton = {
-            if (next != null) TextButton(onClick = { onForge(); onDismiss() }, enabled = blocker == null) {
-                Text(if (r == GearRarity.UNFORGED) "Forge" else "Forge to ${next.title}",
-                    color = if (blocker == null) CrownGold else WeatheredAsh, fontWeight = FontWeight.Bold)
-            }
-        },
+        confirmButton = { TextButton(onClick = onOpenArmory) { Text("Open the Armory", color = CrownGold, fontWeight = FontWeight.Bold) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Close", color = WeatheredAsh) } }
     )
 }

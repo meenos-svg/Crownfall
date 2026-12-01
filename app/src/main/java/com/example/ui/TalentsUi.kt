@@ -116,7 +116,7 @@ fun TalentsScreen(empire: PlayerEmpire, onLearn: (LordTalent) -> Unit, onReset: 
 @Composable
 private fun TalentRow(t: LordTalent, empire: PlayerEmpire, free: Long, accent: Color, onLearn: (LordTalent) -> Unit) {
     val rank = Lord.rank(empire, t)
-    val maxed = rank >= LordTalent.MAX_RANK
+    val maxed = rank >= t.maxRank
     Surface(color = TPanel, border = BorderStroke(1.dp, accent.copy(alpha = if (rank > 0) 0.7f else 0.25f)), shape = RoundedCornerShape(10.dp)) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(44.dp).clip(CircleShape).background(Color(0xFF3A2A18)), contentAlignment = Alignment.Center) {
@@ -125,8 +125,8 @@ private fun TalentRow(t: LordTalent, empire: PlayerEmpire, free: Long, accent: C
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(t.title, color = ParchmentIvory, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                Text("+${t.perRank}% ${t.effect} per rank", color = TDim, fontSize = 12.sp)
-                Text("Rank $rank / ${LordTalent.MAX_RANK}" + if (rank > 0) "  •  now +${rank * t.perRank}%" else "",
+                Text("${t.valueText(1)} ${t.effect} per rank", color = TDim, fontSize = 12.sp)
+                Text("Rank $rank / ${t.maxRank}" + if (rank > 0) "  •  now ${t.valueText(rank)}" else "",
                     color = accent, fontSize = 12.sp)
             }
             Spacer(Modifier.width(8.dp))

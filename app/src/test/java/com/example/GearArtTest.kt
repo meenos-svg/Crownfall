@@ -14,10 +14,9 @@ class GearArtTest {
             assertNotEquals(0, gearArt(GearSlot.TALISMAN, r))
             assertNotEquals(0, gearArt(GearSlot.RING, r))
             assertNotEquals(0, gearArt(GearSlot.BOOTS, r))
+            assertNotEquals(0, gearArt(GearSlot.ARMOR, r))
         }
         assertEquals(gearArt(GearSlot.RING, GearRarity.COMMON), gearArt(GearSlot.RING, GearRarity.UNFORGED))
-        assertNotEquals(0, gearArt(GearSlot.ARMOR, GearRarity.EPIC))
-        assertEquals(0, gearArt(GearSlot.ARMOR, GearRarity.RARE))
         assertEquals(0, gearArt(GearSlot.WEAPON, GearRarity.SOVEREIGN))
         assertEquals(0, gearArt(GearSlot.HELM, GearRarity.COMMON))
     }

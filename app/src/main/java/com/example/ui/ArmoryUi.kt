@@ -87,9 +87,9 @@ fun gearArt(slot: GearSlot, rarity: GearRarity): Int {
             else -> R.drawable.gear_boots_sovereign
         }
         GearSlot.ARMOR -> when (r) {
+            GearRarity.COMMON -> R.drawable.gear_armor_common; GearRarity.RARE -> R.drawable.gear_armor_rare
             GearRarity.EPIC -> R.drawable.gear_armor_epic; GearRarity.LEGENDARY -> R.drawable.gear_armor_legendary
-            GearRarity.SOVEREIGN -> R.drawable.gear_armor_sovereign
-            else -> 0   // Common and Rare armour still to paint
+            else -> R.drawable.gear_armor_sovereign
         }
         GearSlot.WEAPON, GearSlot.HELM -> 0   // still to paint
     }

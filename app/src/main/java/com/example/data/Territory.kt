@@ -28,6 +28,13 @@ object Territory {
         kotlin.math.abs(b.gx - tileOf(squareX)) <= 4 && kotlin.math.abs(b.gy - tileOf(squareY)) <= 4
     fun inTurf(banners: List<TurfBanner>, allianceId: String, squareX: Long, squareY: Long) =
         allianceId.isNotBlank() && banners.any { it.allianceId == allianceId && covers(it, squareX, squareY) }
+    /** Militia guarding every banner; Turf Supremacy raises it (part 72). */
+    const val BANNER_GUARD = 50_000L
+    /** Duel points for burning a banner on Day 6 (part 70). */
+    const val BURN_DUEL_POINTS = 15_000L
+    /** Enemy banners whose land covers this square: any member may march on them to burn them (part 72). */
+    fun rivalsAt(banners: List<TurfBanner>, allianceId: String, squareX: Long, squareY: Long): List<TurfBanner> =
+        if (allianceId.isBlank()) emptyList() else banners.filter { it.allianceId != allianceId && covers(it, squareX, squareY) }
     val PERKS = listOf("+15% city output while your castle stands on your turf", "+20% gathering on your turf's tiles",
         "+10% trap ATK at home", "Homeland Harvest and Turf Supremacy techs work here", "Alliance Resource Mine: safe, endless gathering")
 }

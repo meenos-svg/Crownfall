@@ -47,6 +47,7 @@ class ResearchTreeTest {
         assertEquals(3, Research.marchSlots(e))   // 1 + Signal Runners I and II
         assertEquals(10_500L + 1500L, Research.marchCap(e))                                    // Keep 5 base + Banner Command I
         assertEquals(5_000L, Research.marchCap(PlayerEmpire(keepLevel = 1)))
+        assertEquals(5_500L, Research.marchCap(PlayerEmpire(keepLevel = 1, vipPoints = 280_000)))   // VIP 11: +10% (part 72)
         assertEquals(650_000L, Research.rallyCap(PlayerEmpire(allianceHallLevel = 25, research = mapOf("WAR_STANDARDS" to 5L, "WAR_STANDARDS_II" to 5L, "WAR_STANDARDS_III" to 5L))))
         val all = PlayerEmpire(keepLevel = 25, research = ResearchType.entries.filter { !it.isLegacy }.associate { it.name to it.maxLevel.toLong() })
         assertEquals(135_000L, Research.marchCap(all))

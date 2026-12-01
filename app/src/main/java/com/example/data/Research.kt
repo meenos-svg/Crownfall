@@ -384,10 +384,10 @@ object Research {
     fun marchSlots(empire: PlayerEmpire?): Int = minOf(1 + stat(empire, "march_slots").toInt() +
         (empire?.let { VipPerk.MARCHES.at(Vip.level(it.vipPoints)) } ?: 0), StatCaps.MARCH_SLOTS)   // VIP 8: +1 (part 61), 6 at most (part 65)
 
-    /** Troops one march can hold: the Castle's row (part 56) + Banner Command + Marshal. Same as cf_march_cap. */
+    /** Troops one march can hold: the Castle's row (part 56) + Banner Command + Marshal, then VIP 11's +10% (part 72). Same as cf_march_cap. */
     fun marchCap(empire: PlayerEmpire): Long =
-        minOf(BuildingCurves.marchBase(empire.keepLevel) + stat(empire, "march_cap").toLong() +
-            Math.round(Lord.pct(empire, LordTalent.MARSHAL)), StatCaps.MARCH_CAP)
+        minOf(Math.round((BuildingCurves.marchBase(empire.keepLevel) + stat(empire, "march_cap").toLong() +
+            Math.round(Lord.pct(empire, LordTalent.MARSHAL))) * (1 + VipPerk.MARCH_CAP.at(Vip.level(empire.vipPoints)) / 100.0)), StatCaps.MARCH_CAP)
 
     /** Troops a rally led by this lord can hold: the Hall of War's row + War Standards (part 56). Same as cf_rally_cap. */
     fun rallyCap(empire: PlayerEmpire): Long =

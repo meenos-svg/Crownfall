@@ -100,6 +100,8 @@ import com.example.data.DragonBoard
 import com.example.data.VisitorCamp
 import com.example.data.WorldNpcNode
 import com.example.data.formatCompact
+import com.example.data.Territory
+import com.example.data.TurfBanner
 import com.example.data.formatCountdown
 import com.example.ui.theme.ArcaneEmerald
 import com.example.ui.theme.BasaltSlate
@@ -298,6 +300,7 @@ fun RealmMapScreen(
 
     var foundSpot by remember { mutableStateOf<Pair<Long, Long>?>(null) }
     var bannerSpot by remember { mutableStateOf<Pair<Long, Long>?>(null) }
+    var burnBanner by remember { mutableStateOf<TurfBanner?>(null) }
     val canBanner = empire.allianceId.isNotBlank() && empire.allianceRole in setOf("LEADER", "OFFICER")
     val ownStronghold = strongholds.firstOrNull { it.allianceId == empire.allianceId && empire.allianceId.isNotBlank() }
     val canFound = empire.allianceRole == "LEADER" && ownStronghold == null &&
@@ -422,13 +425,13 @@ fun RealmMapScreen(
                         )
                     }
                 }
-                .pointerInput(allTargets, panOffset, zoomScale, canvasSize, canFound, canBanner, visiting, myCamp?.id) {
+                .pointerInput(allTargets, panOffset, zoomScale, canvasSize, canFound, canBanner, visiting, myCamp?.id, banners) {
                     detectTapGestures(
                         onLongPress = { press ->
                             val spot = screenToWorld(press, canvasSize)
                             if (visiting && myCamp == null) expeditionSpot = spot
                             else if (canFound) foundSpot = spot
-                            else if (canBanner && !visiting) bannerSpot = spot
+                            else if (!visiting && (canBanner || Territory.rivalsAt(banners, empire.allianceId, spot.first, spot.second).isNotEmpty())) bannerSpot = spot
                         }
                     ) { tap ->
                         // Painted sprites stand up from their base point, so aim taps at the middle of the art.
@@ -1202,7 +1205,18 @@ fun RealmMapScreen(
         BannerDialog(x = bx, y = by, empire = empire, banners = banners,
             onPlant = { onPlantBanner(bx, by); bannerSpot = null },
             onMine = { res -> onBuildMine(bx, by, res); bannerSpot = null },
-            onDismiss = { bannerSpot = null })
+            onDismiss = { bannerSpot = null },
+            canPlant = canBanner,
+            onBurn = { b -> burnBanner = b; bannerSpot = null })
+    }
+    burnBanner?.let { b ->
+        val bx = (b.gx / 6).toLong(); val by = (b.gy / 6).toLong()
+        DispatchScreen(
+            empire = empire, targetName = "Rival banner", targetLine = "X:$bx Y:$by • ${formatCompact(Territory.BANNER_GUARD)}+ militia",
+            targetAvatar = null, gather = false,
+            travelMs = GameCatalog.marchDurationMs(empire.coordX, empire.coordY, bx, by, alliance, Research.bonusPct(empire, ResearchType.CARTOGRAPHY)),
+            onDispatch = { army -> burnBanner = null; onDispatchMarch("RAID", "BANNER", b.id, "Rival banner", bx, by, army) },
+            onDismiss = { burnBanner = null })
     }
 
     foundSpot?.let { (fx, fy) ->

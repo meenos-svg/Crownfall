@@ -22,6 +22,13 @@ class TerritoryTest {
         assertFalse(Territory.inTurf(listOf(b), "A", 30, 30))
     }
 
+    @Test fun rivalBannersCanBeBurned() {   // part 72
+        assertEquals(listOf(b), Territory.rivalsAt(listOf(b), "B", 21, 21))
+        assertTrue(Territory.rivalsAt(listOf(b), "A", 21, 21).isEmpty())   // our own
+        assertTrue(Territory.rivalsAt(listOf(b), "", 21, 21).isEmpty())    // no alliance
+        assertTrue(Territory.rivalsAt(listOf(b), "B", 30, 30).isEmpty())
+    }
+
     @Test fun mineName() {
         assertEquals("Alliance Wood Mine", WorldSpawn(kind = "TILE", resource = "TIMBER", allianceId = "A").name)
         assertEquals("Stone tile Lv 3", WorldSpawn(kind = "TILE", resource = "STONE", level = 3).name)

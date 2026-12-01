@@ -746,3 +746,10 @@ Most need a second Google account (a friend or a second phone).
 - [ ] VIP 3+: Dispatch on a monster shows Multi-hit −/+; with 3 hits and monsters of that level nearby the march fights up to 3 in a row (3 reports, stamina each)
 - [ ] VIP 5+: Hospital → ⚡ Quick-heal all I can afford heals and spends speed-ups at once
 - [ ] VIP 9+: Armory → Presets shows a third ⭐ Custom preset; below VIP 9 it's locked
+
+## Building plots (SQL 75)
+- [ ] Run SQL part 75 after part 74
+- [ ] Castle 10+: open the Farm → "More Farm plots": Build Farm 2 (same cost as a Farm Lv 1); the queue pill says "Farm 2"
+- [ ] Plot 3 says "Opens at Castle Lv 15" until then
+- [ ] A 2nd Field Hospital raises the hospital's beds; a 2nd Drill Grounds raises the Training Hall's batch; a 2nd Farm raises Food per hour
+- [ ] Power goes up when an extra plot finishes

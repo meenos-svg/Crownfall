@@ -39,7 +39,7 @@ object BuildingStats {
             "50,000 Food & Wood at level 1, 2.5M at 25 (Stone 40% of that, Gold 10%). Vault research protects more."
         BuildingType.DRILL -> "Drill sergeants push recruits through in bigger groups: every training hall's batch grows by a quarter of " +
             "this level's batch size."
-        BuildingType.FARM -> "Grows Food every hour and holds up to 10 hours of it. At level 25 your army's upkeep drops 2%."
+        BuildingType.FARM -> "Grows Food every hour and holds up to 10 hours of it. At level 25 your army's upkeep drops 2% (each Farm counts; up to 4 Farms)."
         BuildingType.LUMBER -> "Cuts Wood every hour and holds up to 10 hours of it. At level 25: +1.5% Ranged & Siege DEF."
         BuildingType.QUARRY -> "Cuts Stone at 0.45x a Farm's rate. Works from Castle level 5. At level 25: +1.5% Infantry & trap HP."
         BuildingType.MINT -> "Mines Gold at 0.12x a Farm's rate. Works from Castle level 12. At level 25: +1.5% Cavalry & Mage ATK."

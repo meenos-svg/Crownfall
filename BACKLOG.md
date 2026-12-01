@@ -6,7 +6,6 @@ What's still to build, and what to keep an eye on. Update this with every part.
 
 | Item | Where it came from | Notes |
 | :--- | :--- | :--- |
-| Several plots of one building | Part 56 | Up to 4 Field Hospitals, 4 Drill Grounds and several resource plots of each type. Right now there's one of each, so hospital beds stop at 45,000 (the spec says 4 × 45,000 = 180,000). |
 | Painted art for the Embassy and Mage Spire | Part 56 | Placeholder: recoloured Hall (teal) and Academy (violet). |
 | Scout reports no longer list buildings / research | Part 59 | The new intel tiers replace them; add them back if wanted. |
 | Anti-Scout Cloak, Gem extinguish (100 Gems) | Part 59 | `cloak_until` is checked but nothing sets it yet (needs the Gem / Honor shop). |
@@ -18,6 +17,7 @@ What's still to build, and what to keep an eye on. Update this with every part.
 | Banner burning rules that are ours | Part 72 | 50,000 militia guard (+ Turf Supremacy), any member can burn, attackers' wounded go 60% to hospital; the spec gives only the 15,000 Duel points. |
 | Economy rules that are ours | Part 73 | Fusion times (5 min Rare, 20 min Epic, 1 h Legendary, 4 h Sovereign each); trap building uses Training speed-ups; upkeep cuts: Royal Stewards 0.5% a point (15%), VIP 6–12 2% → 10%, Ration Seal 10% for 24 h (300 Gems / 15,000 Honor), 7% on your own turf. Typed speed-ups come from the Gem Shop only. |
 | VIP perk rules that are ours | Part 74 | Instant return pays the share of the trip already done and works on resource tiles and the Alliance Mine; multi-hit is 1–5 monsters, the next one is the nearest free monster of the same level within 100 map units; Heal + Speed Up stays open to everyone, VIP 5 adds a one-tap heal-all-you-can-afford. |
+| Extra plots in the city picture | Part 75 | Plots 2–4 are built from their first building's panel ("More … plots"); the city diorama still draws one of each. Unlock Castle levels (10 / 15 / 20) are ours. |
 | Heroes lead all marches | Part 58 | Leading heroes boost every march and the castle's defence; picking heroes per march comes later. |
 | Alliance chest contents | Part 57 | The spec names the tiers only; contents are ours (Bronze 15K Food & Wood + 5m … Sovereign 600K each + 2×60m + Legendary material). |
 | Throne War rewards and events | Part 60 | No war chests, kill points or alliance rankings for the war yet; the winner gets the crown only. |

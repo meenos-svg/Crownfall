@@ -104,6 +104,8 @@ data class PlayerEmpire(
     val fuseGrade: Int = 0,
     val fuseQty: Long = 0L,
     val fuseEndsAtMs: Long = 0L,
+    /** Extra building plots {"FARM2": 5} (part 75): plots 2-4 of Hospitals, Drill Grounds and resource plots. */
+    val plots: Map<String, Long> = emptyMap(),
     /** Ration Seal: -10% upkeep until then (part 73). */
     val rationUntilMs: Long = 0L,
     /** Daily Activity (part 68). */

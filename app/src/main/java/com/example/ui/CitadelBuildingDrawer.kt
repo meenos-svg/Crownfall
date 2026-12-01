@@ -117,6 +117,7 @@ fun CitadelBuildingDrawer(
     onSpeedupBuilding: () -> Unit,
     onSpeedupBuild2: () -> Unit = {},
     onUnpackUpgrade: (BuildingType) -> Unit = {},
+    onUpgradePlot: (BuildingType, Int) -> Unit = { _, _ -> },
     onTrainTroops: (TroopType, Long) -> Unit,
     onSpeedupTraining: () -> Unit,
     onCollectSingleResource: (ResourceType) -> Unit,
@@ -450,7 +451,40 @@ fun CitadelBuildingDrawer(
                 }
             }
 
+            if (building in com.example.data.Plots.KINDS) PlotsCard(building, empire, nowEpochMs, onUpgradePlot)   // part 75
+
             Spacer(Modifier.height(8.dp))
+        }
+    }
+}
+
+/** Plots 2-4 of this building (part 75): each one builds and upgrades on its own, same costs and times. */
+@Composable
+private fun PlotsCard(building: BuildingType, empire: PlayerEmpire, nowEpochMs: Long, onUpgradePlot: (BuildingType, Int) -> Unit) {
+    val P = com.example.data.Plots
+    ObsidianCard {
+        Text("More ${building.displayName} plots (${P.levels(empire, building).count { it >= 1 }}/${P.MAX})",
+            color = CrownGold, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        Text("Each plot adds its own " + when (building) {
+            BuildingType.HOSPITAL -> "beds"; BuildingType.DRILL -> "quarter batch to every hall"; else -> "output and Lv 25 bonus" } +
+            ". Plot 2 opens at Castle 10, plot 3 at 15, plot 4 at 20.", color = WeatheredAsh, fontSize = 12.sp)
+        (2..P.MAX).forEach { n ->
+            val key = P.key(building, n)
+            val lv = P.level(empire, building, n)
+            val why = P.blocker(empire, building, n, nowEpochMs)
+            val building0 = (empire.activeBuildKey == key && empire.activeBuildEndsAtMs > nowEpochMs) || (empire.build2Key == key && empire.build2EndsAtMs > nowEpochMs)
+            Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("${P.name(key)}  " + if (lv == 0L) "not built" else "Lv $lv", color = ParchmentIvory, fontSize = 14.sp)
+                    Text(why ?: GameCatalog.upgradeCost(building, lv).let { c ->
+                        listOfNotNull(c.food.takeIf { it > 0 }?.let { "🌾${formatCompact(it)}" }, c.timber.takeIf { it > 0 }?.let { "🪵${formatCompact(it)}" },
+                            c.stone.takeIf { it > 0 }?.let { "🪨${formatCompact(it)}" }, c.gold.takeIf { it > 0 }?.let { "🪙${formatCompact(it)}" }).joinToString(" ")
+                    }, color = if (why == null || building0) WeatheredAsh else EmberCrimson, fontSize = 11.sp)
+                }
+                OutlinedButton(onClick = { onUpgradePlot(building, n) }, enabled = why == null, modifier = Modifier.testTag("plot_${key}")) {
+                    Text(if (lv == 0L) "Build" else "Upgrade", color = if (why == null) CrownGold else WeatheredAsh)
+                }
+            }
         }
     }
 }

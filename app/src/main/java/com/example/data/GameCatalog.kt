@@ -280,11 +280,13 @@ object GameCatalog {
     fun hourlyRates(empire: PlayerEmpire, alliance: Alliance?): ResourceCost {
         val y = 1.0 + ((alliance?.techYieldLevel ?: 0L) * 0.08)
         fun r(t: ResearchType) = y + Research.bonusPct(empire, t) / 100.0   // research adds on top, like the server
+        // every plot of the kind counts (part 75, cf_plot_yield)
+        fun base(res: ResourceType, b: BuildingType, lv: Long) = yieldBase(res, lv) + Plots.extras(empire, b).sumOf { yieldBase(res, it) }
         return ResourceCost(
-            food = (yieldBase(ResourceType.FOOD, empire.farmLevel) * r(ResearchType.FOOD_YIELD)).roundToLong(),
-            timber = (yieldBase(ResourceType.TIMBER, empire.lumberLevel) * r(ResearchType.TIMBER_YIELD)).roundToLong(),
-            stone = if (!plotWorks(empire, ResourceType.STONE)) 0L else (yieldBase(ResourceType.STONE, empire.quarryLevel) * r(ResearchType.STONE_YIELD)).roundToLong(),
-            gold = if (!plotWorks(empire, ResourceType.GOLD)) 0L else (yieldBase(ResourceType.GOLD, empire.mintLevel) * r(ResearchType.GOLD_YIELD)).roundToLong()
+            food = (base(ResourceType.FOOD, BuildingType.FARM, empire.farmLevel) * r(ResearchType.FOOD_YIELD)).roundToLong(),
+            timber = (base(ResourceType.TIMBER, BuildingType.LUMBER, empire.lumberLevel) * r(ResearchType.TIMBER_YIELD)).roundToLong(),
+            stone = if (!plotWorks(empire, ResourceType.STONE)) 0L else (base(ResourceType.STONE, BuildingType.QUARRY, empire.quarryLevel) * r(ResearchType.STONE_YIELD)).roundToLong(),
+            gold = if (!plotWorks(empire, ResourceType.GOLD)) 0L else (base(ResourceType.GOLD, BuildingType.MINT, empire.mintLevel) * r(ResearchType.GOLD_YIELD)).roundToLong()
         )
     }
 
@@ -298,7 +300,8 @@ object GameCatalog {
 
     /** Most troops one batch holds: the hall's row plus a quarter of the Drill Grounds' row. Same as cf_batch_cap. */
     fun trainBatchCap(empire: PlayerEmpire, troop: TroopType): Long =
-        BuildingCurves.batchCap(empire.buildingLevel(troop.building)) + drillBonus(empire.drillLevel)
+        BuildingCurves.batchCap(empire.buildingLevel(troop.building)) + drillBonus(empire.drillLevel) +
+            Plots.extras(empire, BuildingType.DRILL).sumOf { drillBonus(it) }   // every Drill Grounds (part 75)
 
     /** What the Drill Grounds add to every hall's batch. */
     fun drillBonus(drillLevel: Long): Long = Math.round(BuildingCurves.batchCap(drillLevel) * 0.25)

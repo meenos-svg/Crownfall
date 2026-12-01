@@ -37,10 +37,10 @@ object StatSnapshot {
         fun k(t: TroopType) = t.firestoreField
         val stewards = Lord.pct(e, LordTalent.STEWARDS) + Gear.stat(e, "gather_speed")
         // Lv 25 plots (part 56): Sawmill +1.5% ranged & siege DEF, Quarry +1.5% infantry HP, Gold Mine +1.5% cavalry & mage ATK
-        fun cap(on: Boolean) = if (on) 1.5 else 0.0
-        val capAtk = mapOf(TroopType.CAVALRY to cap(e.mintLevel >= 25), TroopType.MAGES to cap(e.mintLevel >= 25))
-        val capDef = mapOf(TroopType.ARCHERS to cap(e.lumberLevel >= 25), TroopType.SIEGE to cap(e.lumberLevel >= 25))
-        val capHp = mapOf(TroopType.INFANTRY to cap(e.quarryLevel >= 25))
+        fun cap(b: BuildingType) = 1.5 * Plots.atLeast(e, b, 25L)   // per Lv 25 plot (part 75)
+        val capAtk = mapOf(TroopType.CAVALRY to cap(BuildingType.MINT), TroopType.MAGES to cap(BuildingType.MINT))
+        val capDef = mapOf(TroopType.ARCHERS to cap(BuildingType.LUMBER), TroopType.SIEGE to cap(BuildingType.LUMBER))
+        val capHp = mapOf(TroopType.INFANTRY to cap(BuildingType.QUARRY))
         return PlayerStatSnapshot(
             atk = types.associateWith { atkAll + Research.stat(r, "atk_${k(it)}") + Gear.stat(e, "atk_${k(it)}") + (capAtk[it] ?: 0.0) + heroes },
             def = types.associateWith { defAll + Research.stat(r, "def_${k(it)}") + Gear.stat(e, "def_${k(it)}") + (capDef[it] ?: 0.0) + heroes },

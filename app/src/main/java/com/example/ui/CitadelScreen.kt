@@ -214,6 +214,7 @@ fun CitadelScreen(
     onSpeedupBuilding: () -> Unit,
     onSpeedupBuild2: () -> Unit = {},
     onUnpackUpgrade: (BuildingType) -> Unit = {},
+    onUpgradePlot: (BuildingType, Int) -> Unit = { _, _ -> },
     onTrainTroops: (TroopType, Long) -> Unit,
     onSpeedupTraining: () -> Unit,
     onStartResearch: (ResearchType) -> Unit = {},
@@ -431,10 +432,10 @@ fun CitadelScreen(
                     val bType = BuildingType.fromRaw(empire.activeBuildKey)
                     FloatingQueuePill(
                         icon = Icons.Filled.Construction,
-                        title = bType?.displayName ?: "Building",
+                        title = com.example.data.Plots.name(empire.activeBuildKey),
                         countdown = formatCountdown(buildRemaining),
                         accentColor = CrownGold,
-                        onBodyClick = { if (bType != null) selectedBuilding = bType },
+                        onBodyClick = { (bType ?: com.example.data.Plots.parse(empire.activeBuildKey)?.first)?.let { selectedBuilding = it } },
                         onSpeedupClick = onSpeedupBuilding,
                         speedupTag = "courtyard_queue_build_speedup"
                     )
@@ -443,10 +444,10 @@ fun CitadelScreen(
                     val b2 = BuildingType.fromRaw(empire.build2Key)
                     FloatingQueuePill(
                         icon = Icons.Filled.Construction,
-                        title = "2nd: " + (b2?.displayName ?: "Building"),
+                        title = "2nd: " + com.example.data.Plots.name(empire.build2Key),
                         countdown = formatCountdown(build2Remaining),
                         accentColor = CrownGold,
-                        onBodyClick = { if (b2 != null) selectedBuilding = b2 },
+                        onBodyClick = { (b2 ?: com.example.data.Plots.parse(empire.build2Key)?.first)?.let { selectedBuilding = it } },
                         onSpeedupClick = onSpeedupBuild2,
                         speedupTag = "courtyard_queue_build2_speedup"
                     )
@@ -607,6 +608,7 @@ fun CitadelScreen(
             onSpeedupBuilding = onSpeedupBuilding,
             onSpeedupBuild2 = onSpeedupBuild2,
             onUnpackUpgrade = onUnpackUpgrade,
+            onUpgradePlot = onUpgradePlot,
             onTrainTroops = onTrainTroops,
             onSpeedupTraining = onSpeedupTraining,
             onOpenResearch = { selectedBuilding = null; researchOpen = true },

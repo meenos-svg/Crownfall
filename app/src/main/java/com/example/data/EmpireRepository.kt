@@ -163,26 +163,31 @@ class EmpireRepository(
 
     // ---------------------------------------------------------------- buildings
 
+    /** Build or upgrade an extra plot such as "FARM2" (part 75). */
+    suspend fun startPlotUpgrade(key: String): Result<Unit> = supabaseResult {
+        act("start_building_upgrade", buildJsonObject { put("p_building", key) }); Unit
+    }
+
     suspend fun startBuildingUpgrade(empire: PlayerEmpire, type: BuildingType): Result<Unit> = supabaseResult {
         act("start_building_upgrade", buildJsonObject { put("p_building", type.name) })
         Unit
     }
 
     suspend fun completeBuildingUpgrade(empire: PlayerEmpire, useSpeedup: Boolean): Result<String> = supabaseResult {
-        val type = BuildingType.fromRaw((empireFlow.value ?: empire).activeBuildKey)
-            ?: throw IllegalStateException("No active construction.")
+        val key = (empireFlow.value ?: empire).activeBuildKey
+        val (type, n) = Plots.parse(key) ?: throw IllegalStateException("No active construction.")
         val after = act("complete_building_upgrade", buildJsonObject { put("p_use_speedup", useSpeedup) })
-        if (after.activeBuildKey == type.name) "Speed-ups used: ${formatCountdown(after.activeBuildEndsAtMs - System.currentTimeMillis())} left."
-        else "${type.displayName} reached Level ${after.buildingLevel(type)}!"
+        if (after.activeBuildKey == key) "Speed-ups used: ${formatCountdown(after.activeBuildEndsAtMs - System.currentTimeMillis())} left."
+        else "${Plots.name(key)} reached Level ${Plots.level(after, type, n)}!"
     }
 
     /** The 2nd construction queue (VIP 6 or a 2nd Builder Hammer, part 61). */
     suspend fun completeBuild2(empire: PlayerEmpire, useSpeedup: Boolean): Result<String> = supabaseResult {
-        val type = BuildingType.fromRaw((empireFlow.value ?: empire).build2Key)
-            ?: throw IllegalStateException("The second queue is empty.")
+        val key = (empireFlow.value ?: empire).build2Key
+        val (type, n) = Plots.parse(key) ?: throw IllegalStateException("The second queue is empty.")
         val after = act("complete_build2", buildJsonObject { put("p_use_speedup", useSpeedup) })
-        if (after.build2Key == type.name) "Speed-ups used: ${formatCountdown(after.build2EndsAtMs - System.currentTimeMillis())} left."
-        else "${type.displayName} reached Level ${after.buildingLevel(type)}!"
+        if (after.build2Key == key) "Speed-ups used: ${formatCountdown(after.build2EndsAtMs - System.currentTimeMillis())} left."
+        else "${Plots.name(key)} reached Level ${Plots.level(after, type, n)}!"
     }
 
     // ---------------------------------------------------------------- Alliance tech (part 66)
@@ -326,10 +331,10 @@ class EmpireRepository(
     }
 
     suspend fun vipFinishBuild(empire: PlayerEmpire): Result<String> = supabaseResult {
-        val type = BuildingType.fromRaw((empireFlow.value ?: empire).activeBuildKey)
-            ?: throw IllegalStateException("No active construction.")
+        val key = (empireFlow.value ?: empire).activeBuildKey
+        val (type, n) = Plots.parse(key) ?: throw IllegalStateException("No active construction.")
         val after = act("vip_finish_build")
-        "VIP finished it: ${type.displayName} reached Level ${after.buildingLevel(type)}!"
+        "VIP finished it: ${Plots.name(key)} reached Level ${Plots.level(after, type, n)}!"
     }
 
     // ---------------------------------------------------------------- troops

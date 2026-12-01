@@ -232,15 +232,16 @@ object Research {
         want == "load" && have == "caravan" -> 1.0
         want in setOf("atk_infantry", "atk_pikemen") && have in setOf("atk_inf", "atk_ic") -> 1.0
         want == "atk_cavalry" && have in setOf("atk_cav", "atk_ic") -> 1.0
-        want in setOf("atk_archers", "atk_mages") && have in setOf("atk_rng", "atk_rs") -> 1.0
-        want == "atk_mages" && have in setOf("atk_mage", "mage_dmg", "surge", "arcane_m") -> 1.0
+        want == "atk_archers" && have in setOf("atk_rng", "atk_rs") -> 1.0
+        want == "atk_mages" && have in setOf("atk_mage", "arcane_m") -> 1.0
+        want == "spell" && have in setOf("mage_dmg", "surge") -> 1.0
         want == "def_mages" && have in setOf("mward", "arcane_m") -> 1.0
         want == "hp_mages" && have in setOf("mward", "arcane_m") -> 1.0
         want == "pierce_mages" && have == "mage_pierce" -> 1.0
         want == "atk_siege" && have in setOf("atk_sie", "atk_rs") -> 1.0
         want in setOf("def_infantry", "def_pikemen") && have == "def_inf" -> 1.0
         want == "def_cavalry" && have == "def_cav" -> 1.0
-        want in setOf("def_archers", "def_mages", "def_siege") && have == "def_rs" -> 1.0
+        want in setOf("def_archers", "def_siege") && have == "def_rs" -> 1.0
         want == "atk_global" && have in setOf("atk_all", "dominion") -> 1.0
         want == "def_global" && have in setOf("def_all", "aegis", "bulwark", "dominion") -> 1.0
         want == "hp_global" && have in setOf("hp_all", "aegis", "bulwark", "dominion") -> 1.0
@@ -277,7 +278,8 @@ object Research {
     /** Research bonus plus matching lord talents and the new researches, the same total the server uses (cf_research_bonus). */
     fun bonusPct(empire: PlayerEmpire?, type: ResearchType): Long =
         ((empire?.let { level(it, type) } ?: 0L) * type.perLevel + Lord.researchExtra(empire, type) +
-            (LINKED[type]?.let { stat(empire, it) } ?: 0.0)).roundToLong()
+            (LINKED[type]?.let { stat(empire, it) } ?: 0.0) +
+            (if (type == ResearchType.MASONRY) academyPassive(empire, false).toDouble() else 0.0)).roundToLong()
 
     /** Cost to reach [level]. Same as cf_node_cost (and cf_research_cost for Mastery). */
     fun cost(type: ResearchType, level: Long): ResourceCost {
@@ -296,8 +298,14 @@ object Research {
         return Math.round(type.baseSecs * type.tier.growth.pow((level - 1).coerceAtLeast(0L).toDouble())) * 1000L
     }
 
-    /** Research speed in percent: Drafting Tables (and Grand Architecture) plus 1% per Academy level. */
-    fun speedPct(empire: PlayerEmpire): Double = stat(empire, "research_speed") + empire.academyLevel.coerceAtLeast(1L)
+    /** Academy passive (part 54): +1% per level up to 5%; research gets another +1% per level from 21. */
+    fun academyPassive(empire: PlayerEmpire?, research: Boolean): Long {
+        val a = (empire?.academyLevel ?: 1L).coerceAtLeast(1L)
+        return a.coerceAtMost(5L) + if (research) (a - 20L).coerceAtLeast(0L) else 0L
+    }
+
+    /** Research speed in percent: Drafting Tables (and Grand Architecture) plus the Academy passive. Same as cf_research_speed. */
+    fun speedPct(empire: PlayerEmpire): Double = stat(empire, "research_speed") + academyPassive(empire, true)
 
     /** Time for [level] with this lord's research speed. Same as start_research. */
     fun timeMs(empire: PlayerEmpire, type: ResearchType, level: Long): Long {
@@ -362,11 +370,17 @@ object Research {
     /** March slots: 1, +1 per Signal Runners (I-IV, so 5 at most). Same as cf_march_slots (part 51). */
     fun marchSlots(empire: PlayerEmpire?): Int = 1 + stat(empire, "march_slots").toInt()
 
-    /** Troops one march can hold: 1,200 + 350 per Keep level + Banner Command. Same as cf_march_cap. */
-    fun marchCap(empire: PlayerEmpire): Long = 1200L + 350L * empire.keepLevel.coerceAtLeast(1L) + stat(empire, "march_cap").toLong()
+    /** March / rally size by Keep level before research (part 54, cf_march_base / cf_rally_base). */
+    val MARCH_BASE = longArrayOf(5000L, 6375L, 7750L, 9125L, 10500L, 13500L, 15583L, 17667L, 19750L, 21833L, 23917L, 26000L, 31000L, 33857L, 36714L, 39571L, 42429L, 45286L, 48143L, 51000L, 76000L, 77250L, 78500L, 79750L, 81000L)
+    val RALLY_BASE = longArrayOf(25000L, 31250L, 37500L, 43750L, 50000L, 60000L, 66667L, 73333L, 80000L, 86667L, 93333L, 100000L, 125000L, 139286L, 153571L, 167857L, 182143L, 196429L, 210714L, 225000L, 300000L, 325000L, 350000L, 375000L, 400000L)
 
-    /** Troops a rally led by this lord can hold. Same as cf_rally_cap. */
-    fun rallyCap(empire: PlayerEmpire): Long = 25_000L + 14_000L * empire.allianceHallLevel.coerceAtLeast(1L) + stat(empire, "rally_cap").toLong()
+    /** Troops one march can hold: the Keep's base + Banner Command. Same as cf_march_cap. */
+    fun marchCap(empire: PlayerEmpire): Long =
+        MARCH_BASE[(empire.keepLevel.coerceIn(1L, 25L) - 1).toInt()] + stat(empire, "march_cap").toLong()
+
+    /** Troops a rally led by this lord can hold: the Keep's base + War Standards. Same as cf_rally_cap. */
+    fun rallyCap(empire: PlayerEmpire): Long =
+        RALLY_BASE[(empire.keepLevel.coerceIn(1L, 25L) - 1).toInt()] + stat(empire, "rally_cap").toLong()
 
     /** Power from research. Same as cf_research_power. */
     fun power(empire: PlayerEmpire): Long = ResearchType.entries.sumOf { t ->
@@ -411,7 +425,7 @@ object Research {
         "breach" -> "Siege damage to walls & traps"; "warcry" -> "Rally & PvP damage"; "atk_all" -> "All troop attack"
         "lethality" -> "Ignores enemy defence"; "bulwark" -> "All troop defence & health"; "mitigation" -> "Damage taken cut"
         "dominion" -> "All troop attack, defence & health"; "atk_mage" -> "Mage attack"; "mward" -> "Mage defence & health"
-        "mage_dmg" -> "Mage spell damage"; "mage_pierce" -> "Mage resistance penetration"; "arcane_m" -> "Mage attack, defence & health"
+        "mage_dmg" -> "Mage spell / AoE damage"; "mage_pierce" -> "Mage resistance penetration"; "arcane_m" -> "Mage attack, defence & health"
         "surge" -> "Mage burst damage"; "trap_atk" -> "Trap attack"; "pit_palisade" -> "Trap capacity & build speed"
         "trap_ah" -> "Trap attack & health"; "trap_cap" -> "Trap capacity"; "trap_reset" -> "Trap repair speed (+5%) & cost (−3%)"
         "bastion_cap" -> "Trap capacity & build speed"; "rampart" -> "Trap capacity, ATK/HP & auto-repair"

@@ -543,3 +543,12 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Report's Wall & Traps panel shows Trap casualties, Auto-repaired (Rampart %), Broken to repair, Repair cost and Repair time
 - [ ] Defender's Wall drawer shows the broken traps and a Repair all button (cost about 55% of building, half the time); it uses the trap queue
 - [ ] Citadel Rampart Mastery puts 5% a level of lost traps straight back; Rapid Trap Reset makes repairs cheaper and faster; Pit & Palisade / Bastion Trap Cap speed up building
+
+## Master progression & engine formulas (SQL 54)
+- [ ] Run SQL part 54 (p54a…) after part 53
+- [ ] Army picker cap: Keep 1 = 5,000, Keep 5 = 10,500 (+ Banner Command), Keep 25 maxed = 135,000
+- [ ] Rally: Keep 1 = 25,000 … Keep 25 with all War Standards = 650,000
+- [ ] Academy home shows research speed with the passive (5% max, +1%/lv from 21); building times drop by up to 5% from the Academy too
+- [ ] Battles: no lightly wounded walking back; castle defenders send 85% of losses to hospital, attackers 60%, Campaign/bastions 100%; Battlefield Triage saves more of the dead while beds remain
+- [ ] March ETA scales with distance (about 1 s per 1.2 tiles at speed 120, faster with march speed research)
+- [ ] Gathering: the march takes extra time at the site (amount / 5 per second, faster with gathering research) and brings home at most the army's load

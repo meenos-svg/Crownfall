@@ -85,7 +85,7 @@ private fun ShieldRow(e: PlayerEmpire, o: ShieldOption, nowMs: Long, onActivate:
             Text(why ?: "Total after: ${Shield.format(total)}", color = if (why == null) WeatheredAsh else Color(0xFFE08A7A), fontSize = 12.sp)
         }
         Spacer(Modifier.width(8.dp))
-        Text(if (o.hourglasses > 0) "⌛ ${o.hourglasses}" else "🪙 ${formatCompact(o.gold)}",
+        Text("💎 ${formatCompact(o.gems)}",
             color = if (why == null) GildedHighlight else WeatheredAsh, fontSize = 15.sp, fontWeight = FontWeight.Bold)
     }
 }

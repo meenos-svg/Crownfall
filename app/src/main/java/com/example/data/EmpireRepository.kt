@@ -176,6 +176,30 @@ class EmpireRepository(
         else "${type.displayName} reached Level ${after.buildingLevel(type)}!"
     }
 
+    /** The 2nd construction queue (VIP 6 or a 2nd Builder Hammer, part 61). */
+    suspend fun completeBuild2(empire: PlayerEmpire, useSpeedup: Boolean): Result<String> = supabaseResult {
+        val type = BuildingType.fromRaw((empireFlow.value ?: empire).build2Key)
+            ?: throw IllegalStateException("The second queue is empty.")
+        val after = act("complete_build2", buildJsonObject { put("p_use_speedup", useSpeedup) })
+        if (after.build2Key == type.name) "Speed-ups used: ${formatCountdown(after.build2EndsAtMs - System.currentTimeMillis())} left."
+        else "${type.displayName} reached Level ${after.buildingLevel(type)}!"
+    }
+
+    // ---------------------------------------------------------------- Gems (part 61)
+
+    /** Buy and use a Gem Shop item. [arg]: {"march_id": ...}, {"rally_id": ...} or {"x": .., "y": ..}. */
+    suspend fun gemShopBuy(item: GemItem, arg: JsonObject = JsonObject(emptyMap())): Result<Unit> = supabaseResult {
+        act("gem_shop_buy", buildJsonObject { put("p_item", item.name); put("p_arg", arg) })
+        Unit
+    }
+
+    /** The daily VIP chest (VIP 7+). Returns what was inside. */
+    suspend fun claimVipChest(): Result<JsonObject> = supabaseResult {
+        val r = client.postgrest.rpc("claim_vip_chest").decodeAs<JsonObject>()
+        runCatching { refreshOwnEmpire() }
+        r
+    }
+
     // ---------------------------------------------------------------- VIP
 
     /** Daily login: streak + VIP points + a day of VIP time. Returns the points gained (0 if already claimed today). */

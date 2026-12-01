@@ -91,6 +91,7 @@ class CrownfallViewModel(
     val perResourceLastHarvestMs: StateFlow<Map<ResourceType, Long>> = _perResourceLastHarvestMs.asStateFlow()
 
     private var completingBuild = false
+    private var completingBuild2 = false
     private var completingTrain = false
     private var completingTraps = false
     private var completingHeal = false
@@ -489,6 +490,17 @@ class CrownfallViewModel(
             }
         }
 
+        if (emp.build2Key.isNotBlank() && emp.build2EndsAtMs in 1..now && !completingBuild2) {
+            completingBuild2 = true
+            viewModelScope.launch {
+                try {
+                    empireRepository.completeBuild2(emp, useSpeedup = false).onSuccess { postMessage(it) }
+                } finally {
+                    completingBuild2 = false
+                }
+            }
+        }
+
         if (emp.activeResearchKey.isNotBlank() && emp.activeResearchEndsAtMs in 1..now && !completingResearch) {
             completingResearch = true
             viewModelScope.launch {
@@ -631,6 +643,41 @@ class CrownfallViewModel(
             empireRepository.completeBuildingUpgrade(emp, useSpeedup = true)
                 .onSuccess { postMessage(it) }
                 .onFailure { postMessage(it.localizedMessage ?: "Speedup failed.") }
+        }
+    }
+
+    /** The 2nd construction queue: free finish inside the window, otherwise speed-ups. */
+    fun speedupBuild2() {
+        val emp = currentEmpireOrWarn() ?: return
+        val now = System.currentTimeMillis()
+        val free = emp.build2EndsAtMs - now <= com.example.data.Vip.freeFinishMs(emp, now)
+        runAction {
+            empireRepository.completeBuild2(emp, useSpeedup = !free)
+                .onSuccess { postMessage(it) }
+                .onFailure { postMessage(it.localizedMessage ?: "Speedup failed.") }
+        }
+    }
+
+    fun buyGemItem(item: com.example.data.GemItem, arg: kotlinx.serialization.json.JsonObject = kotlinx.serialization.json.JsonObject(emptyMap())) {
+        runAction {
+            empireRepository.gemShopBuy(item, arg)
+                .onSuccess { postMessage("${item.title}: done.") }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't buy that.") }
+        }
+    }
+
+    fun claimVipChest() {
+        runAction {
+            empireRepository.claimVipChest()
+                .onSuccess { r ->
+                    val parts = buildList {
+                        if (r.containsKey("rare_material")) add("a Rare forge material")
+                        if (r.containsKey("legendary_shard")) add("a Legendary hero shard")
+                        if (r.containsKey("sovereign_shard")) add("a Sovereign hero shard, a Legendary material and a 60m speed-up")
+                    }
+                    postMessage("VIP chest: " + parts.joinToString(", ") + ".")
+                }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't open the VIP chest.") }
         }
     }
 

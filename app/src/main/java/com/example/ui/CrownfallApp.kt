@@ -200,6 +200,7 @@ fun CrownfallMainShell(
     var profileUid by remember { mutableStateOf<String?>(null) }
     var mailComposeTo by remember { mutableStateOf<String?>(null) }
     var vipOpen by rememberSaveable { mutableStateOf(false) }
+    var gemShopOpen by rememberSaveable { mutableStateOf(false) }
     var shieldOpen by rememberSaveable { mutableStateOf(false) }
     var chatOpen by rememberSaveable { mutableStateOf(false) }
     if (chatOpen) {
@@ -214,9 +215,13 @@ fun CrownfallMainShell(
     if (shieldOpen && empire != null) {
         ShieldDialog(empire = empire, nowEpochMs = nowEpochMs, onActivate = viewModel::activateShield, onDismiss = { shieldOpen = false })
     }
+    if (gemShopOpen && empire != null) {
+        GemShopScreen(empire = empire, nowMs = nowEpochMs, onBuy = { item, arg -> viewModel.buyGemItem(item, arg) }, onDismiss = { gemShopOpen = false })
+    }
     if (vipOpen && empire != null) {
         val storeBuys by viewModel.vipStoreBuys.collectAsStateWithLifecycle()
-        VipScreen(empire = empire, nowMs = nowEpochMs, onActivate = viewModel::activateVip, onDismiss = { vipOpen = false },
+        VipScreen(empire = empire, nowMs = nowEpochMs, onDismiss = { vipOpen = false },
+            onClaimChest = viewModel::claimVipChest, onOpenGemShop = { gemShopOpen = true },
             storeBuys = storeBuys, onOpenStore = viewModel::loadVipStore, onBuy = viewModel::buyVipItem)
     }
     var talentsOpen by rememberSaveable { mutableStateOf(false) }
@@ -362,6 +367,7 @@ fun CrownfallMainShell(
                         perResourceLastHarvestMs = perResourceLastHarvestMs,
                         onAvatarClick = { profileUid = viewModel.currentUserId },
                         onVipClick = { vipOpen = true },
+                        onGemsClick = { gemShopOpen = true },
                         onShieldClick = { shieldOpen = true }
                     )
                     IncomingBanner(incoming, nowEpochMs) { incomingOpen = true }
@@ -479,6 +485,7 @@ fun CrownfallMainShell(
                                         onCollectSingleResource = viewModel::collectSingleResource,
                                         onUpgradeBuilding = viewModel::upgradeBuilding,
                                         onSpeedupBuilding = viewModel::speedupBuilding,
+                                        onSpeedupBuild2 = viewModel::speedupBuild2,
                                         onTrainTroops = viewModel::trainTroops,
                                         onSpeedupTraining = viewModel::speedupTraining,
                                         onStartResearch = viewModel::startResearch,

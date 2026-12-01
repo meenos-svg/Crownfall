@@ -1,0 +1,56 @@
+package com.example.data
+
+/** Gem Shop items (gem_shop_buy, supabase part 61). Prices in Gems. */
+enum class GemItem(
+    val icon: String, val title: String, val blurb: String, val gems: Long,
+    val section: String, val usedFrom: String? = null
+) {
+    SHIELD_8H("🛡", "8-Hour Peace Shield", "Blocks scouts and attacks for 8 h. Not during War Frenzy.", 500, "Protection"),
+    SHIELD_24H("🛡", "24-Hour Peace Shield", "Blocks scouts and attacks for 24 h.", 1_200, "Protection"),
+    SHIELD_3D("🛡", "3-Day Peace Shield", "Blocks scouts and attacks for 72 h.", 3_000, "Protection"),
+    CLOAK_24H("🌫", "Anti-Scout Cloak", "Enemy scouts learn nothing for 24 h. War Frenzy doesn't break it.", 600, "Protection"),
+    WAR_HORN_4H("📯", "War Horn (4 h)", "+10% ATK for all troops. Doesn't stack with itself.", 300, "War buffs"),
+    WAR_HORN_12H("📯", "War Horn (12 h)", "+10% ATK for all troops for 12 h.", 750, "War buffs"),
+    IRON_WARD_4H("🔰", "Iron Ward (4 h)", "+10% DEF for all troops. Doesn't stack with itself.", 300, "War buffs"),
+    IRON_WARD_12H("🔰", "Iron Ward (12 h)", "+10% DEF for all troops for 12 h.", 750, "War buffs"),
+    TELEPORT_RANDOM("🌀", "Random Teleport", "Moves your castle to open ground in zones 1–2. Everything must be home.", 400, "Teleports"),
+    TELEPORT_TERRITORY("🏰", "Territory Teleport", "Moves your castle beside one of your alliance's strongholds.", 800, "Teleports"),
+    TELEPORT_PRECISE("📍", "Precise Teleport", "Moves your castle to the map square you pick (0–99).", 1_500, "Teleports"),
+    MARCH_RECALL("⏪", "25% March Recall", "Cuts 25% off a solo march's time left, going or coming back.", 150, "Marches",
+        usedFrom = "Use it from a march on the realm map."),
+    RALLY_RECALL("🛑", "Rally Recall", "Calls an outbound rally home before it strikes. Leader only.", 1_000, "Marches",
+        usedFrom = "Use it from your rally in the War tab."),
+    SPEEDUP_5("⏱", "5m Speed-up", "Universal.", 20, "Speed-ups"),
+    SPEEDUP_15("⏱", "15m Speed-up", "Universal.", 55, "Speed-ups"),
+    SPEEDUP_60("⏱", "60m Speed-up", "Universal.", 200, "Speed-ups"),
+    SPEEDUP_8H("⏱", "8h Speed-up", "Eight 60-minute speed-ups.", 1_400, "Speed-ups"),
+    BUILDER_HAMMER("🔨", "2nd Builder Hammer", "A second construction queue for 48 h (free forever at VIP 6).", 250, "Other"),
+    TALENT_RESET("📕", "Talent Reset Tome", "Refunds every Lord Talent point.", 1_000, "Other");
+
+    val direct get() = usedFrom == null
+
+    companion object {
+        val SECTIONS = listOf("Protection", "War buffs", "Teleports", "Marches", "Speed-ups", "Other")
+    }
+}
+
+object GemShop {
+    /** Why [item] can't be bought from the shop screen now, or null. */
+    fun blocker(e: PlayerEmpire, item: GemItem, nowMs: Long): String? = when {
+        !item.direct -> item.usedFrom
+        e.gems < item.gems -> "Need ${formatCompact(item.gems)} Gems"
+        item.name.startsWith("SHIELD_") -> Shield.OPTIONS.firstOrNull { it.gems == item.gems }?.let { Shield.blocker(e, it, nowMs) }
+        item.name.startsWith("WAR_HORN") && e.hornUntilMs > nowMs -> "War Horn running: ${formatCountdown(e.hornUntilMs - nowMs)}"
+        item.name.startsWith("IRON_WARD") && e.wardUntilMs > nowMs -> "Iron Ward up: ${formatCountdown(e.wardUntilMs - nowMs)}"
+        item == GemItem.BUILDER_HAMMER && VipPerk.BUILDERS.at(Vip.level(e.vipPoints)) >= 1 -> "VIP 6 gives a permanent 2nd builder"
+        else -> null
+    }
+
+    /** Active Gem buffs for the status strip. */
+    fun activeBuffs(e: PlayerEmpire, nowMs: Long): List<String> = buildList {
+        if (e.hornUntilMs > nowMs) add("📯 +10% ATK ${formatCountdown(e.hornUntilMs - nowMs)}")
+        if (e.wardUntilMs > nowMs) add("🔰 +10% DEF ${formatCountdown(e.wardUntilMs - nowMs)}")
+        if (e.cloakUntilMs > nowMs) add("🌫 Cloak ${formatCountdown(e.cloakUntilMs - nowMs)}")
+        if (e.hammerUntilMs > nowMs) add("🔨 2nd builder ${formatCountdown(e.hammerUntilMs - nowMs)}")
+    }
+}

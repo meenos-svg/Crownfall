@@ -30,6 +30,14 @@ data class PlayerEmpire(
     /** War Frenzy (part 59): +5% ATK and no Peace Shield until then. */
     val frenzyUntilMs: Long = 0L,
     val cloakUntilMs: Long = 0L,
+    // part 61: Gems, the 2nd builder queue and Gem Shop buffs
+    val gems: Long = 0L,
+    val build2Key: String = "",
+    val build2EndsAtMs: Long = 0L,
+    val hammerUntilMs: Long = 0L,
+    val hornUntilMs: Long = 0L,
+    val wardUntilMs: Long = 0L,
+    val vipChestDay: String = "",
     /** Wall HP when last written (null = full), and since when; the city burns until [fireUntilMs]. */
     val wallHpCur: Long? = null,
     val wallAtMs: Long = 0L,

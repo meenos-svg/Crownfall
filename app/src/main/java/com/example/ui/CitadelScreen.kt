@@ -212,6 +212,7 @@ fun CitadelScreen(
     onCollectSingleResource: (ResourceType, (Long) -> Unit) -> Unit,
     onUpgradeBuilding: (BuildingType) -> Unit,
     onSpeedupBuilding: () -> Unit,
+    onSpeedupBuild2: () -> Unit = {},
     onTrainTroops: (TroopType, Long) -> Unit,
     onSpeedupTraining: () -> Unit,
     onStartResearch: (ResearchType) -> Unit = {},
@@ -269,6 +270,7 @@ fun CitadelScreen(
             }
             "SPEEDUP" -> {
                 if (upgradingThis) onSpeedupBuilding()
+                else if (empire.build2Key == bType.name && empire.build2EndsAtMs > now) onSpeedupBuild2()
                 else if (trainingHere) onSpeedupTraining()
                 else if (bType == BuildingType.ACADEMY && empire.activeResearchKey.isNotBlank()) onSpeedupResearch()
                 else if (bType == BuildingType.HOSPITAL && com.example.data.Fortifications.isHealing(empire, now)) healOpen = true
@@ -410,7 +412,9 @@ fun CitadelScreen(
         val buildRemaining = (empire.activeBuildEndsAtMs - nowEpochMs).coerceAtLeast(0L)
         val trainRemaining = (empire.activeTrainEndsAtMs - nowEpochMs).coerceAtLeast(0L)
         val researchRemaining = (empire.activeResearchEndsAtMs - nowEpochMs).coerceAtLeast(0L)
+        val build2Remaining = (empire.build2EndsAtMs - nowEpochMs).coerceAtLeast(0L)
         if ((empire.activeBuildKey.isNotBlank() && buildRemaining > 0L) ||
+            (empire.build2Key.isNotBlank() && build2Remaining > 0L) ||
             (empire.activeTrainKey.isNotBlank() && trainRemaining > 0L) ||
             (empire.activeResearchKey.isNotBlank() && researchRemaining > 0L)
         ) {
@@ -431,6 +435,18 @@ fun CitadelScreen(
                         onBodyClick = { if (bType != null) selectedBuilding = bType },
                         onSpeedupClick = onSpeedupBuilding,
                         speedupTag = "courtyard_queue_build_speedup"
+                    )
+                }
+                if (empire.build2Key.isNotBlank() && build2Remaining > 0L) {   // the 2nd builder (part 61)
+                    val b2 = BuildingType.fromRaw(empire.build2Key)
+                    FloatingQueuePill(
+                        icon = Icons.Filled.Construction,
+                        title = "2nd: " + (b2?.displayName ?: "Building"),
+                        countdown = formatCountdown(build2Remaining),
+                        accentColor = CrownGold,
+                        onBodyClick = { if (b2 != null) selectedBuilding = b2 },
+                        onSpeedupClick = onSpeedupBuild2,
+                        speedupTag = "courtyard_queue_build2_speedup"
                     )
                 }
                 if (empire.activeTrainKey.isNotBlank() && trainRemaining > 0L) {
@@ -586,6 +602,7 @@ fun CitadelScreen(
             onDismiss = { selectedBuilding = null },
             onUpgradeBuilding = onUpgradeBuilding,
             onSpeedupBuilding = onSpeedupBuilding,
+            onSpeedupBuild2 = onSpeedupBuild2,
             onTrainTroops = onTrainTroops,
             onSpeedupTraining = onSpeedupTraining,
             onOpenResearch = { selectedBuilding = null; researchOpen = true },

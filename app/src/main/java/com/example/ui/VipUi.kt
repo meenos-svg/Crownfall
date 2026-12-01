@@ -92,8 +92,10 @@ fun VipBadge(e: PlayerEmpire, nowMs: Long, onClick: () -> Unit, modifier: Modifi
 fun VipScreen(
     empire: PlayerEmpire,
     nowMs: Long,
-    onActivate: (days: Int, payWithGold: Boolean) -> Unit,
+    onActivate: (days: Int, payWithGold: Boolean) -> Unit = { _, _ -> },
     onDismiss: () -> Unit,
+    onClaimChest: () -> Unit = {},
+    onOpenGemShop: () -> Unit = {},
     storeBuys: Map<String, Int> = emptyMap(),
     onOpenStore: () -> Unit = {},
     onBuy: (com.example.data.VipItem) -> Unit = {}
@@ -102,7 +104,6 @@ fun VipScreen(
     var storeOpen by remember { mutableStateOf(false) }
     val active = Vip.active(empire, nowMs)
     var page by remember { mutableIntStateOf(level.coerceAtMost(Vip.MAX_LEVEL - 1)) }   // compares page -> page+1
-    var activateOpen by remember { mutableStateOf(false) }
     var earnOpen by remember { mutableStateOf(false) }
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
@@ -139,12 +140,13 @@ fun VipScreen(
                             Row(verticalAlignment = Alignment.Bottom) {
                                 Text("♛ VIP $level", color = VipGold, fontSize = 22.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif)
                                 Spacer(Modifier.width(10.dp))
-                                Text(if (active) "active ${formatCountdown(empire.vipUntilMs - nowMs)}" else "(inactive)",
+                                Text(if (active) "always on" else "(200 points for VIP 1)",
                                     color = if (active) UpGreen else ParchmentIvory.copy(alpha = 0.8f), fontSize = 14.sp)
                             }
                             KV("Current Points", "%,d".format(empire.vipPoints))
                             KV("Login Streak", "${empire.vipStreak} day(s)")
                             KV("Log in tomorrow for", "${Vip.nextLoginPoints(empire)} VIP Points")
+                            KV("Gems", "💎 %,d".format(empire.gems))
                         }
                     }
                 }
@@ -153,7 +155,7 @@ fun VipScreen(
                 LevelTrack(level, Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp))
                 // ---- progress to next
                 val next = (level + 1).coerceAtMost(Vip.MAX_LEVEL)
-                val from = Vip.THRESHOLDS[level - 1]; val to = Vip.THRESHOLDS[next - 1]
+                val from = if (level == 0) 0L else Vip.THRESHOLDS[level - 1]; val to = Vip.THRESHOLDS[next - 1]
                 Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Diamond("$level", true, 34)
                     Box(
@@ -170,7 +172,8 @@ fun VipScreen(
                 // ---- buttons
                 Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     VipButton("Earn Points", gold = true, modifier = Modifier.weight(1f).testTag("vip_earn")) { earnOpen = true }
-                    VipButton(if (active) "Extend VIP" else "Activate VIP", gold = false, modifier = Modifier.weight(1f).testTag("vip_activate")) { activateOpen = true }
+                    if (Vip.chestReady(empire)) VipButton("🎁 Chest", gold = false, modifier = Modifier.weight(1f).testTag("vip_chest")) { onClaimChest() }
+                    else VipButton("💎 Gem Shop", gold = false, modifier = Modifier.weight(1f).testTag("vip_gems")) { onOpenGemShop() }
                     VipButton(if (active) "♛ Store" else "🔒 Store", gold = true, modifier = Modifier.weight(1f).testTag("vip_store")) {
                         onOpenStore(); storeOpen = true
                     }
@@ -185,6 +188,8 @@ fun VipScreen(
                     Text("»»»", color = Color(0xFFE0B04A), fontSize = 22.sp, fontWeight = FontWeight.Bold)
                     Text("♛ VIP ${page + 1}", color = VipGold, fontSize = 20.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif)
                 }
+                Text("Unlocks: ${Vip.MILESTONES[page]}" + if (page + 1 >= 7) "\nDaily chest: ${Vip.chestContents(page + 1)}" else "",
+                    color = UpGreen, fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp))
                 // ---- bonus grid with side arrows
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 26.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -211,8 +216,7 @@ fun VipScreen(
         }
 
         if (storeOpen) VipStoreScreen(empire, nowMs, storeBuys, onBuy = onBuy,
-                    onActivate = { storeOpen = false; activateOpen = true }, onDismiss = { storeOpen = false })
-                if (activateOpen) ActivateDialog(empire, onPick = { d, g -> onActivate(d, g); activateOpen = false }, onDismiss = { activateOpen = false })
+                    onActivate = { storeOpen = false }, onDismiss = { storeOpen = false })
         if (earnOpen) EarnDialog(empire) { earnOpen = false }
     }
 }
@@ -298,40 +302,6 @@ internal fun VipButton(text: String, gold: Boolean, modifier: Modifier, onClick:
 }
 
 @Composable
-private fun ActivateDialog(e: PlayerEmpire, onPick: (Int, Boolean) -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = Color(0xFF1E1A16),
-        title = { Text("VIP time", color = CrownGold, fontWeight = FontWeight.Bold) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Your VIP level's bonuses work while VIP time is running. Each daily login adds a free day.",
-                    color = ParchmentIvory, fontSize = 13.sp)
-                for (days in listOf(1, 7)) {
-                    Text(if (days == 1) "1 day" else "7 days", color = VipGold, fontWeight = FontWeight.Bold)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        val hg = Vip.HOURGLASS_PER_DAY * days; val gold = Vip.GOLD_PER_DAY * days
-                        PayChip("⌛ $hg", e.speedups >= hg, Modifier.weight(1f).testTag("vip_buy_${days}_hg")) { onPick(days, false) }
-                        PayChip("🪙 %,d".format(gold), e.gold >= gold, Modifier.weight(1f).testTag("vip_buy_${days}_gold")) { onPick(days, true) }
-                    }
-                }
-            }
-        },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Close", color = WeatheredAsh) } }
-    )
-}
-
-@Composable
-private fun PayChip(text: String, can: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    Box(
-        modifier.height(42.dp).clip(RoundedCornerShape(8.dp)).background(if (can) Color(0xFF2B4478) else Color(0xFF2A2622))
-            .border(BorderStroke(1.dp, if (can) Color(0xFFCDB27A) else Color(0xFF4A4038)), RoundedCornerShape(8.dp))
-            .clickable(enabled = can, onClick = onClick),
-        contentAlignment = Alignment.Center
-    ) { Text(text, color = if (can) Color.White else WeatheredAsh, fontSize = 15.sp, fontWeight = FontWeight.Bold) }
-}
-
-@Composable
 private fun EarnDialog(e: PlayerEmpire, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -339,17 +309,17 @@ private fun EarnDialog(e: PlayerEmpire, onDismiss: () -> Unit) {
         title = { Text("Earning VIP points", color = CrownGold, fontWeight = FontWeight.Bold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("Log in every day. Each day in a row is worth more, and each login also adds a free day of VIP time. " +
-                    "Miss a day and the streak starts again.", color = ParchmentIvory, fontSize = 13.sp)
+                Text("Log in every day: each day in a row is worth more, up to 300 points from day 7. " +
+                    "Miss a day and the streak starts again. VIP bonuses are always on.", color = ParchmentIvory, fontSize = 13.sp)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    listOf(1, 2, 3, 5, 8, 12, 16).forEach { d ->
+                    listOf(1, 2, 3, 4, 5, 6, 7).forEach { d ->
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text("Day $d", color = if (d <= e.vipStreak) UpGreen else WeatheredAsh, fontSize = 10.sp)
                             Text("${Vip.loginPoints(d)}", color = VipGold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
-                Text("Day 16 and every day after: ${Vip.loginPoints(16)} points.", color = WeatheredAsh, fontSize = 12.sp, textAlign = TextAlign.Start)
+                Text("Day 7 and every day after: ${Vip.loginPoints(7)} points.", color = WeatheredAsh, fontSize = 12.sp, textAlign = TextAlign.Start)
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text("Got it", color = CrownGold) } }

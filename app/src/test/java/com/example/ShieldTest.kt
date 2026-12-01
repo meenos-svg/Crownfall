@@ -12,7 +12,7 @@ class ShieldTest {
 
     @Test
     fun `shields stack on top of what is left`() {
-        val e = PlayerEmpire(gold = 100_000, speedups = 5, shieldUntilEpochMs = now + 5 * h)
+        val e = PlayerEmpire(gems = 10_000, shieldUntilEpochMs = now + 5 * h)
         assertEquals(now + 13 * h, Shield.endAfter(e, Shield.OPTIONS[0], now))      // 5h left + 8h
         assertEquals(now + 24 * h, Shield.endAfter(PlayerEmpire(), Shield.OPTIONS[1], now))  // none left
         assertNull(Shield.blocker(e, Shield.OPTIONS[2], now))
@@ -20,11 +20,13 @@ class ShieldTest {
 
     @Test
     fun `stack stops at 30 days and needs the price`() {
-        val nearlyFull = PlayerEmpire(gold = 100_000, speedups = 5, shieldUntilEpochMs = now + 29 * 24 * h)
+        val nearlyFull = PlayerEmpire(gems = 10_000, shieldUntilEpochMs = now + 29 * 24 * h)
         assertEquals("Shields stack up to 30 days", Shield.blocker(nearlyFull, Shield.OPTIONS[2], now))
         assertNull(Shield.blocker(nearlyFull, Shield.OPTIONS[0], now))
-        assertEquals("Need 10.0K Gold", Shield.blocker(PlayerEmpire(gold = 50), Shield.OPTIONS[0], now))
-        assertEquals("Need 3 hourglasses", Shield.blocker(PlayerEmpire(speedups = 2), Shield.OPTIONS[2], now))
+        assertEquals("Need 500 Gems", Shield.blocker(PlayerEmpire(gems = 50), Shield.OPTIONS[0], now))
+        assertEquals("Need 3,000 Gems", Shield.blocker(PlayerEmpire(gems = 2_000), Shield.OPTIONS[2], now))
+        assertEquals("War Frenzy: wait 10:00", Shield.blocker(PlayerEmpire(gems = 10_000, frenzyUntilMs = now + 600_000), Shield.OPTIONS[0], now))
+        assertEquals("No shields on the Black Soil", Shield.blocker(PlayerEmpire(gems = 10_000, coordX = 50, coordY = 50), Shield.OPTIONS[0], now))
     }
 
     @Test

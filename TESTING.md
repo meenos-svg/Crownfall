@@ -714,3 +714,11 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Today's actions score (e.g. Tuesday: research speed-ups, research power, fusing materials); other days' actions don't
 - [ ] In an alliance: your rival alliance (paired by power) and each day's alliance totals; days won tally
 - [ ] Chest 1 / 2 / 3 open at the day's point goals; crates go to the bag
+
+## Arena & Expedition (SQL 71)
+- [ ] Run SQL part 71 after part 70
+- [ ] Heroes → 🏟 Arena: rating, tier, tickets, 3 rivals; Fight uses a ticket and moves your rating (Daily Activity "3 arena matches" counts)
+- [ ] Change team: tap up to 5 heroes (first 2 front row) and save
+- [ ] After 5 fights: buy a ticket for 50 Gems (5 a day); Daily coins once a day; Weekly prize once a week; Arena Shop at 500 coins
+- [ ] Heroes → 🗺 Expedition: pick troops, fight the next stage (no losses); every 5th stage pays its first-clear prize
+- [ ] After clearing stage 1 the idle chest fills (up to 24 h); Claim gives hero XP, medals and Gold (Daily Activity "Forge / Expedition" counts)

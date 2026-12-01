@@ -27,7 +27,6 @@ What's still to build, and what to keep an eye on. Update this with every part.
 | Throne War rewards and events | Part 60 | No war chests, kill points or alliance rankings for the war yet; the winner gets the crown only. |
 | Citadel garrison troops on the map | Part 60 | The Citadel's 1,000,000 cap counts troops; no per-player share limit inside it. |
 | Turret art & Citadel painting | Part 60 | Drawn shapes for now (gold-roof keep, coloured-crystal towers). |
-| Story Chapters 1–15 + 7-day "Rise of the Citadel" | Spec, 1 Dec | Chapter tasks and grand rewards (commander shards, shields, teleport, Gems); 7 themed days, closes day 10, milestone bar 25/50/75/100 (3★ Epic commander, starter castle skin +2% troop HP, 3,000 Gems). Overlaps the tutorial. |
 | Hero Arena & Solo Expedition | Spec, 1 Dec | Async 5-hero arena with 1,000-unit retinues, 5 tickets/day, ELO tiers with daily Arena Coins and weekly Gems, Arena Shop; Expedition stages 1–60 with first-clear rewards and a 24 h idle chest. |
 | Hero passives not used in battle yet | Part 63 | Troop load, monster damage, damage vs Infantry, flank damage and hero march speed are on each hero but nothing reads them yet; Kaelor's -10% damage taken and Garrick's +10% shield aren't in the active skill. Trap HP / ATK, lethality, spell pen, gathering and class stats are live. |
 | Tavern details that are ours | Part 63 | Silver crates give 10K Food / 10K Wood / 5K Stone / a 5m speed-up until bag crates exist; Gold bundles are 2×15m, 100 medals, a Rare material or 60m; Ember rates (55 / 30 / 13 / 2%) and its 10-pull price (5,000) aren't in the spec. Keys: daily quest chest gives 2 Silver + 1 Gold until the activity chests come. |
@@ -39,6 +38,7 @@ What's still to build, and what to keep an eye on. Update this with every part.
 | Alliance tech numbers that are ours | Part 66 | Levels per node (3 / 5 / 10), XP per level (3,000 × 1.5^level, double for 3-level nodes), donation price and rewards, coins per help (30) and rally (500). |
 | Territory rules that are ours | Part 67 | Banner price (25,000 Stone), banners can stand anywhere (no need to touch your other land), strongholds count as banners, the mine never runs dry and moves when rebuilt. Turf Supremacy only applies when defending your castle on your land, not to fights out on it. |
 | Daily Activity gaps | Part 68 | The Arena task can't be done until the Hero Arena exists (100 is still reachable: 130 points without it). Research doesn't auto-complete when all research is maxed. Silver / Gold keys now come only from the 100-point chest (Gold) and free daily pulls. |
+| Chapter & 7-day details that are ours | Part 69 | The spec gave groups of 3 chapters; each chapter's 4 tasks, its title and the 100-Gem + crate rewards between grand rewards are ours. The 7-day bar counts points (3 a task, 35 tasks) for its 25 / 50 / 75 / 100 milestones; the 3★ commander is 64 Lyra shards, the 25-point reward is ours. Arena tasks wait for the Arena. |
 | Battle-report coordinates | Part 57 | Reports still show 100-square coordinates, not the 600-tile grid. |
 
 ## Things to watch (balance)

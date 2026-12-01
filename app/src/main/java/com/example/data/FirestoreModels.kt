@@ -102,6 +102,9 @@ data class PlayerEmpire(
     val activityDay: String = "",
     val activityPts: Int = 0,
     val activityClaimed: List<Int> = emptyList(),
+    /** Rewards to use later (part 69) and the account's first day. */
+    val items: Map<String, Long> = emptyMap(),
+    val createdAtMs: Long = 0L,
     /** WAR / ECONOMY, the preset last applied or saved. */
     val activePreset: String = "",
     /** Traps on the Castle Wall, by TrapType name. */

@@ -234,7 +234,8 @@ fun CrownfallMainShell(
             onDismiss = { honorShopOpen = false }, honor = true)
     }
     if (gemShopOpen && empire != null) {
-        GemShopScreen(empire = empire, nowMs = nowEpochMs, onBuy = { item, arg -> viewModel.buyGemItem(item, arg) }, onDismiss = { gemShopOpen = false })
+        GemShopScreen(empire = empire, nowMs = nowEpochMs, onBuy = { item, arg -> viewModel.buyGemItem(item, arg) }, onDismiss = { gemShopOpen = false },
+            onUse = { item, arg -> viewModel.buyGemItem(item, arg, useItem = true) })
     }
     if (vipOpen && empire != null) {
         val storeBuys by viewModel.vipStoreBuys.collectAsStateWithLifecycle()
@@ -347,6 +348,8 @@ fun CrownfallMainShell(
     val tutorialCtx = LocalContext.current
     if (questsOpen) LaunchedEffect(Unit) { com.example.data.Tutorial.mark(tutorialCtx, com.example.data.TutorialStep.QUESTS) }
     val activityState by viewModel.activity.collectAsStateWithLifecycle()
+    val chapterState by viewModel.chapter.collectAsStateWithLifecycle()
+    var riseOpen by rememberSaveable { mutableStateOf(false) }
     if (questsOpen && empire != null) {
         DailyQuestsScreen(
             empire = empire,
@@ -357,8 +360,16 @@ fun CrownfallMainShell(
             onDismiss = { questsOpen = false },
             activity = activityState,
             onLoadActivity = viewModel::loadActivity,
-            onClaimActivity = viewModel::claimActivityChest
+            onClaimActivity = viewModel::claimActivityChest,
+            chapter = chapterState,
+            onLoadChapter = viewModel::loadChapter,
+            onClaimChapter = viewModel::claimChapter,
+            onOpenRise = if (System.currentTimeMillis() - empire.createdAtMs < 10L * 86_400_000L || empire.createdAtMs == 0L) ({ riseOpen = true }) else null
         )
+    }
+    if (riseOpen) {
+        val rise by viewModel.rise.collectAsStateWithLifecycle()
+        RiseScreen(st = rise, nowMs = nowEpochMs, onLoad = viewModel::loadRise, onClaim = viewModel::claimRise, onDismiss = { riseOpen = false })
     }
     val pickerContext = LocalContext.current
     val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->

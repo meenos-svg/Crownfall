@@ -18,7 +18,14 @@ enum class HeroRarity(val level: Int, val title: String, val color: Long, val ma
     companion object { fun of(level: Int) = entries.first { it.level == level.coerceIn(1, 4) } }
 }
 
-data class HeroDef(val key: String, val name: String, val rarity: HeroRarity, val heroClass: String, val title: String, val skills: List<String>) {
+data class HeroDef(
+    val key: String, val name: String, val rarity: HeroRarity, val heroClass: String, val title: String, val skills: List<String>,
+    /** What the hero adds at Lv 50, 5 stars and skill 2 at Lv 10 (hero_defs.passive, part 63). */
+    val passive: Map<String, Int> = emptyMap(),
+    /** Classes whose damage the active and awakened skills boost. */
+    val skillClasses: List<String> = listOf(heroClass),
+    val source: String = ""
+) {
     /** Class shown to players. */
     val classLabel: String get() = when (heroClass) {
         "infantry" -> "Infantry"; "cavalry" -> "Cavalry"; "archers" -> "Ranged"; "mages" -> "Mage"; "siege" -> "Siege"
@@ -58,22 +65,44 @@ data class HeroState(
 
 /** Hero rules (part 58), same as cf_hero_* on the server. */
 object Heroes {
+    private fun h(key: String, name: String, r: Int, cls: String, title: String, skills: List<String>, passive: Map<String, Int>,
+                  source: String, classes: List<String> = listOf(cls)) =
+        HeroDef(key, name, HeroRarity.of(r), cls, title, if (r == 1) skills.take(3) else skills, passive, classes, source)
+
+    /** The 15 launch heroes (part 63), same as hero_defs. */
     val ROSTER: List<HeroDef> = listOf(
-        HeroDef("BRAMBLE", "Bramble the Forager", HeroRarity.of(1), "universal", "Quartermaster of the Wilds", listOf("Forager's Ambush", "Bountiful Hands", "Pack Mules")),
-        HeroDef("OSRIC", "Captain Osric", HeroRarity.of(1), "garrison", "Warden of the Gate", listOf("Shield Bash", "Hold the Line", "Gatehouse Watch")),
-        HeroDef("HALDOR", "Haldor Ironwall", HeroRarity.of(2), "infantry", "Shieldbearer of the North", listOf("Iron Advance", "Phalanx Drill", "Bulwark March", "Unbreakable")),
-        HeroDef("SELA", "Sela Stormrider", HeroRarity.of(2), "cavalry", "Wind of the Steppe", listOf("Thunder Charge", "Horsemaster", "Swift Columns", "Storm Breaker")),
-        HeroDef("WREN", "Wren Ashbow", HeroRarity.of(2), "archers", "Sharpshooter of Ashwood", listOf("Volley of Ash", "Eagle Eye", "Quiver Train", "Hundred Arrows")),
-        HeroDef("ILVARA", "Ilvara Emberveil", HeroRarity.of(2), "mages", "Ember Adept", listOf("Ember Nova", "Kindled Focus", "Leyline Walk", "Pyre Heart")),
-        HeroDef("BROKK", "Brokk Gearwright", HeroRarity.of(2), "siege", "Master of Engines", listOf("Boulder Barrage", "Reinforced Frames", "Engine Corps", "Wallsplitter")),
-        HeroDef("MARA", "Mara the Huntress", HeroRarity.of(2), "universal", "Monster Hunter", listOf("Hunter's Mark", "Trailcraft", "Hunting Party", "Apex Predator")),
-        HeroDef("ALDRIC", "King Aldric the Unbroken", HeroRarity.of(3), "infantry", "Lion of the Old Crown", listOf("Royal Onslaught", "Lionheart", "Banner of Kings", "Unbroken Crown")),
-        HeroDef("VARKA", "Varka Dreadlance", HeroRarity.of(3), "cavalry", "Terror of the Plains", listOf("Dread Lance", "Iron Stirrups", "Endless Riders", "Trample the Fallen")),
-        HeroDef("ELOWEN", "Elowen Starshot", HeroRarity.of(3), "archers", "Moonlit Marksman", listOf("Starfall Volley", "Silver Fletching", "Moonlit March", "Comet Arrow")),
-        HeroDef("MORVANE", "Morvane the Pyre-Sage", HeroRarity.of(3), "mages", "Keeper of the Pyre", listOf("Pyre Storm", "Ashen Wisdom", "Cinder Procession", "Cataclysm")),
-        HeroDef("RURIK", "Thane Rurik Wallbreaker", HeroRarity.of(3), "siege", "Breaker of Gates", listOf("Ram's Fury", "Siegewright", "Iron Caravan", "Fall of Walls")),
-        HeroDef("SERAPHINE", "Seraphine, the Crimson Crown", HeroRarity.of(4), "universal", "Sovereign of the Realm", listOf("Crimson Decree", "Royal Command", "Grand Host", "Sovereign Aura")),
-        HeroDef("VORTHAK", "Vorthak the Abyss King", HeroRarity.of(4), "mages", "Lord of the Abyss", listOf("Abyssal Rift", "Void Mantle", "Legion of Shadow", "Abyss Unbound"))
+        h("BRAM", "Bram Ironhand", 1, "infantry", "Infantry · Gathering", listOf("Shield Bash", "Stonehand", "Pack Column"),
+            mapOf("def_infantry" to 10, "gather_stone" to 18), "Tutorial"),
+        h("ROWAN", "Rowan Swift", 1, "cavalry", "Cavalry · Scouting", listOf("Outrider Slash", "Swift Hooves", "Pack Column"),
+            mapOf("march_speed" to 10, "gather_food" to 18), "Silver Key"),
+        h("MIRA", "Mira Timberbow", 1, "archers", "Ranged · Gathering", listOf("Splitting Volley", "Timber Sense", "Pack Column"),
+            mapOf("atk_archers" to 10, "gather_timber" to 18), "Silver Key"),
+        h("DELVER", "Aldric Delver", 1, "siege", "Siege · Load", listOf("Sapper Charge", "Deep Packs", "Pack Column"),
+            mapOf("load" to 25, "gather_gold" to 18), "Silver Key"),
+        h("GARRICK", "Sir Garrick", 2, "infantry", "Infantry · Wall", listOf("Bastion Phalanx", "Shieldwall", "Iron Column", "Unyielding"),
+            mapOf("def_infantry" to 16, "hp_infantry" to 16, "trap_hp" to 10), "Chapter 1"),
+        h("VAELEN", "Vaelen Thorne", 2, "cavalry", "Cavalry · Monsters", listOf("Flank Skewer", "Beastbane", "Iron Column", "Hunter Unbound"),
+            mapOf("atk_cavalry" to 16, "monster" to 25), "Chapter 3"),
+        h("LYRA", "Lyra Stormfeather", 2, "archers", "Ranged", listOf("Pinning Rain", "Stormfletch", "Iron Column", "Tempest Quiver"),
+            mapOf("atk_archers" to 16, "hp_archers" to 16, "vs_infantry" to 8), "Gold Key · 7-Day Event"),
+        h("SERAPHINA", "Seraphina Hex", 2, "mages", "Mage", listOf("Void Nova", "Hexcraft", "Iron Column", "Null Crown"),
+            mapOf("atk_mages" to 16, "pierce_mages" to 8), "Chapter 9"),
+        h("TORVIN", "Torvin Crank", 2, "siege", "Siege · Traps", listOf("Breaching Shot", "Gearwright", "Iron Column", "Wallsplitter"),
+            mapOf("atk_siege" to 16, "trap_atk" to 15), "Gold Key"),
+        h("KAELOR", "Thane Kaelor", 3, "infantry", "Infantry · Garrison", listOf("Iron Judgment", "Thane's Oath", "Grand Column", "Unbroken"),
+            mapOf("atk_infantry" to 24, "def_infantry" to 24, "hp_infantry" to 24), "Chapter 12 · Gold Key"),
+        h("DRAVEN", "Lord Draven", 3, "cavalry", "Cavalry · Rally", listOf("Dread Stampede", "Dread Riders", "Grand Column", "Trample"),
+            mapOf("atk_cavalry" to 24, "hp_cavalry" to 24, "flank" to 15), "Gold Key · Arena"),
+        h("SYLVA", "Sylva Hawkseye", 3, "archers", "Ranged", listOf("Heartseeker Barrage", "Hawk's Eye", "Grand Column", "Deadeye"),
+            mapOf("atk_archers" to 24, "def_archers" to 24, "lethality" to 10), "Gold Key · Duel"),
+        h("MALAKOR", "Malakor Runebinder", 3, "mages", "Mage", listOf("Arcane Cataclysm", "Runebound", "Grand Column", "Rune Storm"),
+            mapOf("atk_mages" to 24, "hp_mages" to 24, "pierce_mages" to 12), "Gold Key · Expedition"),
+        h("VULKAN", "Vulkan Ironmaw", 4, "cavalry", "Cavalry & Infantry · Rally", listOf("Sovereign Cleave", "Ironmaw", "Sovereign Host", "Sovereign Aura"),
+            mapOf("atk_cavalry" to 32, "def_cavalry" to 32, "hp_cavalry" to 32, "atk_infantry" to 32, "def_infantry" to 32, "hp_infantry" to 32),
+            "Throne War · Sovereign Key", listOf("cavalry", "infantry")),
+        h("AURELIA", "Empress Aurelia", 4, "mages", "Mage & Ranged · All", listOf("Crimson Eclipse", "Empress's Gaze", "Sovereign Host", "Sovereign Aura"),
+            mapOf("atk_mages" to 32, "def_mages" to 32, "hp_mages" to 32, "atk_archers" to 32, "def_archers" to 32, "hp_archers" to 32, "all" to 5),
+            "Sovereign Key · VIP", listOf("mages", "archers"))
     )
     fun def(key: String): HeroDef? = ROSTER.firstOrNull { it.key == key }
 
@@ -94,9 +123,32 @@ object Heroes {
     /** Class ATK / DEF / HP %. */
     fun stat(d: HeroDef, h: OwnedHero): Double = if (!h.summoned) 0.0 else
         d.rarity.maxStat * base(d, h) * (0.5 + 0.05 * h.skills.getOrElse(1) { 0 })
-    fun gather(d: HeroDef, h: OwnedHero): Double = if (!h.summoned || d.rarity != HeroRarity.RARE) 0.0 else
-        18.0 * base(d, h) * (0.5 + 0.05 * h.skills.getOrElse(1) { 0 })
-    fun allTroops(d: HeroDef, h: OwnedHero): Double = if (h.summoned && d.rarity == HeroRarity.SOVEREIGN) 5.0 * base(d, h) else 0.0
+    /** One passive value now (cf_hero_stats: "all" scales with level and stars only). */
+    fun passive(d: HeroDef, h: OwnedHero, key: String): Double {
+        val max = d.passive[key] ?: return 0.0
+        if (!h.summoned) return 0.0
+        return max * base(d, h) * (if (key == "all") 1.0 else 0.5 + 0.05 * h.skills.getOrElse(1) { 0 })
+    }
+    fun gather(d: HeroDef, h: OwnedHero): Double = d.passive.keys.filter { it.startsWith("gather_") }.sumOf { passive(d, h, it) }
+    fun allTroops(d: HeroDef, h: OwnedHero): Double = passive(d, h, "all")
+
+    private val LABELS = mapOf("atk" to "ATK", "def" to "DEF", "hp" to "HP")
+    private val CLASSES = mapOf("infantry" to "Inf", "cavalry" to "Cav", "archers" to "Rng", "mages" to "Mage", "siege" to "Siege")
+    fun passiveLabel(key: String): String {
+        val (a, b) = key.substringBefore('_') to key.substringAfter('_', "")
+        return when {
+            a in LABELS && b in CLASSES -> "${CLASSES[b]} ${LABELS[a]}"
+            a == "gather" -> "${b.replaceFirstChar { it.uppercase() }.replace("Timber", "Wood")} gathering"
+            else -> when (key) {
+                "all" -> "All troops"; "march_speed" -> "March speed"; "load" -> "Troop load"; "trap_hp" -> "Trap HP"; "trap_atk" -> "Trap ATK"
+                "monster" -> "Monster damage"; "vs_infantry" -> "Damage vs Infantry"; "flank" -> "Flank damage"
+                "pierce_mages" -> "Spell penetration"; "lethality" -> "Lethality"; else -> key
+            }
+        }
+    }
+    /** "+16% Inf DEF, +16% Inf HP" at the hero's current strength. */
+    fun passiveText(d: HeroDef, h: OwnedHero): String =
+        d.passive.keys.joinToString(", ") { "+${"%.1f".format(passive(d, h, it))}% ${passiveLabel(it)}" }
     fun marchCap(d: HeroDef, h: OwnedHero): Long = Math.round(d.rarity.maxMarch * h.skills.getOrElse(2) { 0 } / 10.0)
     /** Active skill damage factor % (Lv 1 -> 10), 0 when locked. */
     fun skillFactor(d: HeroDef, h: OwnedHero): Double {

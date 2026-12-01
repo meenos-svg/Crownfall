@@ -226,9 +226,10 @@ fun CrownfallMainShell(
     }
     var talentsOpen by rememberSaveable { mutableStateOf(false) }
     var heroesOpen by rememberSaveable { mutableStateOf(false) }
+    var tavernOpen by rememberSaveable { mutableStateOf(false) }
     val heroState by viewModel.heroState.collectAsStateWithLifecycle()
     val heroActions = HeroActions(state = heroState, onLoad = viewModel::loadHeroes, onAscend = viewModel::ascendHero,
-        onTomes = viewModel::useHeroTomes, onSkill = viewModel::upgradeHeroSkill, onSetMarch = viewModel::setMarchHeroes)
+        onTomes = viewModel::useHeroTomes, onSkill = viewModel::upgradeHeroSkill, onSetMarch = viewModel::setMarchHeroes, onOpenTavern = { tavernOpen = true })
     var campaignOpen by rememberSaveable { mutableStateOf(false) }
     var eventsOpen by rememberSaveable { mutableStateOf(false) }
     var courtOpen by rememberSaveable { mutableStateOf(false) }
@@ -277,6 +278,12 @@ fun CrownfallMainShell(
             onDismiss = { viewModel.showScoutReport(null) })
     }
     if (heroesOpen) HeroesScreen(actions = heroActions, onDismiss = { heroesOpen = false })
+    if (tavernOpen) {
+        val tavern by viewModel.tavern.collectAsStateWithLifecycle()
+        val pulls by viewModel.pulls.collectAsStateWithLifecycle()
+        TavernScreen(status = tavern, results = pulls, nowMs = nowEpochMs, onLoad = viewModel::loadTavern, onSummon = viewModel::summon,
+            onClearResults = viewModel::clearPulls, onDismiss = { tavernOpen = false })
+    }
     // Lord talents (from Iron Crown), opened from your own profile
     if (talentsOpen && empire != null) {
         TalentsScreen(

@@ -23,9 +23,7 @@ What's still to build, and what to keep an eye on. Update this with every part.
 | Precise teleport zone pass | Part 61 | No zone pass check yet; precise teleports only refuse blocked ground, other castles and the Black Soil. |
 | 2nd queue and alliance help | Part 61 | Alliance help only speeds the first construction queue. |
 | VIP 11 march capacity in the app | Part 61 | The server adds +10%; the app's march-size slider doesn't yet. |
-| Hero skills are generic | Part 58 | All heroes share the same skill templates (active burst, class stats, march capacity, awakened damage); names are flavour. Unique effects per hero later. |
 | Heroes lead all marches | Part 58 | Leading heroes boost every march and the castle's defence; picking heroes per march comes later. |
-| Hero sources | Part 58 | Starter roster and drops are ours: monsters 30% shard (Rare/Epic early, Legendary from Lv 21), tomes ceil(Lv/2), 10 medals a bracket; bosses 2–3 shards (Epic → Sovereign), 100 medals & 10 tomes per tier; chests 50–800 medals, 2–40 tomes; daily chest 1 Epic shard, 100 medals, 5 tomes. Everyone starts with Bramble and Mara shards. |
 | Alliance tech tree, donations, Honor Coins & shop, territory flags and turf buffs, Alliance Resource Mine | Part 57 request | PR after VIP. Homeland Harvest / territory gathering buffs wait for this. |
 | Alliance chest contents | Part 57 | The spec names the tiers only; contents are ours (Bronze 15K Food & Wood + 5m … Sovereign 600K each + 2×60m + Legendary material). |
 | Heal-speed and research-cost titles | Part 60 | Master of Arms' +10% healing is defined but healing speed isn't wired into the hospital yet. |
@@ -35,6 +33,9 @@ What's still to build, and what to keep an eye on. Update this with every part.
 | Daily Activity Quests 2.0 | Spec, 1 Dec | 12 tasks worth 145 pts, 5 chests at 20/40/60/80/100, resource crates ×1/×3/×8/×18 by Castle bracket; 500 Gems + 400 VIP pts a full day. Replaces the part 24 daily quests. Needs Gems, Alliance donations, Hero Arena, Expedition idle loot, Gold Summon Keys. |
 | Story Chapters 1–15 + 7-day "Rise of the Citadel" | Spec, 1 Dec | Chapter tasks and grand rewards (commander shards, shields, teleport, Gems); 7 themed days, closes day 10, milestone bar 25/50/75/100 (3★ Epic commander, starter castle skin +2% troop HP, 3,000 Gems). Overlaps the tutorial. |
 | Hero Arena & Solo Expedition | Spec, 1 Dec | Async 5-hero arena with 1,000-unit retinues, 5 tickets/day, ELO tiers with daily Arena Coins and weekly Gems, Arena Shop; Expedition stages 1–60 with first-clear rewards and a 24 h idle chest. |
+| Hero passives not used in battle yet | Part 63 | Troop load, monster damage, damage vs Infantry, flank damage and hero march speed are on each hero but nothing reads them yet; Kaelor's -10% damage taken and Garrick's +10% shield aren't in the active skill. Trap HP / ATK, lethality, spell pen, gathering and class stats are live. |
+| Tavern details that are ours | Part 63 | Silver crates give 10K Food / 10K Wood / 5K Stone / a 5m speed-up until bag crates exist; Gold bundles are 2×15m, 100 medals, a Rare material or 60m; Ember rates (55 / 30 / 13 / 2%) and its 10-pull price (5,000) aren't in the spec. Keys: daily quest chest gives 2 Silver + 1 Gold until the activity chests come. |
+| Hero sources by chapter | Part 63 | Garrick (Chapter 1) is a starter hero until chapters exist; Vaelen / Seraphina / Kaelor drop from the Tavern and monsters like everyone else. |
 | Battle-report coordinates | Part 57 | Reports still show 100-square coordinates, not the 600-tile grid. |
 
 ## Things to watch (balance)

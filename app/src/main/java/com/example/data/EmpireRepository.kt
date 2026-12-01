@@ -329,9 +329,22 @@ class EmpireRepository(
         act("promote_troops", buildJsonObject { put("p_troop", type.name) }); Unit
     }
 
-    suspend fun forgeGear(slot: GearSlot): Result<Unit> = supabaseResult {
-        act("forge_gear", buildJsonObject { put("p_slot", slot.name) }); Unit
+    suspend fun forgeGear(slot: GearSlot, grade: Int, focus: String): Result<Unit> = supabaseResult {
+        act("forge_gear", buildJsonObject { put("p_slot", slot.name); put("p_grade", grade); put("p_focus", focus) }); Unit
     }
+
+    suspend fun myGear(): Result<GearState> = supabaseResult {
+        GearState.parse(client.postgrest.rpc("my_gear").decodeAs<JsonObject>())
+    }
+
+    suspend fun equipGear(id: String): Result<Unit> = supabaseResult { act("equip_gear", buildJsonObject { put("p_item", id) }); Unit }
+    suspend fun unequipGear(slot: GearSlot): Result<Unit> = supabaseResult { act("unequip_gear", buildJsonObject { put("p_slot", slot.name) }); Unit }
+    suspend fun dismantleGear(id: String): Result<Unit> = supabaseResult { act("dismantle_gear", buildJsonObject { put("p_item", id) }); Unit }
+    suspend fun fuseMaterials(grade: Int, times: Int): Result<Unit> = supabaseResult {
+        act("fuse_materials", buildJsonObject { put("p_grade", grade); put("p_times", times) }); Unit
+    }
+    suspend fun savePreset(name: String): Result<Unit> = supabaseResult { act("save_preset", buildJsonObject { put("p_name", name) }); Unit }
+    suspend fun applyPreset(name: String): Result<Unit> = supabaseResult { act("apply_preset", buildJsonObject { put("p_name", name) }); Unit }
 
     suspend fun learnTalent(t: LordTalent): Result<Unit> = supabaseResult {
         act("learn_talent", buildJsonObject { put("p_key", t.name) }); Unit

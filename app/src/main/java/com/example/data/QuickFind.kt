@@ -88,7 +88,7 @@ object QuickFind {
         val wounded = Fortifications.woundedTotal(e)
         val traps = Fortifications.trapsTotal(e)
         val trapCap = Fortifications.trapCapacity(e)
-        val forgeable = GearSlot.entries.firstOrNull { Gear.forgeBlocker(e, it) == null }
+        val forgeable = Gear.bestForgeable(e).takeIf { it > 0 }?.let { GearRarity.of(it) }
         val questsReady = Daily.badge(e, now)
         val vipOn = Vip.active(e, now)
 
@@ -99,7 +99,7 @@ object QuickFind {
             QuickSection("🛡", "Defences", listOf(
                 QuickRow("traps", "🪤", "Wall Traps", "$traps / $trapCap traps" + if (traps < trapCap) " • room for more" else " • full",
                     if (traps < trapCap) QuickState.IDLE else QuickState.INFO, QuickAction.Building(BuildingType.WALL)),
-                QuickRow("forge", "⚒", "Forge", forgeable?.let { "${it.itemName} can be forged" } ?: "Nothing to forge right now",
+                QuickRow("forge", "⚒", "Forge", forgeable?.let { "${it.title} gear can be forged" } ?: "Nothing to forge right now",
                     if (forgeable != null) QuickState.READY else QuickState.INFO, QuickAction.Building(BuildingType.FORGE))
             )),
             QuickSection("📜", "Others", listOf(

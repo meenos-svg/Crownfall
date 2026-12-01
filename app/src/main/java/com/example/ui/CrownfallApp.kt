@@ -139,6 +139,12 @@ fun CrownfallMainShell(
     val aidRequests by viewModel.allianceAidRequests.collectAsStateWithLifecycle()
     val strongholds by viewModel.strongholds.collectAsStateWithLifecycle()
     val embassyState by viewModel.embassy.collectAsStateWithLifecycle()
+    val gearState by viewModel.gearState.collectAsStateWithLifecycle()
+    val armoryActions = ArmoryActions(
+        state = gearState, onLoad = viewModel::loadGear, onForge = viewModel::forgeGear, onEquip = viewModel::equipGear,
+        onUnequip = viewModel::unequipGear, onDismantle = viewModel::dismantleGear, onFuse = viewModel::fuseMaterials,
+        onSavePreset = viewModel::savePreset, onApplyPreset = viewModel::applyPreset
+    )
     val tradeState by viewModel.tradeStatus.collectAsStateWithLifecycle()
     val pacts by viewModel.alliancePacts.collectAsStateWithLifecycle()
     val realms by viewModel.realms.collectAsStateWithLifecycle()
@@ -225,7 +231,7 @@ fun CrownfallMainShell(
             onDismiss = { profileUid = null },
             onOpenTalents = { profileUid = null; talentsOpen = true },
             myEmpire = empire,
-            onForgeGear = viewModel::forgeGear,
+            armory = armoryActions,
             onMail = { name -> profileUid = null; mailComposeTo = name; selectedTab = MAIL_TAB },
             onSetLordSkin = viewModel::setLordSkin
         )
@@ -471,7 +477,7 @@ fun CrownfallMainShell(
                                         onHealNow = viewModel::healNow,
                                         onSpeedupHeal = viewModel::speedUpHeal,
                                         onPromoteTroops = viewModel::promoteTroops,
-                                        onForgeGear = viewModel::forgeGear,
+                                        armory = armoryActions,
                                         onBuildTraps = viewModel::buildTraps,
                                         onQuickTrain = viewModel::quickTrain,
                                         myMarches = marches.filter { it.ownerUid == viewModel.currentUserId },

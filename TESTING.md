@@ -552,3 +552,18 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Battles: no lightly wounded walking back; castle defenders send 85% of losses to hospital, attackers 60%, Campaign/bastions 100%; Battlefield Triage saves more of the dead while beds remain
 - [ ] March ETA scales with distance (about 1 s per 1.2 tiles at speed 120, faster with march speed research)
 - [ ] Gathering: the march takes extra time at the site (amount / 5 per second, faster with gathering research) and brings home at most the army's load
+
+## Lord level, talents, equipment, presets (SQL 55)
+- [ ] Run SQL part 55 (p55a…) after part 54. Your lord keeps their level (old XP is moved onto the new curve)
+- [ ] XP bar: Lv 2 at 500 XP, Lv 10 at 22,500, Lv 50 at 6,250,000; finishing a research/building gives XP (1 per 10 s of its base time)
+- [ ] Winning PvP fights gives XP for enemy troops taken down; hitting a bastion gives monster XP and Common materials when won
+- [ ] Daily quests give 500 XP (Lv 1–10) up to 12,000 (Lv 41+)
+- [ ] Talents: War (ATK, DEF, HP, march capacity) and Economy (construction, research, training, production) with ranks up to 25–32; points: 27 at Lv 10, 215 at Lv 50
+- [ ] Forge drawer → Open the Armory: tabs Worn / Pieces / Forge / Materials / Presets
+- [ ] Forge a Common piece (6 Common materials + 5,000 Gold, less with Forge levels): it rolls 2 primary + 1 secondary stat and goes on if the slot is empty
+- [ ] Rare needs Lord Lv 10, Epic 20, Legendary 32, Sovereign 42 (forge and wear)
+- [ ] Pieces: Wear / Dismantle (2 materials back); Materials: Fuse 4→1
+- [ ] Presets: save War and Economy, then Use swaps gear and talents together
+- [ ] Presets tab shows the stat sheet (per-class ATK/DEF/HP, speeds, march capacity, gathering, lethality)
+- [ ] Profile shows the six new slots with their grades; tap one → Open the Armory
+- [ ] Power: gear pieces count 1,200 → 85,000 each; Lord level counts 1,000 per level

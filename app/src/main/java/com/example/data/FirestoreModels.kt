@@ -61,6 +61,12 @@ data class PlayerEmpire(
     val trapEndsAtMs: Long = 0L,
     /** Traps lost in battle, waiting for repair (part 53). */
     val brokenTraps: Map<String, Long> = emptyMap(),
+    /** Worn gear stats summed, set bonus and "power" included (part 55). */
+    val gearStats: Map<String, Double> = emptyMap(),
+    /** Forging materials by grade "1".."5". */
+    val materials: Map<String, Long> = emptyMap(),
+    /** WAR / ECONOMY, the preset last applied or saved. */
+    val activePreset: String = "",
     /** Traps on the Castle Wall, by TrapType name. */
     val traps: Map<String, Long> = emptyMap(),
     /** Troop tier per type (infantry -> 2 means T2). Missing = T1. */

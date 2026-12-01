@@ -63,7 +63,7 @@ object BuildingStats {
         BuildingType.ACADEMY -> listOf("Research Speed")
         BuildingType.WATCHTOWER -> listOf("Intel Level")
         BuildingType.HOSPITAL -> listOf("Beds")
-        BuildingType.FORGE -> listOf("Gear Slots Open")
+        BuildingType.FORGE -> listOf("Forging Gold Discount")
         BuildingType.STOREHOUSE -> listOf("Safe per Resource")
         BuildingType.WALL -> listOf("Wall HP", "Trap Capacity")
         BuildingType.FARM, BuildingType.LUMBER, BuildingType.QUARRY, BuildingType.MINT -> listOf("Per Hour")
@@ -78,7 +78,7 @@ object BuildingStats {
         BuildingType.ACADEMY -> listOf(level)
         BuildingType.WATCHTOWER -> listOf(level)
         BuildingType.HOSPITAL -> listOf(Fortifications.beds(level))
-        BuildingType.FORGE -> listOf(GearSlot.entries.count { it.forgeReq <= level }.toLong())
+        BuildingType.FORGE -> listOf(((level - 1) * 2).coerceIn(0L, 50L))
         BuildingType.STOREHOUSE -> listOf(Fortifications.storehouseSafe(level))
         BuildingType.WALL -> listOf(Fortifications.wallHp(level), Fortifications.trapCapacity(level))
         BuildingType.FARM, BuildingType.LUMBER, BuildingType.QUARRY, BuildingType.MINT -> listOf(hourly(type, level))
@@ -92,7 +92,7 @@ object BuildingStats {
         type == BuildingType.ACADEMY -> "+$v%"
         type == BuildingType.WATCHTOWER -> "$v"
         type == BuildingType.HOSPITAL || type == BuildingType.WALL -> "%,d".format(v)
-        type == BuildingType.FORGE -> "$v / 6"
+        type == BuildingType.FORGE -> "-$v%"
         type == BuildingType.STOREHOUSE -> "%,d".format(v)
         else -> "+" + "%,d".format(v)
     }
@@ -134,11 +134,7 @@ object BuildingStats {
             }
             BuildingType.WATCHTOWER -> Scouting.TIERS.forEach { out += BuildingUnlock(it.level, "Scouts see: ${it.label}", "👁") }
             BuildingType.WALL -> TrapType.entries.forEach { out += BuildingUnlock(it.unlockWall, it.title, it.icon) }
-            BuildingType.FORGE -> GearSlot.entries.forEach { slot ->
-                (1..5).forEach { r ->
-                    out += BuildingUnlock(Gear.forgeNeeded(slot, r), "${GearRarity.entries[r].title} ${slot.title}", slot.icon)
-                }
-            }
+            BuildingType.FORGE -> Unit   // gear grades unlock with the Lord's level (part 55), the Forge cuts the gold
             else -> Unit
         }
         return out.filter { it.level in 1L..MAX_LEVEL }.sortedBy { it.level }

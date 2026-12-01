@@ -3,7 +3,7 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `54` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `55` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -67,3 +67,4 @@ throwaway project, never on the live game.
 | 52 | Troop roster: 5 classes × T1–T4 with their own ATK/DEF/HP, march speed, load, train time and cost; pikemen merge into infantry; mages train at the Academy; 8 traps T1–T4 with a build queue; new troop and trap power |
 | 53 | 5-class counter matrix (1.25 / 1.00 / 0.85), battle lanes and cavalry flank charges (rounds 1–3), trap volleys in rounds 1–5, trap casualties, auto-repair and a repair queue, replay events in reports |
 | 54 | Master progression: march/rally size by Keep tier, Academy passive (construction & research), reference damage formula, casualty split (85% / 60% / 100% PvE + triage), march time by tiles and speed, timed gathering capped by load |
+| 55 | Lord level 1–50 (6.25M XP, XP from building/research/PvP/monsters/quests), 215-point War & Economy talent trees, 6-slot equipment with rolled stats, materials & 4:1 fusion, Sovereign set bonus, War/Economy presets, and the stat snapshot used by battles, training, research and marches |

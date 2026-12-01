@@ -635,15 +635,29 @@ class CrownfallViewModel(
         }
     }
 
-    fun forgeGear(slot: com.example.data.GearSlot) {
-        val emp = currentEmpireOrWarn() ?: return
-        val next = com.example.data.GearRarity.entries[(com.example.data.Gear.rarity(emp, slot).ordinal + 1).coerceAtMost(5)]
+    // ---------------------------------------------------------------- equipment (part 55)
+    private val _gearState = MutableStateFlow(com.example.data.GearState())
+    val gearState: StateFlow<com.example.data.GearState> = _gearState
+
+    fun loadGear() {
+        viewModelScope.launch { empireRepository.myGear().onSuccess { _gearState.value = it } }
+    }
+
+    private fun gearAction(ok: String, call: suspend () -> Result<Unit>) {
         runAction {
-            empireRepository.forgeGear(slot)
-                .onSuccess { postMessage("${slot.itemName} forged to ${next.title}!") }
-                .onFailure { postMessage(it.localizedMessage ?: "Forging failed.") }
+            call().onSuccess { if (ok.isNotEmpty()) postMessage(ok); loadGear() }
+                .onFailure { postMessage(it.localizedMessage ?: "That didn't work.") }
         }
     }
+
+    fun forgeGear(slot: com.example.data.GearSlot, grade: Int, focus: String) =
+        gearAction("${com.example.data.GearRarity.of(grade).title} ${slot.title} forged!") { empireRepository.forgeGear(slot, grade, focus) }
+    fun equipGear(item: com.example.data.GearItem) = gearAction("") { empireRepository.equipGear(item.id) }
+    fun unequipGear(slot: com.example.data.GearSlot) = gearAction("") { empireRepository.unequipGear(slot) }
+    fun dismantleGear(item: com.example.data.GearItem) = gearAction("Dismantled for 2 grade-${item.grade} materials.") { empireRepository.dismantleGear(item.id) }
+    fun fuseMaterials(grade: Int, times: Int) = gearAction("Fused into $times grade-${grade + 1} materials.") { empireRepository.fuseMaterials(grade, times) }
+    fun savePreset(name: String) = gearAction("${name.lowercase().replaceFirstChar { it.uppercase() }} preset saved.") { empireRepository.savePreset(name) }
+    fun applyPreset(name: String) = gearAction("${name.lowercase().replaceFirstChar { it.uppercase() }} preset on.") { empireRepository.applyPreset(name) }
 
     fun learnTalent(t: com.example.data.LordTalent) {
         runAction {

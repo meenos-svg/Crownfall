@@ -475,3 +475,7 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Members tab: red leader banner with crown, then Officers / Rank 3 / 2 / 1 groups that open and close; tap a member for their profile
 - [ ] Join requests show as a red bar for R4/R5 and open Permissions
 - [ ] Manage tab: big crest banner over the castle, round buttons: View Alliance, Other Alliances, Alliance Messages, Alliance Log, Permissions, Settings (leader), Quit/Disband (asks first)
+
+## Bottom bar without Lord (no SQL)
+- [ ] Bottom bar shows Realm/Citadel tile, Alliance, War Room, Mail (no Lord)
+- [ ] Tapping your avatar at the top still opens your Lord profile

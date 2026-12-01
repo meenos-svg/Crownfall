@@ -3,7 +3,7 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `68` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `69` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -81,3 +81,4 @@ throwaway project, never on the live game.
 | 66 | Alliance Tech: Growth (Grand Charter 50 → 100 members, Brotherhood Helps +20–60 s, Shared Blueprints +1–10% build & research), Territory (Banner Expansion, Homeland Harvest, Tax Haven -2–10%), War (Warhorn Assembly +5–25% rally speed, Coalition Phalanx +5–15% rally size, Turf Supremacy); donations (1 charge / 30 min, 20 max; resources or 20 Gems) earn Honor Coins; officers / leader research; Honor Coins also from helps (30) and rallies (500); Alliance Shop at the spec's coin prices; the old four alliance techs are retired |
 | 67 | Alliance territory: banners (9 × 9 tiles, 10 + Banner Expansion up to 40, 25,000 Stone, officers / leader) and strongholds claim land; castle on own turf: +15% city output, +10% trap ATK, Turf Supremacy when defending; tiles on own turf gather +20% + Homeland Harvest; Alliance Resource Mine (one per alliance, on its turf, endless, one march per member); hero load and trap ATK now count |
 | 68 | Central event hook (cf_emit) and Daily Activity: 12 tasks worth 145 points (login, collect, build, research, train / traps, gather, monsters, rally boss, donate, help, arena, forge / expedition), 5 chests at 20 / 40 / 60 / 80 / 100 with Gems, VIP points, speed-ups, shards, Gold Key and crates (×1 / ×3 / ×8 / ×18 by Castle bracket); replaces the old daily quests and chest |
+| 69 | Chapters 1–15 (4 tasks each, grand rewards at 3 / 6 / 9 / 12 / 15: Vaelen, shield + teleport, Seraphina, Kaelor, Legendary shards); Rise of the Citadel 7-day event (5 tasks a day, 3 points each, milestones 25 / 50 / 75 / 100: Gems, 3★ Lyra, +2% HP castle skin, 3,000 Gems; closes day 10); lifetime counters; reward items you can use later from the Gem Shop |

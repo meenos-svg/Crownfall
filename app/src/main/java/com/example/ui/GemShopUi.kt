@@ -67,7 +67,8 @@ fun GemBadge(e: PlayerEmpire, onClick: () -> Unit, modifier: Modifier = Modifier
 
 /** The Gem Shop (part 61): shields, war buffs, teleports, speed-ups and more, paid in Gems. */
 @Composable
-fun GemShopScreen(empire: PlayerEmpire, nowMs: Long, onBuy: (GemItem, JsonObject) -> Unit, onDismiss: () -> Unit, honor: Boolean = false) {
+fun GemShopScreen(empire: PlayerEmpire, nowMs: Long, onBuy: (GemItem, JsonObject) -> Unit, onDismiss: () -> Unit, honor: Boolean = false,
+                  onUse: (GemItem, JsonObject) -> Unit = { _, _ -> }) {
     var confirm by remember { mutableStateOf<GemItem?>(null) }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF0E1A22), Color(0xFF06090C))))) {
@@ -92,7 +93,8 @@ fun GemShopScreen(empire: PlayerEmpire, nowMs: Long, onBuy: (GemItem, JsonObject
                                 modifier = Modifier.padding(top = 8.dp, start = 4.dp))
                         }
                         items(GemItem.entries.filter { it.section == sec && (!honor || it.honor != null) }, key = { it.name }) { item ->
-                            val why = GemShop.blocker(empire, item, nowMs, honor)
+                            val owned = if (honor) 0L else (empire.items[item.name] ?: 0L)
+                            val why = if (owned > 0 && item.direct) null else GemShop.blocker(empire, item, nowMs, honor)
                             Row(
                                 Modifier.fillMaxWidth().background(Color(0x22FFFFFF), RoundedCornerShape(10.dp))
                                     .border(BorderStroke(1.dp, if (why == null) GemBlue.copy(alpha = 0.5f) else Color(0x22FFFFFF)), RoundedCornerShape(10.dp))
@@ -104,6 +106,7 @@ fun GemShopScreen(empire: PlayerEmpire, nowMs: Long, onBuy: (GemItem, JsonObject
                                     Text(item.title, color = ParchmentIvory, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                                     Text(item.blurb, color = WeatheredAsh, fontSize = 11.sp)
                                     if (why != null) Text(why, color = Color(0xFFE08A7A), fontSize = 11.sp)
+                                    if (owned > 0) Text("You own $owned: tap to use one free", color = Color(0xFF7CE36A), fontSize = 11.sp)
                                 }
                                 Text(if (honor) "🏅 ${formatCompact(item.honor ?: 0)}" else "💎 ${formatCompact(item.gems)}", color = if (why == null) GemBlue else WeatheredAsh, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                             }
@@ -136,8 +139,8 @@ fun GemShopScreen(empire: PlayerEmpire, nowMs: Long, onBuy: (GemItem, JsonObject
                     val arg = if (precise) buildJsonObject {
                         put("x", (sx!! * SERVER_MAP_SCALE + SERVER_MAP_SCALE / 2).toInt()); put("y", (sy!! * SERVER_MAP_SCALE + SERVER_MAP_SCALE / 2).toInt())
                     } else JsonObject(emptyMap())
-                    onBuy(item, arg); confirm = null
-                }) { Text("Buy & use") }
+                    if ((empire.items[item.name] ?: 0L) > 0 && !honor) onUse(item, arg) else onBuy(item, arg); confirm = null
+                }) { Text(if ((empire.items[item.name] ?: 0L) > 0 && !honor) "Use one" else "Buy & use") }
             },
             dismissButton = { TextButton(onClick = { confirm = null }) { Text("Cancel") } }
         )

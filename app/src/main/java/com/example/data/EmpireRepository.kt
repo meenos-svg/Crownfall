@@ -219,8 +219,8 @@ class EmpireRepository(
     // ---------------------------------------------------------------- Gems (part 61)
 
     /** Buy and use a Gem Shop item. [arg]: {"march_id": ...}, {"rally_id": ...} or {"x": .., "y": ..}. */
-    suspend fun gemShopBuy(item: GemItem, arg: JsonObject = JsonObject(emptyMap()), honor: Boolean = false): Result<Unit> = supabaseResult {
-        act("gem_shop_buy", buildJsonObject { put("p_item", item.name); put("p_arg", arg); put("p_pay", if (honor) "HONOR" else "GEMS") })
+    suspend fun gemShopBuy(item: GemItem, arg: JsonObject = JsonObject(emptyMap()), honor: Boolean = false, useItem: Boolean = false): Result<Unit> = supabaseResult {
+        act("gem_shop_buy", buildJsonObject { put("p_item", item.name); put("p_arg", arg); put("p_pay", if (useItem) "ITEM" else if (honor) "HONOR" else "GEMS") })
         Unit
     }
 
@@ -388,6 +388,16 @@ class EmpireRepository(
     }
 
     suspend fun claimDailyChest(): Result<Unit> = supabaseResult { act("claim_daily_chest"); Unit }
+
+    suspend fun myChapter(): Result<ChapterState> = supabaseResult { ChapterState.parse(client.postgrest.rpc("my_chapter").decodeAs<JsonObject>()) }
+    suspend fun claimChapter(): Result<ChapterState> = supabaseResult {
+        val s = ChapterState.parse(client.postgrest.rpc("claim_chapter").decodeAs<JsonObject>()); runCatching { refreshOwnEmpire() }; s
+    }
+    suspend fun myRise(): Result<RiseState> = supabaseResult { RiseState.parse(client.postgrest.rpc("my_rise").decodeAs<JsonObject>()) }
+    suspend fun claimRise(day: Int, key: String): Result<RiseState> = supabaseResult {
+        val s = RiseState.parse(client.postgrest.rpc("claim_rise", buildJsonObject { put("p_day", day); put("p_key", key) }).decodeAs<JsonObject>())
+        runCatching { refreshOwnEmpire() }; s
+    }
 
     suspend fun myActivity(): Result<ActivityState> = supabaseResult { ActivityState.parse(client.postgrest.rpc("my_activity").decodeAs<JsonObject>()) }
 

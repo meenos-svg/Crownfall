@@ -700,3 +700,10 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Donate 5 times (+10), help 10 times (+10), fuse a forge material (+10)
 - [ ] Open the 20-point chest: Gems, VIP points, speed-ups, a material, and Food / Wood crates in the 🎒 bag (bigger at higher Castle levels)
 - [ ] The Quests red dot counts chests ready to open
+
+## Chapters & Rise of the Citadel (SQL 69)
+- [ ] Run SQL part 69 after part 68
+- [ ] Quests screen shows the current chapter with its 4 tasks and reward; "Complete chapter" works only when all are ticked
+- [ ] Chapter 3 gives 10 Vaelen shards + 300 Gems; chapter 6 puts an 8h shield and a Territory Teleport in your items (Gem Shop shows "You own 1: tap to use one free")
+- [ ] New accounts (first 10 days) see "Rise of the Citadel": days open one per day; each done task claims +3 points; milestones at 25 / 50 / 75 / 100
+- [ ] The 75-point castle skin adds +2% HP to every troop

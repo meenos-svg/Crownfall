@@ -729,9 +729,9 @@ class CrownfallViewModel(
         }
     }
 
-    fun buyGemItem(item: com.example.data.GemItem, arg: kotlinx.serialization.json.JsonObject = kotlinx.serialization.json.JsonObject(emptyMap()), honor: Boolean = false) {
+    fun buyGemItem(item: com.example.data.GemItem, arg: kotlinx.serialization.json.JsonObject = kotlinx.serialization.json.JsonObject(emptyMap()), honor: Boolean = false, useItem: Boolean = false) {
         runAction {
-            empireRepository.gemShopBuy(item, arg, honor)
+            empireRepository.gemShopBuy(item, arg, honor, useItem)
                 .onSuccess { postMessage("${item.title}: done.") }
                 .onFailure { postMessage(it.localizedMessage ?: "Couldn't buy that.") }
         }
@@ -969,6 +969,27 @@ class CrownfallViewModel(
             empireRepository.claimActivityChest(pts)
                 .onSuccess { _activity.value = it; postMessage("$pts-point chest opened: rewards added (crates are in your 🎒 bag).") }
                 .onFailure { postMessage(it.localizedMessage ?: "Couldn't open the chest.") }
+        }
+    }
+
+    private val _chapter = MutableStateFlow<com.example.data.ChapterState?>(null)
+    val chapter: StateFlow<com.example.data.ChapterState?> = _chapter
+    private val _rise = MutableStateFlow<com.example.data.RiseState?>(null)
+    val rise: StateFlow<com.example.data.RiseState?> = _rise
+    fun loadChapter() { viewModelScope.launch { empireRepository.myChapter().onSuccess { _chapter.value = it } } }
+    fun claimChapter() {
+        val done = _chapter.value
+        runAction {
+            empireRepository.claimChapter()
+                .onSuccess { _chapter.value = it; postMessage("Chapter ${done?.chapter ?: ""} complete: ${done?.reward ?: "rewards added"}.") }
+                .onFailure { postMessage(it.localizedMessage ?: "Not yet.") }
+        }
+    }
+    fun loadRise() { viewModelScope.launch { empireRepository.myRise().onSuccess { _rise.value = it } } }
+    fun claimRise(day: Int, key: String) {
+        runAction {
+            empireRepository.claimRise(day, key).onSuccess { _rise.value = it; postMessage(if (day == 0) "Milestone claimed!" else "+3 points.") }
+                .onFailure { postMessage(it.localizedMessage ?: "Not yet.") }
         }
     }
 

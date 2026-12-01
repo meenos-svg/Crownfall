@@ -65,9 +65,13 @@ fun DailyQuestsScreen(
     onDismiss: () -> Unit,
     activity: com.example.data.ActivityState? = null,
     onLoadActivity: () -> Unit = {},
-    onClaimActivity: (Int) -> Unit = {}
+    onClaimActivity: (Int) -> Unit = {},
+    chapter: com.example.data.ChapterState? = null,
+    onLoadChapter: () -> Unit = {},
+    onClaimChapter: () -> Unit = {},
+    onOpenRise: (() -> Unit)? = null
 ) {
-    androidx.compose.runtime.LaunchedEffect(Unit) { onLoadActivity() }
+    androidx.compose.runtime.LaunchedEffect(Unit) { onLoadActivity(); onLoadChapter() }
     val m = Daily.multiplier(empire)
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF1A120B), Color(0xFF070504))))) {
@@ -89,6 +93,7 @@ fun DailyQuestsScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     LoginCalendar(empire, nowEpochMs, onClaimLogin)
+                    ChapterCard(chapter, onClaimChapter, onOpenRise)
                     ActivityPanel(empire, activity ?: com.example.data.ActivityState(), onClaimActivity)
                     Text(
                         "Reach 100 of the 145 points a day. Crate sizes grow with your Castle (×1 / ×3 / ×8 / ×18). Resets at midnight UTC.",

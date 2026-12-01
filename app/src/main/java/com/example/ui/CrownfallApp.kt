@@ -142,7 +142,7 @@ fun CrownfallMainShell(
     val gearState by viewModel.gearState.collectAsStateWithLifecycle()
     val armoryActions = ArmoryActions(
         state = gearState, onLoad = viewModel::loadGear, onForge = viewModel::forgeGear, onEquip = viewModel::equipGear,
-        onUnequip = viewModel::unequipGear, onDismantle = viewModel::dismantleGear, onFuse = viewModel::fuseMaterials,
+        onUnequip = viewModel::unequipGear, onDismantle = viewModel::dismantleGear, onFuse = viewModel::fuseMaterials, onFinishFuse = viewModel::finishFusion,
         onSavePreset = viewModel::savePreset, onApplyPreset = viewModel::applyPreset
     )
     val helpRequests by viewModel.helpRequests.collectAsStateWithLifecycle()

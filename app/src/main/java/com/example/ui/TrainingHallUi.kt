@@ -140,7 +140,8 @@ fun TrainingHallScreen(
     val duration = GameCatalog.trainingDurationMs(troop, qty, empire.buildingLevel(troop.building), Research.bonusPct(empire, ResearchType.DRILL_DOCTRINE), viewTier)
     val trainingThis = empire.activeTrainKey == troop.name && empire.activeTrainEndsAtMs > nowEpochMs
     val busyOther = empire.activeTrainKey.isNotBlank() && empire.activeTrainEndsAtMs > nowEpochMs && !trainingThis
-    val canTrain = unlocked && !trainingThis && !busyOther && cost.canAfford(empire)
+    val unpack = com.example.data.Bag.canUnpackFor(empire, cost)   // auto-unpack the missing crates (part 73)
+    val canTrain = unlocked && !trainingThis && !busyOther && (cost.canAfford(empire) || unpack)
     var promoteOpen by remember { mutableStateOf(false) }
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
@@ -290,10 +291,11 @@ fun TrainingHallScreen(
                     val why = when {
                         !unlocked -> troop.unlockText
                         busyOther -> "Your barracks are busy training ${TroopType.fromRaw(empire.activeTrainKey)?.displayName ?: "troops"}."
+                        unpack -> "🎒 Opens " + com.example.data.Bag.missing(empire, cost).entries.joinToString(", ") { (r, n) -> "${formatCompact(n)} ${com.example.data.Bag.label(r)}" } + " from your bag first."
                         !cost.canAfford(empire) -> "Not enough resources for $qty."
                         else -> null
                     }
-                    if (why != null) Text(why, color = EmberCrimson, fontSize = 12.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
+                    if (why != null) Text(why, color = if (unpack && unlocked && !busyOther) ParchmentIvory else EmberCrimson, fontSize = 12.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
                     Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         HallButton("Train + Speed Up ⏱", gold = true, enabled = canTrain,
                             modifier = Modifier.weight(1f).testTag("hall_quick_train")) { onQuickTrain(troop, qty) }

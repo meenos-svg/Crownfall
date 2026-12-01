@@ -98,6 +98,14 @@ data class PlayerEmpire(
     val materials: Map<String, Long> = emptyMap(),
     /** Bag resource crates {"food:10000": 3} (part 64): safe from upkeep and plunder until opened. */
     val bag: Map<String, Long> = emptyMap(),
+    /** Typed speed-ups {"BUILD:60": 2} (part 73): BUILD / RESEARCH / TRAIN / HEAL by minutes (5, 15, 60, 480). */
+    val typedSpeedups: Map<String, Long> = emptyMap(),
+    /** The Forge's fusion under way (part 73): output grade (0 = none), how many, when it's done. */
+    val fuseGrade: Int = 0,
+    val fuseQty: Long = 0L,
+    val fuseEndsAtMs: Long = 0L,
+    /** Ration Seal: -10% upkeep until then (part 73). */
+    val rationUntilMs: Long = 0L,
     /** Daily Activity (part 68). */
     val activityDay: String = "",
     val activityPts: Int = 0,

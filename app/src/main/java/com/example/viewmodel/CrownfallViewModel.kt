@@ -753,7 +753,13 @@ class CrownfallViewModel(
     }
 
     fun startResearch(type: ResearchType) {
+        val emp = currentEmpireOrWarn() ?: return
+        val cost = com.example.data.Research.cost(type, com.example.data.Research.level(emp, type) + 1)
         runAction {
+            if (com.example.data.Bag.canUnpackFor(emp, cost)) {   // auto-unpack the missing crates first (part 73)
+                val opened = empireRepository.unpackFor(cost)
+                if (opened.isFailure) { postMessage(opened.exceptionOrNull()?.localizedMessage ?: "Couldn't open the crates."); return@runAction }
+            }
             empireRepository.startResearch(type)
                 .onSuccess { postMessage("Your scholars begin researching ${type.title}.") }
                 .onFailure { postMessage(it.localizedMessage ?: "Research failed.") }
@@ -801,7 +807,8 @@ class CrownfallViewModel(
     fun equipGear(item: com.example.data.GearItem) = gearAction("") { empireRepository.equipGear(item.id) }
     fun unequipGear(slot: com.example.data.GearSlot) = gearAction("") { empireRepository.unequipGear(slot) }
     fun dismantleGear(item: com.example.data.GearItem) = gearAction("Dismantled for 2 grade-${item.grade} materials.") { empireRepository.dismantleGear(item.id) }
-    fun fuseMaterials(grade: Int, times: Int) = gearAction("Fused into $times grade-${grade + 1} materials.") { empireRepository.fuseMaterials(grade, times) }
+    fun fuseMaterials(grade: Int, times: Int) = gearAction("The Forge is fusing $times grade-${grade + 1} material${if (times == 1) "" else "s"}.") { empireRepository.fuseMaterials(grade, times) }
+    fun finishFusion(useSpeedup: Boolean) = gearAction(if (useSpeedup) "Speed-ups used on the fusion." else "Fused materials collected.") { empireRepository.completeFusion(useSpeedup) }
     fun savePreset(name: String) = gearAction("${name.lowercase().replaceFirstChar { it.uppercase() }} preset saved.") { empireRepository.savePreset(name) }
     fun applyPreset(name: String) = gearAction("${name.lowercase().replaceFirstChar { it.uppercase() }} preset on.") { empireRepository.applyPreset(name) }
 
@@ -1198,9 +1205,19 @@ class CrownfallViewModel(
         }
     }
 
+    /** Opens just the missing crates for a troop batch (part 73); false (with a message) if that failed. */
+    private suspend fun unpackForTraining(emp: com.example.data.PlayerEmpire, type: TroopType, qty: Long): Boolean {
+        val cost = com.example.data.GameCatalog.trainingCost(type, qty, com.example.data.TroopTiers.tier(emp, type))
+        if (!com.example.data.Bag.canUnpackFor(emp, cost)) return true
+        val opened = empireRepository.unpackFor(cost)
+        opened.onFailure { postMessage(it.localizedMessage ?: "Couldn't open the crates.") }
+        return opened.isSuccess
+    }
+
     fun trainTroops(type: TroopType, qty: Long) {
         val emp = currentEmpireOrWarn() ?: return
         runAction {
+            if (!unpackForTraining(emp, type, qty)) return@runAction
             empireRepository.startTroopTraining(emp, type, qty)
                 .onSuccess { postMessage("Training $qty ${type.displayName}…") }
                 .onFailure { postMessage(it.localizedMessage ?: "Training failed.") }
@@ -1343,6 +1360,7 @@ class CrownfallViewModel(
     fun quickTrain(type: TroopType, qty: Long) {
         val emp = currentEmpireOrWarn() ?: return
         runAction {
+            if (!unpackForTraining(emp, type, qty)) return@runAction
             empireRepository.quickTrain(emp, type, qty)
                 .onSuccess { postMessage(it) }
                 .onFailure { postMessage(it.localizedMessage ?: "Quick training failed.") }

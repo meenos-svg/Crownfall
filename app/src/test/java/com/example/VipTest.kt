@@ -73,7 +73,7 @@ class VipTest {
 
     @Test fun gemShopPricesAndBlockers() {
         val now = 1_000_000L
-        assertEquals(19, GemItem.entries.size)
+        assertEquals(36, GemItem.entries.size)   // + 16 typed speed-ups and the Ration Seal (part 73)
         assertEquals(1_400, GemItem.SPEEDUP_8H.gems); assertEquals(1_500, GemItem.TELEPORT_PRECISE.gems)
         val rich = PlayerEmpire(gems = 5_000)
         assertNull(GemShop.blocker(rich, GemItem.WAR_HORN_4H, now))

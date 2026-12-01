@@ -146,11 +146,20 @@ object Stamina {
         if (now(e, nowMs) >= MAX) 0L else SECS_PER_POINT - ((nowMs - e.staminaAtMs).coerceAtLeast(0L) / 1000L) % SECS_PER_POINT
 }
 
-/** Timed speed-ups (part 57): 5, 15 and 60 minutes. The old hourglasses are the 60-minute ones. */
+/** Timed speed-ups (part 57): 5, 15 and 60 minutes. The old hourglasses are the 60-minute ones.
+ *  Typed ones (part 73) work only on their own timer: BUILD, RESEARCH, TRAIN (troops and traps) or HEAL. */
 object Speedups {
+    val KINDS = listOf("BUILD", "RESEARCH", "TRAIN", "HEAL")
+    val TYPED_MINUTES = listOf(5, 15, 60, 480)
     fun totalMinutes(e: PlayerEmpire): Long = e.speedup5 * 5 + e.speedup15 * 15 + e.speedups * 60
-    fun any(e: PlayerEmpire): Boolean = totalMinutes(e) > 0
-    fun label(e: PlayerEmpire): String = "5m×${e.speedup5}  15m×${e.speedup15}  60m×${e.speedups}"
+    /** Minutes of [kind]'s own speed-ups. */
+    fun typedMinutes(e: PlayerEmpire, kind: String): Long = TYPED_MINUTES.sumOf { m -> m * (e.typedSpeedups["$kind:$m"] ?: 0L) }
+    fun any(e: PlayerEmpire): Boolean = totalMinutes(e) > 0 || KINDS.any { typedMinutes(e, it) > 0 }
+    fun any(e: PlayerEmpire, kind: String): Boolean = totalMinutes(e) > 0 || typedMinutes(e, kind) > 0
+    fun label(e: PlayerEmpire): String = "5m×${e.speedup5}  15m×${e.speedup15}  60m×${e.speedups}" +
+        KINDS.filter { typedMinutes(e, it) > 0 }.joinToString("") { "  ${kindLabel(it)} ${minsLabel(typedMinutes(e, it))}" }
+    fun kindLabel(kind: String) = when (kind) { "BUILD" -> "🔨"; "RESEARCH" -> "📜"; "TRAIN" -> "⚔"; else -> "⛑" }
+    private fun minsLabel(m: Long) = if (m >= 60) "${m / 60}h${if (m % 60 > 0) " ${m % 60}m" else ""}" else "${m}m"
     /** Short "⏱ 3h 20m" of everything you hold. */
     fun short(e: PlayerEmpire): String {
         val m = totalMinutes(e)

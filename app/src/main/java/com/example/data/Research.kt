@@ -350,7 +350,7 @@ object Research {
             missing != null -> "Research ${missing.first.title} to Lv ${missing.second} first"
             type.isLegacy && lv >= empire.academyLevel -> "Upgrade the Academy to Lv ${lv + 1}"
             empire.activeResearchKey.isNotBlank() -> "Your scholars are busy"
-            !cost(type, lv + 1).canAfford(empire) -> "Not enough resources"
+            !cost(type, lv + 1).canAfford(empire) && !Bag.canUnpackFor(empire, cost(type, lv + 1)) -> "Not enough resources"
             else -> null
         }
     }

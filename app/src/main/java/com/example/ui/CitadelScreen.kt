@@ -587,7 +587,8 @@ fun CitadelScreen(
             nowEpochMs = nowEpochMs,
             onStart = onStartResearch,
             onSpeedup = onSpeedupResearch,
-            onDismiss = { researchOpen = false }
+            onDismiss = { researchOpen = false },
+            help = help
         )
     }
 

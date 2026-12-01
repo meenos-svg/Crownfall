@@ -730,3 +730,12 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Lead with Vaelen and hit a monster: more damage than without; a hero with march speed shortens travel time
 - [ ] Master of Arms title holder: a heal takes 10% less time
 - [ ] VIP 11: the march-size slider allows 10% more troops
+
+## Economy gaps (SQL 73)
+- [ ] Run SQL part 73 after part 72
+- [ ] Gem Shop → Typed speed-ups: buy a 60m Research speed-up (150 Gems); Speed Up on research spends it before universal ones
+- [ ] Armory → Materials: Fuse 4→1 starts a timer (one at a time); Speed Up or Collect when done adds the material
+- [ ] Gem Shop → Ration Seal: the status strip shows 🍞 -10% upkeep for 24 h
+- [ ] With crates in the bag but not enough loose resources: Research shows "🎒 Open crates & research"; the Training Hall's Train buttons work and open just what's missing
+- [ ] Build in the 2nd queue, Ask Alliance for Help on it; an ally helps and the 2nd queue's timer drops
+- [ ] Research under way: the green Help button on the research screen asks the alliance

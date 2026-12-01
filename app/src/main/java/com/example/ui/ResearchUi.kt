@@ -77,8 +77,10 @@ fun ResearchScreen(
     nowEpochMs: Long,
     onStart: (ResearchType) -> Unit,
     onSpeedup: () -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    help: com.example.data.AllianceHelpActions = com.example.data.AllianceHelpActions()
 ) {
+    androidx.compose.runtime.LaunchedEffect(Unit) { help.onLoad() }
     var branch by remember { mutableStateOf<ResearchBranch?>(null) }
     var tier by remember { mutableStateOf(ResearchTier.TIER1) }
     BackHandler { if (branch != null) branch = null else onDismiss() }
@@ -135,6 +137,15 @@ fun ResearchScreen(
                     Surface(color = Color(0xFFC98A2B), border = BorderStroke(1.dp, Color(0xFFF2C766)), shape = RoundedCornerShape(6.dp),
                         modifier = Modifier.clickable(onClick = onSpeedup).testTag("research_speedup")) {
                         Text("Speed Up", color = Color.White, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
+                    }
+                    if (empire.allianceId.isNotBlank()) {   // alliance help on research (part 73)
+                        val asked = help.mine("RESEARCH", active.name)
+                        Spacer(Modifier.width(6.dp))
+                        Surface(color = if (asked == null) Color(0xFF2E6B3A) else Color(0xFF3A332B), border = BorderStroke(1.dp, Color(0xFF7FC48A)), shape = RoundedCornerShape(6.dp),
+                            modifier = Modifier.clickable(enabled = asked == null) { help.onRequest("RESEARCH") }.testTag("research_help")) {
+                            Text(if (asked == null) "Help" else "${asked.helps}/${asked.maxHelps}", color = Color.White, fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp))
+                        }
                     }
                 }
             }
@@ -288,8 +299,11 @@ private fun ResearchDetail(r: ResearchType, empire: PlayerEmpire, onStart: () ->
                     Text(blocker, color = if (maxed) Green else Red, fontSize = 14.sp, textAlign = TextAlign.Center)
                     Spacer(Modifier.height(8.dp))
                 }
+                val unpack = !maxed && blocker == null && com.example.data.Bag.canUnpackFor(empire, cost)   // auto-unpack (part 73)
+                if (unpack) Text("Opens " + com.example.data.Bag.missing(empire, cost).entries.joinToString(", ") { (res, n) -> "${com.example.data.formatCompact(n)} ${com.example.data.Bag.label(res)}" } +
+                    " from your bag's crates first.", color = Color(0xFFD9CDB5), fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp))
                 GildedButton(
-                    text = if (maxed) "Close" else "Research",
+                    text = if (maxed) "Close" else if (unpack) "🎒 Open crates & research" else "Research",
                     enabled = maxed || blocker == null,
                     onClick = if (maxed) onDismiss else onStart,
                     modifier = Modifier.fillMaxWidth()

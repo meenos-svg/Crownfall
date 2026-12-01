@@ -790,3 +790,9 @@ Most need a second Google account (a friend or a second phone).
 - [ ] A Siege army now beats an equal-power Ranged or Mage army in the field
 - [ ] Mages lose to Cavalry and Siege; Cavalry loses to Infantry and Pikemen
 - [ ] Expedition stages now also field Pikemen
+
+## Max-level balance (SQL 82)
+- [ ] Run SQL part 82 after part 81
+- [ ] Research: Shield Wall / Flank Discipline / Padded Gambesons say "defence & health"; Arcane Mastery IV says all-troop attack, defence & health
+- [ ] Pikemen show the same hero bonuses as Infantry
+- [ ] Torvin: +24% Siege ATK / DEF / HP; Delver adds Siege ATK / HP

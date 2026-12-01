@@ -22,7 +22,6 @@ What's still to build, and what to keep an eye on. Update this with every part.
 | 2nd queue and alliance help | Part 61 | Alliance help only speeds the first construction queue. |
 | VIP 11 march capacity in the app | Part 61 | The server adds +10%; the app's march-size slider doesn't yet. |
 | Heroes lead all marches | Part 58 | Leading heroes boost every march and the castle's defence; picking heroes per march comes later. |
-| Territory banners & turf | Part 66 request | Next: 9×9 banners (10 → 40 with Banner Expansion), turf buffs (+15% output, +20% tile gathering, +10% trap ATK), Homeland Harvest, Turf Supremacy, Alliance Resource Mine. |
 | Alliance chest contents | Part 57 | The spec names the tiers only; contents are ours (Bronze 15K Food & Wood + 5m … Sovereign 600K each + 2×60m + Legendary material). |
 | Heal-speed and research-cost titles | Part 60 | Master of Arms' +10% healing is defined but healing speed isn't wired into the hospital yet. |
 | Throne War rewards and events | Part 60 | No war chests, kill points or alliance rankings for the war yet; the winner gets the crown only. |
@@ -39,6 +38,7 @@ What's still to build, and what to keep an eye on. Update this with every part.
 | Crate sources | Part 64 | Starter bag, Silver Tavern crates. Chests, events and quests still pay loose resources. |
 | Old alliance techs retired | Part 66 | Warhorn Logistics, Imperial Harvest, Crimson Vanguard and Citadel Defense levels no longer count; the new tree starts from 0 for every alliance. |
 | Alliance tech numbers that are ours | Part 66 | Levels per node (3 / 5 / 10), XP per level (3,000 × 1.5^level, double for 3-level nodes), donation price and rewards, coins per help (30) and rally (500). |
+| Territory rules that are ours | Part 67 | Banner price (25,000 Stone), banners can stand anywhere (no need to touch your other land), strongholds count as banners, the mine never runs dry and moves when rebuilt. Turf Supremacy only applies when defending your castle on your land, not to fights out on it. |
 | Battle-report coordinates | Part 57 | Reports still show 100-square coordinates, not the 600-tile grid. |
 
 ## Things to watch (balance)

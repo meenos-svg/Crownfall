@@ -253,6 +253,9 @@ fun RealmMapScreen(
     onOpenEvents: () -> Unit = {},
     onSpeedupMarch: (WorldMarch, Boolean) -> Unit = { _, _ -> },
     spawns: List<com.example.data.WorldSpawn> = emptyList(),
+    banners: List<com.example.data.TurfBanner> = emptyList(),
+    onPlantBanner: (Long, Long) -> Unit = { _, _ -> },
+    onBuildMine: (Long, Long, String) -> Unit = { _, _, _ -> },
     onRallyBoss: (com.example.data.WorldSpawn, Boolean) -> Unit = { _, _ -> }
 ) {
     val homeRealmId = homeEmpire.homeRealmId
@@ -294,6 +297,8 @@ fun RealmMapScreen(
     var gotoOpen by remember { mutableStateOf(false) }
 
     var foundSpot by remember { mutableStateOf<Pair<Long, Long>?>(null) }
+    var bannerSpot by remember { mutableStateOf<Pair<Long, Long>?>(null) }
+    val canBanner = empire.allianceId.isNotBlank() && empire.allianceRole in setOf("LEADER", "OFFICER")
     val ownStronghold = strongholds.firstOrNull { it.allianceId == empire.allianceId && empire.allianceId.isNotBlank() }
     val canFound = empire.allianceRole == "LEADER" && ownStronghold == null &&
         (!visiting || campHere?.status == "CAMPED")
@@ -417,12 +422,13 @@ fun RealmMapScreen(
                         )
                     }
                 }
-                .pointerInput(allTargets, panOffset, zoomScale, canvasSize, canFound, visiting, myCamp?.id) {
+                .pointerInput(allTargets, panOffset, zoomScale, canvasSize, canFound, canBanner, visiting, myCamp?.id) {
                     detectTapGestures(
                         onLongPress = { press ->
                             val spot = screenToWorld(press, canvasSize)
                             if (visiting && myCamp == null) expeditionSpot = spot
                             else if (canFound) foundSpot = spot
+                            else if (canBanner && !visiting) bannerSpot = spot
                         }
                     ) { tap ->
                         // Painted sprites stand up from their base point, so aim taps at the middle of the art.
@@ -513,6 +519,19 @@ fun RealmMapScreen(
                     drawPath(peakPath, Color(0xFF3E3B37))
                     drawPath(snowPath, Color(0xFFD9D6CF))
                 }
+            }
+
+            // Alliance turf (part 67): each banner claims 9 x 9 tiles
+            val bannerPx = (worldToScreenF(com.example.data.Territory.SIDE_SQUARES, 0f, canvasSize).x - worldToScreenF(0f, 0f, canvasSize).x)
+            banners.forEach { b ->
+                val c = worldToScreenF(b.squareX, b.squareY, canvasSize)
+                val own = b.allianceId == empire.allianceId
+                val col = if (own) CrownGold else EmberCrimson
+                val tl = Offset(c.x - bannerPx / 2, c.y - bannerPx / 2)
+                drawRect(col.copy(alpha = 0.16f), tl, androidx.compose.ui.geometry.Size(bannerPx, bannerPx))
+                drawRect(col.copy(alpha = 0.55f), tl, androidx.compose.ui.geometry.Size(bannerPx, bannerPx), style = Stroke(width = 1.5f * density))
+                drawLine(col, Offset(c.x, c.y), Offset(c.x, c.y - 10f * density), strokeWidth = 1.5f * density)
+                drawRect(col, Offset(c.x, c.y - 10f * density), androidx.compose.ui.geometry.Size(6f * density, 4f * density))
             }
 
             // Old roads from the realm's heart to each Shadow Bastion (painted maps have their own roads)
@@ -1177,6 +1196,13 @@ fun RealmMapScreen(
             onConfirm = { army -> onSendExpedition(ex, ey, army); expeditionSpot = null },
             onDismiss = { expeditionSpot = null }
         )
+    }
+
+    bannerSpot?.let { (bx, by) ->
+        BannerDialog(x = bx, y = by, empire = empire, banners = banners,
+            onPlant = { onPlantBanner(bx, by); bannerSpot = null },
+            onMine = { res -> onBuildMine(bx, by, res); bannerSpot = null },
+            onDismiss = { bannerSpot = null })
     }
 
     foundSpot?.let { (fx, fy) ->

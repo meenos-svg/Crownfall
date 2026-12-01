@@ -172,7 +172,8 @@ class EmpireRepository(
         val type = BuildingType.fromRaw((empireFlow.value ?: empire).activeBuildKey)
             ?: throw IllegalStateException("No active construction.")
         val after = act("complete_building_upgrade", buildJsonObject { put("p_use_speedup", useSpeedup) })
-        "${type.displayName} reached Level ${after.buildingLevel(type)}!"
+        if (after.activeBuildKey == type.name) "Speed-ups used: ${formatCountdown(after.activeBuildEndsAtMs - System.currentTimeMillis())} left."
+        else "${type.displayName} reached Level ${after.buildingLevel(type)}!"
     }
 
     // ---------------------------------------------------------------- VIP
@@ -267,8 +268,9 @@ class EmpireRepository(
         val type = TroopType.fromRaw(current.activeTrainKey)
             ?: throw IllegalStateException("No active training queue.")
         val qty = current.activeTrainQty
-        act("complete_troop_training", buildJsonObject { put("p_use_speedup", useSpeedup) })
-        "+$qty ${type.displayName} joined your garrison!"
+        val after = act("complete_troop_training", buildJsonObject { put("p_use_speedup", useSpeedup) })
+        if (after.activeTrainKey.isNotBlank()) "Speed-ups used: ${formatCountdown(after.activeTrainEndsAtMs - System.currentTimeMillis())} left."
+        else "+$qty ${type.displayName} joined your garrison!"
     }
 
     /** Train and finish at once with an hourglass (or gold). */
@@ -277,8 +279,9 @@ class EmpireRepository(
             put("p_troop", type.name)
             put("p_qty", qty.coerceIn(1L, GameCatalog.trainBatchCap(empire, type)).toInt())
         })
-        act("complete_troop_training", buildJsonObject { put("p_use_speedup", true) })
-        "+$qty ${type.displayName} joined your garrison!"
+        val after = act("complete_troop_training", buildJsonObject { put("p_use_speedup", true) })
+        if (after.activeTrainKey.isNotBlank()) "Training started; speed-ups used, ${formatCountdown(after.activeTrainEndsAtMs - System.currentTimeMillis())} left."
+        else "+$qty ${type.displayName} joined your garrison!"
     }
 
     // ---------------------------------------------------------------- research
@@ -292,7 +295,8 @@ class EmpireRepository(
         val type = ResearchType.fromRaw((empireFlow.value ?: empire).activeResearchKey)
             ?: throw IllegalStateException("No research under way.")
         val after = act("complete_research", buildJsonObject { put("p_use_speedup", useSpeedup) })
-        "Research complete: ${type.title} Lv ${Research.level(after, type)}!"
+        if (after.activeResearchKey.isNotBlank()) "Speed-ups used: ${formatCountdown(after.activeResearchEndsAtMs - System.currentTimeMillis())} left."
+        else "Research complete: ${type.title} Lv ${Research.level(after, type)}!"
     }
 
     // ---------------------------------------------------------------- daily quests & login
@@ -317,14 +321,17 @@ class EmpireRepository(
     }
 
     /** Heal the chosen wounded at once for hourglasses (heal_now). */
-    suspend fun healNow(pick: Map<String, Long>): Result<Unit> = supabaseResult {
-        act("heal_now", buildJsonObject { put("p_troops", troopJson(pick)) }); Unit
+    /** True when everyone was healed at once; false when speed-ups ran out and the rest is still healing. */
+    suspend fun healNow(pick: Map<String, Long>): Result<Boolean> = supabaseResult {
+        val after = act("heal_now", buildJsonObject { put("p_troops", troopJson(pick)) })
+        after.healEndsAtMs <= System.currentTimeMillis()
     }
 
     /** Collect a finished heal, or finish it now with hourglasses. */
     suspend fun completeHeal(useSpeedup: Boolean): Result<Long> = supabaseResult {
         val n = (empireFlow.value?.healTroops ?: emptyMap()).values.sum()
-        act("complete_heal", buildJsonObject { put("p_use_speedup", useSpeedup) }); n
+        val after = act("complete_heal", buildJsonObject { put("p_use_speedup", useSpeedup) })
+        if (after.healEndsAtMs > System.currentTimeMillis()) -1L else n   // -1: speed-ups used, still healing
     }
 
     suspend fun buildTraps(type: TrapType, qty: Long): Result<Unit> = supabaseResult {
@@ -332,8 +339,10 @@ class EmpireRepository(
     }
 
     /** Collect finished traps, or finish now with hourglasses (part 52). */
-    suspend fun completeTraps(useSpeedup: Boolean): Result<Unit> = supabaseResult {
-        act("complete_traps", buildJsonObject { put("p_use_speedup", useSpeedup) }); Unit
+    /** True when the traps are done; false when speed-ups were used and they are still being built. */
+    suspend fun completeTraps(useSpeedup: Boolean): Result<Boolean> = supabaseResult {
+        val after = act("complete_traps", buildJsonObject { put("p_use_speedup", useSpeedup) })
+        after.trapKey.isBlank()
     }
 
     /** Repair every broken trap in one Workshop job (part 53). */

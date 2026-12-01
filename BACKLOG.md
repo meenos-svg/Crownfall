@@ -15,6 +15,11 @@ What's still to build, and what to keep an eye on. Update this with every part.
 | Embassy / Mage Spire in scout reports | Part 56 | Watchtower Lv 16+ reports still list only the older buildings. |
 | Alliance help on research from the Research screen | Part 56 | The server takes research help (`request_alliance_help('RESEARCH')`); the app only has the button on builds. |
 | Mages at higher tiers | Part 52 | More troop tiers were promised; the roster stops at T4. |
+| VIP 1–12, 2nd builder queue, 6th march queue | Part 57 request | Next PR (VIP spectrum folded into the stat snapshot). |
+| Alliance tech tree, donations, Honor Coins & shop, territory flags and turf buffs, Alliance Resource Mine | Part 57 request | PR after VIP. Homeland Harvest / territory gathering buffs wait for this. |
+| Monster multi-hit slider (VIP 3), +10% stamina recovery (VIP 4) | Part 57 | Comes with VIP 1–12. |
+| Alliance chest contents | Part 57 | The spec names the tiers only; contents are ours (Bronze 15K Food & Wood + 5m … Sovereign 600K each + 2×60m + Legendary material). |
+| Battle-report coordinates | Part 57 | Reports still show 100-square coordinates, not the 600-tile grid. |
 
 ## Things to watch (balance)
 
@@ -32,4 +37,7 @@ What's still to build, and what to keep an eye on. Update this with every part.
 | Research passive | Part 54/56: the Academy gives +1% research a level; construction keeps +1% a level up to 5%. |
 | March slots | Part 51: slots start at 1, +1 per Signal Runners research. |
 | Alliance trade limit | Still 100,000 a day per Alliance Hall (Hall of War) level; the Embassy might suit it better. |
+| Monster power vs troop power | Part 57 | The spec's monster power (2,500 at Lv 1) is far below troop power (3,000 T1 infantry ≈ 51,000 power), so early monsters are very easy. Rescale one side if hunts should be harder. |
+| Marches 6x longer | Part 57 | Counting distance in the 600-tile grid made every march about 6x longer (bots, rallies, gathering too). |
+| Instant finish gone | Part 57 | Speed-ups only cut timers now; gold no longer finishes anything. Watch whether players can keep up with 72 h builds. |
 | SQL piece size | p56e is 12.6 KB because `cf_resolve_march` is one statement and can't be split. |

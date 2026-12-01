@@ -586,3 +586,16 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Forging gold: -1% per Forge level (-25% at 25)
 - [ ] Academy: +1% research speed per level (25% at 25)
 - [ ] Power counts each building's level row (Castle 25 = 225,000)
+
+## Monsters, rally bosses, resource tiles & speed-ups (SQL 57)
+- [ ] Run SQL part 57 (p57a…) after part 56. The map fills with monsters, bosses and tiles (it tops up every minute)
+- [ ] Marches take about 6x longer (distance is counted in the 600-tile grid)
+- [ ] Monster circles show icon + level; grey = locked. Tap one: power, weakness, XP, crate, speed-ups, materials, stamina
+- [ ] Hunt a Lv 1 monster (10 stamina): win gives XP, Food & Wood, a 5m speed-up, Common materials; Lv 2 unlocks. Lv 3 is refused until Lv 2 is beaten
+- [ ] Every fallen hunter goes to the hospital
+- [ ] Stamina: 100 max, +1 every 5 minutes; Monster Tracking 5 makes hunts cost 8
+- [ ] Rally boss (☠ name on the map): Rally 5 min / 10 min; leader pays 20 stamina, joiners 10. With only 1 member the rally is called off and stamina comes back
+- [ ] Beating a boss pays every participant and drops an Alliance Chest to every member: Embassy → Open alliance chests
+- [ ] Gather a resource tile: time at the tile = amount / rate; emptying it gives +10% and maybe a material and the tile disappears; a half-gathered tile vanishes 30 min after you leave
+- [ ] HUD shows speed-ups as total time (old hourglasses count as 60m). Speed Up spends 60m, then 15m, then 5m pieces and cuts the timer; it no longer finishes instantly or costs gold
+- [ ] Builds still finish free inside the last 5 minutes

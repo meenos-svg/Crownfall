@@ -270,7 +270,7 @@ fun TrainingHallScreen(
                             Text("Training ${empire.activeTrainQty}", color = ParchmentIvory, fontSize = 14.sp)
                             Text(formatCountdown(empire.activeTrainEndsAtMs - nowEpochMs), color = HallGold, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                         }
-                        HallButton(if (empire.speedups > 0) "Speed Up ⌛" else "Speed Up (80 gold)", gold = true, modifier = Modifier.weight(1f).testTag("hall_speedup")) { onSpeedup() }
+                        HallButton(if (com.example.data.Speedups.any(empire)) "Speed Up ⏱" else "No speed-ups", gold = true, modifier = Modifier.weight(1f).testTag("hall_speedup")) { onSpeedup() }
                     }
                 } else {
                     // ---- batch slider
@@ -295,7 +295,7 @@ fun TrainingHallScreen(
                     }
                     if (why != null) Text(why, color = EmberCrimson, fontSize = 12.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
                     Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        HallButton(if (empire.speedups > 0) "Quick Train ⌛" else "Quick Train", gold = true, enabled = canTrain,
+                        HallButton("Train + Speed Up ⏱", gold = true, enabled = canTrain,
                             modifier = Modifier.weight(1f).testTag("hall_quick_train")) { onQuickTrain(troop, qty) }
                         HallButton("Train  ⏱ ${formatCountdown(duration)}", gold = false, enabled = canTrain,
                             modifier = Modifier.weight(1f).testTag("hall_train")) { onTrain(troop, qty) }

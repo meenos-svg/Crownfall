@@ -46,7 +46,10 @@ data class AllianceHelpActions(
     val myId: String = "",
     val onLoad: () -> Unit = {},
     val onRequest: (kind: String) -> Unit = {},
-    val onHelpAll: () -> Unit = {}
+    val onHelpAll: () -> Unit = {},
+    /** Alliance chests from rally bosses waiting to be opened (part 57). */
+    val chests: Long = 0L,
+    val onOpenChests: () -> Unit = {}
 ) {
     /** Requests from allies I can still help. */
     val canHelp: List<HelpRequest> get() = requests.filter { it.playerId != myId && !it.helpedByMe && !it.full }

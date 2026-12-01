@@ -234,7 +234,7 @@ fun CitadelBuildingDrawer(
                     subtitle = "Remaining",
                     remainingMs = empire.activeBuildEndsAtMs - nowEpochMs,
                     accentColor = CrownGold,
-                    speedupLabel = if (com.example.data.Vip.canFreeFinish(empire, nowEpochMs)) "Free" else if (empire.speedups > 0) "Speed Up" else "100 Gold",
+                    speedupLabel = if (com.example.data.Vip.canFreeFinish(empire, nowEpochMs)) "Free" else if (com.example.data.Speedups.any(empire)) "Speed Up ⏱" else "No speed-ups",
                     onSpeedup = onSpeedupBuilding,
                     modifier = Modifier.testTag("drawer_speedup_build")
                 )
@@ -459,7 +459,7 @@ private fun TrainingHallEntry(
                 subtitle = "Ready in",
                 remainingMs = empire.activeTrainEndsAtMs - nowEpochMs,
                 accentColor = EmberCrimson,
-                speedupLabel = if (empire.speedups > 0) "Speed Up" else "80 Gold",
+                speedupLabel = if (com.example.data.Speedups.any(empire)) "Speed Up ⏱" else "No speed-ups",
                 onSpeedup = onSpeedupTraining,
                 modifier = Modifier.testTag("drawer_speedup_train")
             )
@@ -875,7 +875,7 @@ private fun WallSection(empire: PlayerEmpire, nowEpochMs: Long, onBuild: (com.ex
                 Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text("${t?.icon ?: "🔧"}  ${if (t == null) "Repairing" else "Building"} ${formatCompact(empire.trapQty)} ${t?.title ?: "traps"} • ${formatCountdown(left)}",
                         style = MaterialTheme.typography.bodyMedium, color = ParchmentIvory, modifier = Modifier.weight(1f))
-                    OutlinedButton(onClick = onFinish, enabled = left > 0 && empire.speedups >= glasses) { Text("Finish ⏳$glasses") }
+                    OutlinedButton(onClick = onFinish, enabled = left > 0 && com.example.data.Speedups.any(empire)) { Text("Speed Up ⏱") }
                 }
             }
         }

@@ -19,7 +19,14 @@ data class PlayerEmpire(
     val timber: Long = 1500L,
     val stone: Long = 1200L,
     val gold: Long = 800L,
+    /** 60-minute speed-ups (the old hourglasses, part 57). */
     val speedups: Long = 4L,
+    val speedup5: Long = 0L,
+    val speedup15: Long = 0L,
+    val stamina: Long = 100L,
+    val staminaAtMs: Long = 0L,
+    /** Highest monster level beaten (the next one up is unlocked). */
+    val monsterLevel: Int = 0,
     val lastHarvestEpochMs: Long = 0L,
     val coordX: Long = 50L,
     val coordY: Long = 50L,

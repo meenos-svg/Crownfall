@@ -89,6 +89,7 @@ fun CrownfallTopResourceHud(
     perResourceLastHarvestMs: Map<ResourceType, Long> = emptyMap(),
     onAvatarClick: () -> Unit = {},
     onVipClick: () -> Unit = {},
+    onGemsClick: () -> Unit = {},
     onShieldClick: () -> Unit = {}
 ) {
     val pending = if (empire != null) {
@@ -170,6 +171,7 @@ fun CrownfallTopResourceHud(
                             fontFamily = androidx.compose.ui.text.font.FontFamily.Serif)
                     }
                     if (empire != null) VipBadge(empire, nowEpochMs, onClick = onVipClick)
+                    if (empire != null) GemBadge(empire, onClick = onGemsClick)
                     Spacer(Modifier.weight(1f))
                     if (empire != null) {   // tap to stack more shield time
                         val on = empire.shieldUntilEpochMs > nowEpochMs

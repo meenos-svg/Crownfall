@@ -29,7 +29,7 @@ object VipStore {
     fun blocker(e: PlayerEmpire, item: VipItem, bought: Int, nowMs: Long): String? {
         val lvl = Vip.level(e.vipPoints)
         return when {
-            !Vip.active(e, nowMs) -> "VIP inactive"
+            !Vip.active(e, nowMs) -> "Reach VIP 1"
             lvl < item.minLevel -> "Unlocks at VIP ${item.minLevel}"
             bought >= item.daily(lvl) -> "Sold out today"
             e.gold < item.gold -> "Need ${formatCompact(item.gold)} Gold"

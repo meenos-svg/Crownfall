@@ -315,7 +315,8 @@ object GameCatalog {
         TroopType.entries.filter { it.building == building && it != TroopType.PIKEMEN }
 
     fun canUpgradeBuilding(empire: PlayerEmpire, type: BuildingType): Boolean {
-        if (empire.activeBuildKey.isNotBlank()) return false
+        if (!Builders.hasFreeQueue(empire, System.currentTimeMillis())) return false
+        if (type.name == empire.activeBuildKey || type.name == empire.build2Key) return false
         if (upgradeBlocker(empire, type) != null) return false
         return upgradeCost(type, empire.buildingLevel(type)).canAfford(empire)
     }

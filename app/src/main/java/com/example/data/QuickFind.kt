@@ -107,8 +107,8 @@ object QuickFind {
                     if (questsReady > 0) QuickState.READY else QuickState.INFO, QuickAction.Quests),
                 QuickRow("campaign", "🗺", "Campaign", "Stage ${e.campaignStage + 1}", QuickState.INFO, QuickAction.Campaign),
                 QuickRow("events", "🏆", "Weekly Event", "See standings and prizes", QuickState.INFO, QuickAction.Events),
-                QuickRow("vip", "♛", "VIP ${Vip.level(e.vipPoints)}", if (vipOn) "Active • ${left(e.vipUntilMs - now)}" else "Inactive • tap to activate",
-                    if (vipOn) QuickState.BUSY else QuickState.IDLE, QuickAction.Vip)
+                QuickRow("vip", "♛", "VIP ${Vip.level(e.vipPoints)}", if (Vip.chestReady(e)) "Daily VIP chest ready" else if (vipOn) "Always on • ${Vip.toNext(e.vipPoints)} pts to next" else "200 points for VIP 1",
+                    if (Vip.chestReady(e)) QuickState.READY else QuickState.INFO, QuickAction.Vip)
             ))
         )
 

@@ -375,7 +375,8 @@ object Research {
         percent(empire, ResearchType.entries.filter { !it.isLegacy && it.tier == tier })
 
     /** March slots: 1, +1 per Signal Runners (I-IV, so 5 at most). Same as cf_march_slots (part 51). */
-    fun marchSlots(empire: PlayerEmpire?): Int = 1 + stat(empire, "march_slots").toInt()
+    fun marchSlots(empire: PlayerEmpire?): Int = 1 + stat(empire, "march_slots").toInt() +
+        (empire?.let { VipPerk.MARCHES.at(Vip.level(it.vipPoints)) } ?: 0)   // VIP 8: +1 (part 61)
 
     /** Troops one march can hold: the Castle's row (part 56) + Banner Command + Marshal. Same as cf_march_cap. */
     fun marchCap(empire: PlayerEmpire): Long =

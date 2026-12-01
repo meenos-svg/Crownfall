@@ -634,3 +634,16 @@ Most need a second Google account (a friend or a second phone).
 - [ ] A Peace Shield is refused when your castle sits on the Black Soil; marches into the centre take a bit longer
 - [ ] After 3 hours held, the alliance leader becomes High Sovereign for 14 days: grants titles (Queen/Marshal to own alliance, Jester/Traitor to rivals; 1 h before a title can move)
 - [ ] The Sovereign issues one Server Decree a week (24 h, whole server); the Court shows it with time left
+
+## Gems, VIP 1–12 & Gem Shop (SQL 61)
+- [ ] Run SQL part 61 (p61a…) after part 60
+- [ ] The top bar shows 💎 Gems (1,000 to start); tap it for the Gem Shop
+- [ ] VIP screen: levels 1–12, "always on", each page shows the unlock; below 200 points you are VIP 0
+- [ ] Peace Shields cost Gems (500 / 1,200 / 3,000) and are refused during War Frenzy and on the Black Soil
+- [ ] Buy a 2nd Builder Hammer: start a second building while the first is still building; both pills show in the city
+- [ ] At VIP 6 the second queue is free and the hammer is refused; at VIP 8 there's one more march slot
+- [ ] VIP 7+: the VIP screen shows 🎁 Chest once a day (Rare material; + Legendary shard at VIP 10; + Ember Chest at VIP 12)
+- [ ] War Horn / Iron Ward add +10% ATK / DEF (Profile stats) and can't be bought again while running
+- [ ] Random teleport moves the castle to zones 1–2; precise teleport to the square you type; both refused with marches out
+- [ ] Talent reset costs 1,000 Gems; the daily quest chest gives 300 Gems
+- [ ] A brand-new account starts with a 72 h shield; it drops when the Castle reaches 9

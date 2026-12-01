@@ -115,6 +115,7 @@ fun CitadelBuildingDrawer(
     onDismiss: () -> Unit,
     onUpgradeBuilding: (BuildingType) -> Unit,
     onSpeedupBuilding: () -> Unit,
+    onSpeedupBuild2: () -> Unit = {},
     onTrainTroops: (TroopType, Long) -> Unit,
     onSpeedupTraining: () -> Unit,
     onCollectSingleResource: (ResourceType) -> Unit,
@@ -140,8 +141,9 @@ fun CitadelBuildingDrawer(
     val level = empire.buildingLevel(building)
     val cost = GameCatalog.upgradeCost(building, level)
     val durationMs = GameCatalog.upgradeDurationMs(building, level, Research.bonusPct(empire, ResearchType.MASONRY))
-    val isUpgradingThis = empire.activeBuildKey == building.name && empire.activeBuildEndsAtMs > nowEpochMs
-    val otherBuildBusy = empire.activeBuildKey.isNotBlank() && empire.activeBuildKey != building.name
+    val inQueue2 = empire.build2Key == building.name && empire.build2EndsAtMs > nowEpochMs   // the 2nd builder (part 61)
+    val isUpgradingThis = (empire.activeBuildKey == building.name && empire.activeBuildEndsAtMs > nowEpochMs) || inQueue2
+    val otherBuildBusy = !isUpgradingThis && !com.example.data.Builders.hasFreeQueue(empire, nowEpochMs)
     val isMaxLevel = level >= 25L
     val blocker = if (isMaxLevel) null else GameCatalog.upgradeBlocker(empire, building)   // Castle gate, prerequisites, unlock (part 56)
     val requiresKeep = blocker != null
@@ -235,10 +237,12 @@ fun CitadelBuildingDrawer(
                 ActiveTimerRibbon(
                     title = "Upgrading to Level ${level + 1}",
                     subtitle = "Remaining",
-                    remainingMs = empire.activeBuildEndsAtMs - nowEpochMs,
+                    remainingMs = (if (inQueue2) empire.build2EndsAtMs else empire.activeBuildEndsAtMs) - nowEpochMs,
                     accentColor = CrownGold,
-                    speedupLabel = if (com.example.data.Vip.canFreeFinish(empire, nowEpochMs)) "Free" else if (com.example.data.Speedups.any(empire)) "Speed Up ⏱" else "No speed-ups",
-                    onSpeedup = onSpeedupBuilding,
+                    speedupLabel = if (if (inQueue2) empire.build2EndsAtMs - nowEpochMs <= com.example.data.Vip.freeFinishMs(empire, nowEpochMs)
+                                       else com.example.data.Vip.canFreeFinish(empire, nowEpochMs)) "Free"
+                                   else if (com.example.data.Speedups.any(empire)) "Speed Up ⏱" else "No speed-ups",
+                    onSpeedup = if (inQueue2) onSpeedupBuild2 else onSpeedupBuilding,
                     modifier = Modifier.testTag("drawer_speedup_build")
                 )
                 if (empire.allianceId.isNotBlank()) {
@@ -406,8 +410,9 @@ fun CitadelBuildingDrawer(
                     val helperReason = when {
                         isUpgradingThis -> "Construction is currently underway."
                         otherBuildBusy -> {
-                            val activeName = BuildingType.fromRaw(empire.activeBuildKey)?.displayName ?: "Structure"
-                            "Builder busy on $activeName."
+                            val activeName = listOf(empire.activeBuildKey, empire.build2Key).mapNotNull { BuildingType.fromRaw(it)?.displayName }
+                                .joinToString(" and ").ifBlank { "Structure" }
+                            "Builder busy on $activeName." + if (!com.example.data.Builders.hasSecond(empire, nowEpochMs)) " VIP 6 or a 2nd Builder Hammer adds a second." else ""
                         }
                         blocker != null -> "$blocker."
                         !cost.canAfford(empire) -> "Gather more resources to start construction."

@@ -12,8 +12,8 @@ class VipStoreTest {
     private val vip4 = PlayerEmpire(vipPoints = 5_000, vipUntilMs = now + 3_600_000L, gold = 500_000)
 
     @Test
-    fun `store only opens with VIP running`() {
-        assertEquals("VIP inactive", VipStore.blocker(vip4.copy(vipUntilMs = now - 1), VipItem.HOURGLASS, 0, now))
+    fun `store opens at VIP 1`() {
+        assertEquals("Reach VIP 1", VipStore.blocker(vip4.copy(vipPoints = 150), VipItem.HOURGLASS, 0, now))
         assertNull(VipStore.blocker(vip4, VipItem.HOURGLASS, 0, now))
     }
 

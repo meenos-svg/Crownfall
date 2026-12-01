@@ -104,9 +104,9 @@ fun TalentsScreen(empire: PlayerEmpire, onLearn: (LordTalent) -> Unit, onReset: 
                     Spacer(Modifier.height(6.dp))
                     OutlinedButton(
                         onClick = onReset,
-                        enabled = Lord.pointsSpent(empire) > 0 && empire.gold >= Lord.RESET_GOLD,
+                        enabled = Lord.pointsSpent(empire) > 0 && empire.gems >= Lord.RESET_GEMS,
                         modifier = Modifier.fillMaxWidth()
-                    ) { Text("Reset all talents • ${formatCompact(Lord.RESET_GOLD)} Gold", color = TGold) }
+                    ) { Text("Reset all talents • 💎 ${formatCompact(Lord.RESET_GEMS)}", color = TGold) }
                 }
             }
         }

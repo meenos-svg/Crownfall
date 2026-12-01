@@ -1,0 +1,144 @@
+package com.example.ui
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.material3.OutlinedTextField
+import com.example.data.GemItem
+import com.example.data.SERVER_MAP_SCALE
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import com.example.data.GemShop
+import com.example.data.PlayerEmpire
+import com.example.data.formatCompact
+import com.example.ui.theme.CrownGold
+import com.example.ui.theme.ParchmentIvory
+import com.example.ui.theme.WeatheredAsh
+
+private val GemBlue = Color(0xFF7FD6FF)
+
+/** "💎 1,250" pill for the top bar; tap opens the Gem Shop. */
+@Composable
+fun GemBadge(e: PlayerEmpire, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        modifier.background(Color(0xCC10202A), RoundedCornerShape(6.dp)).border(BorderStroke(1.dp, GemBlue.copy(alpha = 0.7f)), RoundedCornerShape(6.dp))
+            .clickable(onClick = onClick).padding(horizontal = 7.dp, vertical = 3.dp).testTag("hud_gems"),
+        verticalAlignment = Alignment.CenterVertically
+    ) { Text("💎 ${formatCompact(e.gems)}", color = GemBlue, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
+}
+
+/** The Gem Shop (part 61): shields, war buffs, teleports, speed-ups and more, paid in Gems. */
+@Composable
+fun GemShopScreen(empire: PlayerEmpire, nowMs: Long, onBuy: (GemItem, JsonObject) -> Unit, onDismiss: () -> Unit) {
+    var confirm by remember { mutableStateOf<GemItem?>(null) }
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF0E1A22), Color(0xFF06090C))))) {
+            Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+                Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("GEM SHOP", color = GemBlue, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 24.sp)
+                        Text("💎 %,d Gems".format(empire.gems), color = ParchmentIvory, fontSize = 14.sp)
+                    }
+                    IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, "Close", tint = CrownGold) }
+                }
+                GemShop.activeBuffs(empire, nowMs).takeIf { it.isNotEmpty() }?.let {
+                    Text(it.joinToString("   "), color = Color(0xFF7CE36A), fontSize = 12.sp, modifier = Modifier.padding(horizontal = 18.dp))
+                }
+                Text("Gems come from the daily chest (300), alliance chests and VIP. More sources are on the way.",
+                    color = WeatheredAsh, fontSize = 11.sp, modifier = Modifier.padding(horizontal = 18.dp, vertical = 4.dp))
+                LazyColumn(Modifier.weight(1f).padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    GemItem.SECTIONS.forEach { sec ->
+                        item(key = "h_$sec") {
+                            Text(sec.uppercase(), color = CrownGold, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 13.sp,
+                                modifier = Modifier.padding(top = 8.dp, start = 4.dp))
+                        }
+                        items(GemItem.entries.filter { it.section == sec }, key = { it.name }) { item ->
+                            val why = GemShop.blocker(empire, item, nowMs)
+                            Row(
+                                Modifier.fillMaxWidth().background(Color(0x22FFFFFF), RoundedCornerShape(10.dp))
+                                    .border(BorderStroke(1.dp, if (why == null) GemBlue.copy(alpha = 0.5f) else Color(0x22FFFFFF)), RoundedCornerShape(10.dp))
+                                    .clickable(enabled = why == null) { confirm = item }.padding(10.dp).testTag("gem_${item.name}"),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(item.icon, fontSize = 24.sp, modifier = Modifier.width(36.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text(item.title, color = ParchmentIvory, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                    Text(item.blurb, color = WeatheredAsh, fontSize = 11.sp)
+                                    if (why != null) Text(why, color = Color(0xFFE08A7A), fontSize = 11.sp)
+                                }
+                                Text("💎 ${formatCompact(item.gems)}", color = if (why == null) GemBlue else WeatheredAsh, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    confirm?.let { item ->
+        var x by remember(item) { mutableStateOf(empire.coordX.toString()) }
+        var y by remember(item) { mutableStateOf(empire.coordY.toString()) }
+        val precise = item == GemItem.TELEPORT_PRECISE
+        val sx = x.toLongOrNull(); val sy = y.toLongOrNull()
+        val spotOk = !precise || (sx != null && sy != null && sx in 0..99 && sy in 0..99)
+        AlertDialog(
+            onDismissRequest = { confirm = null },
+            title = { Text(item.title) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("${item.blurb}\n\nSpend 💎 ${formatCompact(item.gems)}?")
+                    if (precise) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(x, { x = it.filter(Char::isDigit).take(2) }, Modifier.weight(1f), label = { Text("X") }, singleLine = true)
+                        OutlinedTextField(y, { y = it.filter(Char::isDigit).take(2) }, Modifier.weight(1f), label = { Text("Y") }, singleLine = true)
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(enabled = spotOk, onClick = {
+                    val arg = if (precise) buildJsonObject {
+                        put("x", (sx!! * SERVER_MAP_SCALE + SERVER_MAP_SCALE / 2).toInt()); put("y", (sy!! * SERVER_MAP_SCALE + SERVER_MAP_SCALE / 2).toInt())
+                    } else JsonObject(emptyMap())
+                    onBuy(item, arg); confirm = null
+                }) { Text("Buy & use") }
+            },
+            dismissButton = { TextButton(onClick = { confirm = null }) { Text("Cancel") } }
+        )
+    }
+}

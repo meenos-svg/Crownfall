@@ -83,7 +83,7 @@ fun VipStoreScreen(
             Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("VIP $level", color = StoreGold, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                    Text(if (active) "Open • VIP ${formatCountdown(empire.vipUntilMs - nowMs)} left" else "Closed • VIP inactive",
+                    Text(if (active) "Open" else "Closed • reach VIP 1",
                         color = if (active) Color(0xFF7CE36A) else Color(0xFFE08A7A), fontSize = 12.sp)
                 }
                 Text("🪙 ${formatCompact(empire.gold)}", color = StoreGold, fontSize = 16.sp, fontWeight = FontWeight.Bold)
@@ -107,10 +107,10 @@ fun VipStoreScreen(
                             Text("🔒", fontSize = 40.sp)
                             Text("The VIP Store is closed", color = StoreGold, fontSize = 19.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif)
                             Spacer(Modifier.height(6.dp))
-                            Text("Activate VIP to shop. Logging in every day also gives you a day of VIP.", color = ParchmentIvory,
+                            Text("The store opens at VIP 1 (200 VIP points). Log in every day to earn points.", color = ParchmentIvory,
                                 fontSize = 14.sp, textAlign = TextAlign.Center)
                             Spacer(Modifier.height(12.dp))
-                            VipButton("Activate VIP", gold = false, modifier = Modifier.fillMaxWidth().testTag("vip_store_activate")) { onActivate() }
+                            VipButton("Close", gold = false, modifier = Modifier.fillMaxWidth().testTag("vip_store_activate")) { onActivate() }
                         }
                     }
                 }

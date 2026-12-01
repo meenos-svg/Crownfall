@@ -15,7 +15,7 @@ import org.junit.Test
 /** Part 73: typed speed-ups, fusion timers, auto-unpack for research. */
 class EconomyGapsTest {
     @Test fun typedSpeedupsCountOnlyForTheirKind() {
-        val e = PlayerEmpire(typedSpeedups = mapOf("RESEARCH:60" to 2L, "RESEARCH:480" to 1L, "BUILD:5" to 1L))
+        val e = PlayerEmpire(speedup5 = 0, speedup15 = 0, speedups = 0, typedSpeedups = mapOf("RESEARCH:60" to 2L, "RESEARCH:480" to 1L, "BUILD:5" to 1L))
         assertEquals(600L, Speedups.typedMinutes(e, "RESEARCH"))
         assertEquals(5L, Speedups.typedMinutes(e, "BUILD"))
         assertTrue(Speedups.any(e, "RESEARCH")); assertFalse(Speedups.any(e, "HEAL"))

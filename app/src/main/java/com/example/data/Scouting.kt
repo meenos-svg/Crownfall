@@ -105,9 +105,7 @@ data class ScoutReport(
         k to Triple(d("atk"), d("def"), d("hp"))
     }?.toMap()
 
-    /** Lv 24 (part 80): building levels, and research (levels in all, power, the 6 highest). */
-    val buildings: Map<BuildingType, Long>? get() = obj("buildings")?.mapNotNull { (k, v) ->
-        BuildingType.fromRaw(k)?.let { b -> (v as? JsonPrimitive)?.longOrNull?.let { b to it } } }?.toMap()
+    /** Lv 24 (part 80): research (levels in all, power, the 6 highest). */
     val researchLevels: Long? get() = num(obj("research"), "levels")
     val researchPower: Long? get() = num(obj("research"), "power")
     val topResearch: List<Pair<String, Long>> get() = (obj("research")?.get("top") as? kotlinx.serialization.json.JsonArray).orEmpty().mapNotNull { el ->

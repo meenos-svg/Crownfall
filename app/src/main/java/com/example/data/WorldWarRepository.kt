@@ -99,20 +99,28 @@ class WorldWarRepository(
     private val client get() = SupabaseProvider.client
     private val myUid: String get() = client.auth.currentUserOrNull()?.id.orEmpty()
 
-    fun observeActiveMarches(): Flow<List<WorldMarch>> = pollingFlow(TAG, 5_000L) {
-        runCatching { client.postgrest.rpc("resolve_due_battles") }
-        val rows = client.from("marches").select(Columns.raw("*, players(username, alliance_id)")) {
-            filter { eq("status", "MARCHING") }
-            order("arrives_at", Order.ASCENDING)
-            limit(200)
-        }.decodeList<MarchRow>()
+    /** Marches on the move. Only what changed since the last check (part 84); everything the first time. */
+    fun observeActiveMarches(): Flow<List<WorldMarch>> = pollingFlowOf(TAG, 5_000L) {
+        var since: String? = null
+        val cache = LinkedHashMap<String, MarchRow>()
+        val names = HashMap<String, String>()
+        suspend {
+            runCatching { client.postgrest.rpc("resolve_due_battles") }
+            val o = client.postgrest.rpc("marches_since", buildJsonObject { since?.let { put("p_since", it) } }).decodeAs<JsonObject>()
+            if ((o["full"] as? kotlinx.serialization.json.JsonPrimitive)?.content == "true") cache.clear()
+            (o["rows"] as? kotlinx.serialization.json.JsonArray).orEmpty().forEach { el ->
+                runCatching { deltaJson.decodeFromJsonElement(MarchRow.serializer(), el) }.getOrNull()?.let { cache[it.id] = it }
+            }
+            (o["ended"] as? kotlinx.serialization.json.JsonArray).orEmpty().forEach { el -> cache.remove((el as? kotlinx.serialization.json.JsonPrimitive)?.content) }
+            (o["now"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.let { since = it }
+            val rows = cache.values.filter { it.status == "MARCHING" }.sortedBy { it.arrivesAt.orEmpty() }
 
-        val kingdomIds = rows.filter { it.targetType == "KINGDOM" }.mapNotNull { it.targetId }.distinct()
-        val kingdomNames = if (kingdomIds.isEmpty()) emptyMap() else
-            client.from("players").select(Columns.list("id", "username")) {
-                filter { isIn("id", kingdomIds) }
-            }.decodeList<IdName>().associate { it.id to it.username }
-
+            val missing = rows.filter { it.targetType == "KINGDOM" }.mapNotNull { it.targetId }.distinct().filter { it !in names }
+            if (missing.isNotEmpty())
+                client.from("players").select(Columns.list("id", "username")) {
+                    filter { isIn("id", missing) }
+                }.decodeList<IdName>().forEach { names[it.id] = it.username }
+            val kingdomNames: Map<String, String> = names
         rows.map { m ->
             val targetId = m.targetId.orEmpty()
             val targetName = when (m.targetType) {
@@ -144,14 +152,28 @@ class WorldWarRepository(
                 status = m.status
             )
         }
+        }
     }
 
-    fun observeBattleLogs(): Flow<List<BattleLog>> = pollingFlow(TAG, 10_000L) {
-        val me = myUid
-        client.from("battle_logs").select(Columns.raw(BATTLE_COLUMNS)) {
-            order("created_at", Order.DESCENDING)
-            limit(50)
-        }.decodeList<BattleRow>().map { it.toBattleLog(me) }
+    /** The 50 newest reports; after the first load only newer ones are fetched (part 84), with a full refresh every 5 minutes. */
+    fun observeBattleLogs(): Flow<List<BattleLog>> = pollingFlowOf(TAG, 10_000L) {
+        val cache = LinkedHashMap<String, BattleRow>()
+        var polls = 0
+        suspend {
+            val me = myUid
+            val newest = cache.values.mapNotNull { it.createdAt }.maxOrNull()
+            val full = newest == null || polls++ % 30 == 0
+            val fresh = client.from("battle_logs").select(Columns.raw(BATTLE_COLUMNS)) {
+                if (!full) filter { gt("created_at", isoMinus(newest!!, 30)) }
+                order("created_at", Order.DESCENDING)
+                limit(50)
+            }.decodeList<BattleRow>()
+            if (full) cache.clear()
+            fresh.forEach { cache[it.id] = it }
+            val keep = cache.values.sortedByDescending { it.createdAt.orEmpty() }.take(50)
+            cache.keys.retainAll(keep.map { it.id }.toSet())
+            keep.map { it.toBattleLog(me) }
+        }
     }
 
     suspend fun dispatchMarch(

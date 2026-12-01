@@ -173,6 +173,15 @@ sealed interface MapTarget {
         override val power: Long = camp.troopPower
     }
 
+    /** A monster, rally boss or resource tile (part 57); positions come in server units. */
+    data class SpawnSite(val spawn: com.example.data.WorldSpawn) : MapTarget {
+        override val id: String = spawn.id
+        override val name: String = spawn.name
+        override val coordX: Long = Math.round(spawn.posX / com.example.data.SERVER_MAP_SCALE.toDouble())
+        override val coordY: Long = Math.round(spawn.posY / com.example.data.SERVER_MAP_SCALE.toDouble())
+        override val power: Long = spawn.power
+    }
+
     data class NpcSite(val node: WorldNpcNode) : MapTarget {
         override val id: String = node.id
         override val name: String = node.name
@@ -242,7 +251,9 @@ fun RealmMapScreen(
     onOpenQuests: () -> Unit = {},
     onOpenCampaign: () -> Unit = {},
     onOpenEvents: () -> Unit = {},
-    onSpeedupMarch: (WorldMarch, Boolean) -> Unit = { _, _ -> }
+    onSpeedupMarch: (WorldMarch, Boolean) -> Unit = { _, _ -> },
+    spawns: List<com.example.data.WorldSpawn> = emptyList(),
+    onRallyBoss: (com.example.data.WorldSpawn, Boolean) -> Unit = { _, _ -> }
 ) {
     val homeRealmId = homeEmpire.homeRealmId
     val shownRealmId = viewedRealmId.ifBlank { homeRealmId }
@@ -287,8 +298,10 @@ fun RealmMapScreen(
     val canFound = empire.allianceRole == "LEADER" && ownStronghold == null &&
         (!visiting || campHere?.status == "CAMPED")
 
-    val allTargets = remember(kingdoms, strongholdsHere, campsHere, landmarksHere, dragonHere?.id) {
+    val spawnsHere = spawns.filter { it.realmId == shownRealmId }
+    val allTargets = remember(kingdoms, strongholdsHere, campsHere, landmarksHere, dragonHere?.id, spawnsHere) {
         listOfNotNull(dragonHere?.let { MapTarget.DragonSite(it) }) +
+        spawnsHere.map { MapTarget.SpawnSite(it) } +
         strongholdsHere.map { MapTarget.StrongholdSite(it) } +
             landmarksHere.map { MapTarget.LandmarkSite(it) } +
             campsHere.map { MapTarget.CampSite(it) } +
@@ -630,6 +643,38 @@ fun RealmMapScreen(
                     }]
                     if (resSprite != null) drawMapSprite(resSprite, pos, markerS * 3.2f, anchorY = 0.62f)
                     else drawResourceSite(pos, markerS * 0.62f, node.resourceType, resColor)
+                }
+            }
+
+            // Monsters, rally bosses and resource tiles (part 57)
+            spawnsHere.forEach { sp ->
+                val pos = worldToScreenF(sp.posX / com.example.data.SERVER_MAP_SCALE.toFloat(), sp.posY / com.example.data.SERVER_MAP_SCALE.toFloat(), canvasSize)
+                if (pos.x < -80f || pos.y < -80f || pos.x > size.width + 80f || pos.y > size.height + 80f) return@forEach
+                when (sp.kind) {
+                    "TILE" -> {
+                        val rt = sp.resourceType
+                        val resSprite = sprites[when (rt) {
+                            ResourceType.FOOD -> "res_food"; ResourceType.TIMBER -> "res_timber"; ResourceType.STONE -> "res_stone"; else -> "res_gold"
+                        }]
+                        if (resSprite != null) drawMapSprite(resSprite, pos, markerS * 2.4f, anchorY = 0.62f)
+                        else drawResourceSite(pos, markerS * 0.5f, rt, when (rt) {
+                            ResourceType.FOOD -> FoodAmber; ResourceType.TIMBER -> TimberMoss; ResourceType.STONE -> StoneSilver; else -> GoldCoin
+                        })
+                        if (showLabels) drawMapLabel(textMeasurer, "Lv ${sp.level}", Offset(pos.x, pos.y + markerS * 0.9f), ParchmentIvory)
+                    }
+                    "BOSS" -> {
+                        val sprite = sprites["bastion"]
+                        if (sprite != null) drawMapSprite(sprite, pos, markerS * 3.2f) else drawBastion(pos, markerS * 0.8f)
+                        drawMapLabel(textMeasurer, "☠ ${com.example.data.Bosses.of(sp.level).name}", Offset(pos.x, pos.y + markerS * 1.1f), EmberCrimson)
+                    }
+                    else -> {
+                        val locked = !com.example.data.Monsters.unlocked(empire, sp.level)
+                        drawCircle(Color(0xAA1A1622), radius = markerS * 0.62f, center = pos)
+                        drawCircle(if (locked) Color(0xFF6B6B6B) else EmberCrimson, radius = markerS * 0.62f, center = pos,
+                            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2f))
+                        drawMapLabel(textMeasurer, com.example.data.Monsters.icon(sp.level) + sp.level, Offset(pos.x, pos.y - markerS * 0.25f),
+                            if (locked) WeatheredAsh else ParchmentIvory)
+                    }
                 }
             }
 
@@ -986,20 +1031,23 @@ fun RealmMapScreen(
             onDismiss = { scoutConfirm = null })
     }
     dispatchTarget?.let { t ->
-        val gather = t is MapTarget.NpcSite && t.node.targetType == "RESOURCE"
+        val gather = (t is MapTarget.NpcSite && t.node.targetType == "RESOURCE") || (t is MapTarget.SpawnSite && t.spawn.isTile)
         val travel = GameCatalog.marchDurationMs(empire.coordX, empire.coordY, t.coordX, t.coordY, alliance, Research.bonusPct(empire, ResearchType.CARTOGRAPHY))
         DispatchScreen(
             empire = empire, targetName = t.name,
             targetLine = when (t) {
                 is MapTarget.PlayerCastle -> "Keep Lv ${t.kingdom.keepLevel} • X:${t.coordX} Y:${t.coordY}"
                 is MapTarget.NpcSite -> "Lv ${t.node.level} • X:${t.coordX} Y:${t.coordY}"
+                is MapTarget.SpawnSite -> "Tile X:${t.spawn.gridX} Y:${t.spawn.gridY}" +
+                    if (t.spawn.isMonster) " • weak to ${com.example.data.Monsters.weakness(t.spawn.level).displayName}" else ""
                 else -> "X:${t.coordX} Y:${t.coordY}"
             },
             targetAvatar = (t as? MapTarget.PlayerCastle)?.kingdom?.avatar,
             gather = gather, travelMs = travel,
             onDispatch = { army ->
                 dispatchTarget = null
-                val tType = when (t) { is MapTarget.PlayerCastle -> "KINGDOM"; is MapTarget.CampSite -> "CAMP"; else -> if (gather) "RESOURCE" else "BASTION" }
+                val tType = when (t) { is MapTarget.PlayerCastle -> "KINGDOM"; is MapTarget.CampSite -> "CAMP"; is MapTarget.SpawnSite -> t.spawn.targetType
+                    else -> if (gather) "RESOURCE" else "BASTION" }
                 onDispatchMarch(if (gather) "GATHER" else "RAID", tType, t.id, t.name, t.coordX, t.coordY, army)
             },
             onDismiss = { dispatchTarget = null }
@@ -1019,7 +1067,7 @@ fun RealmMapScreen(
 
     if (targetsOpen) {
         TargetsDialog(
-            targets = allTargets.filter { it.id != empire.userId },
+            targets = allTargets.filter { it.id != empire.userId && (it !is MapTarget.SpawnSite || it.spawn.isBoss) },   // monsters & tiles are too many to list
             homeX = empire.coordX, homeY = empire.coordY,
             onPick = { t -> targetsOpen = false; centerOn(t.coordX, t.coordY)
                 if (t is MapTarget.PlayerCastle || t is MapTarget.CampSite || t is MapTarget.NpcSite) ringTarget = t else selectedTarget = t },
@@ -1067,6 +1115,17 @@ fun RealmMapScreen(
                 onLaunchRally("STRONGHOLD", live.id, live.displayName, live.coordX, live.coordY, live.defensePower(0L))
                 selectedTarget = null
             }
+        )
+    }
+
+    (selectedTarget as? MapTarget.SpawnSite)?.let { site ->
+        val live = spawnsHere.firstOrNull { it.id == site.spawn.id }
+        if (live == null) selectedTarget = null else SpawnSheet(
+            spawn = live, empire = empire, alliance = alliance, nowEpochMs = nowEpochMs, visiting = visiting,
+            onHunt = { selectedTarget = null; dispatchTarget = MapTarget.SpawnSite(live) },
+            onGather = { selectedTarget = null; dispatchTarget = MapTarget.SpawnSite(live) },
+            onRally = { ten -> selectedTarget = null; onRallyBoss(live, ten) },
+            onDismiss = { selectedTarget = null }
         )
     }
 
@@ -1127,7 +1186,7 @@ fun RealmMapScreen(
     }
 
     // Tactical Target Command Bottom Sheet
-    selectedTarget?.takeIf { it !is MapTarget.StrongholdSite && it !is MapTarget.LandmarkSite && it !is MapTarget.DragonSite }?.let { target ->
+    selectedTarget?.takeIf { it !is MapTarget.StrongholdSite && it !is MapTarget.LandmarkSite && it !is MapTarget.DragonSite && it !is MapTarget.SpawnSite }?.let { target ->
         val isOwnCastle = target.id == empire.userId ||
             (target is MapTarget.CampSite && target.camp.ownerUid == empire.userId)
         val isResource = target is MapTarget.NpcSite && target.node.targetType == "RESOURCE"
@@ -1479,6 +1538,7 @@ private fun TargetsDialog(targets: List<MapTarget>, homeX: Long, homeY: Long, on
                             is MapTarget.StrongholdSite -> if (t.stronghold.callForAid) CrownGold else RoyalAzure
                             is MapTarget.PlayerCastle -> EmberCrimson
                             is MapTarget.NpcSite -> if (t.node.targetType == "BASTION") WarCrimson else ArcaneEmerald
+                            is MapTarget.SpawnSite -> EmberCrimson
                         }
                         Row(
                             Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(BasaltSlate)

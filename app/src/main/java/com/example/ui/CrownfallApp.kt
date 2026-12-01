@@ -146,9 +146,11 @@ fun CrownfallMainShell(
         onSavePreset = viewModel::savePreset, onApplyPreset = viewModel::applyPreset
     )
     val helpRequests by viewModel.helpRequests.collectAsStateWithLifecycle()
+    val hunting by viewModel.hunting.collectAsStateWithLifecycle()
     val helpActions = com.example.data.AllianceHelpActions(
         requests = helpRequests, myId = viewModel.currentUserId, onLoad = viewModel::loadHelps,
-        onRequest = viewModel::requestHelp, onHelpAll = viewModel::helpAllAllies
+        onRequest = viewModel::requestHelp, onHelpAll = viewModel::helpAllAllies,
+        chests = hunting.chests, onOpenChests = viewModel::openAllianceChests
     )
     val tradeState by viewModel.tradeStatus.collectAsStateWithLifecycle()
     val pacts by viewModel.alliancePacts.collectAsStateWithLifecycle()
@@ -158,6 +160,7 @@ fun CrownfallMainShell(
     val mapEmpire by viewModel.mapEmpire.collectAsStateWithLifecycle()
     val landmarks by viewModel.landmarks.collectAsStateWithLifecycle()
     val dragons by viewModel.dragons.collectAsStateWithLifecycle()
+    val spawns by viewModel.spawns.collectAsStateWithLifecycle()
     val allianceOverview by viewModel.allianceOverview.collectAsStateWithLifecycle()
     val allianceMembers by viewModel.allianceMembers.collectAsStateWithLifecycle()
     val allianceApplications by viewModel.allianceApplications.collectAsStateWithLifecycle()
@@ -505,6 +508,8 @@ fun CrownfallMainShell(
                                         onRecallMarch = viewModel::recallMarch,
                                         onResolveMarch = viewModel::resolveMarchNow,
                                         onSpeedupMarch = viewModel::speedupMarch,
+                                        spawns = spawns,
+                                        onRallyBoss = viewModel::rallyBoss,
                                         onLaunchRally = viewModel::launchAllianceRally,
                                         strongholds = strongholds,
                                         pactAllianceIds = pacts.filter { it.status == "ACTIVE" }

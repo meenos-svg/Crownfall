@@ -131,8 +131,8 @@ fun HospitalHealScreen(
             if (why != null) Text(why, color = Color(0xFFFF8A80), fontSize = 13.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
             Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 HallButton("Cancel", gold = false, modifier = Modifier.weight(0.8f).testTag("heal_cancel")) { onDismiss() }
-                val canNow = why == null && empire.speedups >= plan.hourglasses
-                HallButton("Heal Now!\n⌛ ${plan.hourglasses}", gold = true, enabled = canNow,
+                val canNow = why == null && com.example.data.Speedups.any(empire)
+                HallButton("Heal + Speed Up\n⏱ ${com.example.data.Speedups.short(empire)}", gold = true, enabled = canNow,
                     modifier = Modifier.weight(1f).testTag("heal_now")) { onHealNow(plan.pick) }
                 HallButton("Heal\n⏱ ${formatCountdown(plan.seconds * 1000)}", gold = false, enabled = why == null,
                     modifier = Modifier.weight(1f).testTag("heal_start")) { onHeal(plan.pick) }
@@ -145,7 +145,6 @@ fun HospitalHealScreen(
 @Composable
 private fun HealingBanner(empire: PlayerEmpire, nowMs: Long, onSpeedup: () -> Unit) {
     val left = (empire.healEndsAtMs - nowMs).coerceAtLeast(0L)
-    val cost = Fortifications.healHourglasses(left / 1000)
     Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp)
         .background(Brush.horizontalGradient(listOf(Color(0xFF2E4A2E), Color(0xFF1E331E))), RoundedCornerShape(8.dp))
         .padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -155,7 +154,7 @@ private fun HealingBanner(empire: PlayerEmpire, nowMs: Long, onSpeedup: () -> Un
                 .joinToString(" • "), color = Color(0xFFCFE8CF), fontSize = 11.sp)
             Text(formatCountdown(left), color = Color(0xFF8CF0AE), fontSize = 18.sp, fontWeight = FontWeight.Bold)
         }
-        HallButton("Speed Up\n⌛ $cost", gold = true, enabled = empire.speedups >= cost,
+        HallButton("Speed Up\n⏱ ${com.example.data.Speedups.short(empire)}", gold = true, enabled = com.example.data.Speedups.any(empire),
             modifier = Modifier.width(110.dp).testTag("heal_speedup")) { onSpeedup() }
     }
 }

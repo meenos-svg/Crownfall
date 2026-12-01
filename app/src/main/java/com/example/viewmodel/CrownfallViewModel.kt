@@ -73,6 +73,7 @@ class CrownfallViewModel(
     private val expeditionRepository: ExpeditionRepository = ExpeditionRepository(),
     private val landmarkRepository: LandmarkRepository = LandmarkRepository(),
     private val dragonRepository: DragonRepository = DragonRepository(),
+    private val spawnRepository: com.example.data.SpawnRepository = com.example.data.SpawnRepository(),
     private val profileRepository: ProfileRepository = ProfileRepository(),
     private val allianceHub: AllianceHubRepository = AllianceHubRepository()
 ) : ViewModel() {
@@ -350,6 +351,32 @@ class CrownfallViewModel(
 
     fun reinforceLandmark(landmark: Landmark, army: Army) {
         dispatchMarch("REINFORCE", "LANDMARK", landmark.id, landmark.name, landmark.coordX, landmark.coordY, army)
+    }
+
+    /** Monsters, rally bosses and resource tiles of the realm on screen (part 57). */
+    val spawns: StateFlow<List<com.example.data.WorldSpawn>> =
+        combine(_viewedRealmId, empireState) { viewed, state -> viewed ?: (state as? UiState.Success)?.data?.homeRealmId }
+            .distinctUntilChanged()
+            .flatMapLatest { realm -> if (realm.isNullOrBlank()) flowOf(emptyList()) else spawnRepository.observeSpawns(realm) }
+            .catch { error -> Log.w(TAG, "Error observing spawns", error); emit(emptyList()) }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), emptyList())
+
+    val hunting: StateFlow<com.example.data.HuntingState> = spawnRepository.observeHunting()
+        .catch { emit(com.example.data.HuntingState()) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), com.example.data.HuntingState())
+
+    fun openAllianceChests() {
+        runAction {
+            spawnRepository.openChests()
+                .onSuccess { n -> postMessage(if (n > 0) "Opened $n alliance chest${if (n == 1L) "" else "s"}!" else "No chests waiting.") }
+                .onFailure { postMessage(it.localizedMessage ?: "Could not open the chests.") }
+        }
+    }
+
+    /** Rally on a rally boss with a 5- or 10-minute muster. */
+    fun rallyBoss(spawn: com.example.data.WorldSpawn, tenMinutes: Boolean) {
+        launchAllianceRally("BOSS", spawn.id, spawn.name, spawn.posX / com.example.data.SERVER_MAP_SCALE, spawn.posY / com.example.data.SERVER_MAP_SCALE,
+            spawn.power, waitSeconds = if (tenMinutes) 600 else 300)
     }
 
     val dragons: StateFlow<List<Dragon>> = dragonRepository.observeDragons()
@@ -754,7 +781,7 @@ class CrownfallViewModel(
         val n = pick.values.sum()
         runAction {
             empireRepository.healNow(pick)
-                .onSuccess { postMessage("${formatCompact(n)} troops healed at once!") }
+                .onSuccess { done -> postMessage(if (done) "${formatCompact(n)} troops healed at once!" else "Healing ${formatCompact(n)} troops; speed-ups used.") }
                 .onFailure { postMessage(it.localizedMessage ?: "Healing failed.") }
         }
     }
@@ -763,7 +790,7 @@ class CrownfallViewModel(
     fun speedUpHeal() {
         runAction {
             empireRepository.completeHeal(useSpeedup = true)
-                .onSuccess { postMessage("${formatCompact(it)} troops are healed and back in your army!") }
+                .onSuccess { postMessage(if (it < 0) "Speed-ups used; still healing." else "${formatCompact(it)} troops are healed and back in your army!") }
                 .onFailure { postMessage(it.localizedMessage ?: "Speedup failed.") }
         }
     }
@@ -795,7 +822,7 @@ class CrownfallViewModel(
     fun finishTraps() {
         runAction {
             empireRepository.completeTraps(useSpeedup = true)
-                .onSuccess { postMessage("Traps finished and set on the wall.") }
+                .onSuccess { done -> postMessage(if (done) "Traps finished and set on the wall." else "Speed-ups used; the traps are still being built.") }
                 .onFailure { postMessage(it.localizedMessage ?: "Couldn't finish the traps.") }
         }
     }
@@ -1194,7 +1221,8 @@ class CrownfallViewModel(
         targetName: String,
         targetX: Long,
         targetY: Long,
-        targetPower: Long
+        targetPower: Long,
+        waitSeconds: Int = 60
     ) {
         val emp = currentEmpireOrWarn() ?: return
         val alliance = currentAlliance.value
@@ -1216,7 +1244,8 @@ class CrownfallViewModel(
                 targetX = targetX,
                 targetY = targetY,
                 targetPower = targetPower,
-                committedPower = emp.garrisonPower().coerceAtLeast(300L)
+                committedPower = emp.garrisonPower().coerceAtLeast(300L),
+                waitSeconds = waitSeconds
             ).onSuccess {
                 postMessage("War Rally sounded against $targetName!")
             }.onFailure {

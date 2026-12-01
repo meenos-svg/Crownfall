@@ -177,7 +177,7 @@ fun CrownfallTopResourceHud(
                             if (on) com.example.data.Shield.format(empire.shieldUntilEpochMs - nowEpochMs) else "+", "Peace Shield",
                             Modifier.clickable(onClick = onShieldClick).testTag("hud_shield"))
                     }
-                    HudChip(Icons.Filled.HourglassTop, GildedHighlight, "${empire?.speedups ?: 0}", "Speedup hourglasses")
+                    HudChip(Icons.Filled.HourglassTop, GildedHighlight, empire?.let { com.example.data.Speedups.short(it) } ?: "0m", "Speed-ups (5, 15 and 60 minutes)")
                 }
             }
         }

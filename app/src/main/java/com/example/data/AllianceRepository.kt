@@ -348,14 +348,15 @@ class AllianceRepository(
         targetX: Long,
         targetY: Long,
         targetPower: Long,
-        committedPower: Long
+        committedPower: Long,
+        waitSeconds: Int = 60
     ): Result<Unit> = supabaseResult {
         if (empire.garrisonPower() <= 0L) error("You have no troops at home to lead a rally.")
         val params = buildJsonObject {
             put("p_target_type", targetType)
             put("p_target_id", targetId)
             allHomeTroops(empire).forEach { (k, v) -> put(k, v) }
-            put("p_wait_seconds", 60)
+            put("p_wait_seconds", waitSeconds)
         }
         rpc("launch_rally", params)
         afterChange()

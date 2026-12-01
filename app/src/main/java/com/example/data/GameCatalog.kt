@@ -368,10 +368,14 @@ object GameCatalog {
     ): Long {
         val dist = hypot((toX - fromX).toDouble(), (toY - fromY).toDouble())
         // part 54: distance in tiles / (speed x (1 + march speed bonus) x 0.01), at speed 120 (TroopRoster.travelMs scales to the army)
+        // part 57: the map is a 600 x 600 tile grid, 6 tiles to one map square
         val bonus = ((alliance?.techMarchLevel ?: 0L) * 5L + cartographyPct) / 100.0
-        val seconds = maxOf(kotlin.math.ceil(dist / (120.0 * (1 + bonus) * 0.01) - 1e-9).toLong(), 3L)
+        val seconds = maxOf(kotlin.math.ceil(dist * TILES_PER_SQUARE / (120.0 * (1 + bonus) * 0.01) - 1e-9).toLong(), 3L)
         return seconds * 1000L
     }
+
+    /** 600 grid tiles across the 100 map squares. */
+    const val TILES_PER_SQUARE = 6.0
 
     fun techUpgradeCostXp(currentLevel: Long): Long = 200L + currentLevel * 250L
 

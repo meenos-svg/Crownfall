@@ -15,7 +15,6 @@ What's still to build, and what to keep an eye on. Update this with every part.
 | Alliance help on research from the Research screen | Part 56 | The server takes research help (`request_alliance_help('RESEARCH')`); the app only has the button on builds. |
 | Mages at higher tiers | Part 52 | More troop tiers were promised; the roster stops at T4. |
 | Weekly 6-day Kingdom / Alliance Duel | Spec sent with heroes | Scoring for 6 themed days, 3 personal chests a day, alliance vs alliance tally. Needs Gems. |
-| Honor Coins & Alliance Shop | Economy spec | Coin prices are in the spec (shields 25K / 60K, teleports 20K / 35K / 75K, cloak 30K, horn / ward 15K, recalls 8K / 50K, speed-ups 1.5K / 4K / 15K, hammer 12K, tome 40K). Comes with alliance tech donations. |
 | Typed speed-ups | Part 61 | The Gem Shop sells universal speed-ups only; typed (build / research / train / heal) at -25% need their own inventory. |
 | VIP perks not built | Part 61 | VIP 1 auto-collect is already everyone's; not yet: instant-return gatherers (VIP 2), monster multi-hit (VIP 3), batch quick-heal (VIP 5), gear preset swap (VIP 9). |
 | Gem sources | Part 61 | Stopgap until daily activity / arena / chapters: 1,000 starting Gems, 300 from the daily quest chest, 10–150 per alliance chest. No Gem → VIP point purchases. |
@@ -23,7 +22,7 @@ What's still to build, and what to keep an eye on. Update this with every part.
 | 2nd queue and alliance help | Part 61 | Alliance help only speeds the first construction queue. |
 | VIP 11 march capacity in the app | Part 61 | The server adds +10%; the app's march-size slider doesn't yet. |
 | Heroes lead all marches | Part 58 | Leading heroes boost every march and the castle's defence; picking heroes per march comes later. |
-| Alliance tech tree, donations, Honor Coins & shop, territory flags and turf buffs, Alliance Resource Mine | Part 57 request | PR after VIP. Homeland Harvest / territory gathering buffs wait for this. |
+| Territory banners & turf | Part 66 request | Next: 9×9 banners (10 → 40 with Banner Expansion), turf buffs (+15% output, +20% tile gathering, +10% trap ATK), Homeland Harvest, Turf Supremacy, Alliance Resource Mine. |
 | Alliance chest contents | Part 57 | The spec names the tiers only; contents are ours (Bronze 15K Food & Wood + 5m … Sovereign 600K each + 2×60m + Legendary material). |
 | Heal-speed and research-cost titles | Part 60 | Master of Arms' +10% healing is defined but healing speed isn't wired into the hospital yet. |
 | Throne War rewards and events | Part 60 | No war chests, kill points or alliance rankings for the war yet; the winner gets the crown only. |
@@ -38,6 +37,8 @@ What's still to build, and what to keep an eye on. Update this with every part.
 | Upkeep reductions | Part 64 | Only the Lv 25 Farm (-2%) cuts upkeep. The Economy talent (-15%), VIP / alliance / item cuts (-27%) and the Drill Grounds' upkeep efficiency aren't wired; cap is 50%. Upkeep counts at most 10 hours offline, like production. |
 | Auto-unpack for research and training | Part 64 | Only buildings have the "open crates & upgrade" button; research and troop batches still need loose resources. |
 | Crate sources | Part 64 | Starter bag, Silver Tavern crates. Chests, events and quests still pay loose resources. |
+| Old alliance techs retired | Part 66 | Warhorn Logistics, Imperial Harvest, Crimson Vanguard and Citadel Defense levels no longer count; the new tree starts from 0 for every alliance. |
+| Alliance tech numbers that are ours | Part 66 | Levels per node (3 / 5 / 10), XP per level (3,000 × 1.5^level, double for 3-level nodes), donation price and rewards, coins per help (30) and rally (500). |
 | Battle-report coordinates | Part 57 | Reports still show 100-square coordinates, not the 600-tile grid. |
 
 ## Things to watch (balance)

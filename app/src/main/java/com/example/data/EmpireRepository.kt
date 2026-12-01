@@ -185,6 +185,21 @@ class EmpireRepository(
         else "${type.displayName} reached Level ${after.buildingLevel(type)}!"
     }
 
+    // ---------------------------------------------------------------- Alliance tech (part 66)
+
+    suspend fun allianceTech(): Result<AllianceTechState> = supabaseResult {
+        AllianceTechState.parse(client.postgrest.rpc("my_alliance_tech").decodeAs<JsonObject>())
+    }
+
+    suspend fun donateAllianceTech(node: AllianceNode, gems: Boolean): Result<Unit> = supabaseResult {
+        client.postgrest.rpc("donate_alliance_tech", buildJsonObject { put("p_node", node.name); put("p_pay", if (gems) "GEMS" else "RES") })
+        runCatching { refreshOwnEmpire() }; Unit
+    }
+
+    suspend fun researchAllianceTech(node: AllianceNode): Result<AllianceTechState> = supabaseResult {
+        AllianceTechState.parse(client.postgrest.rpc("research_alliance_tech", buildJsonObject { put("p_node", node.name) }).decodeAs<JsonObject>())
+    }
+
     // ---------------------------------------------------------------- Bag & upkeep (part 64)
 
     suspend fun openCrates(res: String, size: Long, count: Int?): Result<Unit> = supabaseResult {
@@ -204,8 +219,8 @@ class EmpireRepository(
     // ---------------------------------------------------------------- Gems (part 61)
 
     /** Buy and use a Gem Shop item. [arg]: {"march_id": ...}, {"rally_id": ...} or {"x": .., "y": ..}. */
-    suspend fun gemShopBuy(item: GemItem, arg: JsonObject = JsonObject(emptyMap())): Result<Unit> = supabaseResult {
-        act("gem_shop_buy", buildJsonObject { put("p_item", item.name); put("p_arg", arg) })
+    suspend fun gemShopBuy(item: GemItem, arg: JsonObject = JsonObject(emptyMap()), honor: Boolean = false): Result<Unit> = supabaseResult {
+        act("gem_shop_buy", buildJsonObject { put("p_item", item.name); put("p_arg", arg); put("p_pay", if (honor) "HONOR" else "GEMS") })
         Unit
     }
 

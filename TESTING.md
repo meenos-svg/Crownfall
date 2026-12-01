@@ -674,3 +674,12 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Nothing changes for normal accounts (the ceilings sit at maxed Castle 25 levels)
 - [ ] A big VIP + research account shows at most 6 march slots
 - [ ] Losing troops attacking a held landmark puts about 60% of them in hospital
+
+## Alliance Tech & Honor Coins (SQL 66)
+- [ ] Run SQL part 66 after part 65
+- [ ] Alliance → Tech tab → Open Alliance Tech: 9 techs in Growth / Territory / War
+- [ ] Donate (5K Food, 5K Wood, 1K Stone) adds 100 XP and 600 Honor Coins; 💎 20 adds 300 XP and 1,800 coins; 20 donations max, +1 every 30 min
+- [ ] A full tech shows Research for officers and the leader only; after research the bonus shows (e.g. Shared Blueprints +1% build)
+- [ ] Helping an ally gives 30 coins; joining a rally gives 500
+- [ ] 🏅 Shop sells shields, teleports, cloak, horn / ward, recalls, speed-ups, hammer and talent reset for Honor Coins
+- [ ] An alliance takes up to 50 members (Grand Charter raises it)

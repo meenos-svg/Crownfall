@@ -398,61 +398,15 @@ fun AllianceAidAndTechPanel(
         contentPadding = PaddingValues(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        // Shared Alliance Technology Section
+        // Alliance Tech (part 66): its own screen
         item {
-            Text(
-                text = "SHARED ALLIANCE TECHNOLOGIES (XP: ${formatCompact(alliance.techXp)})",
-                style = MaterialTheme.typography.titleSmall,
-                color = CrownGold
-            )
-        }
-
-        items(AllianceTechType.entries, key = { it.name }) { tech ->
-            val level = alliance.techLevel(tech)
-            val neededXp = GameCatalog.techUpgradeCostXp(level)
-            val progress = (alliance.techXp.toFloat() / neededXp.coerceAtLeast(1L).toFloat()).coerceIn(0f, 1f)
             ObsidianCard(highlightBorder = CrownGold.copy(alpha = 0.45f)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "${tech.displayName} — Lv.$level/10",
-                            style = MaterialTheme.typography.titleSmall,
-                            color = ParchmentIvory
-                        )
-                        Text(
-                            text = tech.description,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = WeatheredAsh
-                        )
-                        Text(
-                            text = "Active Buff: +${level * tech.bonusPerLevelPercent}%",
-                            style = MonoStatStyle,
-                            color = ArcaneEmerald
-                        )
-                    }
-                    Spacer(Modifier.width(8.dp))
-                    GildedButton(
-                        text = "120G",
-                        icon = Icons.Filled.Science,
-                        enabled = empire.gold >= 120L && level < 10L,
-                        onClick = { onContributeTech(tech) },
-                        modifier = Modifier.testTag("fund_tech_${tech.name.lowercase()}")
-                    )
-                }
+                Text("ALLIANCE TECH", style = MaterialTheme.typography.titleSmall, color = CrownGold)
+                Text("Donate to Growth, Territory and War techs for Honor Coins; officers research them.",
+                    style = MaterialTheme.typography.bodySmall, color = WeatheredAsh)
                 Spacer(Modifier.height(6.dp))
-                LinearProgressIndicator(
-                    progress = { progress },
-                    color = CrownGold,
-                    trackColor = BurnishedCharcoal,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(5.dp)
-                        .clip(RoundedCornerShape(3.dp))
-                )
+                GildedButton(text = "Open Alliance Tech • 🏅 ${formatCompact(empire.honorCoins)}", icon = Icons.Filled.Science,
+                    onClick = { onContributeTech(AllianceTechType.MARCH_SPEED) }, modifier = Modifier.fillMaxWidth().testTag("open_alliance_tech"))
             }
         }
 

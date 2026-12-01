@@ -91,7 +91,7 @@ object Gear {
 
     /** Forging gold after the Forge's discount: -2% a Forge level, up to -50% (forge_gear). */
     fun forgeGold(e: PlayerEmpire, grade: Int): Long =
-        Math.round(GearRarity.of(grade).forgeGold * maxOf(1.0 - (e.forgeLevel - 1) * 0.02, 0.5))
+        Math.round(GearRarity.of(grade).forgeGold * (1.0 - e.forgeLevel.coerceIn(1L, 25L) / 100.0))   // -1% per Forge level (part 56)
 
     /** Why a piece of this grade can't be forged now, or null. */
     fun forgeBlocker(e: PlayerEmpire, grade: Int, armorySize: Int = 0): String? {

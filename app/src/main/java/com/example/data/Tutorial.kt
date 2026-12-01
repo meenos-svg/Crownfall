@@ -5,8 +5,8 @@ import android.content.Context
 /** First-time tutorial steps. Most finish on their own when the player does the thing. */
 enum class TutorialStep(val title: String, val text: String) {
     WELCOME("Welcome, my Lord!", "Your citadel awaits. Farms and mines fill your stores on their own; a few quick steps and you'll know the rest."),
-    BUILD("Raise a building", "Tap any building, then Upgrade. The Farmstead is a good start: more food every hour."),
-    TRAIN("Train an army", "Tap the War Barracks and Recruit a batch of infantry."),
+    BUILD("Raise a building", "Tap any building, then Upgrade. The Farm is a good start: more food every hour."),
+    TRAIN("Train an army", "Tap the Barracks and Recruit a batch of infantry."),
     QUESTS("Daily quests", "Tap the 📜 button at the top right for daily quests and your login reward."),
     REALM("The wider realm", "Open the Realm tab below to see the world map, other lords and places to raid."),
     DONE("You're ready to rule", "Claim your reward: 5 hourglasses and 5,000 of each resource.");

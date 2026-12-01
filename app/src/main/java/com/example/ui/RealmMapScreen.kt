@@ -1396,7 +1396,7 @@ fun RealmMapScreen(
                             )
                         }
                         Text(
-                            "Reinforcements stay in their castle and fight when it's attacked. Recall them from your Embassy (Alliance Hall).",
+                            "Reinforcements stay in their castle and fight when it's attacked. Recall them from your Embassy.",
                             style = MaterialTheme.typography.bodySmall, color = WeatheredAsh
                         )
                         if (tradeOpen) {

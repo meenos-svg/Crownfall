@@ -55,10 +55,12 @@ object Vip {
         return loginPoints(streakTomorrow)
     }
 
-    /** True when VIP can finish the current build for free right now. */
+    /** Free-finish window: 5 minutes for everyone, plus the VIP build minutes (cf_free_finish_secs, part 56). */
+    fun freeFinishMs(e: PlayerEmpire, nowMs: Long): Long = (BuildingCurves.FREE_FINISH_SECS + live(e, VipPerk.BUILD, nowMs) * 60L) * 1000L
+
+    /** True when the current build can be finished for free right now. */
     fun canFreeFinish(e: PlayerEmpire, nowMs: Long): Boolean {
         if (e.activeBuildKey.isBlank() || e.activeBuildEndsAtMs <= nowMs) return false
-        val mins = live(e, VipPerk.BUILD, nowMs)
-        return mins > 0 && e.activeBuildEndsAtMs - nowMs <= mins * 60_000L
+        return e.activeBuildEndsAtMs - nowMs <= freeFinishMs(e, nowMs)
     }
 }

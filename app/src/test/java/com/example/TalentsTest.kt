@@ -40,7 +40,7 @@ class TalentsTest {
         val e = PlayerEmpire(honor = 22_500, talents = mapOf("MASONS" to 2L), research = mapOf("MASONRY" to 1L))
         assertEquals(27L, Lord.pointsEarned(e)); assertEquals(25L, Lord.pointsFree(e))
         assertEquals(Math.round(3 + 4.4 + 1), Research.bonusPct(e, ResearchType.MASONRY))   // research + Masons + Academy passive
-        assertEquals(800L, Fortifications.beds(e.copy(hospitalLevel = 2)))
+        assertEquals(1900L, Fortifications.beds(e.copy(hospitalLevel = 2)))
         assertEquals(10_500L + 1_000L, Research.marchCap(PlayerEmpire(keepLevel = 5, talents = mapOf("MARSHAL" to 2L))))
     }
 }

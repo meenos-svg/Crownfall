@@ -34,35 +34,35 @@ enum class BuildingType(
     val baseDurationSec: Long
 ) {
     KEEP(
-        "keepLevel", "Obsidian Keep", "Heart of your dominion. Unlocks higher structure tiers & garrison strength.",
+        "keepLevel", "Castle", "Heart of your dominion. No building can pass its level; sets march size and hero slots.",
         BuildingCategory.CORE_MILITARY, 320, 320, 280, 150, 20
     ),
     BARRACKS(
-        "barracksLevel", "War Barracks", "Trains Oathsworn Infantry who counter Cavalry charges.",
+        "barracksLevel", "Barracks", "Trains Infantry. +1% infantry training speed per level, bigger batches.",
         BuildingCategory.CORE_MILITARY, 240, 220, 180, 90, 15
     ),
     STABLES(
-        "stablesLevel", "Dread Stables", "Trains Dread Lancers who devastate Archer lines.",
+        "stablesLevel", "Stables", "Trains Cavalry. +1% cavalry training speed per level, bigger batches.",
         BuildingCategory.CORE_MILITARY, 260, 240, 160, 110, 16
     ),
     ARCHERY(
-        "archeryLevel", "Ashbow Range", "Trains Ashbowmen who rain arrows upon Infantry.",
+        "archeryLevel", "Archery Range", "Trains Ranged troops. +1% ranged training speed per level, bigger batches.",
         BuildingCategory.CORE_MILITARY, 220, 260, 160, 100, 15
     ),
     SIEGE(
-        "siegeLevel", "Siege Foundry", "Forges Iron Trebuchets that shatter Keep fortifications.",
+        "siegeLevel", "Siege Workshop", "Builds Siege engines (from Lv 2) and traps. +1% siege training speed per level.",
         BuildingCategory.CORE_MILITARY, 240, 300, 260, 160, 22
     ),
     ALLIANCE_HALL(
-        "allianceHallLevel", "Alliance Hall", "Expands rally capacity and war council diplomacy.",
+        "allianceHallLevel", "Hall of War", "Sets how many troops your rallies can hold.",
         BuildingCategory.CORE_MILITARY, 200, 240, 220, 140, 18
     ),
     ACADEMY(
-        "academyLevel", "Research Academy", "Scholars research permanent boosts for your estate and armies.",
+        "academyLevel", "Academy", "Research tiers open with its level; +1% research speed per level.",
         BuildingCategory.CORE_MILITARY, 240, 260, 240, 180, 18
     ),
     WATCHTOWER(
-        "watchtowerLevel", "Watchtower", "Sends scouts to spy on other castles. Higher levels reveal more in scout reports.",
+        "watchtowerLevel", "Watchtower", "Sends scouts to spy on other castles. Higher levels reveal more and guard against enemy scouts.",
         BuildingCategory.CORE_MILITARY, 200, 260, 280, 120, 16
     ),
     HOSPITAL(
@@ -70,11 +70,11 @@ enum class BuildingType(
         BuildingCategory.CORE_MILITARY, 260, 240, 200, 100, 15
     ),
     WALL(
-        "wallLevel", "Castle Wall", "Strengthens your defences and holds traps that strike attackers at the gate.",
+        "wallLevel", "City Wall", "Wall HP and trap capacity. Every Castle level needs the Wall one level below it.",
         BuildingCategory.CORE_MILITARY, 200, 300, 340, 120, 20
     ),
     FORGE(
-        "forgeLevel", "Forge", "Smiths forge and refine your lord's six pieces of gear, from Common up to Sovereign.",
+        "forgeLevel", "Blacksmith Forge", "Smiths forge your lord's six pieces of gear. -1% forging gold per level.",
         BuildingCategory.CORE_MILITARY, 180, 280, 300, 160, 18
     ),
     STOREHOUSE(
@@ -82,23 +82,31 @@ enum class BuildingType(
         BuildingCategory.CORE_MILITARY, 220, 300, 260, 80, 15
     ),
     DRILL(
-        "drillLevel", "Drill Grounds", "Drills recruits in bigger batches: +50 troops per training batch each level.",
+        "drillLevel", "Drill Grounds", "Drills recruits in bigger batches: adds a quarter of its level's batch size to every hall.",
         BuildingCategory.CORE_MILITARY, 260, 240, 200, 120, 16
     ),
+    EMBASSY(
+        "embassyLevel", "Embassy", "Room for allied reinforcements, and how many alliance helps each timer can take.",
+        BuildingCategory.CORE_MILITARY, 220, 240, 200, 120, 16
+    ),
+    MAGE_SPIRE(
+        "mageSpireLevel", "Mage Spire", "Trains Mages. +1% mage training speed per level, bigger batches.",
+        BuildingCategory.CORE_MILITARY, 240, 260, 240, 180, 18
+    ),
     FARM(
-        "farmLevel", "Ashen Farmstead", "Produces hourly Food rations to sustain marches and armies.",
+        "farmLevel", "Farm", "Grows Food every hour (holds 10 hours of output).",
         BuildingCategory.ECONOMY, 120, 180, 120, 40, 12
     ),
     LUMBER(
-        "lumberLevel", "Timber Mill", "Harvests darkwood Timber for siegecraft and towers.",
+        "lumberLevel", "Sawmill", "Cuts Wood every hour (holds 10 hours of output).",
         BuildingCategory.ECONOMY, 160, 120, 140, 40, 12
     ),
     QUARRY(
-        "quarryLevel", "Basalt Quarry", "Extracts obsidian Stone for fortresses and walls.",
+        "quarryLevel", "Quarry", "Cuts Stone (0.45x a Farm). Opens at Castle Lv 5.",
         BuildingCategory.ECONOMY, 180, 180, 120, 60, 14
     ),
     MINT(
-        "mintLevel", "Royal Gold Mint", "Smelts Crown Gold for elite troops and alliance tech.",
+        "mintLevel", "Gold Mine", "Mines Gold (0.12x a Farm). Opens at Castle Lv 12.",
         BuildingCategory.ECONOMY, 200, 200, 180, 80, 16
     );
 
@@ -149,7 +157,7 @@ enum class TroopType(
     ),
     MAGES(
         "mages", "Mages", "Lane 3 • strong vs Infantry & Ranged • fragile, weak to Cavalry",
-        BuildingType.ACADEMY, 13L, 45L, 45L, 10L, 0L, 6L
+        BuildingType.MAGE_SPIRE, 13L, 45L, 45L, 10L, 0L, 6L
     );
 
     fun isUnlocked(empire: PlayerEmpire): Boolean =
@@ -227,20 +235,26 @@ data class CombatOutcome(
 )
 
 object GameCatalog {
-    fun upgradeCost(type: BuildingType, currentLevel: Long): ResourceCost {
-        val factor = 1.0 + (currentLevel - 1) * 0.55
-        return ResourceCost(
-            food = (type.baseFood * factor).roundToLong(),
-            timber = (type.baseTimber * factor).roundToLong(),
-            stone = (type.baseStone * factor).roundToLong(),
-            gold = (type.baseGold * factor).roundToLong()
-        )
+    /** Cost of upgrading from [currentLevel] to the next level (part 56 level tables). */
+    fun upgradeCost(type: BuildingType, currentLevel: Long): ResourceCost = BuildingCurves.cost(type, currentLevel + 1)
+
+    /** Next level's base timer / (1 + construction speed %), like start_building_upgrade (part 56). */
+    fun upgradeDurationMs(type: BuildingType, currentLevel: Long, masonryPct: Long = 0L): Long {
+        val sec = maxOf(kotlin.math.ceil(BuildingCurves.baseSecs(type, currentLevel + 1) / (1.0 + maxOf(masonryPct, 0L) / 100.0) - 1e-9).toLong(), 1L)
+        return sec * 1000L
     }
 
-    fun upgradeDurationMs(type: BuildingType, currentLevel: Long, masonryPct: Long = 0L): Long {
-        val sec = (type.baseDurationSec * (1.0 + (currentLevel - 1) * 0.45) * (1.0 - masonryPct / 100.0)).roundToLong()
-            .coerceIn(10L, 180L)
-        return sec * 1000L
+    /** Why this building can't go up a level right now (null = it can, resources aside). */
+    fun upgradeBlocker(empire: PlayerEmpire, type: BuildingType): String? {
+        val level = empire.buildingLevel(type)
+        return when {
+            level >= 25L -> "Max level"
+            empire.keepLevel < BuildingCurves.unlockCastle(type) -> "Opens at Castle Lv ${BuildingCurves.unlockCastle(type)}"
+            type != BuildingType.KEEP && level + 1 > empire.keepLevel -> "Upgrade your Castle first (Lv ${empire.keepLevel})"
+            type == BuildingType.KEEP -> BuildingCurves.castleMissing(empire, level + 1).takeIf { it.isNotEmpty() }
+                ?.joinToString(", ", prefix = "Needs ") { (b, n) -> "${b.displayName} Lv $n" }
+            else -> null
+        }
     }
 
     /** Matches start_troop_training (part 52): each tier has its own unit cost. */
@@ -249,20 +263,19 @@ object GameCatalog {
         return ResourceCost(food = s.food * qty, timber = s.timber * qty, stone = s.stone * qty, gold = s.gold * qty)
     }
 
-    /** Matches start_troop_training (part 52): units x the tier's train time, -4% per building level (to -55%), less research. */
+    /** Matches start_troop_training (part 56): units x the tier's train time / (1 + hall level % + training speed %). */
     fun trainingDurationMs(type: TroopType, qty: Long, buildingLevel: Long, drillPct: Long = 0L, tier: Int = 1): Long {
-        val speedFactor = (1.0 - (buildingLevel - 1) * 0.04).coerceAtLeast(0.45) * (1.0 - drillPct.coerceAtMost(90L) / 100.0)
-        val rawSec = maxOf(kotlin.math.ceil(qty * TroopRoster.of(type, tier).secs * speedFactor - 1e-9).toLong(), 1L)
+        val speed = 1.0 + (buildingLevel + maxOf(drillPct, 0L)) / 100.0
+        val rawSec = maxOf(kotlin.math.ceil(qty * TroopRoster.of(type, tier).secs / speed - 1e-9).toLong(), 1L)
         return rawSec * 1000L
     }
 
-    /** Real per-hour production of one farm or mine before bonuses (cf_yield_base, part 47). */
-    fun yieldBase(resource: ResourceType, level: Long): Long = when (resource) {
-        ResourceType.FOOD -> 6000L + level * 5000L
-        ResourceType.TIMBER -> 5600L + level * 4800L
-        ResourceType.STONE -> 4600L + level * 4200L
-        ResourceType.GOLD -> 3000L + level * 3000L
-    }
+    /** Real per-hour production of one plot before bonuses (cf_yield_base, part 56). */
+    fun yieldBase(resource: ResourceType, level: Long): Long = BuildingCurves.plotOutput(resource, level)
+
+    /** The Quarry works from Castle Lv 5, the Gold Mine from Castle Lv 12. */
+    fun plotWorks(empire: PlayerEmpire, resource: ResourceType): Boolean =
+        empire.keepLevel >= BuildingCurves.unlockCastle(economyBuildingFor(resource))
 
     fun hourlyRates(empire: PlayerEmpire, alliance: Alliance?): ResourceCost {
         val y = 1.0 + ((alliance?.techYieldLevel ?: 0L) * 0.08)
@@ -270,8 +283,8 @@ object GameCatalog {
         return ResourceCost(
             food = (yieldBase(ResourceType.FOOD, empire.farmLevel) * r(ResearchType.FOOD_YIELD)).roundToLong(),
             timber = (yieldBase(ResourceType.TIMBER, empire.lumberLevel) * r(ResearchType.TIMBER_YIELD)).roundToLong(),
-            stone = (yieldBase(ResourceType.STONE, empire.quarryLevel) * r(ResearchType.STONE_YIELD)).roundToLong(),
-            gold = (yieldBase(ResourceType.GOLD, empire.mintLevel) * r(ResearchType.GOLD_YIELD)).roundToLong()
+            stone = if (!plotWorks(empire, ResourceType.STONE)) 0L else (yieldBase(ResourceType.STONE, empire.quarryLevel) * r(ResearchType.STONE_YIELD)).roundToLong(),
+            gold = if (!plotWorks(empire, ResourceType.GOLD)) 0L else (yieldBase(ResourceType.GOLD, empire.mintLevel) * r(ResearchType.GOLD_YIELD)).roundToLong()
         )
     }
 
@@ -283,10 +296,12 @@ object GameCatalog {
         else -> null
     }
 
-    /** Most troops one training batch can hold; grows with the Drill Grounds. Same as cf_train_batch_cap. */
-    fun trainBatchCap(empire: PlayerEmpire): Long = trainBatchCap(empire.drillLevel)
+    /** Most troops one batch holds: the hall's row plus a quarter of the Drill Grounds' row. Same as cf_batch_cap. */
+    fun trainBatchCap(empire: PlayerEmpire, troop: TroopType): Long =
+        BuildingCurves.batchCap(empire.buildingLevel(troop.building)) + drillBonus(empire.drillLevel)
 
-    fun trainBatchCap(drillLevel: Long): Long = 200L + 50L * drillLevel.coerceAtLeast(1L)
+    /** What the Drill Grounds add to every hall's batch. */
+    fun drillBonus(drillLevel: Long): Long = Math.round(BuildingCurves.batchCap(drillLevel) * 0.25)
 
     fun economyBuildingFor(resourceType: ResourceType): BuildingType = when (resourceType) {
         ResourceType.FOOD -> BuildingType.FARM
@@ -295,16 +310,14 @@ object GameCatalog {
         ResourceType.GOLD -> BuildingType.MINT
     }
 
-    /** Every unit a building trains (the Academy trains Mages, standing in for the Mage Spire). Pikemen are retired. */
+    /** Every unit a building trains (mages: the Mage Spire). Pikemen are retired. */
     fun troopTypesFor(building: BuildingType): List<TroopType> =
         TroopType.entries.filter { it.building == building && it != TroopType.PIKEMEN }
 
     fun canUpgradeBuilding(empire: PlayerEmpire, type: BuildingType): Boolean {
         if (empire.activeBuildKey.isNotBlank()) return false
-        val level = empire.buildingLevel(type)
-        if (level >= 25L) return false
-        if (type != BuildingType.KEEP && level >= empire.keepLevel + 2L) return false
-        return upgradeCost(type, level).canAfford(empire)
+        if (upgradeBlocker(empire, type) != null) return false
+        return upgradeCost(type, empire.buildingLevel(type)).canAfford(empire)
     }
 
     fun hourlyRateFor(empire: PlayerEmpire, alliance: Alliance?, resourceType: ResourceType): Long {
@@ -327,7 +340,7 @@ object GameCatalog {
         val baseLastMs = if (empire.lastHarvestEpochMs <= 0L) nowEpochMs else empire.lastHarvestEpochMs
         val overrideMs = perResourceLastHarvestMs[resourceType] ?: 0L
         val effectiveLastMs = max(baseLastMs, overrideMs)
-        val elapsedSec = (nowEpochMs - effectiveLastMs).coerceAtLeast(0L) / 1000.0   // no cap on time away (part 47)
+        val elapsedSec = ((nowEpochMs - effectiveLastMs).coerceAtLeast(0L) / 1000.0).coerceAtMost(36_000.0)   // plots hold 10 hours (part 56)
         val hourlyRate = hourlyRateFor(empire, alliance, resourceType)
         val mult = elapsedSec / 3600.0   // rates are real per-hour figures (part 47)
         return (hourlyRate * mult).roundToLong()

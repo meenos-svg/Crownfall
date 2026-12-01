@@ -18,8 +18,8 @@ class TroopTiersTest {
         assertEquals(1100L, GameCatalog.trainingCost(TroopType.INFANTRY, 10, 2).food)
         assertEquals(450L, GameCatalog.trainingCost(TroopType.INFANTRY, 10).food)
         assertEquals(1100L, GameCatalog.trainingCost(TroopType.MAGES, 10, 4).gold)
-        // 10 Militia at Barracks 10: 4 s x 10 x 0.64 = 25.6 -> 26 s (start_troop_training)
-        assertEquals(26_000L, GameCatalog.trainingDurationMs(TroopType.INFANTRY, 10, 10))
+        // 10 Militia at Barracks 10: 4 s x 10 / 1.10 = 36.4 -> 37 s (start_troop_training, part 56)
+        assertEquals(37_000L, GameCatalog.trainingDurationMs(TroopType.INFANTRY, 10, 10))
     }
 
     @Test

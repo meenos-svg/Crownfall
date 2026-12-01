@@ -32,7 +32,7 @@ data class QuickSection(val icon: String, val title: String, val rows: List<Quic
  * (and your marches), so it is always in step with the rest of the app.
  */
 object QuickFind {
-    private val TRAINING_BUILDINGS = listOf(BuildingType.BARRACKS, BuildingType.STABLES, BuildingType.ARCHERY, BuildingType.SIEGE, BuildingType.KEEP)
+    private val TRAINING_BUILDINGS = listOf(BuildingType.BARRACKS, BuildingType.STABLES, BuildingType.ARCHERY, BuildingType.SIEGE, BuildingType.MAGE_SPIRE)
     /** Base march slots; Signal Runners add more (Research.marchSlots). */
     const val MARCH_SLOTS = 1
 
@@ -63,7 +63,7 @@ object QuickFind {
             val troops = GameCatalog.troopTypesFor(b)
             if (troops.isEmpty()) return@mapNotNull null
             val unlocked = troops.filter { it.isUnlocked(e) }
-            val name = if (b == BuildingType.KEEP) "Keep (Mages)" else b.displayName
+            val name = b.displayName
             when {
                 active != null && active.building == b -> QuickRow("train_${b.name}", troopIcon(active), name,
                     "Training ${e.activeTrainQty} ${active.displayName} • ${left(e.activeTrainEndsAtMs - now)}", QuickState.BUSY, QuickAction.Hall(active))

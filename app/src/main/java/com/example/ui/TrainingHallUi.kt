@@ -131,7 +131,7 @@ fun TrainingHallScreen(
     var viewTier by remember(troop) { mutableIntStateOf(tier) }
     val viewing = viewTier == tier
     val unlocked = troop.isUnlocked(empire)
-    val cap = GameCatalog.trainBatchCap(empire)
+    val cap = GameCatalog.trainBatchCap(empire, troop)
     val unitCost = GameCatalog.trainingCost(troop, 1, tier)
     val affordable = maxAffordable(empire, unitCost).coerceAtMost(cap)
     var qtyF by remember(troop) { mutableFloatStateOf(affordable.coerceAtLeast(1L).toFloat().coerceAtMost(cap.toFloat())) }

@@ -304,10 +304,10 @@ object Research {
         return Math.round(type.baseSecs * type.tier.growth.pow((level - 1).coerceAtLeast(0L).toDouble())) * 1000L
     }
 
-    /** Academy passive (part 54): +1% per level up to 5%; research gets another +1% per level from 21. */
+    /** Academy passive: research +1% per Academy level (part 56); construction +1% per level up to 5% (part 54). */
     fun academyPassive(empire: PlayerEmpire?, research: Boolean): Long {
         val a = (empire?.academyLevel ?: 1L).coerceAtLeast(1L)
-        return a.coerceAtMost(5L) + if (research) (a - 20L).coerceAtLeast(0L) else 0L
+        return if (research) a else a.coerceAtMost(5L)
     }
 
     /** Research speed in percent: Drafting Tables (and Grand Architecture) plus the Academy passive. Same as cf_research_speed. */
@@ -377,18 +377,14 @@ object Research {
     /** March slots: 1, +1 per Signal Runners (I-IV, so 5 at most). Same as cf_march_slots (part 51). */
     fun marchSlots(empire: PlayerEmpire?): Int = 1 + stat(empire, "march_slots").toInt()
 
-    /** March / rally size by Keep level before research (part 54, cf_march_base / cf_rally_base). */
-    val MARCH_BASE = longArrayOf(5000L, 6375L, 7750L, 9125L, 10500L, 13500L, 15583L, 17667L, 19750L, 21833L, 23917L, 26000L, 31000L, 33857L, 36714L, 39571L, 42429L, 45286L, 48143L, 51000L, 76000L, 77250L, 78500L, 79750L, 81000L)
-    val RALLY_BASE = longArrayOf(25000L, 31250L, 37500L, 43750L, 50000L, 60000L, 66667L, 73333L, 80000L, 86667L, 93333L, 100000L, 125000L, 139286L, 153571L, 167857L, 182143L, 196429L, 210714L, 225000L, 300000L, 325000L, 350000L, 375000L, 400000L)
-
-    /** Troops one march can hold: the Keep's base + Banner Command. Same as cf_march_cap. */
+    /** Troops one march can hold: the Castle's row (part 56) + Banner Command + Marshal. Same as cf_march_cap. */
     fun marchCap(empire: PlayerEmpire): Long =
-        MARCH_BASE[(empire.keepLevel.coerceIn(1L, 25L) - 1).toInt()] + stat(empire, "march_cap").toLong() +
+        BuildingCurves.marchBase(empire.keepLevel) + stat(empire, "march_cap").toLong() +
             Math.round(Lord.pct(empire, LordTalent.MARSHAL))
 
-    /** Troops a rally led by this lord can hold: the Keep's base + War Standards. Same as cf_rally_cap. */
+    /** Troops a rally led by this lord can hold: the Hall of War's row + War Standards (part 56). Same as cf_rally_cap. */
     fun rallyCap(empire: PlayerEmpire): Long =
-        RALLY_BASE[(empire.keepLevel.coerceIn(1L, 25L) - 1).toInt()] + stat(empire, "rally_cap").toLong()
+        BuildingCurves.rallyBase(empire.allianceHallLevel) + stat(empire, "rally_cap").toLong()
 
     /** Power from research. Same as cf_research_power. */
     fun power(empire: PlayerEmpire): Long = ResearchType.entries.sumOf { t ->

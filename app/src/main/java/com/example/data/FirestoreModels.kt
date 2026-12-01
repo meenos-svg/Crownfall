@@ -37,6 +37,8 @@ data class PlayerEmpire(
     val wallLevel: Long = 1L,
     val forgeLevel: Long = 1L,
     val storehouseLevel: Long = 1L,
+    val embassyLevel: Long = 1L,
+    val mageSpireLevel: Long = 1L,
     /** Lord gear rarity per slot (WEAPON -> 2 means Rare). Missing = Unforged. */
     val gear: Map<String, Long> = emptyMap(),
     /** Lord talent ranks by LordTalent name. */
@@ -122,6 +124,8 @@ data class PlayerEmpire(
         BuildingType.WALL -> wallLevel
         BuildingType.FORGE -> forgeLevel
         BuildingType.STOREHOUSE -> storehouseLevel
+        BuildingType.EMBASSY -> embassyLevel
+        BuildingType.MAGE_SPIRE -> mageSpireLevel
         BuildingType.FARM -> farmLevel
         BuildingType.LUMBER -> lumberLevel
         BuildingType.QUARRY -> quarryLevel
@@ -142,10 +146,9 @@ data class PlayerEmpire(
     fun garrisonPower(): Long = Math.round(TroopType.entries.sumOf { troopCount(it) * TroopTiers.unitPower(this, it) })
 
     fun computeTotalPower(): Long {
-        val buildingScore = (keepLevel * 450L) +
-            (barracksLevel + stablesLevel + archeryLevel + siegeLevel + allianceHallLevel + drillLevel + academyLevel + watchtowerLevel + hospitalLevel + wallLevel + forgeLevel + storehouseLevel) * 160L +
-            (farmLevel + lumberLevel + quarryLevel + mintLevel) * 110L
-        return buildingScore + garrisonPower() + Fortifications.trapPower(this) + Gear.power(this) + honor + Research.power(this)
+        // part 56: each building counts its level's power row; part 55: Lord level x 1,000
+        val buildingScore = BuildingType.entries.sumOf { BuildingCurves.power(it, buildingLevel(it)) }
+        return buildingScore + garrisonPower() + Fortifications.trapPower(this) + Gear.power(this) + Lord.level(honor) * 1000L + Research.power(this)
     }
 
     fun toCreateMap(): Map<String, Any> = mapOf(

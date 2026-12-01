@@ -17,33 +17,36 @@
   // World coordinates are background pixels. `x, y` is the ground point under the
   // building (bottom-centre of its picture); `w` is the picture width per stage.
   var BUILDINGS = {
-    KEEP: { label: "Obsidian Keep", x: 1313, y: 895, sprites: ["castle_1.webp", "castle_2.webp", "castle_3.webp", "castle_4.webp"], w: [705, 705, 705, 705], flames: [[0.142, 0.739], [0.284, 0.84], [0.652, 0.739], [0.582, 0.655]],
+    KEEP: { label: "Castle", x: 1313, y: 895, sprites: ["castle_1.webp", "castle_2.webp", "castle_3.webp", "castle_4.webp"], w: [705, 705, 705, 705], flames: [[0.142, 0.739], [0.284, 0.84], [0.652, 0.739], [0.582, 0.655]],
       scaffold: [1295, 760, 720] },
-    ALLIANCE_HALL: { label: "Alliance Hall", x: 470, y: 1040, sprites: ["hall_1.webp", "hall_2.webp", "hall_3.webp", "hall_4.webp"], w: [190, 210, 225, 240] },
-    BARRACKS: { label: "War Barracks", x: 1430, y: 1270, sprites: ["barracks_1.webp", "barracks_2.webp", "barracks_3.webp", "barracks_4.webp"], w: [200, 220, 235, 250] },
-    ARCHERY: { label: "Ashbow Range", x: 545, y: 1285, sprites: ["archery_1.webp", "archery_2.webp", "archery_3.webp", "archery_4.webp"], w: [180, 200, 210, 220] },
-    SIEGE: { label: "Siege Foundry", x: 830, y: 1262, sprites: ["siege_1.webp", "siege_2.webp", "siege_3.webp", "siege_4.webp"], w: [175, 190, 205, 215],
+    ALLIANCE_HALL: { label: "Hall of War", x: 470, y: 1040, sprites: ["hall_1.webp", "hall_2.webp", "hall_3.webp", "hall_4.webp"], w: [190, 210, 225, 240] },
+    BARRACKS: { label: "Barracks", x: 1430, y: 1270, sprites: ["barracks_1.webp", "barracks_2.webp", "barracks_3.webp", "barracks_4.webp"], w: [200, 220, 235, 250] },
+    ARCHERY: { label: "Archery Range", x: 545, y: 1285, sprites: ["archery_1.webp", "archery_2.webp", "archery_3.webp", "archery_4.webp"], w: [180, 200, 210, 220] },
+    SIEGE: { label: "Siege Workshop", x: 830, y: 1262, sprites: ["siege_1.webp", "siege_2.webp", "siege_3.webp", "siege_4.webp"], w: [175, 190, 205, 215],
       smoke: [[[0.48, 0.03]], [[0.52, 0.02]], [[0.59, 0.03], [0.61, 0.15], [0.74, 0.15]], [[0.59, 0.03], [0.61, 0.15], [0.74, 0.15]]] },
-    STABLES: { label: "Dread Stables", x: 1325, y: 1468, sprites: ["stables_1.webp", "stables_2.webp", "stables_3.webp", "stables_4.webp"], w: [210, 215, 225, 235] },
-    FARM: { label: "Farmstead", x: 1748, y: 1548, sprites: ["farm_1.webp", "farm_2.webp", "farm_3.webp", "farm_4.webp"], w: [240, 240, 250, 260], resource: "FOOD" },
-    LUMBER: { label: "Timber Mill", x: 1525, y: 1592, sprites: ["lumber_1.webp", "lumber_2.webp", "lumber_3.webp", "lumber_4.webp"], w: [200, 215, 230, 245], resource: "TIMBER" },
+    STABLES: { label: "Stables", x: 1325, y: 1468, sprites: ["stables_1.webp", "stables_2.webp", "stables_3.webp", "stables_4.webp"], w: [210, 215, 225, 235] },
+    FARM: { label: "Farm", x: 1748, y: 1548, sprites: ["farm_1.webp", "farm_2.webp", "farm_3.webp", "farm_4.webp"], w: [240, 240, 250, 260], resource: "FOOD" },
+    LUMBER: { label: "Sawmill", x: 1525, y: 1592, sprites: ["lumber_1.webp", "lumber_2.webp", "lumber_3.webp", "lumber_4.webp"], w: [200, 215, 230, 245], resource: "TIMBER" },
     QUARRY: { label: "Quarry", x: 1760, y: 1250, sprites: ["quarry_1.webp", "quarry_2.webp", "quarry_3.webp", "quarry_4.webp"], w: [200, 210, 220, 230], resource: "STONE" },
     // Placeholder art (recoloured barracks) until the painted Drill Grounds arrive.
     // The round plaza in front of the Keep (around x 970, y 940) is kept clear for the courtyard.
     DRILL: { label: "Drill Grounds", x: 655, y: 1165, sprites: ["drill_1.webp", "drill_2.webp", "drill_3.webp", "drill_4.webp"], w: [183, 191, 199, 207] },
     // On the grassy plot by the north wall, up and right of the Alliance Hall.
-    ACADEMY: { label: "Research Academy", x: 610, y: 955, sprites: ["academy_1.webp", "academy_2.webp", "academy_3.webp", "academy_4.webp"], w: [195, 200, 205, 210] },
+    ACADEMY: { label: "Academy", x: 610, y: 955, sprites: ["academy_1.webp", "academy_2.webp", "academy_3.webp", "academy_4.webp"], w: [195, 200, 205, 210] },
     // Painted into the map itself (the tall tower on the east wall): no sprite, just a tap area.
     WATCHTOWER: { label: "Watchtower", x: 1785, y: 852, r: 70, box: [1712, 600, 150, 255], scaffold: [1785, 866, 240] },
     // From Iron Crown. Painted in 4 stages, on the plot left of the Gold Mint.
     HOSPITAL: { label: "Field Hospital", x: 330, y: 1335, sprites: ["hospital_1.webp", "hospital_2.webp", "hospital_3.webp", "hospital_4.webp"], w: [173, 181, 189, 197] },
     // The big gatehouse painted into the south-west wall (below the Field Hospital): no sprite, just a tap area.
-    WALL: { label: "Castle Wall", x: 430, y: 1680, r: 90, box: [318, 1400, 224, 290], scaffold: [430, 1690, 260] },
+    WALL: { label: "City Wall", x: 430, y: 1680, r: 90, box: [318, 1400, 224, 290], scaffold: [430, 1690, 260] },
     // From Iron Crown. Painted in 4 stages, on the plot between the Hospital and the Farmstead.
-    FORGE: { label: "Forge", x: 1205, y: 1212, sprites: ["forge_1.webp", "forge_2.webp", "forge_3.webp", "forge_4.webp"], w: [183, 191, 199, 207] },
+    FORGE: { label: "Blacksmith Forge", x: 1205, y: 1212, sprites: ["forge_1.webp", "forge_2.webp", "forge_3.webp", "forge_4.webp"], w: [183, 191, 199, 207] },
     // From Iron Crown. Painted in 4 stages, on the west plot inside the gate.
     STOREHOUSE: { label: "Storehouse", x: 1010, y: 1360, sprites: ["storehouse_1.webp", "storehouse_2.webp", "storehouse_3.webp", "storehouse_4.webp"], w: [173, 181, 189, 197] },
-    MINT: { label: "Gold Mint", x: 1590, y: 1360, sprites: ["mint_1.webp", "mint_2.webp", "mint_3.webp", "mint_4.webp"], w: [190, 200, 210, 220], resource: "GOLD" }
+    // Placeholder art (recoloured Academy / Hall) until painted ones arrive (part 56).
+    MAGE_SPIRE: { label: "Mage Spire", x: 800, y: 1418, sprites: ["spire_1.webp", "spire_2.webp", "spire_3.webp", "spire_4.webp"], w: [175, 180, 185, 190] },
+    EMBASSY: { label: "Embassy", x: 1588, y: 1062, sprites: ["embassy_1.webp", "embassy_2.webp", "embassy_3.webp", "embassy_4.webp"], w: [165, 175, 185, 195] },
+    MINT: { label: "Gold Mine", x: 1590, y: 1360, sprites: ["mint_1.webp", "mint_2.webp", "mint_3.webp", "mint_4.webp"], w: [190, 200, 210, 220], resource: "GOLD" }
   };
   var KEYS = Object.keys(BUILDINGS);
   var DOT = { FOOD: "#e8b04a", TIMBER: "#6fae5c", STONE: "#b8b6ae", GOLD: "#ffd95c" };

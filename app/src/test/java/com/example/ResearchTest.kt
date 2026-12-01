@@ -30,20 +30,20 @@ class ResearchTest {
 
     @Test
     fun `research speed cuts the time`() {
-        // Academy passive caps at 5% (+1% a level again from 21); Drafting Tables 3 (+6%): 480 s x 0.89 = 427.2 -> 428 s
+        // Academy passive +1% a level (part 56); Drafting Tables 3 (+6%): 480 s x 0.88 = 422.4 -> 423 s
         val e = rich.copy(academyLevel = 6, research = mapOf("DRAFTING_TABLES" to 3L))
-        assertEquals(11.0, Research.speedPct(e), 1e-9)
-        assertEquals(428_000L, Research.timeMs(e, ResearchType.MASONRY_TOOLS_II, 1))
-        assertEquals(10.0, Research.speedPct(PlayerEmpire(academyLevel = 25)), 1e-9)
+        assertEquals(12.0, Research.speedPct(e), 1e-9)
+        assertEquals(423_000L, Research.timeMs(e, ResearchType.MASONRY_TOOLS_II, 1))
+        assertEquals(25.0, Research.speedPct(PlayerEmpire(academyLevel = 25)), 1e-9)
         assertEquals(60_000L, Research.timeMs(rich, ResearchType.MASONRY_TOOLS, 1))   // 59.4 s -> 60 s
     }
 
     @Test
     fun `research adds to production`() {
         val base = PlayerEmpire(farmLevel = 10L)
-        assertEquals(56000L, GameCatalog.hourlyRates(base, null).food)
-        assertEquals(67200L, GameCatalog.hourlyRates(base.copy(research = mapOf("FOOD_YIELD" to 4L)), null).food)        // old +20%
-        assertEquals(64400L, GameCatalog.hourlyRates(base.copy(research = mapOf("CROP_ROTATION_I" to 3L)), null).food)   // +15%
+        assertEquals(6500L, GameCatalog.hourlyRates(base, null).food)                                                   // Farm Lv 10 (part 56)
+        assertEquals(7800L, GameCatalog.hourlyRates(base.copy(research = mapOf("FOOD_YIELD" to 4L)), null).food)        // old +20%
+        assertEquals(7475L, GameCatalog.hourlyRates(base.copy(research = mapOf("CROP_ROTATION_I" to 3L)), null).food)   // +15%
     }
 
     @Test

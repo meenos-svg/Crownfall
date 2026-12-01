@@ -145,6 +145,11 @@ fun CrownfallMainShell(
         onUnequip = viewModel::unequipGear, onDismantle = viewModel::dismantleGear, onFuse = viewModel::fuseMaterials,
         onSavePreset = viewModel::savePreset, onApplyPreset = viewModel::applyPreset
     )
+    val helpRequests by viewModel.helpRequests.collectAsStateWithLifecycle()
+    val helpActions = com.example.data.AllianceHelpActions(
+        requests = helpRequests, myId = viewModel.currentUserId, onLoad = viewModel::loadHelps,
+        onRequest = viewModel::requestHelp, onHelpAll = viewModel::helpAllAllies
+    )
     val tradeState by viewModel.tradeStatus.collectAsStateWithLifecycle()
     val pacts by viewModel.alliancePacts.collectAsStateWithLifecycle()
     val realms by viewModel.realms.collectAsStateWithLifecycle()
@@ -478,6 +483,7 @@ fun CrownfallMainShell(
                                         onSpeedupHeal = viewModel::speedUpHeal,
                                         onPromoteTroops = viewModel::promoteTroops,
                                         armory = armoryActions,
+                                        help = helpActions,
                                         onBuildTraps = viewModel::buildTraps,
                                         onQuickTrain = viewModel::quickTrain,
                                         myMarches = marches.filter { it.ownerUid == viewModel.currentUserId },

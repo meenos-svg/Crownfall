@@ -12,9 +12,11 @@ import org.junit.Test
 /** Mirrors part 51: cf_embassy_cap, cf_trade_tax, cf_trade_daily_cap and my_embassy(). */
 class EmbassyTest {
     @Test fun capsAndTax() {
-        val e = PlayerEmpire(allianceHallLevel = 3)
-        assertEquals(6000L, Embassy.cap(e))
-        assertEquals(26_000L, Embassy.cap(e.copy(research = mapOf("ALLIED_GARRISONING" to 2L))))
+        val e = PlayerEmpire(allianceHallLevel = 3, embassyLevel = 3)
+        assertEquals(16_000L, Embassy.cap(e))                                          // the Embassy's row (part 56)
+        assertEquals(36_000L, Embassy.cap(e.copy(research = mapOf("ALLIED_GARRISONING" to 2L))))
+        assertEquals(30L, Embassy.maxHelps(e.copy(embassyLevel = 25)))
+        assertEquals(60L, Embassy.helpCutSecs(1000)); assertEquals(200L, Embassy.helpCutSecs(20_000)); assertEquals(30L, Embassy.helpCutSecs(30))
         assertEquals(20.0, Embassy.tradeTax(e), 1e-9)
         assertEquals(8.0, Embassy.tradeTax(e.copy(research = mapOf("GUILD_SUPPLY_LINES" to 3L))), 1e-9)
         assertEquals(300_000L, Embassy.tradeDailyCap(e))

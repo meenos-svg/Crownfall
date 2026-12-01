@@ -567,3 +567,22 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Presets tab shows the stat sheet (per-class ATK/DEF/HP, speeds, march capacity, gathering, lethality)
 - [ ] Profile shows the six new slots with their grades; tap one → Open the Armory
 - [ ] Power: gear pieces count 1,200 → 85,000 each; Lord level counts 1,000 per level
+
+## Citadel building spectrum (SQL 56)
+- [ ] Run SQL part 56 (p56a…) after part 55. Existing castles get an Embassy at their Alliance Hall level and a Mage Spire at their Academy level
+- [ ] Upgrade costs/timers: Castle 4 → 5 costs 18K Food & Wood, 12 min; Castle 24 → 25 costs 16M / 16M / 7.5M / 1.8M, 72 h (less with construction speed)
+- [ ] No building can go above the Castle's level; the drawer says "Upgrade your Castle first"
+- [ ] Castle needs the City Wall one level below; Castle 5 also Barracks 4, 10 Academy & Stables 9, 15 Academy, Range & Embassy 14, 20 Academy, Spire & Hospital 19, 25 Academy, Hall of War & Workshop 24
+- [ ] Quarry produces from Castle 5, Gold Mine from Castle 12 (and can't be upgraded before)
+- [ ] With 5 minutes or less left the build button says Free and finishes without an hourglass (VIP adds its minutes)
+- [ ] In an alliance: Ask Alliance for Help on a running build; an ally opens the Embassy → Help all; your timer drops by 1% (at least 1 minute) per help, up to 10–30 helps by Embassy level
+- [ ] Mages train at the new Mage Spire (violet, by the Siege Workshop); the Embassy (teal) stands right of the Castle
+- [ ] Training halls: +1% speed per level, batch 50 → 2,000 per hall, Drill Grounds add a quarter of their own row
+- [ ] Hall of War: rally 25,000 → 400,000; Embassy: reinforcements 10,000 → 200,000
+- [ ] Wall: HP 2,000 → 500,000, traps 500 → 45,000; Hospital: 1,500 → 45,000 beds
+- [ ] Storehouse: each resource has its own safe amount (food & wood 50K → 2.5M, stone 40%, gold 10%)
+- [ ] Farm/Sawmill 600 → 65,000 an hour, Quarry 0.45x, Gold Mine 0.12x; production stops after 10 hours unbanked
+- [ ] Lv 25 Sawmill / Quarry / Gold Mine add +1.5% Ranged & Siege DEF / Infantry & trap HP / Cavalry & Mage ATK (stat sheet)
+- [ ] Forging gold: -1% per Forge level (-25% at 25)
+- [ ] Academy: +1% research speed per level (25% at 25)
+- [ ] Power counts each building's level row (Castle 25 = 225,000)

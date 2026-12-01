@@ -24,8 +24,8 @@ class GearTest {
         assertNotNull(Gear.forgeBlocker(rich, 3))                                         // Epic needs Lord Lv 20
         assertNull(Gear.forgeBlocker(rich.copy(honor = Lord.honorForLevel(20)), 3))
         assertNotNull(Gear.forgeBlocker(rich.copy(materials = mapOf("1" to 5L)), 1))      // 6 materials
-        assertEquals(5_000L, Gear.forgeGold(PlayerEmpire(), 1))
-        assertEquals(400_000L, Gear.forgeGold(PlayerEmpire(forgeLevel = 30), 5))          // -50% max
+        assertEquals(4_950L, Gear.forgeGold(PlayerEmpire(), 1))                          // Forge Lv 1: -1%
+        assertEquals(600_000L, Gear.forgeGold(PlayerEmpire(forgeLevel = 30), 5))          // -25% max
         assertEquals(listOf(1_200L, 3_800L, 11_500L, 32_000L, 85_000L), (1..5).map { GearRarity.of(it).power })
     }
 

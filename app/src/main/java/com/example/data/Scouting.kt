@@ -21,7 +21,7 @@ object Scouting {
         ScoutTier(12, "Troops by class"),
         ScoutTier(16, "Exact troops and tiers, traps, reinforcements"),
         ScoutTier(20, "Wounded and war buffs"),
-        ScoutTier(24, "Full ledger: ATK / DEF / HP by class")
+        ScoutTier(24, "Full ledger: ATK / DEF / HP by class, buildings and research")
     )
 
     /** 1,000 Gold at Castle 1 up to 25,000 at Castle 25. */
@@ -104,6 +104,16 @@ data class ScoutReport(
         fun d(x: String) = (o[x] as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull() ?: 0.0
         k to Triple(d("atk"), d("def"), d("hp"))
     }?.toMap()
+
+    /** Lv 24 (part 80): building levels, and research (levels in all, power, the 6 highest). */
+    val buildings: Map<BuildingType, Long>? get() = obj("buildings")?.mapNotNull { (k, v) ->
+        BuildingType.fromRaw(k)?.let { b -> (v as? JsonPrimitive)?.longOrNull?.let { b to it } } }?.toMap()
+    val researchLevels: Long? get() = num(obj("research"), "levels")
+    val researchPower: Long? get() = num(obj("research"), "power")
+    val topResearch: List<Pair<String, Long>> get() = (obj("research")?.get("top") as? kotlinx.serialization.json.JsonArray).orEmpty().mapNotNull { el ->
+        val o = el as? JsonObject ?: return@mapNotNull null
+        ((o["title"] as? JsonPrimitive)?.contentOrNull ?: return@mapNotNull null) to ((o["level"] as? JsonPrimitive)?.longOrNull ?: 0L)
+    }
 
     val activity: ScoutActivity? get() = obj("activity")?.let { a ->
         fun s(k: String): String? = (a[k] as? JsonPrimitive)?.contentOrNull

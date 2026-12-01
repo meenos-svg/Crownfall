@@ -247,9 +247,10 @@ fun CitadelBuildingDrawer(
                     modifier = Modifier.testTag("drawer_speedup_build")
                 )
                 if (empire.allianceId.isNotBlank()) {
-                    val asked = help.mine("BUILD", building.name)
+                    val helpKind = if (inQueue2) "BUILD2" else "BUILD"   // the 2nd queue asks too (part 73)
+                    val asked = help.mine(helpKind, building.name)
                     OutlinedButton(
-                        onClick = { help.onRequest("BUILD") },
+                        onClick = { help.onRequest(helpKind) },
                         enabled = asked == null,
                         border = BorderStroke(1.dp, CrownGold),
                         modifier = Modifier.fillMaxWidth().testTag("drawer_ask_help")

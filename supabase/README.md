@@ -3,7 +3,7 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `72` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `73` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -85,3 +85,4 @@ throwaway project, never on the live game.
 | 70 | Weekly 6-day Duel (Mon–Sat, 00:00 UTC): day themes Base & Gather, Academy & Forge, Monster & Boss, Hero Ascension, Total Mobilization, Kill Event with the spec's point values; 3 personal chests a day; alliances paired by power (1 v 2, 3 v 4…) with days-won tally; replaces the old weekly event screen |
 | 71 | Hero Vanguard Arena: 5-hero teams (front 2 / back 3), 1,000-troop retinues by class and stars, no losses; 5 free tickets a day + 5 more at 50 Gems; Elo (K 32) with ladder rivals when few lords; tier daily coins and weekly Gems / shards; Arena Shop (500 coins: Legendary shard or Epic material). Solo Expedition: stages 1–60 (T1–T4 bands, the spec's power ranges, rotating class pairs), first-clear prizes every 5th stage, 24 h idle chest (hero XP, medals, Gold by band) |
 | 72 | Combat gaps: hero passives in battle (monster damage, damage vs Infantry, cavalry flank damage, hero march speed in travel time, Kaelor / Garrick -10% damage taken); burn rival banners (RAID on BANNER, 50,000+ militia, scores 15,000 on Duel Day 6, both alliances told); Master of Arms heals 10% faster |
+| 73 | Economy gaps: typed speed-ups (build / research / train / heal; 5m, 15m, 60m, 8h at 25% off; a timer spends its own kind first); Forge fusion timers (5 min Rare → 4 h Sovereign each, Forge -2% a level to -50%; collect or speed up); upkeep cuts to 50% (Lv 25 Farm, Royal Stewards, VIP 6+, Ration Seal, own turf); alliance help on the 2nd builder queue |

@@ -513,6 +513,11 @@ class EmpireRepository(
     suspend fun fuseMaterials(grade: Int, times: Int): Result<Unit> = supabaseResult {
         act("fuse_materials", buildJsonObject { put("p_grade", grade); put("p_times", times) }); Unit
     }
+
+    /** Collect a finished fusion or speed it up (part 73). */
+    suspend fun completeFusion(useSpeedup: Boolean): Result<Unit> = supabaseResult {
+        act("complete_fusion", buildJsonObject { put("p_use_speedup", useSpeedup) }); Unit
+    }
     suspend fun savePreset(name: String): Result<Unit> = supabaseResult { act("save_preset", buildJsonObject { put("p_name", name) }); Unit }
     suspend fun applyPreset(name: String): Result<Unit> = supabaseResult { act("apply_preset", buildJsonObject { put("p_name", name) }); Unit }
 

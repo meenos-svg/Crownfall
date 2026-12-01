@@ -116,6 +116,8 @@ data class ArmoryActions(
     val onUnequip: (GearSlot) -> Unit = {},
     val onDismantle: (GearItem) -> Unit = {},
     val onFuse: (Int, Int) -> Unit = { _, _ -> },
+    /** Collect a finished fusion, or speed it up (part 73). */
+    val onFinishFuse: (Boolean) -> Unit = {},
     val onSavePreset: (String) -> Unit = {},
     val onApplyPreset: (String) -> Unit = {}
 )
@@ -310,6 +312,22 @@ private fun ForgeTab(e: PlayerEmpire, a: ArmoryActions) {
 private fun MaterialsTab(e: PlayerEmpire, a: ArmoryActions) {
     Text("Materials drop from monster hunts (bastions): stronger monsters drop better grades. Fuse 4 into 1 of the next grade.",
         color = ParchmentIvory, fontSize = 12.sp)
+    var now by remember { mutableStateOf(System.currentTimeMillis()) }
+    androidx.compose.runtime.LaunchedEffect(e.fuseEndsAtMs) { while (true) { now = System.currentTimeMillis(); kotlinx.coroutines.delay(1000) } }
+    val fusing = e.fuseGrade > 0
+    if (fusing) Panel {   // fusion timer (part 73)
+        val left = e.fuseEndsAtMs - now
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("◆", color = Color(GearRarity.of(e.fuseGrade).color), fontSize = 22.sp)
+            Spacer(Modifier.width(8.dp))
+            Text(if (left > 0) "Fusing ${e.fuseQty} ${GearRarity.of(e.fuseGrade).title}: ${com.example.data.formatCountdown(left)}"
+                 else "${e.fuseQty} ${GearRarity.of(e.fuseGrade).title} ready", color = ParchmentIvory, fontSize = 14.sp, modifier = Modifier.weight(1f))
+            if (left > 0) ActionChip("Speed Up", enabled = com.example.data.Speedups.any(e)) { a.onFinishFuse(true) }
+            else ActionChip("Collect", enabled = true) { a.onFinishFuse(false) }
+        }
+    }
+    Text("Fusing takes time: 5 min per Rare, 20 min per Epic, 1 h per Legendary, 4 h per Sovereign. Forge Lv ${e.forgeLevel}: " +
+        "-${com.example.data.Gear.fuseCutPct(e)}%. One fusion at a time.", color = WeatheredAsh, fontSize = 11.sp)
     (1..5).forEach { g ->
         val r = GearRarity.of(g)
         val have = Gear.materials(e, g)
@@ -319,9 +337,9 @@ private fun MaterialsTab(e: PlayerEmpire, a: ArmoryActions) {
                 Spacer(Modifier.width(8.dp))
                 Text("${r.title} materials: ${formatCompact(have)}", color = ParchmentIvory, fontSize = 14.sp, modifier = Modifier.weight(1f))
                 if (g < 5) {
-                    ActionChip("Fuse 4→1", enabled = have >= 4) { a.onFuse(g, 1) }
+                    ActionChip("Fuse 4→1", enabled = have >= 4 && !fusing) { a.onFuse(g, 1) }
                     Spacer(Modifier.width(4.dp))
-                    ActionChip("All", enabled = have >= 8) { a.onFuse(g, (have / 4).toInt()) }
+                    ActionChip("All", enabled = have >= 8 && !fusing) { a.onFuse(g, (have / 4).toInt()) }
                 }
             }
         }

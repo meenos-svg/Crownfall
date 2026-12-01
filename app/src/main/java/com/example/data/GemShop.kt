@@ -24,13 +24,30 @@ enum class GemItem(
     SPEEDUP_15("⏱", "15m Speed-up", "Universal.", 55, "Speed-ups", honor = 4_000),
     SPEEDUP_60("⏱", "60m Speed-up", "Universal.", 200, "Speed-ups", honor = 15_000),
     SPEEDUP_8H("⏱", "8h Speed-up", "Eight 60-minute speed-ups.", 1_400, "Speed-ups"),
+    BUILD_SPEEDUP_5("🔨", "5m Build Speed-up", "Only for construction; 25% off.", 15, "Typed speed-ups"),
+    BUILD_SPEEDUP_15("🔨", "15m Build Speed-up", "Only for construction; 25% off.", 41, "Typed speed-ups"),
+    BUILD_SPEEDUP_60("🔨", "60m Build Speed-up", "Only for construction; 25% off.", 150, "Typed speed-ups"),
+    BUILD_SPEEDUP_8H("🔨", "8h Build Speed-up", "Only for construction; 25% off.", 1_050, "Typed speed-ups"),
+    RESEARCH_SPEEDUP_5("📜", "5m Research Speed-up", "Only for research; 25% off.", 15, "Typed speed-ups"),
+    RESEARCH_SPEEDUP_15("📜", "15m Research Speed-up", "Only for research; 25% off.", 41, "Typed speed-ups"),
+    RESEARCH_SPEEDUP_60("📜", "60m Research Speed-up", "Only for research; 25% off.", 150, "Typed speed-ups"),
+    RESEARCH_SPEEDUP_8H("📜", "8h Research Speed-up", "Only for research; 25% off.", 1_050, "Typed speed-ups"),
+    TRAIN_SPEEDUP_5("⚔", "5m Training Speed-up", "Only for troop and trap training; 25% off.", 15, "Typed speed-ups"),
+    TRAIN_SPEEDUP_15("⚔", "15m Training Speed-up", "Only for troop and trap training; 25% off.", 41, "Typed speed-ups"),
+    TRAIN_SPEEDUP_60("⚔", "60m Training Speed-up", "Only for troop and trap training; 25% off.", 150, "Typed speed-ups"),
+    TRAIN_SPEEDUP_8H("⚔", "8h Training Speed-up", "Only for troop and trap training; 25% off.", 1_050, "Typed speed-ups"),
+    HEAL_SPEEDUP_5("⛑", "5m Heal Speed-up", "Only for healing; 25% off.", 15, "Typed speed-ups"),
+    HEAL_SPEEDUP_15("⛑", "15m Heal Speed-up", "Only for healing; 25% off.", 41, "Typed speed-ups"),
+    HEAL_SPEEDUP_60("⛑", "60m Heal Speed-up", "Only for healing; 25% off.", 150, "Typed speed-ups"),
+    HEAL_SPEEDUP_8H("⛑", "8h Heal Speed-up", "Only for healing; 25% off.", 1_050, "Typed speed-ups"),
+    RATION_SEAL("🍞", "Ration Seal", "-10% army Food upkeep for 24 h.", 300, "Other", honor = 15_000),
     BUILDER_HAMMER("🔨", "2nd Builder Hammer", "A second construction queue for 48 h (free forever at VIP 6).", 250, "Other", honor = 12_000),
     TALENT_RESET("📕", "Talent Reset Tome", "Refunds every Lord Talent point.", 1_000, "Other", honor = 40_000);
 
     val direct get() = usedFrom == null
 
     companion object {
-        val SECTIONS = listOf("Protection", "War buffs", "Teleports", "Marches", "Speed-ups", "Other")
+        val SECTIONS = listOf("Protection", "War buffs", "Teleports", "Marches", "Speed-ups", "Typed speed-ups", "Other")
     }
 }
 
@@ -54,5 +71,6 @@ object GemShop {
         if (e.wardUntilMs > nowMs) add("🔰 +10% DEF ${formatCountdown(e.wardUntilMs - nowMs)}")
         if (e.cloakUntilMs > nowMs) add("🌫 Cloak ${formatCountdown(e.cloakUntilMs - nowMs)}")
         if (e.hammerUntilMs > nowMs) add("🔨 2nd builder ${formatCountdown(e.hammerUntilMs - nowMs)}")
+        if (e.rationUntilMs > nowMs) add("🍞 -10% upkeep ${formatCountdown(e.rationUntilMs - nowMs)}")
     }
 }

@@ -72,6 +72,14 @@ data class GearState(
 }
 
 object Gear {
+    /** Forge fusion-time cut: 2% a level, 50% at Lv 25 (part 73, cf_fuse_secs). */
+    fun fuseCutPct(e: PlayerEmpire): Long = (e.forgeLevel.coerceAtLeast(1L) * 2).coerceAtMost(50L)
+    /** Seconds to fuse [n] materials into grade [outGrade] (2..5). */
+    fun fuseSecs(e: PlayerEmpire, outGrade: Int, n: Int): Long {
+        val per = when (outGrade) { 2 -> 300L; 3 -> 1_200L; 4 -> 3_600L; else -> 14_400L }
+        return kotlin.math.ceil(n * per * (1 - fuseCutPct(e) / 100.0)).toLong().coerceAtLeast(1L)
+    }
+
     const val MATERIALS_PER_FORGE = 6L
     const val SET_BONUS = 15.0
 

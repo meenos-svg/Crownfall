@@ -9,7 +9,7 @@ data class HelpRequest(
     val id: String,
     val playerId: String,
     val playerName: String,
-    val kind: String,          // BUILD or RESEARCH
+    val kind: String,          // BUILD, BUILD2 (2nd queue, part 73) or RESEARCH
     val target: String,        // building or research key
     val helps: Long,
     val maxHelps: Long,
@@ -20,7 +20,7 @@ data class HelpRequest(
 
     /** "building the Castle" / "research Banner Command". */
     fun label(): String = when (kind) {
-        "BUILD" -> "building the " + (BuildingType.fromRaw(target)?.displayName ?: target)
+        "BUILD", "BUILD2" -> "building the " + (BuildingType.fromRaw(target)?.displayName ?: target)
         else -> "research " + (ResearchType.entries.firstOrNull { it.name == target }?.title ?: target)
     }
 

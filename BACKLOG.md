@@ -7,20 +7,17 @@ What's still to build, and what to keep an eye on. Update this with every part.
 | Item | Where it came from | Notes |
 | :--- | :--- | :--- |
 | Several plots of one building | Part 56 | Up to 4 Field Hospitals, 4 Drill Grounds and several resource plots of each type. Right now there's one of each, so hospital beds stop at 45,000 (the spec says 4 × 45,000 = 180,000). |
-| Material fusion time | Part 56 | Fusing is instant, so the Forge's fusion-time cut (−2% a level, −50% at Lv 25) doesn't apply. |
 | Painted art for the Embassy and Mage Spire | Part 56 | Placeholder: recoloured Hall (teal) and Academy (violet). |
 | Scout reports no longer list buildings / research | Part 59 | The new intel tiers replace them; add them back if wanted. |
 | Anti-Scout Cloak, Gem extinguish (100 Gems) | Part 59 | `cloak_until` is checked but nothing sets it yet (needs the Gem / Honor shop). |
 | Sanctuary revive rules | Part 59 | Ours: once a day after 3 daily quests, a quarter of the pool, 30 Food + 30 Wood a troop, pool kept 7 days. |
-| Alliance help on research from the Research screen | Part 56 | The server takes research help (`request_alliance_help('RESEARCH')`); the app only has the button on builds. |
 | Mages at higher tiers | Part 52 | More troop tiers were promised; the roster stops at T4. |
-| Typed speed-ups | Part 61 | The Gem Shop sells universal speed-ups only; typed (build / research / train / heal) at -25% need their own inventory. |
 | VIP perks not built | Part 61 | VIP 1 auto-collect is already everyone's; not yet: instant-return gatherers (VIP 2), monster multi-hit (VIP 3), batch quick-heal (VIP 5), gear preset swap (VIP 9). |
 | Gem sources | Part 61 / 68 | 1,000 starting Gems, Daily Activity chests (500 a day), 10–150 per alliance chest. (The old daily quest chest's 300 Gems and keys went with it.) No Gem → VIP point purchases. |
 | Precise teleport zone pass | Part 61 | No zone pass check yet; precise teleports only refuse blocked ground, other castles and the Black Soil. |
-| 2nd queue and alliance help | Part 61 | Alliance help only speeds the first construction queue. |
 | Research-cost title | Part 60 | The research-cost title is defined but research costs don't read it yet. |
 | Banner burning rules that are ours | Part 72 | 50,000 militia guard (+ Turf Supremacy), any member can burn, attackers' wounded go 60% to hospital; the spec gives only the 15,000 Duel points. |
+| Economy rules that are ours | Part 73 | Fusion times (5 min Rare, 20 min Epic, 1 h Legendary, 4 h Sovereign each); trap building uses Training speed-ups; upkeep cuts: Royal Stewards 0.5% a point (15%), VIP 6–12 2% → 10%, Ration Seal 10% for 24 h (300 Gems / 15,000 Honor), 7% on your own turf. Typed speed-ups come from the Gem Shop only. |
 | Heroes lead all marches | Part 58 | Leading heroes boost every march and the castle's defence; picking heroes per march comes later. |
 | Alliance chest contents | Part 57 | The spec names the tiers only; contents are ours (Bronze 15K Food & Wood + 5m … Sovereign 600K each + 2×60m + Legendary material). |
 | Throne War rewards and events | Part 60 | No war chests, kill points or alliance rankings for the war yet; the winner gets the crown only. |
@@ -28,8 +25,6 @@ What's still to build, and what to keep an eye on. Update this with every part.
 | Turret art & Citadel painting | Part 60 | Drawn shapes for now (gold-roof keep, coloured-crystal towers). |
 | Tavern details that are ours | Part 63 | Silver crates give 10K Food / 10K Wood / 5K Stone / a 5m speed-up until bag crates exist; Gold bundles are 2×15m, 100 medals, a Rare material or 60m; Ember rates (55 / 30 / 13 / 2%) and its 10-pull price (5,000) aren't in the spec. Keys: daily quest chest gives 2 Silver + 1 Gold until the activity chests come. |
 | Hero sources by chapter | Part 63 | Garrick (Chapter 1) is a starter hero until chapters exist; Vaelen / Seraphina / Kaelor drop from the Tavern and monsters like everyone else. |
-| Upkeep reductions | Part 64 | Only the Lv 25 Farm (-2%) cuts upkeep. The Economy talent (-15%), VIP / alliance / item cuts (-27%) and the Drill Grounds' upkeep efficiency aren't wired; cap is 50%. Upkeep counts at most 10 hours offline, like production. |
-| Auto-unpack for research and training | Part 64 | Only buildings have the "open crates & upgrade" button; research and troop batches still need loose resources. |
 | Crate sources | Part 64 | Starter bag, Silver Tavern crates. Chests, events and quests still pay loose resources. |
 | Old alliance techs retired | Part 66 | Warhorn Logistics, Imperial Harvest, Crimson Vanguard and Citadel Defense levels no longer count; the new tree starts from 0 for every alliance. |
 | Alliance tech numbers that are ours | Part 66 | Levels per node (3 / 5 / 10), XP per level (3,000 × 1.5^level, double for 3-level nodes), donation price and rewards, coins per help (30) and rally (500). |

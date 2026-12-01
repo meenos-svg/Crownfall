@@ -796,3 +796,8 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Research: Shield Wall / Flank Discipline / Padded Gambesons say "defence & health"; Arcane Mastery IV says all-troop attack, defence & health
 - [ ] Pikemen show the same hero bonuses as Infantry
 - [ ] Torvin: +24% Siege ATK / DEF / HP; Delver adds Siege ATK / HP
+
+## Faster battles (SQL 83)
+- [ ] Run SQL part 83 after part 82
+- [ ] Battle reports show fewer rounds (most fights end well before round 20)
+- [ ] Counters unchanged: e.g. Cavalry still beats Ranged at equal power

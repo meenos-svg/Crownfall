@@ -1067,7 +1067,7 @@ fun RealmMapScreen(
 
     if (targetsOpen) {
         TargetsDialog(
-            targets = allTargets.filter { it.id != empire.userId },
+            targets = allTargets.filter { it.id != empire.userId && (it !is MapTarget.SpawnSite || it.spawn.isBoss) },   // monsters & tiles are too many to list
             homeX = empire.coordX, homeY = empire.coordY,
             onPick = { t -> targetsOpen = false; centerOn(t.coordX, t.coordY)
                 if (t is MapTarget.PlayerCastle || t is MapTarget.CampSite || t is MapTarget.NpcSite) ringTarget = t else selectedTarget = t },
@@ -1538,6 +1538,7 @@ private fun TargetsDialog(targets: List<MapTarget>, homeX: Long, homeY: Long, on
                             is MapTarget.StrongholdSite -> if (t.stronghold.callForAid) CrownGold else RoyalAzure
                             is MapTarget.PlayerCastle -> EmberCrimson
                             is MapTarget.NpcSite -> if (t.node.targetType == "BASTION") WarCrimson else ArcaneEmerald
+                            is MapTarget.SpawnSite -> EmberCrimson
                         }
                         Row(
                             Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(BasaltSlate)

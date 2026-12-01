@@ -441,6 +441,14 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Leave for a long time (over 8 hours), come back: all of it was added, no cap
 - [ ] Scout an inactive lord: their resources keep growing hour by hour
 
+## Stackable Peace Shields (SQL part 48)
+- [ ] Run p48.sql first
+- [ ] Top bar has a shield chip: "+" when off, time left when on; tap it to open Peace Shield
+- [ ] Buy 8 hours (10K Gold), then 24 hours (25K Gold): time adds up (32h), shown as "1d 8h"
+- [ ] 3 days costs 3 hourglasses
+- [ ] Each option shows "Total after: …"; past 30 days it says "Shields stack up to 30 days"
+- [ ] War Room shield card has the same options
+- [ ] Attacking someone drops the whole shield
 ## VIP Store (SQL part 49)
 - [ ] Run p49.sql first
 - [ ] VIP screen has a third button: "♛ Store" (or "🔒 Store" when VIP is off)

@@ -1,0 +1,35 @@
+package com.example
+
+import com.example.data.PlayerEmpire
+import com.example.data.Shield
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class ShieldTest {
+    private val h = 3_600_000L
+    private val now = 1_000_000_000L
+
+    @Test
+    fun `shields stack on top of what is left`() {
+        val e = PlayerEmpire(gold = 100_000, speedups = 5, shieldUntilEpochMs = now + 5 * h)
+        assertEquals(now + 13 * h, Shield.endAfter(e, Shield.OPTIONS[0], now))      // 5h left + 8h
+        assertEquals(now + 24 * h, Shield.endAfter(PlayerEmpire(), Shield.OPTIONS[1], now))  // none left
+        assertNull(Shield.blocker(e, Shield.OPTIONS[2], now))
+    }
+
+    @Test
+    fun `stack stops at 30 days and needs the price`() {
+        val nearlyFull = PlayerEmpire(gold = 100_000, speedups = 5, shieldUntilEpochMs = now + 29 * 24 * h)
+        assertEquals("Shields stack up to 30 days", Shield.blocker(nearlyFull, Shield.OPTIONS[2], now))
+        assertNull(Shield.blocker(nearlyFull, Shield.OPTIONS[0], now))
+        assertEquals("Need 10.0K Gold", Shield.blocker(PlayerEmpire(gold = 50), Shield.OPTIONS[0], now))
+        assertEquals("Need 3 hourglasses", Shield.blocker(PlayerEmpire(speedups = 2), Shield.OPTIONS[2], now))
+    }
+
+    @Test
+    fun `long shields read in days`() {
+        assertEquals("4d 16h", Shield.format(112 * h))
+        assertEquals("7:30:00", Shield.format(7 * h + h / 2))
+    }
+}

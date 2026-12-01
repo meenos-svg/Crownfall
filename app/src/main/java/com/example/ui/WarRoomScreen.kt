@@ -82,7 +82,7 @@ fun WarRoomScreen(
     alliances: List<Alliance>,
     battleLogs: List<BattleLog>,
     onRenameLord: (String) -> Unit,
-    onActivateShield: () -> Unit,
+    onActivateShield: (Int) -> Unit,
     onSignOut: () -> Unit
 ) {
     var mainTab by remember { mutableIntStateOf(0) } // 0 = Rankings, 1 = Battle Logs, 2 = Lord Profile
@@ -484,7 +484,7 @@ private fun LordProfileCard(
     empire: PlayerEmpire,
     alliance: Alliance?,
     onRenameLord: (String) -> Unit,
-    onActivateShield: () -> Unit,
+    onActivateShield: (Int) -> Unit,
     onSignOut: () -> Unit
 ) {
     var nameInput by remember(empire.lordName) { mutableStateOf(empire.lordName) }
@@ -522,21 +522,7 @@ private fun LordProfileCard(
         ObsidianCard(highlightBorder = ArcaneEmerald.copy(alpha = 0.6f)) {
             Text("OBSIDIAN PEACE SHIELD", style = MaterialTheme.typography.titleSmall, color = ArcaneEmerald)
             Spacer(Modifier.height(4.dp))
-            Text(
-                text = "Shields your Citadel from rival PvP raids for 1 hour (Cost: 250 Gold).",
-                style = MaterialTheme.typography.bodySmall,
-                color = WeatheredAsh
-            )
-            Spacer(Modifier.height(10.dp))
-            GildedButton(
-                text = "Activate 1h Peace Shield (250G)",
-                icon = Icons.Filled.Shield,
-                enabled = empire.gold >= 250L,
-                onClick = onActivateShield,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("activate_shield_button")
-            )
+            ShieldOptions(empire, System.currentTimeMillis()) { onActivateShield(it) }
         }
 
         if (alliance != null) {

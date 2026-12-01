@@ -3,7 +3,7 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `57` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `58` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -70,3 +70,4 @@ throwaway project, never on the live game.
 | 55 | Lord level 1–50 (6.25M XP, XP from building/research/PvP/monsters/quests), 215-point War & Economy talent trees, 6-slot equipment with rolled stats, materials & 4:1 fusion, Sovereign set bonus, War/Economy presets, and the stat snapshot used by battles, training, research and marches |
 | 56 | Citadel building spectrum: Lv 1–25 cost/timer/power tables for every building (Castle 72 h at Lv 25), the Castle gate and its prerequisites, Embassy & Mage Spire buildings, alliance help, 5-minute free finish, Hall of War rally, ward/trap/wall/storehouse/batch/production tables, 10 h plot storage, Lv 25 plot passives |
 | 57 | Realm map as a 600×600 grid with 4 zones; spawner for solo monsters Lv 1–25, rally bosses (tiers 1–5) and resource tiles Lv 1–7; stamina; sequential monster unlocks, class weaknesses, PvE casualties to hospital, monster/boss loot (XP, crates, speed-ups, materials), alliance chests; tile gathering with clean-sweep bonus; timed 5/15/60-minute speed-ups replace instant finish |
+| 58 | Heroes: 15-hero starter roster in 4 rarities, shards & 1–5★ ascension, XP to 1.85M (capped by Lord level), 4 skills with star caps and medal costs, leading heroes in the Castle's march hero slots feed the stat snapshot and fire active skills every 4th battle round; hero drops from monsters, bosses, chests and the daily chest; Lord power 2,000 a level |

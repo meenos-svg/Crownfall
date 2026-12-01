@@ -239,6 +239,7 @@ fun CitadelScreen(
     myMarches: List<com.example.data.WorldMarch> = emptyList(),
     onOpenRealm: () -> Unit = {},
     onOpenTalents: () -> Unit = {},
+    onOpenHeroes: () -> Unit = {},
     onOpenVip: () -> Unit = {}
 ) {
     val scope = rememberCoroutineScope()
@@ -591,6 +592,7 @@ fun CitadelScreen(
             onOpenHospital = { selectedBuilding = null; healOpen = true },
             onOpenEmbassy = { selectedBuilding = null; onLoadEmbassy(); help.onLoad(); embassyOpen = true },
             help = help,
+            onOpenHeroes = { selectedBuilding = null; onOpenHeroes() },
             onFinishTraps = onFinishTraps,
             onRepairTraps = onRepairTraps,
             onPromoteTroops = onPromoteTroops,

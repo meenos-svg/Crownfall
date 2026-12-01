@@ -119,6 +119,7 @@ fun LordProfileSheet(
     onSetMotto: (String) -> Unit,
     onDismiss: () -> Unit,
     onOpenTalents: () -> Unit = {},
+    onOpenHeroes: () -> Unit = {},
     myEmpire: PlayerEmpire? = null,
     armory: ArmoryActions = ArmoryActions(),
     onMail: (String) -> Unit = {},
@@ -162,6 +163,7 @@ fun LordProfileSheet(
                     onGear = { gearOpen = it },
                     onRecord = { recordOpen = true },
                     onTalents = onOpenTalents,
+                    onHeroes = onOpenHeroes,
                     onAvatar = onChangeAvatar,
                     onSettings = { settingsOpen = true },
                     onMail = { onMail(profile.username) },
@@ -250,6 +252,7 @@ private fun ProfileBody(
     onGear: (GearSlot) -> Unit,
     onRecord: () -> Unit,
     onTalents: () -> Unit,
+    onHeroes: () -> Unit = {},
     onAvatar: () -> Unit,
     onSettings: () -> Unit,
     onMail: () -> Unit,
@@ -339,6 +342,7 @@ private fun ProfileBody(
             if (isMe) {
                 val free = empire?.let { Lord.pointsFree(it) } ?: 0L
                 RoundAction("✦", if (free > 0) "Talents: $free" else "Talents", highlight = free > 0, onClick = onTalents)
+                RoundAction("🦸", "Heroes", onClick = onHeroes)
                 RoundAction("🎭", "Avatar", onClick = onAvatar)
                 RoundAction("⚙", "Settings", onClick = onSettings)
             } else {

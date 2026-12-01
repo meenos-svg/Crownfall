@@ -285,7 +285,13 @@ object Research {
                 ResearchType.DRILL_DOCTRINE -> Gear.stat(empire, "train_speed")
                 ResearchType.CARTOGRAPHY -> Gear.stat(empire, "march_speed")
                 else -> 0.0
-            }).roundToLong()
+            }).roundToLong().let {
+            when (type) {   // ceilings (part 65)
+                ResearchType.MASONRY -> minOf(it, StatCaps.BUILD_SPEED.toLong())
+                ResearchType.DRILL_DOCTRINE -> minOf(it, StatCaps.TRAIN_SPEED.toLong())
+                else -> it
+            }
+        }
 
     /** Cost to reach [level]. Same as cf_node_cost (and cf_research_cost for Mastery). */
     fun cost(type: ResearchType, level: Long): ResourceCost {
@@ -375,17 +381,17 @@ object Research {
         percent(empire, ResearchType.entries.filter { !it.isLegacy && it.tier == tier })
 
     /** March slots: 1, +1 per Signal Runners (I-IV, so 5 at most). Same as cf_march_slots (part 51). */
-    fun marchSlots(empire: PlayerEmpire?): Int = 1 + stat(empire, "march_slots").toInt() +
-        (empire?.let { VipPerk.MARCHES.at(Vip.level(it.vipPoints)) } ?: 0)   // VIP 8: +1 (part 61)
+    fun marchSlots(empire: PlayerEmpire?): Int = minOf(1 + stat(empire, "march_slots").toInt() +
+        (empire?.let { VipPerk.MARCHES.at(Vip.level(it.vipPoints)) } ?: 0), StatCaps.MARCH_SLOTS)   // VIP 8: +1 (part 61), 6 at most (part 65)
 
     /** Troops one march can hold: the Castle's row (part 56) + Banner Command + Marshal. Same as cf_march_cap. */
     fun marchCap(empire: PlayerEmpire): Long =
-        BuildingCurves.marchBase(empire.keepLevel) + stat(empire, "march_cap").toLong() +
-            Math.round(Lord.pct(empire, LordTalent.MARSHAL))
+        minOf(BuildingCurves.marchBase(empire.keepLevel) + stat(empire, "march_cap").toLong() +
+            Math.round(Lord.pct(empire, LordTalent.MARSHAL)), StatCaps.MARCH_CAP)
 
     /** Troops a rally led by this lord can hold: the Hall of War's row + War Standards (part 56). Same as cf_rally_cap. */
     fun rallyCap(empire: PlayerEmpire): Long =
-        BuildingCurves.rallyBase(empire.allianceHallLevel) + stat(empire, "rally_cap").toLong()
+        minOf(BuildingCurves.rallyBase(empire.allianceHallLevel) + stat(empire, "rally_cap").toLong(), StatCaps.RALLY_CAP)
 
     /** Power from research. Same as cf_research_power. */
     fun power(empire: PlayerEmpire): Long = ResearchType.entries.sumOf { t ->

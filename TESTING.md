@@ -668,3 +668,9 @@ Most need a second Google account (a friend or a second phone).
 - [ ] With a big army, loose Food drops each hour and stops at 0; troops never vanish
 - [ ] A building you can't afford but the bag covers shows "🎒 Open crates (…) & upgrade": it opens only what's missing and starts the build
 - [ ] Silver Tavern crates land in the bag, not as loose resources
+
+## Stat ceilings (SQL 65)
+- [ ] Run SQL part 65 after part 64
+- [ ] Nothing changes for normal accounts (the ceilings sit at maxed Castle 25 levels)
+- [ ] A big VIP + research account shows at most 6 march slots
+- [ ] Losing troops attacking a held landmark puts about 60% of them in hospital

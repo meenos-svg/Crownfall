@@ -247,9 +247,10 @@ object Research {
         want == "trap_atk" && have in setOf("trap_ah", "rampart") -> 1.0
         want == "trap_hp" && have in setOf("trap_ah", "rampart") -> 1.0
         want == "trap_cap" && have in setOf("pit_palisade", "bastion_cap", "rampart") -> 1.0
-        want == "trap_cost" && have in setOf("pit_palisade", "bastion_cap") -> 1.0
-        want == "trap_cost" && have == "trap_reset" -> 0.6
-        want == "trap_recover" && have in setOf("trap_reset", "rampart") -> 1.0
+        want == "trap_build_speed" && have in setOf("pit_palisade", "bastion_cap") -> 1.0
+        want == "trap_repair_speed" && have == "trap_reset" -> 1.0
+        want == "trap_repair_cost" && have == "trap_reset" -> 0.6
+        want == "trap_recover" && have == "rampart" -> 1.0
         want == "dealt" && have == "warcry" -> 1.0
         want == "red" && have == "mitigation" -> 1.0
         want == "pierce" && have == "lethality" -> 1.0
@@ -411,9 +412,9 @@ object Research {
         "lethality" -> "Ignores enemy defence"; "bulwark" -> "All troop defence & health"; "mitigation" -> "Damage taken cut"
         "dominion" -> "All troop attack, defence & health"; "atk_mage" -> "Mage attack"; "mward" -> "Mage defence & health"
         "mage_dmg" -> "Mage spell damage"; "mage_pierce" -> "Mage resistance penetration"; "arcane_m" -> "Mage attack, defence & health"
-        "surge" -> "Mage burst damage"; "trap_atk" -> "Trap attack"; "pit_palisade" -> "Trap capacity, cheaper traps"
-        "trap_ah" -> "Trap attack & health"; "trap_cap" -> "Trap capacity"; "trap_reset" -> "Broken traps recovered, cheaper traps"
-        "bastion_cap" -> "Trap capacity, cheaper traps"; "rampart" -> "Trap capacity, attack, health & recovery"
+        "surge" -> "Mage burst damage"; "trap_atk" -> "Trap attack"; "pit_palisade" -> "Trap capacity & build speed"
+        "trap_ah" -> "Trap attack & health"; "trap_cap" -> "Trap capacity"; "trap_reset" -> "Trap repair speed (+5%) & cost (−3%)"
+        "bastion_cap" -> "Trap capacity & build speed"; "rampart" -> "Trap capacity, ATK/HP & auto-repair"
         else -> if (t.stat.startsWith("unlock_")) "Unlocks Tier ${t.perLevel.toInt()} ${CLASS_NAME[t.stat.removePrefix("unlock_")] ?: ""}" else t.stat
     }
 

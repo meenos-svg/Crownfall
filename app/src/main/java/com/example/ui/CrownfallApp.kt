@@ -465,6 +465,7 @@ fun CrownfallMainShell(
                                         embassy = embassyState,
                                         onLoadEmbassy = viewModel::loadEmbassy,
                                         onFinishTraps = viewModel::finishTraps,
+                                        onRepairTraps = viewModel::repairTraps,
                                         onRecallReinforcement = viewModel::recallReinforcement,
                                         onDismissReinforcement = viewModel::dismissReinforcement,
                                         onHealNow = viewModel::healNow,

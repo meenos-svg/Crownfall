@@ -320,6 +320,11 @@ class EmpireRepository(
         act("complete_traps", buildJsonObject { put("p_use_speedup", useSpeedup) }); Unit
     }
 
+    /** Repair every broken trap in one Workshop job (part 53). */
+    suspend fun repairTraps(): Result<Unit> = supabaseResult {
+        act("repair_traps"); Unit
+    }
+
     suspend fun promoteTroops(type: TroopType): Result<Unit> = supabaseResult {
         act("promote_troops", buildJsonObject { put("p_troop", type.name) }); Unit
     }

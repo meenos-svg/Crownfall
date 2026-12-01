@@ -490,7 +490,7 @@ class CrownfallViewModel(
             viewModelScope.launch {
                 try {
                     empireRepository.completeTraps(useSpeedup = false)
-                        .onSuccess { postMessage("${emp.trapQty} ${com.example.data.TrapType.fromRaw(emp.trapKey)?.title ?: "traps"} are on the wall!") }
+                        .onSuccess { postMessage(if (emp.trapKey == "REPAIR") "${emp.trapQty} repaired traps are back on the wall!" else "${emp.trapQty} ${com.example.data.TrapType.fromRaw(emp.trapKey)?.title ?: "traps"} are on the wall!") }
                 } finally {
                     completingTraps = false
                 }
@@ -766,6 +766,14 @@ class CrownfallViewModel(
             empireRepository.buildTraps(type, qty)
                 .onSuccess { postMessage("Building $qty ${type.title} in the Workshop.") }
                 .onFailure { postMessage(it.localizedMessage ?: "Couldn't build traps.") }
+        }
+    }
+
+    fun repairTraps() {
+        runAction {
+            empireRepository.repairTraps()
+                .onSuccess { postMessage("The Workshop is repairing your broken traps.") }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't repair the traps.") }
         }
     }
 

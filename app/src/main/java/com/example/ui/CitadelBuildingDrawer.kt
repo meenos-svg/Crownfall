@@ -127,6 +127,7 @@ fun CitadelBuildingDrawer(
     onOpenHospital: () -> Unit = {},
     onOpenEmbassy: () -> Unit = {},
     onFinishTraps: () -> Unit = {},
+    onRepairTraps: () -> Unit = {},
     onBuildTraps: (com.example.data.TrapType, Long) -> Unit = { _, _ -> }
 ) {
     BackHandler(onBack = onDismiss)
@@ -312,7 +313,7 @@ fun CitadelBuildingDrawer(
 
                 building == BuildingType.STOREHOUSE -> StorehouseSection(empire = empire)
 
-                building == BuildingType.WALL -> WallSection(empire = empire, nowEpochMs = nowEpochMs, onBuild = onBuildTraps, onFinish = onFinishTraps)
+                building == BuildingType.WALL -> WallSection(empire = empire, nowEpochMs = nowEpochMs, onBuild = onBuildTraps, onFinish = onFinishTraps, onRepair = onRepairTraps)
 
                 building == BuildingType.WATCHTOWER -> {
                     WatchtowerSection(empire = empire)
@@ -833,7 +834,7 @@ private fun HospitalSection(empire: PlayerEmpire, nowEpochMs: Long, onOpen: () -
 
 /** Castle Wall: defence, trap room, and building each kind of trap. */
 @Composable
-private fun WallSection(empire: PlayerEmpire, nowEpochMs: Long, onBuild: (com.example.data.TrapType, Long) -> Unit, onFinish: () -> Unit) {
+private fun WallSection(empire: PlayerEmpire, nowEpochMs: Long, onBuild: (com.example.data.TrapType, Long) -> Unit, onFinish: () -> Unit, onRepair: () -> Unit) {
     val F = com.example.data.Fortifications
     val total = F.trapsTotal(empire)
     val cap = F.trapCapacity(empire)
@@ -841,8 +842,8 @@ private fun WallSection(empire: PlayerEmpire, nowEpochMs: Long, onBuild: (com.ex
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("Wall HP: ${formatCompact(F.wallHp(empire.wallLevel))}",
             style = MaterialTheme.typography.titleSmall, color = ParchmentIvory)
-        Text("Traps: ${formatCompact(total)} / ${formatCompact(cap)} (150 per Wall level + 100 per Workshop level). While the wall stands, " +
-            "5% of each kind fire every battle round, much harder against the troops they counter. Fired traps are used up, and enemy siege smashes more.",
+        Text("Traps: ${formatCompact(total)} / ${formatCompact(cap)} (150 per Wall level + 100 per Workshop level). In a castle defence every trap " +
+            "fires in rounds 1-5, 30% harder against the troops it counters. Only enemy siege destroys traps; broken ones can be repaired here.",
             style = MaterialTheme.typography.bodySmall, color = WeatheredAsh)
         if (building) {
             val t = com.example.data.TrapType.fromRaw(empire.trapKey)
@@ -850,9 +851,24 @@ private fun WallSection(empire: PlayerEmpire, nowEpochMs: Long, onBuild: (com.ex
             val glasses = maxOf((left + 1_799_999L) / 1_800_000L, 1L)
             Surface(color = Color(0x332E66A8), shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()) {
                 Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("${t?.icon ?: "🪤"}  Building ${formatCompact(empire.trapQty)} ${t?.title ?: "traps"} • ${formatCountdown(left)}",
+                    Text("${t?.icon ?: "🔧"}  ${if (t == null) "Repairing" else "Building"} ${formatCompact(empire.trapQty)} ${t?.title ?: "traps"} • ${formatCountdown(left)}",
                         style = MaterialTheme.typography.bodyMedium, color = ParchmentIvory, modifier = Modifier.weight(1f))
                     OutlinedButton(onClick = onFinish, enabled = left > 0 && empire.speedups >= glasses) { Text("Finish ⏳$glasses") }
+                }
+            }
+        }
+        val broken = F.brokenTotal(empire)
+        if (broken > 0) {
+            val (rc, rs) = F.repairQuote(empire)
+            Surface(color = Color(0x33B03A30), shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("🔧 ${formatCompact(broken)} broken traps: " + empire.brokenTraps.entries.filter { it.value > 0 }
+                        .joinToString(", ") { (k, n) -> "${formatCompact(n)} ${com.example.data.TrapType.fromRaw(k)?.title ?: k}" },
+                        style = MaterialTheme.typography.bodyMedium, color = ParchmentIvory)
+                    Text("Repair: ${formatCompact(rc.food)} F ${formatCompact(rc.timber)} W ${formatCompact(rc.stone)} S ${formatCompact(rc.gold)} G • ${formatCountdown(rs * 1000L)}" +
+                        " (${Math.round(F.repairMult(empire) * 100)}% of build cost, half the time)",
+                        style = MaterialTheme.typography.labelSmall, color = WeatheredAsh)
+                    OutlinedButton(onClick = onRepair, enabled = !building && rc.canAfford(empire), modifier = Modifier.fillMaxWidth()) { Text("Repair all") }
                 }
             }
         }

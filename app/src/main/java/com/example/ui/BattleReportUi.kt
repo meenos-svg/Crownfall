@@ -404,9 +404,21 @@ private fun SimSections(log: BattleLog, d: BattleDetails, sim: SimDetails, castl
         PaperPanel {
             CompareRow("Wall HP", "—", "${formatCompact(sim.wallBefore)} → ${formatCompact(sim.wallAfter)}", shaded = false)
             sim.wallFellIn?.let { CompareRow("Wall broken", "Round $it", "—", shaded = true) }
-            CompareRow("Traps fired", "—", "%,d".format(sim.trapsFired), shaded = false)
+            CompareRow("Trap shots", "—", "%,d".format(sim.trapsFired), shaded = false)
             CompareRow("Trap kills", "—", "%,d".format(sim.trapKills), shaded = true)
             CompareRow("Traps smashed by siege", "%,d".format(sim.trapsBroken), "—", shaded = false)
+            sim.wallState?.let { ws ->
+                CompareRow("Trap casualties", "—", "%,d".format(ws.trapCasualties), shaded = true)
+                CompareRow("Auto-repaired (Rampart ${"%.0f".format(ws.autoRepairPct)}%)", "—", "%,d".format(ws.autoRepairedTraps), shaded = false)
+                CompareRow("Broken, to repair", "—", "%,d".format(ws.brokenTotal), shaded = true)
+                if (ws.brokenTotal > 0) {
+                    CompareRow("Repair cost", "—", listOfNotNull(
+                        ws.repairCost.food.takeIf { it > 0 }?.let { "${formatCompact(it)} F" }, ws.repairCost.timber.takeIf { it > 0 }?.let { "${formatCompact(it)} W" },
+                        ws.repairCost.stone.takeIf { it > 0 }?.let { "${formatCompact(it)} S" }, ws.repairCost.gold.takeIf { it > 0 }?.let { "${formatCompact(it)} G" }
+                    ).joinToString(" "), shaded = false)
+                    CompareRow("Repair time", "—", com.example.data.formatCountdown(ws.repairTimeSec * 1000L), shaded = true)
+                }
+            }
         }
     }
 
@@ -498,13 +510,24 @@ private fun RoundRow(r: com.example.data.SimRound, shaded: Boolean) {
             Text("🛡 -${"%,d".format(r.defKills)}", color = DefBlue, fontSize = 13.sp, modifier = Modifier.weight(1f))
             Text("${formatCompact(r.attAlive)} vs ${formatCompact(r.defAlive)}", color = PaperDim, fontSize = 12.sp)
         }
-        val notes = buildList {
-            if (r.attFlank) add("Attacking cavalry flanked the back rows")
-            if (r.defFlank) add("Defending cavalry flanked")
-            if (r.wallDamage > 0) add(if (r.wallAfter == 0L) "Wall broken! Traps silenced" else "Wall -${formatCompact(r.wallDamage)} (${formatCompact(r.wallAfter)} left)")
-            if (r.trapsFired > 0) add("${r.trapsFired} traps fired")
-            if (r.trapsBroken > 0) add("Siege smashed ${r.trapsBroken} traps")
+        if (r.events.isNotEmpty()) {
+            // part 53 replay events: one line each
+            r.events.filter { it.text.isNotEmpty() }.forEach { e ->
+                val icon = when (e.kind) {
+                    com.example.data.SimEventKind.FLANK -> "🐎"; com.example.data.SimEventKind.MAGE -> "🔮"
+                    com.example.data.SimEventKind.TRAPS -> "🪤"; com.example.data.SimEventKind.BREACH -> "🧱"; else -> "•"
+                }
+                Text("$icon ${e.text}", color = if (e.attacker) AtkRed else DefBlue, fontSize = 11.sp, modifier = Modifier.padding(start = 38.dp))
+            }
+        } else {
+            val notes = buildList {
+                if (r.attFlank) add("Attacking cavalry flanked the back rows")
+                if (r.defFlank) add("Defending cavalry flanked")
+                if (r.wallDamage > 0) add(if (r.wallAfter == 0L) "Wall broken! Traps silenced" else "Wall -${formatCompact(r.wallDamage)} (${formatCompact(r.wallAfter)} left)")
+                if (r.trapsFired > 0) add("${r.trapsFired} traps fired")
+                if (r.trapsBroken > 0) add("Siege smashed ${r.trapsBroken} traps")
+            }
+            if (notes.isNotEmpty()) Text(notes.joinToString(" · "), color = PaperDim, fontSize = 11.sp, modifier = Modifier.padding(start = 38.dp))
         }
-        if (notes.isNotEmpty()) Text(notes.joinToString(" · "), color = PaperDim, fontSize = 11.sp, modifier = Modifier.padding(start = 38.dp))
     }
 }

@@ -59,6 +59,8 @@ data class PlayerEmpire(
     val trapKey: String = "",
     val trapQty: Long = 0L,
     val trapEndsAtMs: Long = 0L,
+    /** Traps lost in battle, waiting for repair (part 53). */
+    val brokenTraps: Map<String, Long> = emptyMap(),
     /** Traps on the Castle Wall, by TrapType name. */
     val traps: Map<String, Long> = emptyMap(),
     /** Troop tier per type (infantry -> 2 means T2). Missing = T1. */

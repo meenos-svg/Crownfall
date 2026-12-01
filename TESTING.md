@@ -532,3 +532,14 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Building traps starts a queue with a timer; Finish ⏳ uses hourglasses; when it's done the traps appear on the wall
 - [ ] Old Spikes/Oil/Crossbows show as Spike Stakes/Pitch Pots/Caltrop Fields; old battle reports still list their traps
 - [ ] Power changed for everyone (new troop and trap power formulas)
+
+## Counters, lanes, trap volleys and repairs (SQL 53)
+- [ ] Run SQL part 53 (p53a, p53b… in order) after part 52
+- [ ] Troop descriptions show their lane and who they beat (e.g. Cavalry: strong vs Ranged & Mages, weak to Infantry)
+- [ ] Raid a castle with cavalry: rounds 1–3 show "🐎 Attacking cavalry charged the flank"; from round 4 no more charges
+- [ ] Mages in a battle show "🔮 … mages' spells hit for …" lines each round
+- [ ] Defender's traps fire only in rounds 1–5 ("🪤 N traps fired"), and aren't used up by firing
+- [ ] Siege shows "🧱 Wall -X … siege smashed N traps"; traps are lost only to siege
+- [ ] Report's Wall & Traps panel shows Trap casualties, Auto-repaired (Rampart %), Broken to repair, Repair cost and Repair time
+- [ ] Defender's Wall drawer shows the broken traps and a Repair all button (cost about 55% of building, half the time); it uses the trap queue
+- [ ] Citadel Rampart Mastery puts 5% a level of lost traps straight back; Rapid Trap Reset makes repairs cheaper and faster; Pit & Palisade / Bastion Trap Cap speed up building

@@ -37,8 +37,9 @@ object Fortifications {
     /** Trap room: 150 per Wall level + 100 per Workshop level, with the trap researches (cf_player_trap_cap). */
     fun trapCapacity(e: PlayerEmpire): Long =
         Math.round((trapCapacity(e.wallLevel) + 100L * e.siegeLevel.coerceAtLeast(1L)) * (1 + Research.stat(e, "trap_cap") / 100.0))
-    /** Share of the trap price you pay after trap research (build_traps, part 50). */
-    fun trapPriceMult(e: PlayerEmpire): Double = 1 - Research.stat(e, "trap_cost").coerceAtMost(75.0) / 100.0
+    /** Share of the trap price you pay: research now speeds building and cheapens repairs instead (part 53). */
+    @Suppress("UNUSED_PARAMETER")
+    fun trapPriceMult(e: PlayerEmpire): Double = 1.0
     /** Each resource up to this much is safe from raids (cf_storehouse_safe: 5000 x 1.3^(level-1), rounded). */
     fun storehouseSafe(level: Long): Long =
         java.math.BigDecimal("1.3").pow((level - 1).toInt().coerceAtLeast(0)).multiply(java.math.BigDecimal(5000))
@@ -134,9 +135,29 @@ object Fortifications {
         return ResourceCost(food = c(t.food), timber = c(t.timber), stone = c(t.stone), gold = c(t.gold))
     }
 
-    /** Seconds to build [qty] traps: -2% per Workshop level, up to -50% (build_traps). */
+    /** Seconds to build [qty] traps: -2% per Workshop level (to -50%), then / (1 + trap build speed) (build_traps, part 53). */
     fun trapSeconds(e: PlayerEmpire, t: TrapType, qty: Long): Long =
-        maxOf(kotlin.math.ceil(qty * t.secs * maxOf(1.0 - (e.siegeLevel - 1) * 0.02, 0.5) - 1e-9).toLong(), 1L)
+        maxOf(kotlin.math.ceil(qty * t.secs * maxOf(1.0 - (e.siegeLevel - 1) * 0.02, 0.5) / (1 + Research.stat(e, "trap_build_speed") / 100.0) - 1e-9).toLong(), 1L)
+
+    fun brokenTotal(e: PlayerEmpire): Long = e.brokenTraps.values.sumOf { it.coerceAtLeast(0L) }
+
+    /** Repair price multiplier: max(0.25, 0.55 - healing discount - Rapid Trap Reset 3%/lv) (cf_trap_repair_mult). */
+    fun repairMult(e: PlayerEmpire): Double =
+        maxOf(0.25, 0.55 - Research.stat(e, "heal_cost") / 100.0 - Research.stat(e, "trap_repair_cost") / 100.0)
+
+    /** Cost and seconds to repair every broken trap (cf_trap_repair_quote). */
+    fun repairQuote(e: PlayerEmpire): Pair<ResourceCost, Long> {
+        val m = repairMult(e)
+        var f = 0L; var w = 0L; var st = 0L; var g = 0L; var raw = 0.0
+        e.brokenTraps.forEach { (k, n) ->
+            val t = TrapType.fromRaw(k) ?: return@forEach
+            if (n <= 0) return@forEach
+            f += n * Math.round(t.food * m); w += n * Math.round(t.timber * m); st += n * Math.round(t.stone * m); g += n * Math.round(t.gold * m)
+            raw += n * t.secs * 0.5
+        }
+        val secs = if (raw == 0.0) 0L else maxOf(kotlin.math.ceil(raw / (1 + (Research.stat(e, "trap_build_speed") + Research.stat(e, "trap_repair_speed")) / 100.0) - 1e-9).toLong(), 1L)
+        return ResourceCost(food = f, timber = w, stone = st, gold = g) to secs
+    }
 
     /** Why a trap order can't go through, or null. */
     fun trapBlocker(e: PlayerEmpire, t: TrapType, qty: Long): String? = when {
@@ -144,14 +165,14 @@ object Fortifications {
         e.siegeLevel < t.unlockWorkshop -> "Needs the Workshop at Lv ${t.unlockWorkshop}"
         e.trapKey.isNotBlank() -> "The Workshop is already building traps"
         qty < 1 -> "Choose how many to build"
-        trapsTotal(e) + qty > trapCapacity(e) -> "Your wall holds ${trapCapacity(e)} traps"
+        trapsTotal(e) + brokenTotal(e) + qty > trapCapacity(e) -> "Your wall holds ${trapCapacity(e)} traps (broken ones count)"
         !trapUnitCost(e, t, qty).canAfford(e) -> "Not enough resources"
         else -> null
     }
 
     /** Most traps of this kind you could build right now. */
     fun maxTraps(e: PlayerEmpire, t: TrapType): Long {
-        val room = (trapCapacity(e) - trapsTotal(e)).coerceAtLeast(0L)
+        val room = (trapCapacity(e) - trapsTotal(e) - brokenTotal(e)).coerceAtLeast(0L)
         val m = trapPriceMult(e)
         fun by(have: Long, cost: Long) = if (cost == 0L) Long.MAX_VALUE else (have / (cost * m)).toLong()
         return minOf(room, by(e.food, t.food), by(e.timber, t.timber), by(e.stone, t.stone), by(e.gold, t.gold))

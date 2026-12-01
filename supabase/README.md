@@ -3,7 +3,7 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `80` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `81` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -93,3 +93,4 @@ throwaway project, never on the live game.
 | 78 | Heroes per march: every march carries its own heroes (default: your free leading heroes; the Dispatch screen can pick others, up to your hero slots). A hero out on a march boosts only that march and doesn't defend the castle until it's home. Rallies keep the leader's leading heroes |
 | 79 | Rewards as bag crates: monster hunts, rally bosses, alliance chests, campaign stages and the expedition idle chest pay sealed crates (safe from upkeep and raids); amounts under the smallest crate go in loose. Gathering, plunder and production stay loose |
 | 80 | Polish: battle reports give 600-tile grid coordinates (`att_tile` / `def_tile`), Lv 24 scout reports list buildings and research again, the Daily Activity research task counts as done once every research is maxed |
+| 81 | New counters and Siege: a counter wheel (Foot beat Cavalry & Siege, Cavalry & Siege beat Ranged & Mages, Ranged & Mages beat Foot; +25% / -15%, Pikemen +35% vs Cavalry, Infantry +35% vs Siege); field ATK / HP evened out (Infantry & Pikemen x1.145, Cavalry & Mages x0.965, Siege x1.23); Expedition enemies rotate through all six classes |

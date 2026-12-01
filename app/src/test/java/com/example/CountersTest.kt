@@ -17,15 +17,23 @@ import org.junit.Test
 /** Mirrors part 53: cf_counter_bonus, the lanes, cf_trap_repair_quote and the replay events. */
 class CountersTest {
     @Test fun matrix() {
-        assertEquals(1.25, Counters.getCounterMultiplier(TroopType.INFANTRY, TroopType.CAVALRY), 0.0)
+        // part 81: Foot > Cavalry & Siege > Ranged & Mages > Foot
+        assertEquals(1.15, Counters.getCounterMultiplier(TroopType.INFANTRY, TroopType.CAVALRY), 0.0)
+        assertEquals(1.35, Counters.getCounterMultiplier(TroopType.INFANTRY, TroopType.SIEGE), 0.0)
+        assertEquals(1.35, Counters.getCounterMultiplier(TroopType.PIKEMEN, TroopType.CAVALRY), 0.0)
         assertEquals(0.85, Counters.getCounterMultiplier(TroopType.INFANTRY, TroopType.ARCHERS), 0.0)
         assertEquals(1.25, Counters.getCounterMultiplier(TroopType.CAVALRY, TroopType.MAGES), 0.0)
-        assertEquals(0.85, Counters.getCounterMultiplier(TroopType.CAVALRY, TroopType.INFANTRY), 0.0)
-        assertEquals(1.25, Counters.getCounterMultiplier(TroopType.MAGES, TroopType.ARCHERS), 0.0)
-        assertEquals(1.25, Counters.getCounterMultiplier(TroopType.SIEGE, TroopType.SIEGE), 0.0)
-        assertEquals(0.85, Counters.getCounterMultiplier(TroopType.SIEGE, TroopType.CAVALRY), 0.0)
-        assertEquals(1.0, Counters.getCounterMultiplier(TroopType.MAGES, TroopType.SIEGE), 0.0)
-        assertEquals(1.25, Counters.getCounterMultiplier(TroopType.PIKEMEN, TroopType.CAVALRY), 0.0)   // pikemen = infantry
+        assertEquals(1.25, Counters.getCounterMultiplier(TroopType.SIEGE, TroopType.ARCHERS), 0.0)
+        assertEquals(0.85, Counters.getCounterMultiplier(TroopType.SIEGE, TroopType.INFANTRY), 0.0)
+        assertEquals(1.25, Counters.getCounterMultiplier(TroopType.MAGES, TroopType.PIKEMEN), 0.0)
+        assertEquals(0.85, Counters.getCounterMultiplier(TroopType.MAGES, TroopType.SIEGE), 0.0)
+        assertEquals(1.0, Counters.getCounterMultiplier(TroopType.MAGES, TroopType.ARCHERS), 0.0)
+        assertEquals(1.0, Counters.getCounterMultiplier(TroopType.CAVALRY, TroopType.SIEGE), 0.0)
+        // every class: 2 it beats, 2 that beat it
+        TroopType.entries.forEach { t ->
+            assertEquals(2, TroopType.entries.count { it != t && Counters.getCounterMultiplier(t, it) > 1.0 })
+            assertEquals(2, TroopType.entries.count { it != t && Counters.getCounterMultiplier(it, t) > 1.0 })
+        }
         assertEquals(listOf(1, 2, 3, 4, 4), listOf(TroopType.INFANTRY, TroopType.CAVALRY, TroopType.MAGES, TroopType.ARCHERS, TroopType.SIEGE).map { Counters.lane(it) })
     }
 

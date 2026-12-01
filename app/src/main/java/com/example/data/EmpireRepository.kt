@@ -198,6 +198,29 @@ class EmpireRepository(
         o.mapValues { (it.value as? kotlinx.serialization.json.JsonPrimitive)?.content?.toIntOrNull() ?: 0 }
     }
 
+    // ---------------------------------------------------------------- embassy & trade (part 51)
+    suspend fun myEmbassy(): Result<EmbassyState> = supabaseResult {
+        EmbassyState.parse(client.postgrest.rpc("my_embassy").decodeAs<JsonObject>())
+    }
+
+    suspend fun recallReinforcement(hostId: String): Result<Unit> = supabaseResult {
+        act("recall_reinforcement", buildJsonObject { put("p_host", hostId) }); Unit
+    }
+
+    suspend fun dismissReinforcement(playerId: String): Result<Unit> = supabaseResult {
+        act("dismiss_reinforcement", buildJsonObject { put("p_player", playerId) }); Unit
+    }
+
+    suspend fun tradeStatus(): Result<TradeStatus> = supabaseResult {
+        TradeStatus.parse(client.postgrest.rpc("my_trade_status").decodeAs<JsonObject>())
+    }
+
+    suspend fun sendResources(toId: String, food: Long, timber: Long, stone: Long, gold: Long): Result<Unit> = supabaseResult {
+        act("send_resources", buildJsonObject {
+            put("p_to", toId); put("p_food", food); put("p_timber", timber); put("p_stone", stone); put("p_gold", gold)
+        }); Unit
+    }
+
     suspend fun buyVipItem(key: String): Result<Unit> = supabaseResult {
         act("buy_vip_item", buildJsonObject { put("p_item", key) })
         Unit

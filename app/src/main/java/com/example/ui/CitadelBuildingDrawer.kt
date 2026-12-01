@@ -125,6 +125,7 @@ fun CitadelBuildingDrawer(
     onForgeGear: (com.example.data.GearSlot) -> Unit = {},
     onHealWounded: () -> Unit = {},
     onOpenHospital: () -> Unit = {},
+    onOpenEmbassy: () -> Unit = {},
     onBuildTraps: (com.example.data.TrapType, Long) -> Unit = { _, _ -> }
 ) {
     BackHandler(onBack = onDismiss)
@@ -324,6 +325,12 @@ fun CitadelBuildingDrawer(
 
                 building == BuildingType.ALLIANCE_HALL -> {
                     AllianceHallOverviewSection(empire = empire, alliance = alliance)
+                    GildedButton(
+                        text = "Embassy • room for ${formatCompact(com.example.data.Embassy.cap(empire))} allied troops",
+                        icon = Icons.Filled.Groups,
+                        onClick = onOpenEmbassy,
+                        modifier = Modifier.fillMaxWidth().testTag("open_embassy")
+                    )
                 }
             }
 

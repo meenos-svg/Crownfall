@@ -213,6 +213,9 @@ fun RealmMapScreen(
     pactAllianceIds: Set<String> = emptySet(),
     onFoundStronghold: (x: Long, y: Long) -> Unit = { _, _ -> },
     onReinforceStronghold: (Stronghold, Army) -> Unit = { _, _ -> },
+    tradeStatus: com.example.data.TradeStatus = com.example.data.TradeStatus(),
+    onOpenTrade: () -> Unit = {},
+    onSendResources: (toId: String, toName: String, food: Long, timber: Long, stone: Long, gold: Long) -> Unit = { _, _, _, _, _, _ -> },
     onWithdrawGarrison: (Stronghold) -> Unit = {},
     onCallForAid: (String) -> Unit = {},
     onEndCallForAid: () -> Unit = {},
@@ -1364,6 +1367,42 @@ fun RealmMapScreen(
                                 },
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = ParchmentIvory
+                            )
+                        }
+                    }
+                    // part 51: station troops in an ally's castle, or send them resources
+                    if (isAllyCastle && target is MapTarget.PlayerCastle && !visiting) {
+                        var tradeOpen by remember(target) { mutableStateOf(false) }
+                        ArmyPicker(
+                            home = Army.of(empire), army = army, onChange = { army = it },
+                            accent = RoyalAzure, cap = Research.marchCap(empire)
+                        )
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            GildedButton(
+                                text = "Reinforce",
+                                icon = Icons.Filled.Shield,
+                                enabled = army.units > 0,
+                                onClick = {
+                                    onDispatchMarch("REINFORCE", "KINGDOM", target.id, target.name, target.coordX, target.coordY, army)
+                                    selectedTarget = null
+                                },
+                                modifier = Modifier.weight(1f).testTag("reinforce_castle_button")
+                            )
+                            GildedButton(
+                                text = "Send Resources",
+                                onClick = { onOpenTrade(); tradeOpen = true },
+                                modifier = Modifier.weight(1f).testTag("send_resources_button")
+                            )
+                        }
+                        Text(
+                            "Reinforcements stay in their castle and fight when it's attacked. Recall them from your Embassy (Alliance Hall).",
+                            style = MaterialTheme.typography.bodySmall, color = WeatheredAsh
+                        )
+                        if (tradeOpen) {
+                            TradeDialog(
+                                empire = empire, targetName = target.name, status = tradeStatus,
+                                onSend = { f, t, st, g -> onSendResources(target.id, target.name, f, t, st, g); tradeOpen = false; selectedTarget = null },
+                                onDismiss = { tradeOpen = false }
                             )
                         }
                     }

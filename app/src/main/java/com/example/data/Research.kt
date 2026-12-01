@@ -358,8 +358,8 @@ object Research {
     fun tierPercent(empire: PlayerEmpire, tier: ResearchTier): Int =
         percent(empire, ResearchType.entries.filter { !it.isLegacy && it.tier == tier })
 
-    /** March slots: 3, +1 per Signal Runners. */
-    fun marchSlots(empire: PlayerEmpire?): Int = 3 + stat(empire, "march_slots").toInt()
+    /** March slots: 1, +1 per Signal Runners (I-IV, so 5 at most). Same as cf_march_slots (part 51). */
+    fun marchSlots(empire: PlayerEmpire?): Int = 1 + stat(empire, "march_slots").toInt()
 
     /** Troops one march can hold: 1,200 + 350 per Keep level + Banner Command. Same as cf_march_cap. */
     fun marchCap(empire: PlayerEmpire): Long = 1200L + 350L * empire.keepLevel.coerceAtLeast(1L) + stat(empire, "march_cap").toLong()

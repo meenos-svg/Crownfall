@@ -44,7 +44,7 @@ class ResearchTreeTest {
 
     @Test fun capsSlotsAndStats() {
         val e = PlayerEmpire(keepLevel = 5, research = mapOf("SIGNAL_RUNNERS" to 1L, "SIGNAL_RUNNERS_II" to 1L, "BANNER_COMMAND_I" to 3L))
-        assertEquals(5, Research.marchSlots(e))
+        assertEquals(3, Research.marchSlots(e))   // 1 + Signal Runners I and II
         assertEquals(1200L + 350L * 5 + 1500L, Research.marchCap(e))
         val d = PlayerEmpire(research = mapOf("SOVEREIGN_DOMINION" to 5L, "GRAND_ARCHITECTURE" to 2L, "MASTER_APOTHECARIES" to 4L))
         assertEquals(20.0, Research.stat(d, "def_global"), 1e-9)

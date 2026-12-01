@@ -33,8 +33,11 @@ class QuickFindTest {
     }
 
     @Test fun threeMarchSlots() {
+        // 1 slot to start, +1 per Signal Runners (part 51)
         val m = WorldMarch(id = "m", ownerUid = "me", targetName = "Bastion", status = "MARCHING", arrivesAtEpochMs = now + 30_000)
-        val (_, military) = QuickFind.sections(PlayerEmpire(), now, listOf(m))
+        assertEquals(1, QuickFind.sections(PlayerEmpire(), now, listOf(m)).second.first { it.title == "Dispatches" }.rows.size)
+        val e = PlayerEmpire(research = mapOf("SIGNAL_RUNNERS" to 1L, "SIGNAL_RUNNERS_II" to 1L))
+        val (_, military) = QuickFind.sections(e, now, listOf(m))
         val slots = military.first { it.title == "Dispatches" }.rows
         assertEquals(3, slots.size)
         assertEquals(QuickState.BUSY, slots[0].state); assertEquals(QuickState.IDLE, slots[1].state)

@@ -222,6 +222,10 @@ fun CitadelScreen(
     onOpenEvents: () -> Unit = {},
     onHealWounded: () -> Unit = {},
     onStartHeal: (Map<String, Long>) -> Unit = {},
+    embassy: com.example.data.EmbassyState = com.example.data.EmbassyState(),
+    onLoadEmbassy: () -> Unit = {},
+    onRecallReinforcement: (hostId: String, hostName: String) -> Unit = { _, _ -> },
+    onDismissReinforcement: (playerId: String, name: String) -> Unit = { _, _ -> },
     onHealNow: (Map<String, Long>) -> Unit = {},
     onSpeedupHeal: () -> Unit = {},
     onPromoteTroops: (TroopType) -> Unit = {},
@@ -239,6 +243,7 @@ fun CitadelScreen(
     var infoBuilding by remember { mutableStateOf<BuildingType?>(null) }
     var researchOpen by remember { mutableStateOf(false) }
     var healOpen by remember { mutableStateOf(false) }
+    var embassyOpen by remember { mutableStateOf(false) }
     var hallTroop by remember { mutableStateOf<TroopType?>(null) }
     var quickOpen by remember { mutableStateOf(false) }
     var dioramaReady by remember { mutableStateOf(false) }
@@ -581,6 +586,7 @@ fun CitadelScreen(
             onOpenScoutReports = { selectedBuilding = null; onOpenScoutReports() },
             onHealWounded = onHealWounded,
             onOpenHospital = { selectedBuilding = null; healOpen = true },
+            onOpenEmbassy = { selectedBuilding = null; onLoadEmbassy(); embassyOpen = true },
             onPromoteTroops = onPromoteTroops,
             onOpenTrainingHall = { t -> selectedBuilding = null; hallTroop = t },
             onForgeGear = onForgeGear,
@@ -590,6 +596,14 @@ fun CitadelScreen(
                     pushHarvestPopup(resType, harvested)
                 }
             }
+        )
+    }
+    if (embassyOpen) {
+        EmbassyScreen(
+            state = embassy,
+            onRecall = onRecallReinforcement,
+            onSendHome = onDismissReinforcement,
+            onDismiss = { embassyOpen = false }
         )
     }
     if (healOpen) {

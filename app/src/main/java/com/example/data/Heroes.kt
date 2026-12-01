@@ -44,15 +44,22 @@ data class OwnedHero(val key: String, val stars: Int = 0, val shards: Int = 0, v
 
 data class HeroState(
     val medals: Long = 0, val tomes: Long = 0, val march: List<String> = emptyList(), val slots: Int = 1, val lordLevel: Int = 1,
-    val owned: Map<String, OwnedHero> = emptyMap()
+    val owned: Map<String, OwnedHero> = emptyMap(),
+    /** Heroes out on marches right now (part 78). */
+    val busy: List<String> = emptyList()
 ) {
     fun of(key: String): OwnedHero = owned[key] ?: OwnedHero(key)
+    /** Summoned heroes that can lead a new march. */
+    val free: List<String> get() = owned.values.filter { it.summoned && it.key !in busy }.map { it.key }
+    /** What a new march takes if you don't pick: your leading heroes that are free (same as dispatch_march). */
+    val defaultMarch: List<String> get() = march.take(slots).filter { it in free }
 
     companion object {
         private fun JsonObject.num(k: String) = (this[k] as? JsonPrimitive)?.content?.toDoubleOrNull()?.toLong() ?: 0L
         fun parse(o: JsonObject): HeroState = HeroState(
             medals = o.num("medals"), tomes = o.num("tomes"), slots = o.num("slots").toInt().coerceAtLeast(1), lordLevel = o.num("lord_level").toInt(),
             march = (o["march"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.content },
+            busy = (o["busy"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.content },
             owned = (o["heroes"] as? JsonArray).orEmpty().mapNotNull { el ->
                 val h = el as? JsonObject ?: return@mapNotNull null
                 val key = (h["key"] as? JsonPrimitive)?.content ?: return@mapNotNull null

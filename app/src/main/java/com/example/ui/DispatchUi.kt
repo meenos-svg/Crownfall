@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -83,9 +84,13 @@ fun DispatchScreen(
     onDismiss: () -> Unit,
     /** VIP 3 monster multi-hit (part 74): more than 1 shows the hits picker; [onHits] hears the pick before [onDispatch]. */
     maxHits: Int = 1,
-    onHits: (Int) -> Unit = {}
+    onHits: (Int) -> Unit = {},
+    /** Heroes to lead this march (part 78); null hides the picker. [onHeroes] hears the pick before [onDispatch]. */
+    heroes: com.example.data.HeroState? = null,
+    onHeroes: (List<String>) -> Unit = {}
 ) {
     var hits by remember { mutableStateOf(1) }
+    var picked by remember(heroes) { mutableStateOf(heroes?.defaultMarch.orEmpty()) }
     val home = Army.of(empire)
     var army by remember { mutableStateOf(home.scaled(if (gather) 0.3f else 0.65f)) }
     var frontOpen by remember { mutableStateOf(true) }
@@ -126,6 +131,21 @@ fun DispatchScreen(
                 Spacer(Modifier.width(6.dp))
                 Text("%,d".format(army.carry), color = DGold, fontSize = 17.sp)
             }
+            if (heroes != null && heroes.owned.values.any { it.summoned }) Column(Modifier.fillMaxWidth().background(Color(0xFF1C1A18)).padding(horizontal = 14.dp, vertical = 6.dp)) {
+                Text("🦸 Heroes leading this march (${picked.size}/${heroes.slots})", color = DGold, fontSize = 14.sp)
+                Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    heroes.owned.values.filter { it.summoned }.forEach { h ->
+                        val on = h.key in picked
+                        val busy = h.key in heroes.busy
+                        val name = com.example.data.Heroes.def(h.key)?.name?.substringBefore(" ") ?: h.key
+                        Text((if (on) "✓ " else "") + name + if (busy) " (out)" else "",
+                            color = if (on) Color.White else if (busy) Color(0xFF6A6258) else Color(0xFFBDB3A0), fontSize = 13.sp,
+                            modifier = Modifier.background(if (on) Color(0xFF6B4A1A) else Color(0xFF2A2420), RoundedCornerShape(6.dp))
+                                .clickable(enabled = !busy && (on || picked.size < heroes.slots)) { picked = if (on) picked - h.key else picked + h.key }
+                                .padding(horizontal = 10.dp, vertical = 6.dp).testTag("dispatch_hero_${h.key}"))
+                    }
+                }
+            }
             if (maxHits > 1) Row(Modifier.fillMaxWidth().background(Color(0xFF1C1A18)).padding(horizontal = 14.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 Text("⚔ Multi-hit (VIP 3): $hits monster${if (hits == 1) "" else "s"} in a row, stamina each", color = DGold, fontSize = 14.sp, modifier = Modifier.weight(1f))
@@ -135,7 +155,7 @@ fun DispatchScreen(
             }
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                 BigBtn("Fast Pick", gold = true, enabled = true, modifier = Modifier.weight(1f).testTag("dispatch_fast_pick")) { army = home }
-                BigBtn("Dispatch\n⏱ ${formatCountdown(travelMs)}", gold = false, enabled = !army.isEmpty, modifier = Modifier.weight(1f).testTag("dispatch_go")) { onHits(hits); onDispatch(army) }
+                BigBtn("Dispatch\n⏱ ${formatCountdown(travelMs)}", gold = false, enabled = !army.isEmpty, modifier = Modifier.weight(1f).testTag("dispatch_go")) { onHits(hits); if (heroes != null) onHeroes(picked); onDispatch(army) }
             }
         }
     }

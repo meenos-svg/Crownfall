@@ -165,7 +165,8 @@ class WorldWarRepository(
         toY: Long,
         army: Army,
         fromCamp: Boolean = false,
-        hits: Int = 1
+        hits: Int = 1,
+        heroes: List<String>? = null
     ): Result<Unit> = supabaseResult {
         val id = client.postgrest.rpc("dispatch_march", buildJsonObject {
             put("p_type", marchType)
@@ -176,6 +177,10 @@ class WorldWarRepository(
         }).decodeAs<String>()
         if (hits > 1 && targetType == "MONSTER" && id.isNotBlank())   // VIP 3 multi-hit (part 74)
             client.postgrest.rpc("set_march_hits", buildJsonObject { put("p_march", id); put("p_hits", hits) })
+        if (heroes != null && id.isNotBlank())   // heroes picked on the Dispatch screen (part 78)
+            client.postgrest.rpc("assign_march_heroes", buildJsonObject {
+                put("p_march", id); put("p_heroes", kotlinx.serialization.json.JsonArray(heroes.map { kotlinx.serialization.json.JsonPrimitive(it) }))
+            })
         GameSignals.poke()
     }
 

@@ -256,6 +256,8 @@ fun RealmMapScreen(
     onSpeedupMarch: (WorldMarch, Boolean) -> Unit = { _, _ -> },
     onInstantReturn: (WorldMarch) -> Unit = {},
     onMonsterHits: (Int) -> Unit = {},
+    heroState: com.example.data.HeroState? = null,
+    onMarchHeroes: (List<String>) -> Unit = {},
     spawns: List<com.example.data.WorldSpawn> = emptyList(),
     banners: List<com.example.data.TurfBanner> = emptyList(),
     onPlantBanner: (Long, Long) -> Unit = { _, _ -> },
@@ -1070,6 +1072,7 @@ fun RealmMapScreen(
             gather = gather, travelMs = travel,
             maxHits = if (t is MapTarget.SpawnSite && t.spawn.isMonster && com.example.data.Vip.level(empire.vipPoints) >= 3) 5 else 1,
             onHits = onMonsterHits,
+            heroes = heroState.takeIf { !gather }, onHeroes = onMarchHeroes,
             onDispatch = { army ->
                 dispatchTarget = null
                 val tType = when (t) { is MapTarget.PlayerCastle -> "KINGDOM"; is MapTarget.CampSite -> "CAMP"; is MapTarget.SpawnSite -> t.spawn.targetType

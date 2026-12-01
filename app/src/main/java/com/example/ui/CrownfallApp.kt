@@ -571,7 +571,9 @@ fun CrownfallMainShell(
                                         hudPadding = if (fullBleed) innerPadding else PaddingValues(0.dp)
                                     )
 
-                                    1 -> RealmMapScreen(
+                                    1 -> {
+                                      androidx.compose.runtime.LaunchedEffect(Unit) { viewModel.loadHeroes() }   // the Dispatch hero picker (part 78)
+                                      RealmMapScreen(
                                         empire = mapEmpire ?: emp,
                                         alliance = currentAlliance,
                                         kingdoms = kingdoms,
@@ -585,6 +587,8 @@ fun CrownfallMainShell(
                                         onSpeedupMarch = viewModel::speedupMarch,
                                         onInstantReturn = viewModel::instantReturn,
                                         onMonsterHits = viewModel::setNextHits,
+                                        heroState = viewModel.heroState.collectAsStateWithLifecycle().value,
+                                        onMarchHeroes = viewModel::setNextHeroes,
                                         spawns = spawns,
                                         banners = banners,
                                         onPlantBanner = viewModel::plantBanner,
@@ -626,6 +630,7 @@ fun CrownfallMainShell(
                                         onOpenCampaign = { campaignOpen = true },
                                         onOpenEvents = { eventsOpen = true }
                                     )
+                                    }
 
                                     2 -> AllianceScreen(
                                         empire = emp,

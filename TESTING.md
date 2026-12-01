@@ -722,3 +722,11 @@ Most need a second Google account (a friend or a second phone).
 - [ ] After 5 fights: buy a ticket for 50 Gems (5 a day); Daily coins once a day; Weekly prize once a week; Arena Shop at 500 coins
 - [ ] Heroes → 🗺 Expedition: pick troops, fight the next stage (no losses); every 5th stage pays its first-clear prize
 - [ ] After clearing stage 1 the idle chest fills (up to 24 h); Claim gives hero XP, medals and Gold (Daily Activity "Forge / Expedition" counts)
+
+## Combat gaps (SQL 72)
+- [ ] Run SQL part 72 after part 71
+- [ ] Long-press a rival alliance's land as any member: 🔥 Burn this banner opens Dispatch; send at least ~50,000 power
+- [ ] On arrival the banner is gone, the battle report says "[TAG] banner", both alliance chats get a message; on Duel Day 6 it scores 15,000
+- [ ] Lead with Vaelen and hit a monster: more damage than without; a hero with march speed shortens travel time
+- [ ] Master of Arms title holder: a heal takes 10% less time
+- [ ] VIP 11: the march-size slider allows 10% more troops

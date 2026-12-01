@@ -19,14 +19,13 @@ What's still to build, and what to keep an eye on. Update this with every part.
 | Gem sources | Part 61 / 68 | 1,000 starting Gems, Daily Activity chests (500 a day), 10–150 per alliance chest. (The old daily quest chest's 300 Gems and keys went with it.) No Gem → VIP point purchases. |
 | Precise teleport zone pass | Part 61 | No zone pass check yet; precise teleports only refuse blocked ground, other castles and the Black Soil. |
 | 2nd queue and alliance help | Part 61 | Alliance help only speeds the first construction queue. |
-| VIP 11 march capacity in the app | Part 61 | The server adds +10%; the app's march-size slider doesn't yet. |
+| Research-cost title | Part 60 | The research-cost title is defined but research costs don't read it yet. |
+| Banner burning rules that are ours | Part 72 | 50,000 militia guard (+ Turf Supremacy), any member can burn, attackers' wounded go 60% to hospital; the spec gives only the 15,000 Duel points. |
 | Heroes lead all marches | Part 58 | Leading heroes boost every march and the castle's defence; picking heroes per march comes later. |
 | Alliance chest contents | Part 57 | The spec names the tiers only; contents are ours (Bronze 15K Food & Wood + 5m … Sovereign 600K each + 2×60m + Legendary material). |
-| Heal-speed and research-cost titles | Part 60 | Master of Arms' +10% healing is defined but healing speed isn't wired into the hospital yet. |
 | Throne War rewards and events | Part 60 | No war chests, kill points or alliance rankings for the war yet; the winner gets the crown only. |
 | Citadel garrison troops on the map | Part 60 | The Citadel's 1,000,000 cap counts troops; no per-player share limit inside it. |
 | Turret art & Citadel painting | Part 60 | Drawn shapes for now (gold-roof keep, coloured-crystal towers). |
-| Hero passives not used in battle yet | Part 63 | Troop load, monster damage, damage vs Infantry, flank damage and hero march speed are on each hero but nothing reads them yet; Kaelor's -10% damage taken and Garrick's +10% shield aren't in the active skill. Trap HP / ATK, lethality, spell pen, gathering and class stats are live. |
 | Tavern details that are ours | Part 63 | Silver crates give 10K Food / 10K Wood / 5K Stone / a 5m speed-up until bag crates exist; Gold bundles are 2×15m, 100 medals, a Rare material or 60m; Ember rates (55 / 30 / 13 / 2%) and its 10-pull price (5,000) aren't in the spec. Keys: daily quest chest gives 2 Silver + 1 Gold until the activity chests come. |
 | Hero sources by chapter | Part 63 | Garrick (Chapter 1) is a starter hero until chapters exist; Vaelen / Seraphina / Kaelor drop from the Tavern and monsters like everyone else. |
 | Upkeep reductions | Part 64 | Only the Lv 25 Farm (-2%) cuts upkeep. The Economy talent (-15%), VIP / alliance / item cuts (-27%) and the Drill Grounds' upkeep efficiency aren't wired; cap is 50%. Upkeep counts at most 10 hours offline, like production. |

@@ -10,8 +10,7 @@ class StatCapsTest {
     @Test fun marchQueuesStopAtSix() {
         val e = PlayerEmpire(vipPoints = 500_000, research = mapOf("SIGNAL_RUNNERS" to 1L, "SIGNAL_RUNNERS_II" to 1L,
             "SIGNAL_RUNNERS_III" to 1L, "SIGNAL_RUNNERS_IV" to 1L, "SIGNAL_RUNNERS_V" to 1L))
-        assertEquals(StatCaps.MARCH_SLOTS, Research.marchSlots(e).coerceAtLeast(StatCaps.MARCH_SLOTS).coerceAtMost(StatCaps.MARCH_SLOTS))
-        assertEquals(true, Research.marchSlots(e) <= 6)
+        assertEquals(6, Research.marchSlots(e))   // 1 + Signal Runners I-IV + VIP 8 = 6, the ceiling
     }
 
     @Test fun ceilingsMatchTheAudit() {

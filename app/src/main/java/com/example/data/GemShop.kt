@@ -15,7 +15,7 @@ enum class GemItem(
     IRON_WARD_12H("🔰", "Iron Ward (12 h)", "+10% DEF for all troops for 12 h.", 750, "War buffs"),
     TELEPORT_RANDOM("🌀", "Random Teleport", "Moves your castle to open ground in zones 1–2. Everything must be home.", 400, "Teleports", honor = 20_000),
     TELEPORT_TERRITORY("🏰", "Territory Teleport", "Moves your castle beside one of your alliance's strongholds.", 800, "Teleports", honor = 35_000),
-    TELEPORT_PRECISE("📍", "Precise Teleport", "Moves your castle to the map square you pick (0–99).", 1_500, "Teleports", honor = 75_000),
+    TELEPORT_PRECISE("📍", "Precise Teleport", "Moves your castle to the map square you pick (0–99). Inner zones need Castle 10 / 16 / 22.", 1_500, "Teleports", honor = 75_000),
     MARCH_RECALL("⏪", "25% March Recall", "Cuts 25% off a solo march's time left, going or coming back.", 150, "Marches",
         usedFrom = "Use it from a march on the realm map.", honor = 8_000),
     RALLY_RECALL("🛑", "Rally Recall", "Calls an outbound rally home before it strikes. Leader only.", 1_000, "Marches",
@@ -40,6 +40,9 @@ enum class GemItem(
     HEAL_SPEEDUP_15("⛑", "15m Heal Speed-up", "Only for healing; 25% off.", 41, "Typed speed-ups"),
     HEAL_SPEEDUP_60("⛑", "60m Heal Speed-up", "Only for healing; 25% off.", 150, "Typed speed-ups"),
     HEAL_SPEEDUP_8H("⛑", "8h Heal Speed-up", "Only for healing; 25% off.", 1_050, "Typed speed-ups"),
+    EXTINGUISH("🧯", "Extinguisher", "Puts out your burning city at once.", 100, "Protection"),
+    VIP_100("⭐", "100 VIP Points", "Adds 100 VIP points.", 100, "Other"),
+    VIP_1000("⭐", "1,000 VIP Points", "Adds 1,000 VIP points (10% off).", 900, "Other"),
     RATION_SEAL("🍞", "Ration Seal", "-10% army Food upkeep for 24 h.", 300, "Other", honor = 15_000),
     BUILDER_HAMMER("🔨", "2nd Builder Hammer", "A second construction queue for 48 h (free forever at VIP 6).", 250, "Other", honor = 12_000),
     TALENT_RESET("📕", "Talent Reset Tome", "Refunds every Lord Talent point.", 1_000, "Other", honor = 40_000);
@@ -62,6 +65,7 @@ object GemShop {
         item.name.startsWith("WAR_HORN") && e.hornUntilMs > nowMs -> "War Horn running: ${formatCountdown(e.hornUntilMs - nowMs)}"
         item.name.startsWith("IRON_WARD") && e.wardUntilMs > nowMs -> "Iron Ward up: ${formatCountdown(e.wardUntilMs - nowMs)}"
         item == GemItem.BUILDER_HAMMER && VipPerk.BUILDERS.at(Vip.level(e.vipPoints)) >= 1 -> "VIP 6 gives a permanent 2nd builder"
+        item == GemItem.EXTINGUISH && e.fireUntilMs <= nowMs -> "Your city isn't burning"
         else -> null
     }
 

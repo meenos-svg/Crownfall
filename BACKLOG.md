@@ -8,16 +8,14 @@ What's still to build, and what to keep an eye on. Update this with every part.
 | :--- | :--- | :--- |
 | Painted art for the Embassy and Mage Spire | Part 56 | Placeholder: recoloured Hall (teal) and Academy (violet). |
 | Scout reports no longer list buildings / research | Part 59 | The new intel tiers replace them; add them back if wanted. |
-| Anti-Scout Cloak, Gem extinguish (100 Gems) | Part 59 | `cloak_until` is checked but nothing sets it yet (needs the Gem / Honor shop). |
 | Sanctuary revive rules | Part 59 | Ours: once a day after 3 daily quests, a quarter of the pool, 30 Food + 30 Wood a troop, pool kept 7 days. |
 | Mages at higher tiers | Part 52 | More troop tiers were promised; the roster stops at T4. |
-| Gem sources | Part 61 / 68 | 1,000 starting Gems, Daily Activity chests (500 a day), 10–150 per alliance chest. (The old daily quest chest's 300 Gems and keys went with it.) No Gem → VIP point purchases. |
-| Precise teleport zone pass | Part 61 | No zone pass check yet; precise teleports only refuse blocked ground, other castles and the Black Soil. |
-| Research-cost title | Part 60 | The research-cost title is defined but research costs don't read it yet. |
+| Gem sources | Part 61 / 68 | 1,000 starting Gems, Daily Activity chests (500 a day), 10–150 per alliance chest. (The old daily quest chest's 300 Gems and keys went with it.) Gems buy VIP points (100 for 100, 1,000 for 900; ours, part 76). |
 | Banner burning rules that are ours | Part 72 | 50,000 militia guard (+ Turf Supremacy), any member can burn, attackers' wounded go 60% to hospital; the spec gives only the 15,000 Duel points. |
 | Economy rules that are ours | Part 73 | Fusion times (5 min Rare, 20 min Epic, 1 h Legendary, 4 h Sovereign each); trap building uses Training speed-ups; upkeep cuts: Royal Stewards 0.5% a point (15%), VIP 6–12 2% → 10%, Ration Seal 10% for 24 h (300 Gems / 15,000 Honor), 7% on your own turf. Typed speed-ups come from the Gem Shop only. |
 | VIP perk rules that are ours | Part 74 | Instant return pays the share of the trip already done and works on resource tiles and the Alliance Mine; multi-hit is 1–5 monsters, the next one is the nearest free monster of the same level within 100 map units; Heal + Speed Up stays open to everyone, VIP 5 adds a one-tap heal-all-you-can-afford. |
 | Extra plots in the city picture | Part 75 | Plots 2–4 are built from their first building's panel ("More … plots"); the city diorama still draws one of each. Unlock Castle levels (10 / 15 / 20) are ours. |
+| Small rules that are ours | Part 76 | Zone pass for precise teleports: zone 2 from Castle 10, zone 3 from 16, zone 4 from 22. Extinguisher 100 Gems (Gem shop only). The research-cost title row was dropped: no Royal title in the spec changes research cost (High Scholar is +15% research speed, which is wired). |
 | Heroes lead all marches | Part 58 | Leading heroes boost every march and the castle's defence; picking heroes per march comes later. |
 | Alliance chest contents | Part 57 | The spec names the tiers only; contents are ours (Bronze 15K Food & Wood + 5m … Sovereign 600K each + 2×60m + Legendary material). |
 | Throne War rewards and events | Part 60 | No war chests, kill points or alliance rankings for the war yet; the winner gets the crown only. |
@@ -29,9 +27,9 @@ What's still to build, and what to keep an eye on. Update this with every part.
 | Old alliance techs retired | Part 66 | Warhorn Logistics, Imperial Harvest, Crimson Vanguard and Citadel Defense levels no longer count; the new tree starts from 0 for every alliance. |
 | Alliance tech numbers that are ours | Part 66 | Levels per node (3 / 5 / 10), XP per level (3,000 × 1.5^level, double for 3-level nodes), donation price and rewards, coins per help (30) and rally (500). |
 | Territory rules that are ours | Part 67 | Banner price (25,000 Stone), banners can stand anywhere (no need to touch your other land), strongholds count as banners, the mine never runs dry and moves when rebuilt. Turf Supremacy only applies when defending your castle on your land, not to fights out on it. |
-| Daily Activity gaps | Part 68 | The Arena task can't be done until the Hero Arena exists (100 is still reachable: 130 points without it). Research doesn't auto-complete when all research is maxed. Silver / Gold keys now come only from the 100-point chest (Gold) and free daily pulls. |
+| Daily Activity gaps | Part 68 | Research doesn't auto-complete when all research is maxed. Silver / Gold keys now come only from the 100-point chest (Gold) and free daily pulls. |
 | Chapter & 7-day details that are ours | Part 69 | The spec gave groups of 3 chapters; each chapter's 4 tasks, its title and the 100-Gem + crate rewards between grand rewards are ours. The 7-day bar counts points (3 a task, 35 tasks) for its 25 / 50 / 75 / 100 milestones; the 3★ commander is 64 Lyra shards, the 25-point reward is ours. Arena tasks wait for the Arena. |
-| Duel details that are ours | Part 70 | Kill points use the victim's best troop tier (battle logs keep totals only) and go to the rally leader, not every member. Banners can't be burned yet, so that 15,000 is unused. No weekly prize for the winning alliance (the spec has only the tally). The old weekly event (part 30) still exists on the server but its screen is gone. |
+| Duel details that are ours | Part 70 | Kill points use the victim's best troop tier (battle logs keep totals only) and go to the rally leader, not every member. No weekly prize for the winning alliance (the spec has only the tally). The old weekly event (part 30) still exists on the server but its screen is gone. |
 | Arena & Expedition details that are ours | Part 71 | Retinue tier by stars (1-4★ → T1-T4, 5★ T4); ladder rivals fill the list when fewer than 3 lords are near your rating; Elo K = 32; Sovereign top-50 split 1-10 / 11-25 / 26-50; expedition enemies are two rotating classes (60 / 40) at the band's tier, and you fight with your own troops (nothing is lost). No fight replay screen yet. |
 | Battle-report coordinates | Part 57 | Reports still show 100-square coordinates, not the 600-tile grid. |
 
@@ -54,7 +52,6 @@ What's still to build, and what to keep an eye on. Update this with every part.
 | Monster power vs troop power | Part 57 | The spec's monster power (2,500 at Lv 1) is far below troop power (3,000 T1 infantry ≈ 51,000 power), so early monsters are very easy. Rescale one side if hunts should be harder. |
 | Marches 6x longer | Part 57 | Counting distance in the 600-tile grid made every march about 6x longer (bots, rallies, gathering too). |
 | Instant finish gone | Part 57 | Speed-ups only cut timers now; gold no longer finishes anything. Watch whether players can keep up with 72 h builds. |
-| Building power total | Part 62 | The spec's 2,328,750 counts 16 resource plots and 4 Hospitals / Drill Grounds; this game has one of each, so a maxed city is 1,653,750. |
 | Wall fires vs. wall level | Part 59 | 3,000 burn per fire is small against a Lv 25 wall (500,000 HP); zeroing mostly comes from siege damage in battle. |
 | Throne War pace | Part 60 | 3 % a minute from each rival Turret is harsh: 4 rival Turrets strip ~70 % of a garrison in 30 min. Watch whether holding the Citadel for 3 hours is possible. |
 | Decrees are server-wide | Part 60 | One realm's Sovereign buffs every realm; two kings can stack different decree kinds. |

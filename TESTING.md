@@ -479,3 +479,9 @@ Most need a second Google account (a friend or a second phone).
 ## Bottom bar without Lord (no SQL)
 - [ ] Bottom bar shows Realm/Citadel tile, Alliance, War Room, Mail (no Lord)
 - [ ] Tapping your avatar at the top still opens your Lord profile
+
+## Smooth marches (no SQL)
+- [ ] Send an attack: the rider glides to the tile every frame instead of hopping once a second
+- [ ] The rider faces the way it's heading (mirrored when marching left), gallops with a small rock and a shadow
+- [ ] Line behind the army is solid (road covered), ahead is dashed; scouts the same
+- [ ] Enemy army dots move smoothly too

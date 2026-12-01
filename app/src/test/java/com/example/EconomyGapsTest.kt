@@ -42,3 +42,12 @@ class EconomyGapsTest {
         assertNull(Research.blocker(bagged, r))
     }
 }
+
+/** Part 76: the extinguisher only sells while the city burns. */
+class SmallGapsTest {
+    @Test fun extinguisherNeedsAFire() {
+        val e = PlayerEmpire(gems = 1_000)
+        assertEquals("Your city isn't burning", com.example.data.GemShop.blocker(e, GemItem.EXTINGUISH, 1_000L))
+        assertNull(com.example.data.GemShop.blocker(e.copy(fireUntilMs = 5_000L), GemItem.EXTINGUISH, 1_000L))
+    }
+}

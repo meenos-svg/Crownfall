@@ -753,3 +753,9 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Plot 3 says "Opens at Castle Lv 15" until then
 - [ ] A 2nd Field Hospital raises the hospital's beds; a 2nd Drill Grounds raises the Training Hall's batch; a 2nd Farm raises Food per hour
 - [ ] Power goes up when an extra plot finishes
+
+## Small gaps (SQL 76)
+- [ ] Run SQL part 76 after part 75
+- [ ] Precise Teleport into a square near the centre with a low Castle: "Zone 3 needs Castle level 16"
+- [ ] While your city burns, Gem Shop → Protection → Extinguisher (100 Gems) puts it out; otherwise it says "Your city isn't burning"
+- [ ] Gem Shop → Other → 100 / 1,000 VIP Points raise your VIP points

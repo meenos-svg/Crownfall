@@ -21,7 +21,7 @@ class BuildingStatsTest {
         assertEquals(listOf(10L, 11L), BuildingStats.values(BuildingType.KEEP, 10L))        // +1% defender health a level, cap keep + 1
         assertEquals(listOf(36L), BuildingStats.values(BuildingType.BARRACKS, 10L))         // (10 - 1) * 4 %
         assertEquals(listOf(55L), BuildingStats.values(BuildingType.STABLES, 25L))          // capped at 55 %
-        assertEquals(listOf(2560L), BuildingStats.values(BuildingType.FARM, 10L))           // 360 + 10 * 220
+        assertEquals(listOf(56000L), BuildingStats.values(BuildingType.FARM, 10L))          // 6,000 + 10 * 5,000 a real hour
         assertEquals(4500L, BuildingStats.power(BuildingType.KEEP, 10L))
     }
 

@@ -259,14 +259,22 @@ object GameCatalog {
         return rawSec * 1000L
     }
 
+    /** Real per-hour production of one farm or mine before bonuses (cf_yield_base, part 47). */
+    fun yieldBase(resource: ResourceType, level: Long): Long = when (resource) {
+        ResourceType.FOOD -> 6000L + level * 5000L
+        ResourceType.TIMBER -> 5600L + level * 4800L
+        ResourceType.STONE -> 4600L + level * 4200L
+        ResourceType.GOLD -> 3000L + level * 3000L
+    }
+
     fun hourlyRates(empire: PlayerEmpire, alliance: Alliance?): ResourceCost {
         val y = 1.0 + ((alliance?.techYieldLevel ?: 0L) * 0.08)
         fun r(t: ResearchType) = y + Research.bonusPct(empire, t) / 100.0   // research adds on top, like the server
         return ResourceCost(
-            food = ((360L + empire.farmLevel * 220L) * r(ResearchType.FOOD_YIELD)).roundToLong(),
-            timber = ((340L + empire.lumberLevel * 210L) * r(ResearchType.TIMBER_YIELD)).roundToLong(),
-            stone = ((280L + empire.quarryLevel * 185L) * r(ResearchType.STONE_YIELD)).roundToLong(),
-            gold = ((180L + empire.mintLevel * 135L) * r(ResearchType.GOLD_YIELD)).roundToLong()
+            food = (yieldBase(ResourceType.FOOD, empire.farmLevel) * r(ResearchType.FOOD_YIELD)).roundToLong(),
+            timber = (yieldBase(ResourceType.TIMBER, empire.lumberLevel) * r(ResearchType.TIMBER_YIELD)).roundToLong(),
+            stone = (yieldBase(ResourceType.STONE, empire.quarryLevel) * r(ResearchType.STONE_YIELD)).roundToLong(),
+            gold = (yieldBase(ResourceType.GOLD, empire.mintLevel) * r(ResearchType.GOLD_YIELD)).roundToLong()
         )
     }
 
@@ -324,8 +332,7 @@ object GameCatalog {
         val effectiveLastMs = max(baseLastMs, overrideMs)
         val elapsedSec = ((nowEpochMs - effectiveLastMs).coerceAtLeast(0L) / 1000.0).coerceAtMost(8.0 * 3600.0)
         val hourlyRate = hourlyRateFor(empire, alliance, resourceType)
-        // Accelerated gameplay rate (x10 real-time feel so resources visibly tick every second)
-        val mult = (elapsedSec / 3600.0) * 10.0
+        val mult = elapsedSec / 3600.0   // rates are real per-hour figures (part 47)
         return (hourlyRate * mult).roundToLong()
     }
 

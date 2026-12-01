@@ -3,7 +3,7 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `64` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `65` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -77,3 +77,4 @@ throwaway project, never on the live game.
 | 62 | Power spec lock: troops by class and tier (Infantry 17/36/74/163, Cavalry 15/30/65/143, Ranged 13/26/56/122, Mage 13/26/56/123, Siege 18/35/72/159), traps 2/4/8/16 by tier, buildings = Castle curve (200 → 225,000) × category weight (1.00 / 0.65 / 0.45 / 0.42 / 0.35 / 0.22 / 0.14); everyone's power is recounted |
 | 63 | The 15 launch heroes (Bram, Rowan, Mira, Aldric Delver · Garrick, Vaelen, Lyra, Seraphina, Torvin · Kaelor, Draven, Sylva, Malakor · Vulkan, Aurelia) with their own passives; old heroes move to the new roster; Tavern: Silver (5 free a day, 100 Gems), Gold (1 free a day, 300 / 2,700 Gems, 10 Legendary shards every 30), Sovereign Ember (realm day 21 + Castle 20, 500 Gems, 10 Sovereign shards every 40); daily quest chest adds 2 Silver keys + 1 Gold key |
 | 64 | Army food upkeep (T1 0.2 / T2 0.5 / T3 1.2 / T4 2.8 Food a troop an hour, home + marching + garrisons, loose Food stops at 0, nobody starves); bag resource crates (Food/Wood 1K–2M, Stone 500–1M, Gold 200–500K) safe from upkeep and plunder; open crates and auto-unpack just what a build is missing; Silver Tavern crates go to the bag; everyone gets a starter bag |
+| 65 | Master stat ceilings: ATK +425% / DEF +361% / HP +350.5% per class, damage mitigation 40%, lethality 58% (73% mages), build / research speed +301%, training +267.5%, march 256,000, rally 1,000,000, 6 march queues, Battlefield Triage 15%; landmark battles send 60% of the fallen to hospital (100% against guardians) |

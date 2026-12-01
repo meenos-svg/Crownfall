@@ -771,3 +771,9 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Dispatch (attack): a 🦸 row shows your summoned heroes with your leading ones ticked; pick others up to your hero slots
 - [ ] Send a second march: heroes already out show "(out)" and can't be picked
 - [ ] The battle report for each march reflects only its own heroes; when they're all out, the castle defends without them
+
+## Reward crates (SQL 79)
+- [ ] Run SQL part 79 after part 78
+- [ ] Beat a monster: its Food / Wood go into the bag as crates (Bag screen), not your loose stock
+- [ ] Open alliance chests, clear a campaign stage, claim the expedition idle chest: the resources arrive as crates
+- [ ] Gathering a tile still brings loose resources

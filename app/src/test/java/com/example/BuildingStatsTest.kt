@@ -43,7 +43,7 @@ class BuildingStatsTest {
         assert(BuildingStats.unlocksAt(BuildingType.ACADEMY, 6L).contains("Tier II Research"))
         assertEquals("", BuildingStats.unlocksAt(BuildingType.FARM, 5L))
         assertEquals(7L, BuildingStats.nextUnlock(BuildingType.ARCHERY, 5L)?.level)
-        assert(BuildingStats.unlocks(BuildingType.FORGE).any { it.text == "Sovereign Talisman" && it.level == 22L })
+        assertEquals(emptyList<com.example.data.BuildingUnlock>(), BuildingStats.unlocks(BuildingType.FORGE))   // gear grades unlock with the Lord level (part 55)
         assert(BuildingStats.bonuses(BuildingType.WALL, 1L).any { it.label == "Next unlock" })
     }
 

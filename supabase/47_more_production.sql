@@ -4,7 +4,9 @@
 -- (the old ones were shown as 1/10 of what they really made).
 --   Food   6,000 + 5,000 a Farm level        Timber 5,600 + 4,800 a Lumber Mill level
 --   Stone  4,600 + 4,200 a Quarry level      Gold   3,000 + 3,000 a Mint level
--- Alliance yield tech and research still add on top. Time away still counts up to 8 hours.
+-- Alliance yield tech and research still add on top.
+-- No cap: production never stops, even while you're away. Castles of lords who stopped playing keep
+-- filling up (banked every hour), so there is always something worth raiding.
 
 CREATE OR REPLACE FUNCTION cf_yield_base(p_res text, p_level int) RETURNS bigint
 LANGUAGE sql IMMUTABLE AS $$
@@ -16,10 +18,10 @@ LANGUAGE sql IMMUTABLE AS $$
     ELSE 0 END::bigint
 $$;
 
--- Amount made at p_rate per hour since p_since (at most 8 hours).
+-- Amount made at p_rate per hour since p_since. No limit on time away.
 CREATE OR REPLACE FUNCTION cf_made_since(p_rate bigint, p_since timestamptz) RETURNS bigint
 LANGUAGE sql STABLE AS $$
-  SELECT round(p_rate * LEAST(GREATEST(extract(epoch FROM now() - p_since), 0), 8 * 3600) / 3600.0)::bigint
+  SELECT round(p_rate * GREATEST(extract(epoch FROM now() - p_since), 0) / 3600.0)::bigint
 $$;
 
 CREATE OR REPLACE FUNCTION cf_accrue_player(p_id uuid) RETURNS void
@@ -50,3 +52,17 @@ BEGIN
   WHERE id = p.id;
 END $$;
 REVOKE ALL ON FUNCTION cf_accrue_player(uuid) FROM PUBLIC, anon, authenticated;
+
+-- Banking: every 5 minutes for lords active in the last 4 hours, and at least hourly for everyone else,
+-- so an abandoned castle's stores keep growing for raiders and scouts to see.
+CREATE OR REPLACE FUNCTION cf_accrue_active() RETURNS int
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE r record; n int := 0;
+BEGIN
+  FOR r IN SELECT id FROM players
+            WHERE NOT is_bot AND (last_seen_at > now() - interval '4 hours' OR last_harvest_at < now() - interval '1 hour') LOOP
+    PERFORM cf_accrue_player(r.id); n := n + 1;
+  END LOOP;
+  RETURN n;
+END $$;
+REVOKE ALL ON FUNCTION cf_accrue_active() FROM PUBLIC, anon, authenticated;

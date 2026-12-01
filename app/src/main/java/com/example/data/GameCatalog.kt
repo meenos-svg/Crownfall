@@ -330,7 +330,7 @@ object GameCatalog {
         val baseLastMs = if (empire.lastHarvestEpochMs <= 0L) nowEpochMs else empire.lastHarvestEpochMs
         val overrideMs = perResourceLastHarvestMs[resourceType] ?: 0L
         val effectiveLastMs = max(baseLastMs, overrideMs)
-        val elapsedSec = ((nowEpochMs - effectiveLastMs).coerceAtLeast(0L) / 1000.0).coerceAtMost(8.0 * 3600.0)
+        val elapsedSec = (nowEpochMs - effectiveLastMs).coerceAtLeast(0L) / 1000.0   // no cap on time away (part 47)
         val hourlyRate = hourlyRateFor(empire, alliance, resourceType)
         val mult = elapsedSec / 3600.0   // rates are real per-hour figures (part 47)
         return (hourlyRate * mult).roundToLong()

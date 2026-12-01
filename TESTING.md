@@ -438,4 +438,5 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Run p47.sql first
 - [ ] Farm info: Lv 10 shows +56,000 per hour (was 2,560 shown / 25,600 real)
 - [ ] Resource drawer "+N / hr" matches how fast the top bar actually climbs
-- [ ] Leave for an hour, come back: about one hour of production was added (up to 8 hours)
+- [ ] Leave for a long time (over 8 hours), come back: all of it was added, no cap
+- [ ] Scout an inactive lord: their resources keep growing hour by hour

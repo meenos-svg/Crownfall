@@ -67,22 +67,23 @@ fun GemBadge(e: PlayerEmpire, onClick: () -> Unit, modifier: Modifier = Modifier
 
 /** The Gem Shop (part 61): shields, war buffs, teleports, speed-ups and more, paid in Gems. */
 @Composable
-fun GemShopScreen(empire: PlayerEmpire, nowMs: Long, onBuy: (GemItem, JsonObject) -> Unit, onDismiss: () -> Unit) {
+fun GemShopScreen(empire: PlayerEmpire, nowMs: Long, onBuy: (GemItem, JsonObject) -> Unit, onDismiss: () -> Unit, honor: Boolean = false) {
     var confirm by remember { mutableStateOf<GemItem?>(null) }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF0E1A22), Color(0xFF06090C))))) {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
                 Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("GEM SHOP", color = GemBlue, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 24.sp)
-                        Text("💎 %,d Gems".format(empire.gems), color = ParchmentIvory, fontSize = 14.sp)
+                        Text(if (honor) "ALLIANCE SHOP" else "GEM SHOP", color = GemBlue, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 24.sp)
+                        Text(if (honor) "🏅 %,d Honor Coins".format(empire.honorCoins) else "💎 %,d Gems".format(empire.gems), color = ParchmentIvory, fontSize = 14.sp)
                     }
                     IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, "Close", tint = CrownGold) }
                 }
                 GemShop.activeBuffs(empire, nowMs).takeIf { it.isNotEmpty() }?.let {
                     Text(it.joinToString("   "), color = Color(0xFF7CE36A), fontSize = 12.sp, modifier = Modifier.padding(horizontal = 18.dp))
                 }
-                Text("Gems come from the daily chest (300), alliance chests and VIP. More sources are on the way.",
+                Text(if (honor) "Honor Coins come from alliance tech donations, helps (30) and joining rallies (500)."
+                     else "Gems come from the daily chest (300), alliance chests and VIP. More sources are on the way.",
                     color = WeatheredAsh, fontSize = 11.sp, modifier = Modifier.padding(horizontal = 18.dp, vertical = 4.dp))
                 LazyColumn(Modifier.weight(1f).padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     GemItem.SECTIONS.forEach { sec ->
@@ -90,8 +91,8 @@ fun GemShopScreen(empire: PlayerEmpire, nowMs: Long, onBuy: (GemItem, JsonObject
                             Text(sec.uppercase(), color = CrownGold, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 13.sp,
                                 modifier = Modifier.padding(top = 8.dp, start = 4.dp))
                         }
-                        items(GemItem.entries.filter { it.section == sec }, key = { it.name }) { item ->
-                            val why = GemShop.blocker(empire, item, nowMs)
+                        items(GemItem.entries.filter { it.section == sec && (!honor || it.honor != null) }, key = { it.name }) { item ->
+                            val why = GemShop.blocker(empire, item, nowMs, honor)
                             Row(
                                 Modifier.fillMaxWidth().background(Color(0x22FFFFFF), RoundedCornerShape(10.dp))
                                     .border(BorderStroke(1.dp, if (why == null) GemBlue.copy(alpha = 0.5f) else Color(0x22FFFFFF)), RoundedCornerShape(10.dp))
@@ -104,7 +105,7 @@ fun GemShopScreen(empire: PlayerEmpire, nowMs: Long, onBuy: (GemItem, JsonObject
                                     Text(item.blurb, color = WeatheredAsh, fontSize = 11.sp)
                                     if (why != null) Text(why, color = Color(0xFFE08A7A), fontSize = 11.sp)
                                 }
-                                Text("💎 ${formatCompact(item.gems)}", color = if (why == null) GemBlue else WeatheredAsh, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                Text(if (honor) "🏅 ${formatCompact(item.honor ?: 0)}" else "💎 ${formatCompact(item.gems)}", color = if (why == null) GemBlue else WeatheredAsh, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                             }
                         }
                     }
@@ -123,7 +124,7 @@ fun GemShopScreen(empire: PlayerEmpire, nowMs: Long, onBuy: (GemItem, JsonObject
             title = { Text(item.title) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("${item.blurb}\n\nSpend 💎 ${formatCompact(item.gems)}?")
+                    Text("${item.blurb}\n\nSpend " + (if (honor) "🏅 ${formatCompact(item.honor ?: 0)}" else "💎 ${formatCompact(item.gems)}") + "?")
                     if (precise) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedTextField(x, { x = it.filter(Char::isDigit).take(2) }, Modifier.weight(1f), label = { Text("X") }, singleLine = true)
                         OutlinedTextField(y, { y = it.filter(Char::isDigit).take(2) }, Modifier.weight(1f), label = { Text("Y") }, singleLine = true)

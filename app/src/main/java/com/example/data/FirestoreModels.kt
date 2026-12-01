@@ -32,6 +32,7 @@ data class PlayerEmpire(
     val cloakUntilMs: Long = 0L,
     // part 61: Gems, the 2nd builder queue and Gem Shop buffs
     val gems: Long = 0L,
+    val honorCoins: Long = 0L,
     val build2Key: String = "",
     val build2EndsAtMs: Long = 0L,
     val hammerUntilMs: Long = 0L,

@@ -3,7 +3,7 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `65` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `66` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -78,3 +78,4 @@ throwaway project, never on the live game.
 | 63 | The 15 launch heroes (Bram, Rowan, Mira, Aldric Delver · Garrick, Vaelen, Lyra, Seraphina, Torvin · Kaelor, Draven, Sylva, Malakor · Vulkan, Aurelia) with their own passives; old heroes move to the new roster; Tavern: Silver (5 free a day, 100 Gems), Gold (1 free a day, 300 / 2,700 Gems, 10 Legendary shards every 30), Sovereign Ember (realm day 21 + Castle 20, 500 Gems, 10 Sovereign shards every 40); daily quest chest adds 2 Silver keys + 1 Gold key |
 | 64 | Army food upkeep (T1 0.2 / T2 0.5 / T3 1.2 / T4 2.8 Food a troop an hour, home + marching + garrisons, loose Food stops at 0, nobody starves); bag resource crates (Food/Wood 1K–2M, Stone 500–1M, Gold 200–500K) safe from upkeep and plunder; open crates and auto-unpack just what a build is missing; Silver Tavern crates go to the bag; everyone gets a starter bag |
 | 65 | Master stat ceilings: ATK +425% / DEF +361% / HP +350.5% per class, damage mitigation 40%, lethality 58% (73% mages), build / research speed +301%, training +267.5%, march 256,000, rally 1,000,000, 6 march queues, Battlefield Triage 15%; landmark battles send 60% of the fallen to hospital (100% against guardians) |
+| 66 | Alliance Tech: Growth (Grand Charter 50 → 100 members, Brotherhood Helps +20–60 s, Shared Blueprints +1–10% build & research), Territory (Banner Expansion, Homeland Harvest, Tax Haven -2–10%), War (Warhorn Assembly +5–25% rally speed, Coalition Phalanx +5–15% rally size, Turf Supremacy); donations (1 charge / 30 min, 20 max; resources or 20 Gems) earn Honor Coins; officers / leader research; Honor Coins also from helps (30) and rallies (500); Alliance Shop at the spec's coin prices; the old four alliance techs are retired |

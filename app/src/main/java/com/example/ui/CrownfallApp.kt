@@ -201,6 +201,8 @@ fun CrownfallMainShell(
     var mailComposeTo by remember { mutableStateOf<String?>(null) }
     var vipOpen by rememberSaveable { mutableStateOf(false) }
     var gemShopOpen by rememberSaveable { mutableStateOf(false) }
+    var allianceTechOpen by rememberSaveable { mutableStateOf(false) }
+    var honorShopOpen by rememberSaveable { mutableStateOf(false) }
     var bagOpen by rememberSaveable { mutableStateOf(false) }
     var shieldOpen by rememberSaveable { mutableStateOf(false) }
     var chatOpen by rememberSaveable { mutableStateOf(false) }
@@ -219,6 +221,16 @@ fun CrownfallMainShell(
     if (bagOpen && empire != null) {
         val upkeep by viewModel.upkeep.collectAsStateWithLifecycle()
         BagScreen(empire = empire, upkeepPerHour = upkeep, onLoad = viewModel::loadUpkeep, onOpen = viewModel::openCrates, onDismiss = { bagOpen = false })
+    }
+    if (allianceTechOpen && empire != null) {
+        val tech by viewModel.allianceTech.collectAsStateWithLifecycle()
+        AllianceTechScreen(empire = empire, state = tech, nowMs = nowEpochMs, onLoad = viewModel::loadAllianceTech,
+            onDonate = viewModel::donateAllianceTech, onResearch = viewModel::researchAllianceTech,
+            onOpenShop = { honorShopOpen = true }, onDismiss = { allianceTechOpen = false })
+    }
+    if (honorShopOpen && empire != null) {
+        GemShopScreen(empire = empire, nowMs = nowEpochMs, onBuy = { item, arg -> viewModel.buyGemItem(item, arg, honor = true) },
+            onDismiss = { honorShopOpen = false }, honor = true)
     }
     if (gemShopOpen && empire != null) {
         GemShopScreen(empire = empire, nowMs = nowEpochMs, onBuy = { item, arg -> viewModel.buyGemItem(item, arg) }, onDismiss = { gemShopOpen = false })
@@ -604,7 +616,7 @@ fun CrownfallMainShell(
                                         onResolveRally = viewModel::resolveAllianceRally,
                                         onRequestAid = viewModel::requestAllianceAid,
                                         onDonateAid = viewModel::donateAllianceAid,
-                                        onContributeTech = viewModel::contributeAllianceTech,
+                                        onContributeTech = { allianceTechOpen = true },
                                         onInviteLord = viewModel::inviteLord,
                                         onToggleOfficer = viewModel::toggleOfficer,
                                         onTransferLeadership = viewModel::transferLeadership,

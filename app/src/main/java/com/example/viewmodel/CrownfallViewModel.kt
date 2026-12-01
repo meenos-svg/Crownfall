@@ -685,9 +685,29 @@ class CrownfallViewModel(
         }
     }
 
-    fun buyGemItem(item: com.example.data.GemItem, arg: kotlinx.serialization.json.JsonObject = kotlinx.serialization.json.JsonObject(emptyMap())) {
+    private val _allianceTech = MutableStateFlow<com.example.data.AllianceTechState?>(null)
+    val allianceTech: StateFlow<com.example.data.AllianceTechState?> = _allianceTech
+    fun loadAllianceTech() { viewModelScope.launch { empireRepository.allianceTech().onSuccess { _allianceTech.value = it } } }
+
+    fun donateAllianceTech(node: com.example.data.AllianceNode, gems: Boolean) {
         runAction {
-            empireRepository.gemShopBuy(item, arg)
+            empireRepository.donateAllianceTech(node, gems)
+                .onSuccess { postMessage("Donated to ${node.title}: +${if (gems) "1,800" else "600"} Honor Coins."); loadAllianceTech() }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't donate.") }
+        }
+    }
+
+    fun researchAllianceTech(node: com.example.data.AllianceNode) {
+        runAction {
+            empireRepository.researchAllianceTech(node)
+                .onSuccess { _allianceTech.value = it; postMessage("${node.title} researched!") }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't research.") }
+        }
+    }
+
+    fun buyGemItem(item: com.example.data.GemItem, arg: kotlinx.serialization.json.JsonObject = kotlinx.serialization.json.JsonObject(emptyMap()), honor: Boolean = false) {
+        runAction {
+            empireRepository.gemShopBuy(item, arg, honor)
                 .onSuccess { postMessage("${item.title}: done.") }
                 .onFailure { postMessage(it.localizedMessage ?: "Couldn't buy that.") }
         }

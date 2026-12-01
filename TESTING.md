@@ -777,3 +777,9 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Beat a monster: its Food / Wood go into the bag as crates (Bag screen), not your loose stock
 - [ ] Open alliance chests, clear a campaign stage, claim the expedition idle chest: the resources arrive as crates
 - [ ] Gathering a tile still brings loose resources
+
+## Polish (SQL 80)
+- [ ] Run SQL part 80 after part 79
+- [ ] A new battle report shows grid coordinates (0–599) like the map's tiles
+- [ ] A monster report's loot section says "Crates Won (in your bag)"
+- [ ] Scout a castle at intel Lv 24+: the report lists building levels and research (levels, power, top 6)

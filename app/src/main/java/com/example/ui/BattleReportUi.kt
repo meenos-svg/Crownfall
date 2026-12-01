@@ -82,7 +82,7 @@ fun BattleReportScreen(log: BattleLog, myUid: String, starred: Boolean, onStar: 
                                     else -> "${tagged(log.attackerTag, log.attackerName)} attacked my Castle!"
                                 }, color = PaperInk, fontSize = 15.sp
                             )
-                            d.defXY?.let { (x, y) -> Text("Battle Position: (X:$x Y:$y)", color = PaperBlue, fontSize = 16.sp) }
+                            d.defTile?.let { (x, y) -> Text("Battle Position: (X:$x Y:$y)", color = PaperBlue, fontSize = 16.sp) }
                         }
                         ReportActions(starred, onDelete, onStar)
                     }
@@ -92,7 +92,7 @@ fun BattleReportScreen(log: BattleLog, myUid: String, starred: Boolean, onStar: 
                     ReportBanner(if (harvest) "banner_harvest" else "banner_battle", com.example.R.drawable.img_battle_crest_1795493493410)
 
                     // ---- resources
-                    TanHeader(if (harvest) "Gathered" else if (iAttacked) "Resources Plundered" else "Resources Lost")
+                    TanHeader(if (harvest) "Gathered" else if (d.monster) "Crates Won (in your bag)" else if (iAttacked) "Resources Plundered" else "Resources Lost")
                     PaperPanel {
                         val lost = !iAttacked && !harvest
                         val res = listOf(Triple("🌾", "Food", log.lootFood), Triple("🪵", "Timber", log.lootTimber),
@@ -107,9 +107,9 @@ fun BattleReportScreen(log: BattleLog, myUid: String, starred: Boolean, onStar: 
                     VsBar()
                     PaperPanel {
                         Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-                            SideCard(Modifier.weight(1f), d.attAvatar, tagged(log.attackerTag, log.attackerName), d.attXY,
+                            SideCard(Modifier.weight(1f), d.attAvatar, tagged(log.attackerTag, log.attackerName), d.attTile,
                                 kills = log.defenderLosses, won = log.attackerWon, alignEnd = false)
-                            SideCard(Modifier.weight(1f), d.defAvatar, tagged(log.defenderTag, log.defenderName), d.defXY,
+                            SideCard(Modifier.weight(1f), d.defAvatar, tagged(log.defenderTag, log.defenderName), d.defTile,
                                 kills = log.attackerLosses, won = !log.attackerWon, alignEnd = true)
                         }
                     }

@@ -25,6 +25,11 @@ class BattleDetails(private val d: JsonObject) {
     val target: String get() = (d["target"] as? JsonPrimitive)?.contentOrNull ?: "KINGDOM"
     val attXY get() = xy("att_xy")
     val defXY get() = xy("def_xy")
+    /** Positions on the 600-tile grid (part 80); older reports only have 100-square ones, shown as that square's centre tile. */
+    val attTile get() = xy("att_tile") ?: attXY?.let { (x, y) -> x * 6 + 3 to y * 6 + 3 }
+    val defTile get() = xy("def_tile") ?: defXY?.let { (x, y) -> x * 6 + 3 to y * 6 + 3 }
+    /** A solo monster hunt: its loot went into the bag as crates (part 79). */
+    val monster: Boolean get() = obj("monster") != null
     val attSent get() = troops("att_sent")
     val attLeft get() = troops("att_left")
     val defBefore get() = troops("def_before")

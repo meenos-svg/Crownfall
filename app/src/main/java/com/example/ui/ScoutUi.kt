@@ -181,6 +181,17 @@ fun ScoutReportDialog(report: ScoutReport, myUid: String, nowEpochMs: Long, onDi
                             PaperRow(troopEmblem(t), t.displayName, "+${"%.0f".format(a)}% / +${"%.0f".format(d)}% / +${"%.0f".format(h)}%", shaded = i % 2 == 1, valueColor = PaperInk)
                         }
                     }
+                    // ---- Lv 24: buildings and research (part 80)
+                    val blds = report.buildings
+                    TanHeader("Buildings & Research", if (blds == null) "🔒" else null)
+                    PaperPanel {
+                        if (blds == null) LockedNote("Watchtower intel Lv 24 shows their buildings and research.")
+                        else {
+                            blds.entries.forEachIndexed { i, (b, lv) -> PaperRow("🏛", b.displayName, "Lv $lv", shaded = i % 2 == 1, valueColor = PaperInk) }
+                            PaperRow("📜", "Research levels", "%,d".format(report.researchLevels ?: 0L) + " · power " + "%,d".format(report.researchPower ?: 0L), shaded = true, valueColor = PaperInk)
+                            report.topResearch.forEachIndexed { i, (title, lv) -> PaperRow("•", title, "Lv $lv", shaded = i % 2 == 1, valueColor = PaperInk) }
+                        }
+                    }
                     }
 
                     if (!iWasScouted) {

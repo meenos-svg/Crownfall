@@ -164,16 +164,26 @@ class WorldWarRepository(
         toX: Long,
         toY: Long,
         army: Army,
-        fromCamp: Boolean = false
+        fromCamp: Boolean = false,
+        hits: Int = 1
     ): Result<Unit> = supabaseResult {
-        client.postgrest.rpc("dispatch_march", buildJsonObject {
+        val id = client.postgrest.rpc("dispatch_march", buildJsonObject {
             put("p_type", marchType)
             put("p_target_type", targetType)
             put("p_target_id", targetId)
             put("p_troops", army.toJson())
             put("p_from_camp", fromCamp)
-        })
+        }).decodeAs<String>()
+        if (hits > 1 && targetType == "MONSTER" && id.isNotBlank())   // VIP 3 multi-hit (part 74)
+            client.postgrest.rpc("set_march_hits", buildJsonObject { put("p_march", id); put("p_hits", hits) })
         GameSignals.poke()
+    }
+
+    /** VIP 2: a tile gatherer comes home now with its share of the load (part 74). Returns that share in %. */
+    suspend fun instantReturn(march: WorldMarch): Result<Int> = supabaseResult {
+        val r = client.postgrest.rpc("vip_instant_return", buildJsonObject { put("p_march", march.id) }).decodeAs<kotlinx.serialization.json.JsonObject>()
+        GameSignals.poke()
+        (r["share"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.toDoubleOrNull()?.toInt() ?: 0
     }
 
     suspend fun recallMarch(empire: PlayerEmpire, march: WorldMarch): Result<Unit> = supabaseResult {

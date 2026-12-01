@@ -254,6 +254,8 @@ fun RealmMapScreen(
     onOpenCampaign: () -> Unit = {},
     onOpenEvents: () -> Unit = {},
     onSpeedupMarch: (WorldMarch, Boolean) -> Unit = { _, _ -> },
+    onInstantReturn: (WorldMarch) -> Unit = {},
+    onMonsterHits: (Int) -> Unit = {},
     spawns: List<com.example.data.WorldSpawn> = emptyList(),
     banners: List<com.example.data.TurfBanner> = emptyList(),
     onPlantBanner: (Long, Long) -> Unit = { _, _ -> },
@@ -1066,6 +1068,8 @@ fun RealmMapScreen(
             },
             targetAvatar = (t as? MapTarget.PlayerCastle)?.kingdom?.avatar,
             gather = gather, travelMs = travel,
+            maxHits = if (t is MapTarget.SpawnSite && t.spawn.isMonster && com.example.data.Vip.level(empire.vipPoints) >= 3) 5 else 1,
+            onHits = onMonsterHits,
             onDispatch = { army ->
                 dispatchTarget = null
                 val tType = when (t) { is MapTarget.PlayerCastle -> "KINGDOM"; is MapTarget.CampSite -> "CAMP"; is MapTarget.SpawnSite -> t.spawn.targetType
@@ -1083,7 +1087,9 @@ fun RealmMapScreen(
             MarchSpeedupDialog(left, 1f - left.toFloat() / total, empire.speedups,
                 onPace = { faster -> onSpeedupMarch(live, faster); speedMarch = null },
                 onRecall = { onRecallMarch(live); speedMarch = null },
-                onDismiss = { speedMarch = null })
+                onDismiss = { speedMarch = null },
+                onInstantReturn = if (live.marchType == "GATHER" && live.targetType == "RTILE" && com.example.data.Vip.level(empire.vipPoints) >= 2)
+                    ({ onInstantReturn(live); speedMarch = null }) else null)
         }
     }
 

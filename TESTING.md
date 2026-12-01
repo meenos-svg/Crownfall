@@ -739,3 +739,10 @@ Most need a second Google account (a friend or a second phone).
 - [ ] With crates in the bag but not enough loose resources: Research shows "🎒 Open crates & research"; the Training Hall's Train buttons work and open just what's missing
 - [ ] Build in the 2nd queue, Ask Alliance for Help on it; an ally helps and the 2nd queue's timer drops
 - [ ] Research under way: the green Help button on the research screen asks the alliance
+
+## VIP perks (SQL 74)
+- [ ] Run SQL part 74 after part 73
+- [ ] VIP 2+: tap your gatherer on a resource tile → ⚡ Return now; it comes home with that % of its load; a second try the same day is refused
+- [ ] VIP 3+: Dispatch on a monster shows Multi-hit −/+; with 3 hits and monsters of that level nearby the march fights up to 3 in a row (3 reports, stamina each)
+- [ ] VIP 5+: Hospital → ⚡ Quick-heal all I can afford heals and spends speed-ups at once
+- [ ] VIP 9+: Armory → Presets shows a third ⭐ Custom preset; below VIP 9 it's locked

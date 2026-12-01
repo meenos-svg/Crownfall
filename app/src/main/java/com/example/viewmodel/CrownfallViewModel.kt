@@ -1397,12 +1397,34 @@ class CrownfallViewModel(
                 toX = toX,
                 toY = toY,
                 army = army,
-                fromCamp = isVisiting()
+                fromCamp = isVisiting(),
+                hits = if (targetType == "MONSTER") nextHits.also { nextHits = 1 } else 1
             ).onSuccess {
                 postMessage("Army marching on $targetName ($toX, $toY)!")
             }.onFailure {
                 postMessage(it.localizedMessage ?: "Failed to dispatch march.")
             }
+        }
+    }
+
+    /** Monster multi-hit picked on the Dispatch screen (VIP 3, part 74), used by the next dispatch. */
+    private var nextHits = 1
+    fun setNextHits(n: Int) { nextHits = n.coerceIn(1, 5) }
+
+    fun instantReturn(march: WorldMarch) {
+        runAction {
+            worldWarRepository.instantReturn(march)
+                .onSuccess { postMessage("Your gatherers are home with $it% of their load.") }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't bring them home.") }
+        }
+    }
+
+    fun vipQuickHeal(pick: Map<String, Long>) {
+        val n = pick.values.sum()
+        runAction {
+            empireRepository.vipQuickHeal(pick)
+                .onSuccess { postMessage("Quick-heal: ${formatCompact(n)} troops on the mend; speed-ups used.") }
+                .onFailure { postMessage(it.localizedMessage ?: "Quick-heal failed.") }
         }
     }
 

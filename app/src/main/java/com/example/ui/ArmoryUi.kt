@@ -351,9 +351,14 @@ private fun MaterialsTab(e: PlayerEmpire, a: ArmoryActions) {
 private fun PresetsTab(e: PlayerEmpire, a: ArmoryActions) {
     Text("A preset remembers what you wear and your talents. Swap between War (battles) and Economy (building, research, training) any time, free.",
         color = ParchmentIvory, fontSize = 12.sp)
-    listOf("WAR" to "⚔ War", "ECONOMY" to "🔨 Economy").forEach { (k, label) ->
+    val vip9 = com.example.data.Vip.level(e.vipPoints) >= 9   // a third preset at VIP 9 (part 74)
+    listOf("WAR" to "⚔ War", "ECONOMY" to "🔨 Economy", "CUSTOM" to "⭐ Custom").forEach { (k, label) ->
         val saved = k in a.state.presets
-        Panel {
+        val locked = k == "CUSTOM" && !vip9
+        if (locked) Panel {
+            Text("$label  🔒 VIP 9", color = WeatheredAsh, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Text("A third preset slot unlocks at VIP 9.", color = WeatheredAsh, fontSize = 11.sp)
+        } else Panel {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(label + if (e.activePreset == k) "  ✓ on" else "", color = CrownGold, fontSize = 15.sp, fontWeight = FontWeight.Bold)

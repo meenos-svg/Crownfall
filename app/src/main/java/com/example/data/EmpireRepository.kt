@@ -514,6 +514,11 @@ class EmpireRepository(
         act("fuse_materials", buildJsonObject { put("p_grade", grade); put("p_times", times) }); Unit
     }
 
+    /** VIP 5: heal [pick] and finish it with speed-ups in one go (part 74). */
+    suspend fun vipQuickHeal(pick: Map<String, Long>): Result<Unit> = supabaseResult {
+        act("vip_quick_heal", buildJsonObject { put("p_troops", buildJsonObject { pick.forEach { (k, v) -> put(k, v) } }) }); Unit
+    }
+
     /** Collect a finished fusion or speed it up (part 73). */
     suspend fun completeFusion(useSpeedup: Boolean): Result<Unit> = supabaseResult {
         act("complete_fusion", buildJsonObject { put("p_use_speedup", useSpeedup) }); Unit

@@ -125,19 +125,19 @@ enum class TroopType(
 ) {
     // Costs, time and power below are Tier I; each tier's own numbers are in TroopRoster (part 52).
     INFANTRY(
-        "infantry", "Infantry", "Front line • strong vs Cavalry & Mages • weak to Ranged",
+        "infantry", "Infantry", "Lane 1 front line • strong vs Cavalry • weak to Ranged, Mages & Cavalry flanks",
         BuildingType.BARRACKS, 17L, 45L, 35L, 0L, 0L, 4L
     ),
     CAVALRY(
-        "cavalry", "Cavalry", "Fastest • flanks Ranged & Mages • weak to Infantry",
+        "cavalry", "Cavalry", "Lane 2 • charges rounds 1-3 • strong vs Ranged & Mages • weak to Infantry, Ranged & Siege",
         BuildingType.STABLES, 15L, 55L, 40L, 0L, 0L, 5L
     ),
     ARCHERS(
-        "archers", "Ranged", "Strong vs Infantry • weak to Cavalry",
+        "archers", "Ranged", "Lane 4 • strong vs Infantry • weak to Cavalry & Mages",
         BuildingType.ARCHERY, 13L, 40L, 50L, 0L, 0L, 5L
     ),
     SIEGE(
-        "siege", "Siege", "Batters walls & traps • carries the most",
+        "siege", "Siege", "Lane 4 • batters walls, traps & siege • weak to Cavalry",
         BuildingType.SIEGE, 18L, 50L, 60L, 20L, 0L, 7L,
         unlockBuilding = BuildingType.SIEGE, unlockLevel = 2L
     ),
@@ -148,7 +148,7 @@ enum class TroopType(
         unlockBuilding = BuildingType.BARRACKS, unlockLevel = 99L
     ),
     MAGES(
-        "mages", "Mages", "Huge attack, fragile • keep them behind Infantry & Siege",
+        "mages", "Mages", "Lane 3 • strong vs Infantry & Ranged • fragile, weak to Cavalry",
         BuildingType.ACADEMY, 13L, 45L, 45L, 10L, 0L, 6L
     );
 

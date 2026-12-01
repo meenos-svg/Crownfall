@@ -78,11 +78,44 @@ class BattleDetails(private val d: JsonObject) {
     } ?: emptyMap()
 }
 
-/** One round of a round-by-round battle (part 46). */
+/** One round of a round-by-round battle (part 46; [events] from part 53). */
 data class SimRound(
     val round: Int, val attDamage: Long, val defDamage: Long, val attKills: Long, val defKills: Long,
     val attFlank: Boolean, val defFlank: Boolean, val wallDamage: Long, val wallAfter: Long,
-    val trapsFired: Long, val trapsBroken: Long, val attAlive: Long, val defAlive: Long
+    val trapsFired: Long, val trapsBroken: Long, val attAlive: Long, val defAlive: Long,
+    val events: List<SimEvent> = emptyList()
+)
+
+/** What happened in a round, for the replay (part 53). */
+enum class SimEventKind { FLANK, MAGE, TRAPS, BREACH, OTHER }
+
+/**
+ * One replay event: a cavalry flank charge, a mage volley, a trap volley ([count] traps firing)
+ * or siege on the wall ([wall] damage, [wallLeft] HP, [traps] smashed). [attacker] = the raiding side.
+ */
+data class SimEvent(
+    val kind: SimEventKind, val attacker: Boolean, val damage: Long = 0L, val kills: Long = 0L,
+    val count: Long = 0L, val wall: Long = 0L, val wallLeft: Long = 0L, val traps: Long = 0L
+) {
+    val text: String get() = when (kind) {
+        SimEventKind.FLANK -> "${if (attacker) "Attacking" else "Defending"} cavalry charged the flank: ${"%,d".format(kills)} down"
+        SimEventKind.MAGE -> "${if (attacker) "Attacking" else "Defending"} mages' spells hit for ${"%,d".format(damage)}: ${"%,d".format(kills)} down"
+        SimEventKind.TRAPS -> "${"%,d".format(count)} traps fired: ${"%,d".format(kills)} attackers down"
+        SimEventKind.BREACH -> buildList {
+            if (wall > 0) add(if (wallLeft == 0L) "Siege broke the wall" else "Wall -${"%,d".format(wall)} (${"%,d".format(wallLeft)} left)")
+            if (traps > 0) add("siege smashed ${"%,d".format(traps)} traps")
+        }.joinToString(", ").replaceFirstChar { it.uppercase() }
+        SimEventKind.OTHER -> ""
+    }
+}
+
+/**
+ * The castle's traps after a defence (part 53): lost in battle, put back by Citadel Rampart Mastery,
+ * left broken for the repair queue, and what repairing them costs.
+ */
+data class WallState(
+    val trapCasualties: Long, val autoRepairedTraps: Long, val autoRepairPct: Double,
+    val brokenTraps: Map<TrapType, Long>, val brokenTotal: Long, val repairCost: ResourceCost, val repairTimeSec: Long
 )
 
 /** A side's battle bonuses as the round simulation used them (percent). */
@@ -131,8 +164,29 @@ class SimDetails(private val s: JsonObject) {
         val o = e as? JsonObject ?: return@mapNotNull null
         fun l(k: String) = p(o, k)?.longOrNull ?: p(o, k)?.doubleOrNull?.toLong() ?: 0L
         fun b(k: String) = p(o, k)?.contentOrNull == "true"
-        SimRound(l("r").toInt(), l("ad"), l("dd"), l("ak"), l("dk"), b("fa"), b("fd"), l("wd"), l("w"), l("tf"), l("tb"), l("aa"), l("da"))
+        val events = (o["ev"] as? JsonArray)?.mapNotNull { ee ->
+            val v = ee as? JsonObject ?: return@mapNotNull null
+            fun vl(k: String) = p(v, k)?.longOrNull ?: p(v, k)?.doubleOrNull?.toLong() ?: 0L
+            val kind = when (p(v, "k")?.contentOrNull) {
+                "flank" -> SimEventKind.FLANK; "mage" -> SimEventKind.MAGE; "traps" -> SimEventKind.TRAPS; "breach" -> SimEventKind.BREACH
+                else -> SimEventKind.OTHER
+            }
+            SimEvent(kind, p(v, "s")?.contentOrNull != "def", vl("dmg"), vl("kills"), vl("n"), vl("wall"), vl("wall_left"), vl("traps"))
+        }.orEmpty()
+        SimRound(l("r").toInt(), l("ad"), l("dd"), l("ak"), l("dk"), b("fa"), b("fd"), l("wd"), l("w"), l("tf"), l("tb"), l("aa"), l("da"), events)
     } ?: emptyList()
+
+    /** Trap casualties, auto-repairs and the repair quote (part 53); null for older reports. */
+    val wallState: WallState? get() = (s["wall_state"] as? JsonObject)?.let { w ->
+        fun l(k: String) = p(w, k)?.longOrNull ?: p(w, k)?.doubleOrNull?.toLong() ?: 0L
+        val cost = w["repair_cost"] as? JsonObject
+        fun c(k: String) = p(cost, k)?.longOrNull ?: p(cost, k)?.doubleOrNull?.toLong() ?: 0L
+        val broken = (w["broken"] as? JsonObject)?.entries?.mapNotNull { (k, v) ->
+            TrapType.fromRaw(k)?.let { it to ((v as? JsonPrimitive)?.longOrNull ?: 0L) }
+        }?.toMap()?.filterValues { it > 0 }.orEmpty()
+        WallState(l("trap_casualties"), l("auto_repaired"), p(w, "auto_pct")?.doubleOrNull ?: 0.0, broken, l("broken_total"),
+            ResourceCost(food = c("food"), timber = c("timber"), stone = c("stone"), gold = c("gold")), l("repair_secs"))
+    }
 
     /** The round the wall fell in, or null if it held (or there was none). */
     val wallFellIn: Int? get() = if (wallBefore > 0 && wallAfter == 0L) rounds.firstOrNull { it.wallAfter == 0L }?.round else null

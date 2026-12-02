@@ -223,7 +223,7 @@ private fun TroopRow(t: TroopType, tier: Int, have: Long, n: Long, bg: Color, ta
     Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 3.dp).background(bg, RoundedCornerShape(3.dp))
         .border(BorderStroke(1.dp, Color(0x33FFFFFF)), RoundedCornerShape(3.dp)).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(64.dp)) {
-            Image(painterResource(troopRes(t)), null, contentScale = ContentScale.Crop, alignment = Alignment.TopCenter,
+            Image(painterResource(troopArt(t, tier).takeIf { it != 0 } ?: troopRes(t)), null, contentScale = ContentScale.Crop, alignment = Alignment.TopCenter,
                 modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(4.dp)))
             Text(TroopTiers.roman(tier), color = DGold, fontSize = 18.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif,
                 modifier = Modifier.align(Alignment.BottomEnd).background(Color(0xAA000000), RoundedCornerShape(3.dp)).padding(horizontal = 3.dp))

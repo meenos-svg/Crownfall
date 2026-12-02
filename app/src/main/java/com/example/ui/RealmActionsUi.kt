@@ -130,7 +130,7 @@ fun MarchRider(pos: Offset, scout: Boolean, faceLeft: Boolean = false) {
                 size = androidx.compose.ui.geometry.Size(size.width * 0.64f, size.height * 0.12f))
         }
         Image(
-            painterResource(if (scout) R.drawable.troop_archers else GallopFrames[frame.toInt().coerceIn(0, GallopFrames.size - 1)]),
+            painterResource(if (scout) R.drawable.troop_archers_1 else GallopFrames[frame.toInt().coerceIn(0, GallopFrames.size - 1)]),
             null, contentScale = ContentScale.Fit,
             modifier = Modifier.fillMaxSize().graphicsLayer {
                 if (scout) translationY = dy * density

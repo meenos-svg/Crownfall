@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -30,6 +31,14 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import android.annotation.SuppressLint
+import androidx.compose.foundation.Image
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -104,8 +113,16 @@ private fun HeroCard(d: HeroDef, h: OwnedHero, leading: Boolean, onClick: () -> 
     val c = Color(d.rarity.color)
     Column(Modifier.background(Color(0xFF1E1A24), RoundedCornerShape(10.dp)).border(2.dp, if (leading) CrownGold else c.copy(alpha = 0.7f), RoundedCornerShape(10.dp))
         .clickable(onClick = onClick).padding(8.dp).testTag("hero_${d.key}"), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size(48.dp).background(c.copy(alpha = if (h.summoned) 0.35f else 0.12f), RoundedCornerShape(24.dp)), contentAlignment = Alignment.Center) {
-            Text(d.icon, fontSize = 24.sp)
+        val art = heroArt(d.key)
+        if (art != 0) {
+            Image(painterResource(art), d.name, contentScale = ContentScale.Crop,
+                colorFilter = if (h.summoned) null else ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) }),
+                alpha = if (h.summoned) 1f else 0.6f,
+                modifier = Modifier.size(64.dp).clip(RoundedCornerShape(8.dp)).border(1.dp, c.copy(alpha = 0.8f), RoundedCornerShape(8.dp)))
+        } else {
+            Box(Modifier.size(48.dp).background(c.copy(alpha = if (h.summoned) 0.35f else 0.12f), RoundedCornerShape(24.dp)), contentAlignment = Alignment.Center) {
+                Text(d.icon, fontSize = 24.sp)
+            }
         }
         Text(d.name.substringBefore(","), color = if (h.summoned) ParchmentIvory else WeatheredAsh, fontSize = 11.sp, textAlign = TextAlign.Center, maxLines = 2)
         Text(if (h.summoned) "★".repeat(h.stars) + " Lv ${h.level}" else "${h.shards}/${Heroes.starCost(d, 1)} shards",
@@ -121,6 +138,9 @@ private fun HeroDetail(d: HeroDef, st: HeroState, a: HeroActions, onDismiss: () 
     Dialog(onDismissRequest = onDismiss) {
         Surface(color = ForgedIron, border = BorderStroke(2.dp, c), shape = RoundedCornerShape(12.dp)) {
             Column(Modifier.padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                val art = heroArt(d.key)
+                if (art != 0) Image(painterResource(art), d.name, contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(10.dp)).border(2.dp, c, RoundedCornerShape(10.dp)).testTag("hero_portrait"))
                 Text("${d.icon} ${d.name}", color = ParchmentIvory, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 Text("${d.rarity.title} • ${d.title} • from ${d.source}", color = c, fontSize = 12.sp)
                 if (!h.summoned) {
@@ -183,4 +203,12 @@ private fun HeroDetail(d: HeroDef, st: HeroState, a: HeroActions, onDismiss: () 
             }
         }
     }
+}
+
+/** Painted hero portrait: res/drawable/hero_<key>.webp (hero_kaelor…), part 87. 0 when not painted yet. */
+@SuppressLint("DiscouragedApi")
+@Composable
+internal fun heroArt(key: String): Int {
+    val ctx = LocalContext.current
+    return remember(key) { ctx.resources.getIdentifier("hero_${key.lowercase()}", "drawable", ctx.packageName) }
 }

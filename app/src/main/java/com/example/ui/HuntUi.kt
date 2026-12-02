@@ -1,6 +1,15 @@
 package com.example.ui
 
+import android.annotation.SuppressLint
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -52,6 +61,10 @@ fun SpawnSheet(
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = ForgedIron) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            val art = spawnArt(spawn)
+            if (art != 0) Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Image(painterResource(art), spawn.name, contentScale = ContentScale.Fit, modifier = Modifier.size(190.dp).testTag("spawn_art"))
+            }
             Text(spawn.name, style = MaterialTheme.typography.headlineSmall, color = ParchmentIvory)
             Text("Tile X:$gx Y:$gy • ${RealmGrid.zoneName(spawn.zone)} (Zone ${spawn.zone})", color = WeatheredAsh,
                 style = MaterialTheme.typography.bodySmall)
@@ -130,4 +143,17 @@ private fun Line(label: String, value: String) {
         Text(label, color = WeatheredAsh, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(0.4f))
         Text(value, color = CrownGold, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(0.6f))
     }
+}
+
+/** Painted monster / boss art (part 87): monster_<family 1-5>, boss_<tier 1-5>. 0 when not painted yet. */
+@SuppressLint("DiscouragedApi")
+@Composable
+private fun spawnArt(spawn: WorldSpawn): Int {
+    val ctx = LocalContext.current
+    val name = when {
+        spawn.isMonster -> "monster_${(spawn.level.coerceAtLeast(1) - 1) % 5 + 1}"
+        spawn.isBoss -> "boss_${Bosses.of(spawn.level).tier}"
+        else -> return 0
+    }
+    return remember(name) { ctx.resources.getIdentifier(name, "drawable", ctx.packageName) }
 }

@@ -1,3 +1,5 @@
+@file:OptIn(io.github.jan.supabase.annotations.SupabaseInternal::class)
+
 package com.example.data
 
 import com.example.BuildConfig

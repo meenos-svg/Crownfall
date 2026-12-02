@@ -3,6 +3,7 @@ package com.example.viewmodel
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.data.NetErrors
 import com.example.data.Alliance
 import com.example.data.MailItem
 import com.example.data.ResearchType

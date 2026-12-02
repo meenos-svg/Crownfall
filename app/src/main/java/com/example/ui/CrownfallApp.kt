@@ -221,7 +221,9 @@ fun CrownfallMainShell(
     }
     if (bagOpen && empire != null) {
         val upkeep by viewModel.upkeep.collectAsStateWithLifecycle()
-        BagScreen(empire = empire, upkeepPerHour = upkeep, onLoad = viewModel::loadUpkeep, onOpen = viewModel::openCrates, onDismiss = { bagOpen = false })
+        ItemsScreen(empire = empire, upkeepPerHour = upkeep, onLoad = viewModel::loadUpkeep, onOpenCrate = viewModel::openCrates,
+            onUseItem = { item, arg -> viewModel.buyGemItem(item, arg, useItem = true) },
+            onOpenStore = { gemShopOpen = true }, onDismiss = { bagOpen = false })
     }
     if (allianceTechOpen && empire != null) {
         val tech by viewModel.allianceTech.collectAsStateWithLifecycle()
@@ -430,7 +432,9 @@ fun CrownfallMainShell(
                         chatLine = if (currentAlliance != null) latestChatLine(messages) else null,
                         onSelect = { selectedTab = it },
                         onLord = { profileUid = viewModel.currentUserId },
-                        onChat = { chatOpen = true }
+                        onChat = { chatOpen = true },
+                        onHeroes = { heroesOpen = true },
+                        onBag = { bagOpen = true }
                     )
                 }
             }

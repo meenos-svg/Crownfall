@@ -893,6 +893,13 @@ Most need a second Google account (a friend or a second phone).
 - [ ] The white box shows what the main map was looking at; pinch to zoom, drag to pan
 - [ ] Tap an empty spot: the main map jumps straight there. Tap a castle, boss or landmark: its details with Go
 
+## Heroes and Bag on the bottom bar (part 99, app only)
+- [ ] The bottom bar reads: Citadel/Realm tile, Heroes, Bag, Alliance, War Room, Mail
+- [ ] Heroes opens the hero roster
+- [ ] Bag opens Items: My Items grid (rarity colours, counts) with All / Resources / Speed up / War / Others tabs
+- [ ] Tap a crate: Open 1 / Open all; tap a shield or horn: Use; tap a speed-up: says to use it from a timer
+- [ ] Store opens the Gem Shop on top; closing it comes back to Items
+
 ## Isometric realm map (part 100: app + SQL 100)
 - [ ] Run SQL part 100 after part 97; the notice says how many spawns moved or were cleared
 - [ ] The realm map is a tilted diamond grid: pinch to zoom stays under your fingers; you can't pan off the realm's edge

@@ -859,3 +859,7 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Login screen, profile, Training Hall and Alliance Chat tile show the new obsidian throne hall
 - [ ] Events: the weekly event page opens with its painted banner (Call to Arms / Master Builders / Blood and Glory / Harvest Festival)
 - [ ] Alliance: the overview, rankings and crest picker show painted crests (dragon, lion, flame, tree, eagle) instead of coloured dots
+
+## Old-style art redrawn (part 94, app only)
+- [ ] Profile / lord picker: all 8 lords show the new inked art (Iron Lord and Lady Sovereign fade out at the waist)
+- [ ] Armory: weapons show the new swords for every rarity

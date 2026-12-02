@@ -204,6 +204,9 @@ sealed interface MapTarget {
 }
 
 /** The scene (footprints, depth order) and each entity's look; rebuilt only when the data changes (part 100). */
+private class MapArt(val tex: GroundTextures?, val decals: Array<ImageBitmap?>, val decalBitmaps: Map<Int, android.graphics.Bitmap>,
+                     val sprites: Map<String, ImageBitmap>)
+
 private class SceneData(val scene: RealmScene, val visuals: Array<EntityVisual>, val targets: List<MapTarget?>)
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -317,6 +320,7 @@ fun RealmMapScreen(
     var scoutConfirm by remember { mutableStateOf<MapTarget.PlayerCastle?>(null) }
     var realmsOpen by remember { mutableStateOf(false) }
     var overviewOpen by remember { mutableStateOf(false) }   // part 98
+    var searchOpen by remember { mutableStateOf(false) }     // part 101
     var gotoOpen by remember { mutableStateOf(false) }
 
     var foundSpot by remember { mutableStateOf<Pair<Long, Long>?>(null) }
@@ -373,9 +377,35 @@ fun RealmMapScreen(
         if (demoMode) realGrid?.let { com.example.data.RealmDemoSeeder.seed(RealmTiles(it.terrain.copyOf())) } else null
     }
     val grid = demo?.grid ?: realGrid
-    val ground by produceState<ImageBitmap?>(initialValue = null, grid) {
+    // part 101: painted ground textures, scenery (mountains, trees, plants) and the painted sprites
+    val mapArt by produceState<MapArt?>(initialValue = null) {
+        value = withContext(Dispatchers.IO) {
+            val decalBitmaps = HashMap<Int, android.graphics.Bitmap>()
+            com.example.data.RealmDecals.SPRITES.forEachIndexed { i, name ->
+                runCatching { appContext.assets.open("mapdecals/$name.webp").use { BitmapFactory.decodeStream(it) } }.getOrNull()?.let { decalBitmaps[i] = it }
+            }
+            val sprites = listOf("castle1", "castle2", "castle3", "stronghold", "bastion", "obsidian", "camp",
+                "lm_mine", "lm_quarry", "lm_lumber", "lm_farm", "lm_shrine", "res_food", "res_timber", "res_stone", "res_gold",
+                "mon1", "mon2", "mon3", "mon4", "mon5", "boss1", "boss2", "boss3", "boss4", "boss5", "dragon").mapNotNull { name ->
+                runCatching { appContext.assets.open("mapsprites/$name.webp").use { BitmapFactory.decodeStream(it)?.asImageBitmap() } }.getOrNull()?.let { name to it }
+            }.toMap()
+            MapArt(GroundTextures.load(appContext.assets),
+                Array(com.example.data.RealmDecals.SPRITES.size) { decalBitmaps[it]?.asImageBitmap() }, decalBitmaps, sprites)
+        }
+    }
+    val ground by produceState<ImageBitmap?>(initialValue = null, grid, mapArt) {
         val g = grid ?: return@produceState
-        value = withContext(Dispatchers.Default) { bakeGroundBitmap(g) }
+        val art = mapArt ?: return@produceState
+        value = withContext(Dispatchers.Default) {
+            val tex = art.tex
+            if (tex == null) bakeGroundBitmap(g)
+            else GroundBaker.bakeFar(g, tex.scaled(64), com.example.data.RealmDecals.place(RealmTiles(g.terrain)), art.decalBitmaps)
+        }
+    }
+    val groundScope = androidx.compose.runtime.rememberCoroutineScope()
+    val chunkCache = remember(grid, mapArt?.tex) {
+        val g = grid; val tex = mapArt?.tex
+        if (g != null && tex != null) GroundChunkCache(RealmTiles(g.terrain), tex, groundScope) else null
     }
     val painter = remember { IsoPainter() }
     var debugPicked by remember { mutableStateOf(-1) }
@@ -403,27 +433,38 @@ fun RealmMapScreen(
     fun resColor(rt: ResourceType?): Color = when (rt) {
         ResourceType.FOOD -> FoodAmber; ResourceType.TIMBER -> TimberMoss; ResourceType.STONE -> StoneSilver; ResourceType.GOLD -> GoldCoin; null -> ArcaneEmerald
     }
+    fun resSprite(rt: ResourceType?): String = when (rt) {
+        ResourceType.FOOD -> "res_food"; ResourceType.TIMBER -> "res_timber"; ResourceType.STONE -> "res_stone"; else -> "res_gold"
+    }
+    /** Resource fields by their building, like the reference: Farm, Lumber Mill, Quarry, Gold Mine. */
+    fun fieldName(rt: ResourceType?): String = when (rt) {
+        ResourceType.FOOD -> "Farm"; ResourceType.TIMBER -> "Lumber Mill"; ResourceType.STONE -> "Quarry"; else -> "Gold Mine"
+    }
     fun visualOf(t: MapTarget): EntityVisual = when (t) {
         is MapTarget.PlayerCastle -> {
             val k = t.kingdom; val mine = k.ownerUid == empire.userId
             val ally = empire.allianceId.isNotBlank() && k.allianceId == empire.allianceId
             val c = cityColor(k.ownerUid, k.allianceId)
             val tag = if (k.allianceTag.isNotBlank()) "[${k.allianceTag}] " else ""
+            val tier = when { k.keepLevel >= 13 -> 3; k.keepLevel >= 6 -> 2; else -> 1 }
             EntityVisual(c, if (mine) CrownGold else c.shade(0.85f), tag + k.lordName.ifBlank { "Lord" } + if (k.isBot) " (AI)" else "",
-                level = k.keepLevel.toInt(), pin = PinGlyph.CITY, n1 = when { k.keepLevel >= 13 -> 3; k.keepLevel >= 6 -> 2; else -> 1 },
+                level = k.keepLevel.toInt(), pin = PinGlyph.CITY, n1 = tier,
                 flags = (if (mine) EntityVisual.MINE else 0) or (if (ally) EntityVisual.ALLY else 0) or
-                    (if (k.shieldUntilEpochMs > nowEpochMs) EntityVisual.SHIELD else 0))
+                    (if (k.shieldUntilEpochMs > nowEpochMs) EntityVisual.SHIELD else 0),
+                sprite = "castle$tier", spriteW = 300f * (1f + 0.12f * (tier - 1)), anchorY = 0.72f)
         }
         is MapTarget.StrongholdSite -> {
             val sh = t.stronghold; val ours = sh.allianceId == empire.allianceId && empire.allianceId.isNotBlank()
             EntityVisual(allianceColor(sh.allianceId), label = sh.displayName, level = sh.level,
                 hp = sh.durability.toFloat() / sh.maxDurability.coerceAtLeast(1L), pin = PinGlyph.FORTRESS,
-                flags = EntityVisual.MAJOR or (if (ours) EntityVisual.ALLY else 0) or (if (sh.underSiege) EntityVisual.BESIEGED else 0))
+                flags = EntityVisual.MAJOR or (if (ours) EntityVisual.ALLY else 0) or (if (sh.underSiege) EntityVisual.BESIEGED else 0),
+                sprite = "stronghold", spriteW = 310f, anchorY = 0.70f)
         }
         is MapTarget.CampSite -> {
             val c = t.camp; val mine = c.ownerUid == empire.userId
             EntityVisual(cityColor(c.ownerUid, c.ownerAllianceId), label = "${c.ownerName}'s camp", pin = PinGlyph.FORTRESS,
-                flags = (if (mine) EntityVisual.MINE else 0) or (if (c.status != "CAMPED") EntityVisual.ARRIVING else 0))
+                flags = (if (mine) EntityVisual.MINE else 0) or (if (c.status != "CAMPED") EntityVisual.ARRIVING else 0),
+                sprite = "camp", spriteW = 260f, anchorY = 0.62f)
         }
         is MapTarget.LandmarkSite -> {
             val lm = t.landmark
@@ -434,24 +475,34 @@ fun RealmMapScreen(
             EntityVisual(Color(0xFF8C8270), if (lm.isHeld) allianceColor(lm.holderAllianceId) else accent,
                 label = if (lm.isHeld) "${lm.name} [${lm.holderTag}]" else lm.name, pin = PinGlyph.LANDMARK,
                 n1 = if (lm.kind == "CITADEL") 90 else 46,
-                flags = EntityVisual.MAJOR or (if (lm.isHeld) EntityVisual.ALLY else 0))
+                flags = EntityVisual.MAJOR or (if (lm.isHeld) EntityVisual.ALLY else 0),
+                sprite = when (lm.kind) { "MINE" -> "lm_mine"; "QUARRY" -> "lm_quarry"; "LUMBER" -> "lm_lumber"; "FARM" -> "lm_farm"; else -> "lm_shrine" },
+                spriteW = if (lm.kind == "CITADEL") 440f else 400f, anchorY = 0.62f)
         }
         is MapTarget.DragonSite -> EntityVisual(Color(0xFF7A1E1E), Color(0xFFFF8A3D), "${t.dragon.name} • Lv ${t.dragon.level}",
-            level = t.dragon.level, hp = t.dragon.hpFraction, pin = PinGlyph.DRAGON, flags = EntityVisual.MAJOR)
+            level = t.dragon.level, hp = t.dragon.hpFraction, pin = PinGlyph.DRAGON, flags = EntityVisual.MAJOR,
+            sprite = "dragon", spriteW = 470f, anchorY = 0.70f)
         is MapTarget.NpcSite -> if (t.node.targetType == "BASTION")
             EntityVisual(Color(0xFF2B2630), if (t.node.id == "bastion_5") Color(0xFF8A3DFF) else EmberCrimson, t.node.name,
-                level = t.node.level, pin = PinGlyph.LANDMARK, n1 = if (t.node.id == "bastion_5") 110 else 70, flags = EntityVisual.MAJOR)
-            else EntityVisual(resColor(t.node.resourceType), pill = "Lv ${t.node.level}", level = t.node.level)
+                level = t.node.level, pin = PinGlyph.LANDMARK, n1 = if (t.node.id == "bastion_5") 110 else 70, flags = EntityVisual.MAJOR,
+                sprite = if (t.node.id == "bastion_5") "obsidian" else "bastion", spriteW = if (t.node.id == "bastion_5") 480f else 420f, anchorY = 0.72f)
+            else EntityVisual(resColor(t.node.resourceType), level = t.node.level,
+                sprite = resSprite(t.node.resourceType), spriteW = 175f, anchorY = 0.62f, tag = fieldName(t.node.resourceType))
         is MapTarget.SpawnSite -> {
             val sp = t.spawn
             when (sp.kind) {
                 "BOSS" -> { val b = com.example.data.Bosses.of(sp.level)
-                    EntityVisual(Color(0xFF231D2E), CrownGold, "☠ ${b.name}", level = sp.level, pin = PinGlyph.BOSS, flags = EntityVisual.MAJOR) }
-                "TILE" -> EntityVisual(resColor(sp.resourceType), pill = "Lv ${sp.level}", level = sp.level,
-                    flags = if (sp.reserve > 0 && sp.remaining <= 0) EntityVisual.DEPLETED else 0)
+                    EntityVisual(Color(0xFF231D2E), CrownGold, level = sp.level, pin = PinGlyph.BOSS, flags = EntityVisual.MAJOR,
+                        sprite = "boss${b.tier}", spriteW = 420f, anchorY = 0.70f, tag = b.name, tagColor = Color(0xFFFF6B5A)) }
+                "TILE" -> EntityVisual(resColor(sp.resourceType), level = sp.level,
+                    flags = if (sp.reserve > 0 && sp.remaining <= 0) EntityVisual.DEPLETED else 0,
+                    sprite = resSprite(sp.resourceType), spriteW = 175f, anchorY = 0.62f,
+                    tag = if (sp.allianceId != null) "Alliance Mine" else fieldName(sp.resourceType), tagColor = Color(0xFFE8D9A8))
                 else -> { val locked = !com.example.data.Monsters.unlocked(empire, sp.level)
                     EntityVisual(if (locked) Color(0xFF6B6B6B) else if (sp.level >= 15) Color(0xFF7B3FC4) else Color(0xFFB0302A),
-                        pill = "Lv ${sp.level}", level = sp.level, flags = if (locked) EntityVisual.LOCKED else 0) }
+                        level = sp.level, flags = if (locked) EntityVisual.LOCKED else 0,
+                        sprite = "mon${(sp.level.coerceAtLeast(1) - 1) % 5 + 1}", spriteW = 150f, anchorY = 0.70f,
+                        tag = com.example.data.Monsters.family(sp.level)) }
             }
         }
     }
@@ -463,15 +514,19 @@ fun RealmMapScreen(
             SceneData(RealmScene.of(items), Array(demo.entities.size) { i ->
                 val e = demo.entities[i]; val c = if (e.owner >= 0) tagColors[e.owner] else WeatheredAsh
                 when (e.kind) {
-                    EntityKind.CITY -> EntityVisual(c, c.shade(0.85f), e.name, level = e.level, pin = PinGlyph.CITY, n1 = 1 + e.level / 7)
-                    EntityKind.FORTRESS -> EntityVisual(c, label = e.name, hp = 0.8f, pin = PinGlyph.FORTRESS, flags = EntityVisual.MAJOR)
-                    EntityKind.BOSS -> EntityVisual(Color(0xFF231D2E), CrownGold, "☠ Boss Lv ${e.level}", pin = PinGlyph.BOSS, hp = 0.6f, flags = EntityVisual.MAJOR)
-                    EntityKind.DRAGON -> EntityVisual(Color(0xFF7A1E1E), Color(0xFFFF8A3D), e.name, hp = 0.9f, pin = PinGlyph.DRAGON, flags = EntityVisual.MAJOR)
-                    EntityKind.LANDMARK -> EntityVisual(Color(0xFF8C8270), CrownGold, e.name, pin = PinGlyph.LANDMARK, n1 = 80, flags = EntityVisual.MAJOR)
-                    EntityKind.BASTION -> EntityVisual(Color(0xFF2B2630), EmberCrimson, e.name, pin = PinGlyph.LANDMARK, n1 = 70, flags = EntityVisual.MAJOR)
-                    EntityKind.RESOURCE -> EntityVisual(listOf(FoodAmber, TimberMoss, StoneSilver, GoldCoin)[e.level % 4], pill = "Lv ${e.level}")
-                    EntityKind.MONSTER -> EntityVisual(if (e.level >= 15) Color(0xFF7B3FC4) else Color(0xFFB0302A), pill = "Lv ${e.level}")
-                    EntityKind.CAMP -> EntityVisual(c, label = e.name, pin = PinGlyph.FORTRESS)
+                    EntityKind.CITY -> EntityVisual(c, c.shade(0.85f), e.name, level = e.level, pin = PinGlyph.CITY, n1 = 1 + e.level / 7,
+                        flags = if (e.owner == 0) EntityVisual.ALLY else 0, sprite = "castle${(1 + e.level / 7).coerceAtMost(3)}", spriteW = 300f)
+                    EntityKind.FORTRESS -> EntityVisual(c, label = e.name, hp = 0.8f, pin = PinGlyph.FORTRESS, flags = EntityVisual.MAJOR, sprite = "stronghold", spriteW = 310f, anchorY = 0.70f)
+                    EntityKind.BOSS -> EntityVisual(Color(0xFF231D2E), CrownGold, level = e.level, pin = PinGlyph.BOSS, hp = 0.6f, flags = EntityVisual.MAJOR,
+                        sprite = "boss${(e.level / 10).coerceIn(1, 5)}", spriteW = 420f, anchorY = 0.70f, tag = com.example.data.Bosses.of(e.level).name, tagColor = Color(0xFFFF6B5A))
+                    EntityKind.DRAGON -> EntityVisual(Color(0xFF7A1E1E), Color(0xFFFF8A3D), e.name, hp = 0.9f, pin = PinGlyph.DRAGON, flags = EntityVisual.MAJOR, sprite = "dragon", spriteW = 470f, anchorY = 0.70f)
+                    EntityKind.LANDMARK -> EntityVisual(Color(0xFF8C8270), CrownGold, e.name, pin = PinGlyph.LANDMARK, n1 = 80, flags = EntityVisual.MAJOR, sprite = "lm_shrine", spriteW = 420f, anchorY = 0.62f)
+                    EntityKind.BASTION -> EntityVisual(Color(0xFF2B2630), EmberCrimson, e.name, pin = PinGlyph.LANDMARK, n1 = 70, flags = EntityVisual.MAJOR, sprite = "bastion", spriteW = 420f)
+                    EntityKind.RESOURCE -> { val rt = listOf(ResourceType.FOOD, ResourceType.TIMBER, ResourceType.STONE, ResourceType.GOLD)[e.level % 4]
+                        EntityVisual(resColor(rt), level = e.level, sprite = resSprite(rt), spriteW = 175f, anchorY = 0.62f, tag = fieldName(rt), tagColor = Color(0xFFE8D9A8)) }
+                    EntityKind.MONSTER -> EntityVisual(if (e.level >= 15) Color(0xFF7B3FC4) else Color(0xFFB0302A), level = e.level,
+                        sprite = "mon${(e.level - 1) % 5 + 1}", spriteW = 150f, anchorY = 0.70f, tag = com.example.data.Monsters.family(e.level))
+                    EntityKind.CAMP -> EntityVisual(c, label = e.name, pin = PinGlyph.FORTRESS, sprite = "camp", spriteW = 260f, anchorY = 0.62f)
                 }
             }, List(demo.entities.size) { null })
         } else SceneData(
@@ -485,7 +540,10 @@ fun RealmMapScreen(
         )
     }
     // occupancy: every footprint tile points at its entity
-    remember(sceneData, grid) { grid?.let { sceneData.scene.register(it) }; 0 }
+    // decals keep clear of everything standing on the map, so they're placed after the footprints are registered
+    val decals = remember(sceneData, grid) {
+        grid?.let { sceneData.scene.register(it); com.example.data.RealmDecals.place(it) }
+    }
 
     /** Alliance territory: fortresses claim 13 x 13, held landmarks 7 x 7, banners their own squares. */
     val territoryData = remember(grid, demo, strongholdsHere, landmarksHere, banners, empire.allianceId, pactAllianceIds) {
@@ -575,7 +633,7 @@ fun RealmMapScreen(
         }
         val pickedIndex = if (demo != null) debugPicked else (ringTarget ?: selectedTarget)?.let { t -> sceneData.targets.indexOf(t) } ?: -1
         val frame = grid?.let {
-            RealmFrame(it, ground, sceneData.scene, sceneData.visuals, territoryData?.first, territoryData?.second ?: emptyArray(),
+            RealmFrame(it, ground, chunkCache, decals, mapArt?.decals ?: emptyArray(), mapArt?.sprites ?: emptyMap(), sceneData.scene, sceneData.visuals, territoryData?.first, territoryData?.second ?: emptyArray(),
                 marchVisuals, pickedIndex)
         }
         Canvas(
@@ -613,6 +671,7 @@ fun RealmMapScreen(
                 }
                 .testTag("realm_map_canvas")
         ) {
+            chunkCache?.version?.intValue   // redraw as ground chunks arrive
             frame?.let { drawRealmIso(painter, it, camera, localDensity, smoothNow, textMeasurer) }
         }
 
@@ -701,6 +760,7 @@ fun RealmMapScreen(
             // Left: map tools
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 MapToolButton("🗺", "World", "map_overview") { overviewOpen = true }
+                MapToolButton("🔎", "Search", "map_search") { searchOpen = true }
                 MapToolButton("🎯", "Targets", "map_targets") { targetsOpen = true }
                 if (realms.size > 1) MapToolButton("🌍", "Realms", "map_realms") { realmsOpen = true }
                 MapToolButton("👑", "Court", "map_court", onClick = onOpenRoyalCourt)
@@ -776,6 +836,35 @@ fun RealmMapScreen(
             }
         }
         notice?.takeIf { it.second > nowEpochMs }?.let { BattleNotice(it.first, Modifier.align(Alignment.CenterStart).padding(bottom = 120.dp)) }
+
+        // part 101: search for the nearest field or monster of a level, like the reference's search bar
+        if (searchOpen) {
+            MapSearchPanel(
+                sprites = mapArt?.sprites ?: emptyMap(),
+                unlockedMonster = empire.monsterLevel.toInt() + 1,
+                onSearch = { kind, level ->
+                    val (cx, cy) = if (canvasSize.width > 0) screenToWorld(Offset(canvasSize.width / 2f, canvasSize.height / 2f), canvasSize)
+                        else empire.coordX to empire.coordY
+                    val best = spawnsHere.filter { sp ->
+                        sp.level == level && if (kind == MapSearchKind.MONSTER) sp.kind == "MONSTER"
+                        else sp.kind == "TILE" && sp.resourceType == kind.resource && sp.gatherer == null && sp.allianceId == null
+                    }.minByOrNull { sp ->
+                        val dx = sp.posX / com.example.data.SERVER_MAP_SCALE - cx; val dy = sp.posY / com.example.data.SERVER_MAP_SCALE - cy
+                        dx * dx + dy * dy
+                    }
+                    if (best == null) {
+                        notice = "No free Lv $level ${kind.label} in this realm right now." to nowEpochMs + 3_500L
+                    } else {
+                        searchOpen = false
+                        val sx = best.posX / com.example.data.SERVER_MAP_SCALE; val sy = best.posY / com.example.data.SERVER_MAP_SCALE
+                        camera = IsoCamera.lookingAt(sx + 0.5f, sy + 0.5f, maxOf(camera.zoom, 0.9f)).clamped()
+                        selectedTarget = MapTarget.SpawnSite(best)
+                    }
+                },
+                onDismiss = { searchOpen = false },
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = hudPadding.calculateBottomPadding())
+            )
+        }
 
         ringTarget?.let { t ->
             val isOwn = t.id == empire.userId || (t is MapTarget.CampSite && t.camp.ownerUid == empire.userId)

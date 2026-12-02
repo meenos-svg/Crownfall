@@ -891,4 +891,4 @@ Most need a second Google account (a friend or a second phone).
 - [ ] It shows you (gold), alliance members (blue), every alliance's territory in its own colour, strongholds, rally bosses (☠), the dragon and landmarks with their holder; no monsters or resource tiles
 - [ ] Toggles: Alliance Territory, Show Resource Zones (the four zone rings with tile levels), Alliance Mark
 - [ ] The white box shows what the main map was looking at; pinch to zoom, drag to pan
-- [ ] Tap a spot: coordinates (and what's there); Go jumps the main map there and closes the overview
+- [ ] Tap an empty spot: the main map jumps straight there. Tap a castle, boss or landmark: its details with Go

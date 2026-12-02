@@ -180,7 +180,11 @@ fun RealmOverview(
                             val s = base() * zoom / REALM_SQUARES
                             val near = marks.minByOrNull { hypot((it.x - w.x).toDouble(), (it.y - w.y).toDouble()) }
                                 ?.takeIf { hypot((it.x - w.x).toDouble(), (it.y - w.y).toDouble()) * s < 28 * density }
-                            picked = (if (near != null) Offset(near.x, near.y) else w) to near
+                            if (near != null) picked = Offset(near.x, near.y) to near
+                            else {   // an empty spot: go straight there
+                                onGo(w.x.roundToInt().toLong().coerceIn(0L, REALM_SQUARES), w.y.roundToInt().toLong().coerceIn(0L, REALM_SQUARES))
+                                onDismiss()
+                            }
                         }
                     }
             ) {

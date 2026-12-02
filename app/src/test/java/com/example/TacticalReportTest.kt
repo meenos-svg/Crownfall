@@ -5,7 +5,7 @@ import com.example.data.BattleLog
 import com.example.data.RoundEventKind
 import com.example.data.Side
 import com.example.data.TacticalReport
-import com.example.data.TroopClass
+import com.example.data.RowClass
 import com.example.data.TroopType
 import com.example.data.formatTactical
 import org.junit.Assert.assertEquals
@@ -34,8 +34,8 @@ class TacticalReportTest {
     @Test fun `stacks run front to back, T1 to T4`() {
         val att = r.stacks(Side.ATTACKER)
         assertEquals(att.sortedWith(compareBy({ it.rowOrder }, { it.tier })), att)
-        assertEquals(TroopClass.INFANTRY to 1, att.first().troopClass to att.first().tier)
-        assertEquals(TroopClass.SIEGE, att.last().troopClass)
+        assertEquals(RowClass.INFANTRY to 1, att.first().troopClass to att.first().tier)
+        assertEquals(RowClass.SIEGE, att.last().troopClass)
     }
 
     @Test fun `the 50-troop micro-layer is trampled in round 1`() {

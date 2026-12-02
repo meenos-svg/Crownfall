@@ -67,7 +67,7 @@ import com.example.data.RoundEventKind
 import com.example.data.Side
 import com.example.data.StackReport
 import com.example.data.TacticalReport
-import com.example.data.TroopClass
+import com.example.data.RowClass
 import com.example.data.formatTactical
 import kotlinx.coroutines.delay
 
@@ -209,7 +209,7 @@ private fun TimelineCard(r: TacticalReport) {
             (0..2).forEach { row ->
                 if (r.rowShare(s, row, 0) < 0f) return@forEach
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("R$row ${TroopClass.ofRow(row).label}", color = Dim, fontSize = 11.sp, modifier = Modifier.width(78.dp))
+                    Text("R$row ${RowClass.ofRow(row).label}", color = Dim, fontSize = 11.sp, modifier = Modifier.width(78.dp))
                     Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                         for (rd in 1..r.roundsFought) {
                             val v = r.rowShare(s, row, rd)
@@ -307,7 +307,7 @@ private fun LayersTab(r: TacticalReport, me: Side) {
                 val traps = row == 0 && r.trapsStart > 0
                 if (a.isEmpty() && d.isEmpty() && !traps) return@forEach
                 item(key = "h$row") {
-                    Text("ROW $row — ${TroopClass.ofRow(row).label.uppercase()}" + when (row) { 1 -> " (FRONT)"; 5 -> " (BACK)"; else -> "" },
+                    Text("ROW $row — ${RowClass.ofRow(row).label.uppercase()}" + when (row) { 1 -> " (FRONT)"; 5 -> " (BACK)"; else -> "" },
                         color = Bronze, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp, bottom = 2.dp))
                 }
                 if (traps) item(key = "traps") { TrapLedger(r) }
@@ -429,7 +429,7 @@ private fun Battlefield(r: TacticalReport, round: Int) {
     val labelStyle = remember { TextStyle(color = Dim, fontSize = 10.sp, textAlign = TextAlign.Center) }
     val iconStyle = remember { TextStyle(fontSize = 14.sp) }
     val labels = remember(measurer) { (0..5).map { measurer.measure("R$it", labelStyle) } }
-    val icons = remember(measurer) { TroopClass.entries.map { measurer.measure(it.icon, iconStyle) } }
+    val icons = remember(measurer) { RowClass.entries.map { measurer.measure(it.icon, iconStyle) } }
     val skull = remember(measurer) { measurer.measure("💀", iconStyle) }
     val arc = remember { Path() }
     val head = remember { Path() }

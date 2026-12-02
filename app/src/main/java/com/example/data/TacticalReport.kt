@@ -6,21 +6,21 @@ import kotlin.math.roundToLong
  * The 4-tab tactical battle report (part 110), built from a battle log's round-by-round story (parts 108-110).
  * Everything here comes from the engine's numbers; nothing is invented. Older reports without per-stack data give null.
  */
-enum class TroopClass(val label: String, val icon: String) {
+enum class RowClass(val label: String, val icon: String) {
     WALL_TRAPS("Traps", "🪤"), INFANTRY("Infantry", "🛡"), CAVALRY("Cavalry", "🐎"), MAGE("Mage", "🔮"), RANGED("Ranged", "🏹"), SIEGE("Siege", "💣");
 
     /** Row in the battle queue, front (0) to back (5). */
     val row: Int get() = ordinal
 
     companion object {
-        fun of(t: TroopType): TroopClass = when (t) {
+        fun of(t: TroopType): RowClass = when (t) {
             TroopType.INFANTRY, TroopType.PIKEMEN -> INFANTRY
             TroopType.CAVALRY -> CAVALRY
             TroopType.MAGES -> MAGE
             TroopType.ARCHERS -> RANGED
             TroopType.SIEGE -> SIEGE
         }
-        fun ofRow(row: Int): TroopClass = entries[row.coerceIn(0, 5)]
+        fun ofRow(row: Int): RowClass = entries[row.coerceIn(0, 5)]
     }
 }
 
@@ -47,7 +47,7 @@ data class TacticalHighlights(
 )
 
 data class StackReport(
-    val side: Side, val rowOrder: Int, val troopClass: TroopClass, val type: TroopType, val tier: Int,
+    val side: Side, val rowOrder: Int, val troopClass: RowClass, val type: TroopType, val tier: Int,
     val initialCount: Long, val survivingCount: Long, val woundedCount: Long, val deadCount: Long,
     val killsDealt: Long, val damageDealt: Long, val damageTaken: Long, val overkillAbsorbed: Long,
     val wasTrampledMicroLayer: Boolean, val collapsedAtRound: Int?,
@@ -133,7 +133,7 @@ data class TacticalReport(
         }
         frontCollapse(foe)?.let { out += "The enemy front line collapsed in round $it, opening their mages and ranged to direct fire." }
         frontCollapse(me)?.let { out += "Your front line collapsed in round $it: bring a thicker infantry layer next time." }
-        val mageDmg = stacks(me).filter { it.troopClass == TroopClass.MAGE }.sumOf { it.damageDealt }
+        val mageDmg = stacks(me).filter { it.troopClass == RowClass.MAGE }.sumOf { it.damageDealt }
         val allDmg = stacks(me).sumOf { it.damageDealt }
         if (allDmg > 0 && mageDmg * 2 > allDmg) out += "Your mages dealt ${mageDmg * 100 / allDmg}% of your damage (${formatTactical(pick(h.mageArmorPierceBonusDamage, me))} of it through armour)."
         if (out.isEmpty()) out += if (winner == me) "A clean fight: your layers held their order to the end." else "The enemy simply had more strength in every row."
@@ -159,7 +159,7 @@ data class TacticalReport(
             val fallenSide = raw.filter { it.attacker }.sumOf { it.dead } to raw.filter { !it.attacker }.sumOf { it.dead }
             val reports = idx.map { i ->
                 val st = raw[i]; val side = if (st.attacker) Side.ATTACKER else Side.DEFENDER
-                val cls = TroopClass.of(st.type)
+                val cls = RowClass.of(st.type)
                 val collapsed = if (st.left > 0) null else alive[i].indexOfFirst { it == 0L }.takeIf { it >= 0 }?.plus(1)
                     ?: if (alive[i].isEmpty()) null else n
                 val wSide = if (st.attacker) hosp.first else hosp.second
@@ -242,7 +242,7 @@ data class TacticalReport(
             val classes = listOf(TroopType.INFANTRY, TroopType.CAVALRY, TroopType.MAGES, TroopType.ARCHERS, TroopType.SIEGE)
             val buffs = buildList {
                 classes.forEach { t ->
-                    val c = TroopClass.of(t).label
+                    val c = RowClass.of(t).label
                     add(BuffLine("$c ATK", sim.classBuff(true, "atk", t), sim.classBuff(false, "atk", t)))
                     add(BuffLine("$c DEF", sim.classBuff(true, "def", t), sim.classBuff(false, "def", t)))
                     add(BuffLine("$c HP", sim.classBuff(true, "hp", t), sim.classBuff(false, "hp", t)))

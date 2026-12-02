@@ -918,4 +918,4 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Tap your avatar: the profile's bottom row has 🏆 Rankings (where Heroes was; Heroes is on the bottom bar)
 - [ ] Rankings opens full screen with Top Lords / Top Alliances; tap a lord to open their profile; ✕ closes
 - [ ] The War tab opens on Battle Logs and no longer has a Rankings button
-- [ ] Top bar: the speed-up chip shows whole hours (e.g. "30h") on one line, never one letter per line; tapping it opens the Bag
+- [ ] Top bar: no speed-up chip; with a shield up, the shield chip counts down live in hours (e.g. 30:15:22) on one line; with none it shows "+" (tap to add one)

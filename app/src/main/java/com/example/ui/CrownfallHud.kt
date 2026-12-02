@@ -26,7 +26,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Forest
 import androidx.compose.material.icons.filled.Grass
-import androidx.compose.material.icons.filled.HourglassTop
 import androidx.compose.material.icons.filled.Landscape
 import androidx.compose.material.icons.filled.MonetizationOn
 import androidx.compose.material.icons.filled.Shield
@@ -177,13 +176,10 @@ fun CrownfallTopResourceHud(
                     if (empire != null) {   // tap to stack more shield time
                         val on = empire.shieldUntilEpochMs > nowEpochMs
                         HudChip(Icons.Filled.Shield, if (on) ArcaneEmerald else WeatheredAsh,
-                            if (on) com.example.data.Shield.format(empire.shieldUntilEpochMs - nowEpochMs) else "+", "Peace Shield",
+                            // part 102: a live countdown in hours (e.g. 30:15:22) while a shield is up
+                            if (on) com.example.data.formatCountdown(empire.shieldUntilEpochMs - nowEpochMs) else "+", "Peace Shield",
                             Modifier.clickable(onClick = onShieldClick).testTag("hud_shield"))
                     }
-                    // part 102: whole hours only, so the chip never squeezes (the Bag is on the bottom bar now)
-                    HudChip(Icons.Filled.HourglassTop, GildedHighlight,
-                        empire?.let { val m = com.example.data.Speedups.totalMinutes(it); if (m >= 60) "${m / 60}h" else "${m}m" } ?: "0m",
-                        "Speed-ups (5, 15 and 60 minutes)", Modifier.clickable(onClick = onBagClick).testTag("hud_speedups"))
                 }
             }
         }

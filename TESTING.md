@@ -848,3 +848,9 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Academy: the six research branch badges show painted icons
 - [ ] Royal Court: every title and the three decrees show painted icons
 - [ ] Daily Quests: each quest shows a painted icon; Events: the event title shows its painted icon
+
+## Painted VIP perk icons (part 92, app only)
+- [ ] VIP screen: all 16 perk cards show painted icons (faded when that perk is 0 at the level shown)
+- [ ] Alliance Tech: every node shows a painted icon; Tavern: Silver Key / Gold Key / Sovereign Ember headers show painted keys
+- [ ] Daily Activity: each task shows a painted icon
+- [ ] Bottom bar: Alliance, War Room and Mail are painted icons

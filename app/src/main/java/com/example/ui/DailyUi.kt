@@ -276,7 +276,9 @@ private fun ActivityPanel(empire: PlayerEmpire, st: com.example.data.ActivitySta
     com.example.data.ActivityTask.entries.sortedBy { if (st.progress[it]?.second == true) 1 else 0 }.forEach { t ->
         val (prog, done) = st.progress[t] ?: (0.0 to false)
         Row(Modifier.fillMaxWidth().background(QPanel, RoundedCornerShape(10.dp)).padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(t.icon, fontSize = 22.sp, modifier = Modifier.width(34.dp))
+            val aArt = namedArt("activity_${t.name.lowercase()}").takeIf { it != 0 } ?: namedArt("quest_${t.name.lowercase()}")
+            if (aArt != 0) androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(aArt), null, modifier = Modifier.size(34.dp))
+            else Text(t.icon, fontSize = 22.sp, modifier = Modifier.width(34.dp))
             Column(Modifier.weight(1f)) {
                 Text(t.title + (t.alt?.let { " ($it)" } ?: ""), color = if (done) QDim else ParchmentIvory, fontSize = 13.sp)
                 Text(if (done) "Done" else "${com.example.data.formatCompact(prog.toLong().coerceAtMost(t.target))} / ${com.example.data.formatCompact(t.target)}" +

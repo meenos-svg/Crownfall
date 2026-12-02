@@ -43,6 +43,8 @@ import com.example.ui.theme.RoyalAzure
 private data class BarItem(val index: Int, val icon: String, val label: String, val tag: String)
 
 private val BarItems = listOf(
+    BarItem(-2, "⚔", "Heroes", "nav_heroes"),   // part 99: opens the hero roster
+    BarItem(-3, "🎒", "Bag", "nav_bag"),          // part 99: opens Items
     BarItem(2, "🛡", "Alliance", "nav_alliance"),
     BarItem(3, "⚔", "War Room", "nav_war_room"),
     BarItem(4, "✉", "Mail", "nav_mail")
@@ -51,7 +53,7 @@ private val BarItems = listOf(
 /**
  * The bottom of the screen: a line of alliance chat you can tap, then the bar itself. On the left a
  * painted map tile takes you between your citadel and the realm (it shows where you'll go);
- * then Alliance, War Room and Mail. (Your profile opens from the avatar in the top bar.)
+ * then Heroes, Bag, Alliance, War Room and Mail. (Your profile opens from the avatar in the top bar.)
  */
 @Composable
 fun CrownfallBottomBar(
@@ -60,7 +62,9 @@ fun CrownfallBottomBar(
     chatLine: Pair<String, String>?,
     onSelect: (Int) -> Unit,
     onLord: () -> Unit,
-    onChat: () -> Unit
+    onChat: () -> Unit,
+    onHeroes: () -> Unit = {},
+    onBag: () -> Unit = {}
 ) {
     Column(
         Modifier.fillMaxWidth()
@@ -110,7 +114,7 @@ fun CrownfallBottomBar(
                 val selected = item.index == selectedTab
                 Column(
                     Modifier.weight(1f).clip(RoundedCornerShape(10.dp))
-                        .clickable { if (item.index < 0) onLord() else onSelect(item.index) }
+                        .clickable { when (item.index) { -2 -> onHeroes(); -3 -> onBag(); -1 -> onLord(); else -> onSelect(item.index) } }
                         .padding(vertical = 2.dp)
                         .testTag(item.tag),
                     horizontalAlignment = Alignment.CenterHorizontally

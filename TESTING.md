@@ -892,3 +892,10 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Toggles: Alliance Territory, Show Resource Zones (the four zone rings with tile levels), Alliance Mark
 - [ ] The white box shows what the main map was looking at; pinch to zoom, drag to pan
 - [ ] Tap an empty spot: the main map jumps straight there. Tap a castle, boss or landmark: its details with Go
+
+## Heroes and Bag on the bottom bar (part 99, app only)
+- [ ] The bottom bar reads: Citadel/Realm tile, Heroes, Bag, Alliance, War Room, Mail
+- [ ] Heroes opens the hero roster
+- [ ] Bag opens Items: My Items grid (rarity colours, counts) with All / Resources / Speed up / War / Others tabs
+- [ ] Tap a crate: Open 1 / Open all; tap a shield or horn: Use; tap a speed-up: says to use it from a timer
+- [ ] Store opens the Gem Shop on top; closing it comes back to Items

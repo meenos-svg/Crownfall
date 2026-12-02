@@ -15,6 +15,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.TrapType
 
@@ -38,4 +40,35 @@ fun ResourceIcon(icon: ImageVector, tint: Color, contentDescription: String?, mo
 fun trapArt(t: TrapType): Int {
     val ctx = LocalContext.current
     return remember(t) { ctx.resources.getIdentifier("trap_${t.name.lowercase()}", "drawable", ctx.packageName) }
+}
+
+/** Painted item icon (part 91) for a Gem Shop / VIP Store key, or 0 to keep the emoji. */
+fun itemArtRes(key: String): Int = when {
+    key.startsWith("SHIELD_") -> R.drawable.item_shield
+    key.startsWith("CLOAK") -> R.drawable.item_cloak
+    key.startsWith("WAR_HORN") -> R.drawable.item_war_horn
+    key.startsWith("IRON_WARD") -> R.drawable.item_iron_ward
+    key == "TELEPORT_RANDOM" -> R.drawable.item_teleport_random
+    key == "TELEPORT_TERRITORY" -> R.drawable.item_teleport_territory
+    key == "TELEPORT_PRECISE" -> R.drawable.item_teleport_precise
+    key == "MARCH_RECALL" -> R.drawable.item_march_recall
+    key.startsWith("SPEEDUP_") || key.startsWith("HOURGLASS") -> R.drawable.item_speedup
+    key.startsWith("BUILD_SPEEDUP") -> R.drawable.item_build_speedup
+    key.startsWith("RESEARCH_SPEEDUP") -> R.drawable.item_research_speedup
+    key.startsWith("TRAIN_SPEEDUP") -> R.drawable.item_train_speedup
+    key.startsWith("HEAL_SPEEDUP") || key == "FIELD_SURGEON" -> R.drawable.item_heal_speedup
+    key == "EXTINGUISH" -> R.drawable.item_extinguish
+    key.startsWith("VIP_") -> R.drawable.item_vip
+    key == "RATION_SEAL" -> R.drawable.item_ration_seal
+    key == "BUILDER_HAMMER" -> R.drawable.item_builder_hammer
+    key == "TALENT_RESET" -> R.drawable.item_talent_reset
+    else -> 0
+}
+
+/** The painted icon for an item, or its emoji when there is none yet. */
+@Composable
+fun ItemIcon(key: String, emoji: String, size: androidx.compose.ui.unit.Dp, modifier: Modifier = Modifier) {
+    val res = itemArtRes(key)
+    if (res != 0) Image(painterResource(res), null, modifier = modifier.then(Modifier.size(size)))
+    else androidx.compose.material3.Text(emoji, fontSize = (size.value * 0.68f).sp, modifier = modifier)
 }

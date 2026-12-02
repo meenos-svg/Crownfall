@@ -40,4 +40,11 @@ class PaintedArtTest {
         for (r in listOf("food", "wood", "stone", "gold")) assertTrue("ic_res_$r", drawable("ic_res_$r").exists())
         assertTrue("dragon sprite", listOf(File("src/main/assets/mapsprites/dragon.webp"), File("app/src/main/assets/mapsprites/dragon.webp")).any { it.exists() })
     }
+
+    @Test
+    fun `item icons are shipped`() {
+        for (n in listOf("shield", "cloak", "war_horn", "iron_ward", "teleport_random", "teleport_territory", "teleport_precise", "march_recall",
+                "speedup", "build_speedup", "research_speedup", "train_speedup", "heal_speedup", "extinguish", "vip", "ration_seal",
+                "builder_hammer", "talent_reset")) assertTrue("item_$n", drawable("item_$n").exists())
+    }
 }

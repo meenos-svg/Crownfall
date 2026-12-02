@@ -817,8 +817,18 @@ class CrownfallViewModel(
         val next = com.example.data.TroopTiers.tier(emp, type) + 1
         runAction {
             empireRepository.promoteTroops(type)
-                .onSuccess { postMessage("${type.displayName} promoted to Tier ${com.example.data.TroopTiers.roman(next)}!") }
-                .onFailure { postMessage(it.localizedMessage ?: "Promotion failed.") }
+                .onSuccess { postMessage("Tier ${com.example.data.TroopTiers.roman(next)} ${type.displayName} unlocked: train them, or upgrade the ones you own.") }
+                .onFailure { postMessage(it.localizedMessage ?: "Unlock failed.") }
+        }
+    }
+
+    /** Part 109: pay the difference to lift [qty] troops from tier [from] to [to]. */
+    fun upgradeTroops(type: TroopType, from: Int, to: Int, qty: Long) {
+        currentEmpireOrWarn() ?: return
+        runAction {
+            empireRepository.upgradeTroops(type, from, to, qty)
+                .onSuccess { postMessage("${"%,d".format(qty)} ${type.displayName} upgraded to Tier ${com.example.data.TroopTiers.roman(to)}!") }
+                .onFailure { postMessage(it.localizedMessage ?: "Upgrade failed.") }
         }
     }
 
@@ -1241,20 +1251,20 @@ class CrownfallViewModel(
     }
 
     /** Opens just the missing crates for a troop batch (part 73); false (with a message) if that failed. */
-    private suspend fun unpackForTraining(emp: com.example.data.PlayerEmpire, type: TroopType, qty: Long): Boolean {
-        val cost = com.example.data.GameCatalog.trainingCost(type, qty, com.example.data.TroopTiers.tier(emp, type))
+    private suspend fun unpackForTraining(emp: com.example.data.PlayerEmpire, type: TroopType, qty: Long, tier: Int? = null): Boolean {
+        val cost = com.example.data.GameCatalog.trainingCost(type, qty, tier ?: com.example.data.TroopTiers.tier(emp, type))
         if (!com.example.data.Bag.canUnpackFor(emp, cost)) return true
         val opened = empireRepository.unpackFor(cost)
         opened.onFailure { postMessage(it.localizedMessage ?: "Couldn't open the crates.") }
         return opened.isSuccess
     }
 
-    fun trainTroops(type: TroopType, qty: Long) {
+    fun trainTroops(type: TroopType, qty: Long, tier: Int? = null) {
         val emp = currentEmpireOrWarn() ?: return
         runAction {
-            if (!unpackForTraining(emp, type, qty)) return@runAction
-            empireRepository.startTroopTraining(emp, type, qty)
-                .onSuccess { postMessage("Training $qty ${type.displayName}…") }
+            if (!unpackForTraining(emp, type, qty, tier)) return@runAction
+            empireRepository.startTroopTraining(emp, type, qty, tier)
+                .onSuccess { postMessage("Training $qty ${if (tier != null) "T$tier " else ""}${type.displayName}…") }
                 .onFailure { postMessage(it.localizedMessage ?: "Training failed.") }
         }
     }
@@ -1392,11 +1402,11 @@ class CrownfallViewModel(
         }
     }
 
-    fun quickTrain(type: TroopType, qty: Long) {
+    fun quickTrain(type: TroopType, qty: Long, tier: Int? = null) {
         val emp = currentEmpireOrWarn() ?: return
         runAction {
-            if (!unpackForTraining(emp, type, qty)) return@runAction
-            empireRepository.quickTrain(emp, type, qty)
+            if (!unpackForTraining(emp, type, qty, tier)) return@runAction
+            empireRepository.quickTrain(emp, type, qty, tier)
                 .onSuccess { postMessage(it) }
                 .onFailure { postMessage(it.localizedMessage ?: "Quick training failed.") }
         }

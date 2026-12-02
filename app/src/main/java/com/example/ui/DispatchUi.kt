@@ -58,6 +58,7 @@ import com.example.R
 import com.example.data.Army
 import com.example.data.Lord
 import com.example.data.PlayerEmpire
+import com.example.data.TierPicks
 import com.example.data.TroopTiers
 import com.example.data.TroopType
 import com.example.data.formatCompact
@@ -113,12 +114,30 @@ fun DispatchScreen(
             // ---- troops
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                 GroupBar("Front Line Troops (${formatCompact(FrontLine.sumOf { army[it] })})", Color(0xFF243A4A), open = frontOpen) { frontOpen = !frontOpen }
-                if (frontOpen) FrontLine.forEach { t -> TroopRow(t, empire, home[t], army[t], Color(0xFF1C2E3A)) { army = army.with(t, it) } }
+                @Composable
+                fun rows(t: TroopType, bg: Color) {
+                    val tiers = home.tiersOf(t)
+                    if (tiers.size > 1) tiers.forEach { tr ->   // part 109: one row per tier you own
+                        val picked = if (army.tiers.containsKey(t)) army.tier(t, tr) else 0L
+                        TroopRow(t, tr, home.tier(t, tr), picked, bg, tag = "${t.name.lowercase()}_t$tr") {
+                            val base = if (army.tiers.containsKey(t)) army else army.with(t, 0L)
+                            army = base.withTier(t, tr, it)
+                        }
+                    } else TroopRow(t, tiers.firstOrNull() ?: TroopTiers.tier(empire, t), home[t], army[t], bg) { army = army.with(t, it) }
+                }
+                if (frontOpen) FrontLine.forEach { t -> rows(t, Color(0xFF1C2E3A)) }
                 GroupBar("Damage Dealing Troops (${formatCompact(Strikers.sumOf { army[it] })})", Color(0xFF5A2A1E), open = true, onClick = null)
-                Strikers.forEach { t -> TroopRow(t, empire, home[t], army[t], Color(0xFF3E2018)) { army = army.with(t, it) } }
+                Strikers.forEach { t -> rows(t, Color(0xFF3E2018)) }
                 Text(if (gather) "Gathering is safe: troops come back with the site's resources."
                     else "Front-line troops soak up the first blows; damage dealers win the fight. Mix them to counter the enemy.",
                     color = Color(0xFFA8A090), fontSize = 12.sp, modifier = Modifier.padding(12.dp))
+            }
+            // ---- quick fills by tier (part 109): lower tiers stand in front and soak the first blows
+            if (!gather && TierPicks.mixed(home)) Row(Modifier.fillMaxWidth().background(Color(0xFF1C1A18)).padding(horizontal = 14.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                val cap = com.example.data.Research.marchCap(empire)
+                SmallPick("Highest first", Modifier.weight(1f).testTag("dispatch_highest")) { army = TierPicks.highestFirst(home, cap) }
+                SmallPick("With meat shields", Modifier.weight(1f).testTag("dispatch_shields")) { army = TierPicks.withMeatShields(home, cap) }
             }
             // ---- totals
             Row(Modifier.fillMaxWidth().background(Color(0xFF1C1A18)).padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -196,8 +215,7 @@ private fun GroupBar(title: String, color: Color, open: Boolean, onClick: (() ->
 }
 
 @Composable
-private fun TroopRow(t: TroopType, e: PlayerEmpire, have: Long, n: Long, bg: Color, onChange: (Long) -> Unit) {
-    val tier = TroopTiers.tier(e, t)
+private fun TroopRow(t: TroopType, tier: Int, have: Long, n: Long, bg: Color, tag: String = t.name.lowercase(), onChange: (Long) -> Unit) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 3.dp).background(bg, RoundedCornerShape(3.dp))
         .border(BorderStroke(1.dp, Color(0x33FFFFFF)), RoundedCornerShape(3.dp)).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(64.dp)) {
@@ -214,7 +232,7 @@ private fun TroopRow(t: TroopType, e: PlayerEmpire, have: Long, n: Long, bg: Col
                 BasicTextField(text, { v -> text = v.filter(Char::isDigit).take(9); onChange((text.toLongOrNull() ?: 0L).coerceIn(0L, have)) },
                     textStyle = TextStyle(color = Color.White, fontSize = 15.sp), cursorBrush = SolidColor(Color.White), singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.width(70.dp).background(Color(0xFF0E0C0A)).padding(horizontal = 6.dp, vertical = 5.dp).testTag("dispatch_n_${t.name.lowercase()}"))
+                    modifier = Modifier.width(70.dp).background(Color(0xFF0E0C0A)).padding(horizontal = 6.dp, vertical = 5.dp).testTag("dispatch_n_$tag"))
                 Text("/${formatCompact(have)}", color = DGold, fontSize = 14.sp, modifier = Modifier.padding(start = 3.dp))
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -229,6 +247,14 @@ private fun TroopRow(t: TroopType, e: PlayerEmpire, have: Long, n: Long, bg: Col
 }
 
 private fun step(have: Long) = maxOf(1L, have / 20)
+
+@Composable
+private fun SmallPick(text: String, modifier: Modifier, onClick: () -> Unit) {
+    Box(modifier.height(36.dp).clip(RoundedCornerShape(5.dp)).background(Brush.verticalGradient(listOf(Color(0xFF5A4A2E), Color(0xFF3A2E1C))))
+        .border(BorderStroke(1.dp, Color(0xFFCDB27A)), RoundedCornerShape(5.dp)).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
+        Text(text, color = Color.White, fontSize = 14.sp)
+    }
+}
 
 private fun troopRes(t: TroopType) = when (t) {
     TroopType.INFANTRY -> R.drawable.troop_infantry_1; TroopType.CAVALRY -> R.drawable.troop_cavalry_1

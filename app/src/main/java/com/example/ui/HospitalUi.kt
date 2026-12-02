@@ -107,8 +107,13 @@ fun HospitalHealScreen(
                     LazyColumn(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         items(wounded, key = { it.name }) { t ->
                             val max = empire.wounded[t.firestoreField] ?: 0L
-                            WoundedRow(t, TroopTiers.tier(empire, t), (pick[t.firestoreField] ?: 0L).coerceIn(0L, max), max) {
-                                pick[t.firestoreField] = it.coerceIn(0L, max)
+                            val byTier = TroopTiers.woundedStacks(empire, t)   // part 109: wounded keep their tier
+                            Column {
+                                WoundedRow(t, byTier.keys.maxOrNull() ?: TroopTiers.tier(empire, t), (pick[t.firestoreField] ?: 0L).coerceIn(0L, max), max) {
+                                    pick[t.firestoreField] = it.coerceIn(0L, max)
+                                }
+                                if (byTier.size > 1) Text(byTier.entries.sortedByDescending { it.key }.joinToString(" · ") { (tr, n) -> "T$tr ${"%,d".format(n)}" } +
+                                    "  (highest tiers heal first)", color = PaperInk, fontSize = 12.sp, modifier = Modifier.padding(start = 8.dp))
                             }
                         }
                     }

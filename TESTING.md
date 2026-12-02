@@ -865,3 +865,4 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Armory: weapons show the new swords for every rarity
 - [ ] Battle, gathering and scout reports, the forge and the Alliance Help tile show the new inked banners
 - [ ] Alliance Hall / scout banner (citadel on the cliff), War Room (burning siege plain) and Alliance screen (war-council chamber) show the new backdrops
+- [ ] Armory shows the new dark forge hall; the city/realm button in the bottom-left shows the new framed tiles

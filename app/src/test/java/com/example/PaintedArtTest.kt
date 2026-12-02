@@ -81,4 +81,9 @@ class PaintedArtTest {
         }
         for (k in listOf("nav_alliance", "nav_war_room", "nav_mail")) assertTrue(k, drawable(k).exists())
     }
+
+    @Test
+    fun `every event has a banner`() {
+        for (e in com.example.data.EventKind.entries) assertTrue("event_banner_${e.name.lowercase()}", drawable("event_banner_${e.name.lowercase()}").exists())
+    }
 }

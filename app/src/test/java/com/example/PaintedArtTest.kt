@@ -1,0 +1,34 @@
+package com.example
+
+import com.example.data.Heroes
+import com.example.data.TroopTiers
+import com.example.data.TroopType
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+/** Part 87: painted troops (per tier), hero portraits, monsters and bosses are shipped. */
+class PaintedArtTest {
+    private fun drawable(name: String): File =
+        listOf(File("src/main/res/drawable/$name.webp"), File("app/src/main/res/drawable/$name.webp")).firstOrNull { it.exists() }
+            ?: File("src/main/res/drawable/$name.webp")
+
+    @Test
+    fun `every troop has a picture for every tier`() {
+        for (t in TroopType.entries) for (n in 1..TroopTiers.MAX_TIER)
+            assertTrue("troop_${t.firestoreField}_$n", drawable("troop_${t.firestoreField}_$n").exists())
+    }
+
+    @Test
+    fun `every hero has a portrait`() {
+        for (d in Heroes.ROSTER) assertTrue("hero_${d.key.lowercase()}", drawable("hero_${d.key.lowercase()}").exists())
+    }
+
+    @Test
+    fun `monsters and bosses have art`() {
+        for (n in 1..4) {
+            assertTrue("monster_$n", drawable("monster_$n").exists())
+            assertTrue("boss_$n", drawable("boss_$n").exists())
+        }
+    }
+}

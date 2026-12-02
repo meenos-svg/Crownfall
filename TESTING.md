@@ -823,3 +823,9 @@ Most need a second Google account (a friend or a second phone).
 - [ ] You can scroll the city a little past every edge, so the bottom row (Farm 4, Drill Grounds 4, Field Hospital 4) comes up above the chat bar and buttons
 - [ ] Tapping a building near any edge slides it into view so its Info / Upgrade / Speed Up bubbles can be tapped
 - [ ] The map's edges fade softly into the dark background
+
+## Painted troops, heroes and monsters (part 87, app only)
+- [ ] City: the Castle shows its new painted levels; the Watchtower grows through 4 levels
+- [ ] Training Hall: each troop shows its squad; tapping tiers I–IV on the strip swaps the picture (locked tiers grey)
+- [ ] Heroes: every hero card shows a portrait (grey until summoned); opening a hero shows it large
+- [ ] Realm: tapping a Beast Pack / Bandit / Harpy / Iron Golem or a rally boss shows its picture above the name

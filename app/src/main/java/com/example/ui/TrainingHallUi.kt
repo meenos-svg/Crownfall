@@ -100,12 +100,16 @@ fun troopEmblem(t: TroopType): String = when (t) {
     TroopType.MAGES -> "🔥"
 }
 
-/** Painted troop art: res/drawable/troop_<field>.webp (troop_infantry, troop_cavalry…). 0 when not painted yet. */
+/** Painted troop art: res/drawable/troop_<field>_<tier>.webp (troop_infantry_1…4). 0 when not painted yet. */
 @SuppressLint("DiscouragedApi")
 @Composable
-internal fun troopArt(t: TroopType): Int {
+internal fun troopArt(t: TroopType, tier: Int = 1): Int {
     val ctx = LocalContext.current
-    return remember(t) { ctx.resources.getIdentifier("troop_${t.firestoreField}", "drawable", ctx.packageName) }
+    return remember(t, tier) {
+        // part 87: one squad picture per tier (troop_infantry_1..4), the old single picture as a fallback
+        ctx.resources.getIdentifier("troop_${t.firestoreField}_${tier.coerceIn(1, 4)}", "drawable", ctx.packageName).takeIf { it != 0 }
+            ?: ctx.resources.getIdentifier("troop_${t.firestoreField}", "drawable", ctx.packageName)
+    }
 }
 
 /**
@@ -184,7 +188,7 @@ fun TrainingHallScreen(
                         modifier = Modifier.fillMaxSize())
                     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xCC14110F), Color(0x6614110F), Color(0xF214110F)))))
                     StoneDais(Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(0.30f))
-                    val art = troopArt(troop)
+                    val art = troopArt(troop, viewTier)
                     val grey = if (unlocked && viewTier <= tier) null else ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
                     if (art != 0) {
                         Image(painterResource(art), troop.displayName, contentScale = ContentScale.Fit, alignment = Alignment.BottomCenter,
@@ -396,7 +400,7 @@ private fun TierMedal(t: TroopType, n: Int, current: Int, unlocked: Boolean, sel
     val isCur = selected
     val reached = n <= current && unlocked
     val size = if (isCur) 70.dp else 52.dp
-    val art = troopArt(t)
+    val art = troopArt(t, n)
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable(onClick = onClick).testTag("hall_tier_$n")) {
         Box(contentAlignment = Alignment.Center) {
             Box(

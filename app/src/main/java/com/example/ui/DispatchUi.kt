@@ -231,9 +231,9 @@ private fun TroopRow(t: TroopType, e: PlayerEmpire, have: Long, n: Long, bg: Col
 private fun step(have: Long) = maxOf(1L, have / 20)
 
 private fun troopRes(t: TroopType) = when (t) {
-    TroopType.INFANTRY -> R.drawable.troop_infantry; TroopType.CAVALRY -> R.drawable.troop_cavalry
-    TroopType.ARCHERS -> R.drawable.troop_archers; TroopType.SIEGE -> R.drawable.troop_siege
-    TroopType.PIKEMEN -> R.drawable.troop_pikemen; TroopType.MAGES -> R.drawable.troop_mages
+    TroopType.INFANTRY -> R.drawable.troop_infantry_1; TroopType.CAVALRY -> R.drawable.troop_cavalry_1
+    TroopType.ARCHERS -> R.drawable.troop_archers_1; TroopType.SIEGE -> R.drawable.troop_siege_1
+    TroopType.PIKEMEN -> R.drawable.troop_pikemen_1; TroopType.MAGES -> R.drawable.troop_mages_1
 }
 
 @Composable

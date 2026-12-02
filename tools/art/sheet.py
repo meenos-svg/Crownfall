@@ -9,7 +9,8 @@ from PIL import Image, ImageFilter
 from scipy import ndimage
 
 src, prefix = sys.argv[1], sys.argv[2]
-pick = [int(v) for v in sys.argv[3].split(",")] if len(sys.argv) > 3 else None
+quad = len(sys.argv) > 3 and sys.argv[3] == "quad"      # cut by quarters (things in a quarter stay together)
+pick = [int(v) for v in sys.argv[3].split(",")] if len(sys.argv) > 3 and not quad else None
 im = np.asarray(Image.open(src).convert("RGB")).astype(np.float32)
 # grid lines between the quarters: whole dark rows / columns become green screen
 dark = im.max(axis=2) < 70
@@ -29,6 +30,20 @@ a = np.asarray(Image.fromarray((alpha * 255).astype(np.uint8)).filter(ImageFilte
 rgba = np.dstack([np.clip(im, 0, 255).astype(np.uint8), a])
 
 solid = a > 40
+if quad:
+    H, W = a.shape
+    for lvl, (y, x) in enumerate([(0, 0), (0, 1), (1, 0), (1, 1)], 1):
+        part = rgba[y * H // 2:(y + 1) * H // 2, x * W // 2:(x + 1) * W // 2].copy()
+        sm = part[..., 3] > 40
+        lb, nn = ndimage.label(ndimage.binary_dilation(sm, iterations=4))
+        sz = ndimage.sum(sm, lb, range(1, nn + 1))
+        keep = np.isin(lb, [k + 1 for k in range(nn) if sz[k] >= sm.sum() * 0.004])
+        part[..., 3] = np.where(keep, part[..., 3], 0)
+        img = Image.fromarray(part, "RGBA")
+        img = img.crop(img.getchannel("A").point(lambda v: 255 if v > 20 else 0).getbbox())
+        if img.width > 640: img = img.resize((640, round(img.height * 640 / img.width)), Image.LANCZOS)
+        img.save(f"{prefix}_{lvl}.webp", quality=90, method=6); print(f"{prefix}_{lvl}.webp", img.size)
+    sys.exit(0)
 grown = ndimage.binary_dilation(solid, iterations=6)
 lab, n = ndimage.label(grown)
 sizes = ndimage.sum(solid, lab, range(1, n + 1))

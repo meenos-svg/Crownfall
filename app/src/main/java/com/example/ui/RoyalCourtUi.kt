@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -119,7 +120,10 @@ fun RoyalCourtScreen(
                         Surface(color = RPanel, border = BorderStroke(1.dp, (if (t.debuff) RBad else RGood).copy(alpha = 0.5f)),
                             shape = RoundedCornerShape(10.dp)) {
                             Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Text(t.icon, fontSize = 24.sp, modifier = Modifier.width(36.dp))
+                                val tArt = royalArt(t.name)
+                                if (tArt != 0) androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(tArt), t.title,
+                                    modifier = Modifier.width(40.dp).height(40.dp))
+                                else Text(t.icon, fontSize = 24.sp, modifier = Modifier.width(36.dp))
                                 Column(Modifier.weight(1f)) {
                                     Text(t.title, color = ParchmentIvory, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                                     Text(t.effect, color = if (t.debuff) RBad else RGood, fontSize = 12.sp)
@@ -223,7 +227,11 @@ private fun DecreePanel(court: RoyalCourt, onDecree: (ServerDecree) -> Unit) {
                 if (court.canDecree) {
                     Text("Once a week, for 24 hours, the whole server:", color = RDim, fontSize = 12.sp)
                     ServerDecree.entries.forEach { d ->
-                        OutlinedButton(onClick = { onDecree(d) }, modifier = Modifier.fillMaxWidth()) { Text("${d.icon} ${d.title} · ${d.effect}", fontSize = 12.sp) }
+                        OutlinedButton(onClick = { onDecree(d) }, modifier = Modifier.fillMaxWidth()) {
+                            val dArt = royalArt(d.name)
+                            if (dArt != 0) androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(dArt), null, modifier = Modifier.width(28.dp).height(28.dp))
+                            Text((if (dArt != 0) "  " else "${d.icon} ") + "${d.title} · ${d.effect}", fontSize = 12.sp)
+                        }
                     }
                 } else Text("Your next decree is ready a week after the last one.", color = RDim, fontSize = 12.sp)
             }

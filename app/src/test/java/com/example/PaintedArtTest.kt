@@ -53,4 +53,10 @@ class PaintedArtTest {
     fun `research branches have icons`() {
         for (b in com.example.data.ResearchBranch.entries) assertTrue("research_${b.name.lowercase()}", drawable("research_${b.name.lowercase()}").exists())
     }
+
+    @Test
+    fun `royal titles and decrees have icons`() {
+        for (t in com.example.data.RoyalTitle.entries) assertTrue("royal_${t.name.lowercase()}", drawable("royal_${t.name.lowercase()}").exists())
+        for (d in com.example.data.ServerDecree.entries) assertTrue("royal_${d.name.lowercase()}", drawable("royal_${d.name.lowercase()}").exists())
+    }
 }

@@ -846,3 +846,4 @@ Most need a second Google account (a friend or a second phone).
 - [ ] VIP Store: hourglasses, shield, VIP points and field surgeon show painted icons (others keep their emoji)
 - [ ] VIP Store: Granary / Timber / Stone crates, Field Surgeon, Levy of Footmen and Elite Riders show painted icons; Gem Shop: Rally Recall too
 - [ ] Academy: the six research branch badges show painted icons
+- [ ] Royal Court: every title and the three decrees show painted icons

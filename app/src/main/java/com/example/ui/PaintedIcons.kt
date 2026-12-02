@@ -88,3 +88,11 @@ fun researchBranchRes(name: String): Int = when (name) {
     "TRAPS" -> R.drawable.research_traps; "MASTERY" -> R.drawable.research_mastery
     else -> 0
 }
+
+/** Painted royal title / decree icon (part 91): royal_<name>.webp, 0 when none. */
+@SuppressLint("DiscouragedApi")
+@Composable
+fun royalArt(name: String): Int {
+    val ctx = LocalContext.current
+    return remember(name) { ctx.resources.getIdentifier("royal_${name.lowercase()}", "drawable", ctx.packageName) }
+}

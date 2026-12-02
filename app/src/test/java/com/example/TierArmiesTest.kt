@@ -95,4 +95,12 @@ class TierArmiesTest {
         assertTrue(TierPicks.smallLayers(TierPicks.withMeatShields(home, 600)).isEmpty())
         assertEquals(null, TierPicks.smallLayerWarning(Army(infantry = 5)))
     }
+
+    @Test fun `meat shields come from the highest tier below the top`() {
+        val h = Army().withTier(TroopType.INFANTRY, 1, 5000).withTier(TroopType.INFANTRY, 3, 5000).withTier(TroopType.INFANTRY, 4, 5000)
+        val a = TierPicks.withMeatShields(h, 4000)
+        assertEquals(600L, a.tier(TroopType.INFANTRY, 3))    // 15% of 4,000, from T3
+        assertEquals(0L, a.tier(TroopType.INFANTRY, 1))
+        assertEquals(3400L, a.tier(TroopType.INFANTRY, 4))
+    }
 }

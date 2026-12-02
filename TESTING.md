@@ -973,3 +973,8 @@ Most need a second Google account (a friend or a second phone).
 - [ ] "With meat shields" always makes a layer of at least the layer size (250, or 1% of the march)
 - [ ] A report where a big stack was ground down to a few troops before it fell tags it "Trampled"
 
+## Shield tier matters (part 112: app + SQL 112)
+- [ ] Run SQL part 112 after 111; battles still resolve
+- [ ] "With meat shields" builds the shield from your highest tier below your best (T3 if you have T3 and T4)
+- [ ] In a big fight a 20k T3 shield saves clearly more T4 than a 20k T1 shield (Layers tab: compare what each soaked)
+

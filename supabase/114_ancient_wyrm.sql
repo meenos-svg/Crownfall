@@ -450,53 +450,60 @@ GRANT EXECUTE ON FUNCTION my_wyrm() TO authenticated;
 
 -- ---------- marches, rallies and the world tick learn about the Wyrm
 
+-- (each patch finds its spot with flexible spacing, inserts the Wyrm next to the Dragon, and skips if already done)
 DO $patch$
 DECLARE d text; n text; o oid; i int; f text;
   reps text[][] := ARRAY[
-    ['dispatch_march', 'IF p_type = ''RAID'' AND p_target_type NOT IN (''KINGDOM'',''BASTION'',''STRONGHOLD'',''CAMP'',''LANDMARK'',''DRAGON'',''MONSTER'',''BANNER'') THEN',
-                       'IF p_type = ''RAID'' AND p_target_type NOT IN (''KINGDOM'',''BASTION'',''STRONGHOLD'',''CAMP'',''LANDMARK'',''DRAGON'',''MONSTER'',''BANNER'',''WYRM'') THEN'],
-    ['dispatch_march', 'ELSIF p_target_type = ''DRAGON'' THEN
-    t := cf_dragon_target(src, p_target_id);',
-                       'ELSIF p_target_type = ''DRAGON'' THEN
-    t := cf_dragon_target(src, p_target_id);
-  ELSIF p_target_type = ''WYRM'' THEN   -- part 114
-    t := cf_wyrm_target(src, p_target_id);'],
-    ['launch_rally', 'IF p_target_type NOT IN (''KINGDOM'',''BASTION'',''DRAGON'',''BOSS'',''LANDMARK'') THEN',
-                     'IF p_target_type NOT IN (''KINGDOM'',''BASTION'',''DRAGON'',''BOSS'',''LANDMARK'',''WYRM'') THEN'],
-    ['launch_rally', 'ELSIF p_target_type = ''DRAGON'' THEN
-    t := cf_dragon_target(me, p_target_id);
-    v_def := t.hp;',
-                     'ELSIF p_target_type = ''DRAGON'' THEN
-    t := cf_dragon_target(me, p_target_id);
+    -- function, already-done marker, regex to find, replacement
+    ['dispatch_march', 'cf_wyrm_target(',
+     '(p_type\s*=\s*''RAID''\s+AND\s+p_target_type\s+NOT\s+IN\s*\([^)]*''BANNER'')\s*\)',
+     '\1,''WYRM'')'],
+    ['dispatch_march', 'cf_wyrm_target(',
+     '(ELSIF\s+p_target_type\s*=\s*''DRAGON''\s+THEN\s+t\s*:=\s*cf_dragon_target\(\s*(\w+)\s*,)',
+     'ELSIF p_target_type = ''WYRM'' THEN   -- part 114
+    t := cf_wyrm_target(\2, p_target_id);
+  \1'],
+    ['launch_rally', 'cf_wyrm_target(',
+     '(p_target_type\s+NOT\s+IN\s*\([^)]*''LANDMARK'')\s*\)',
+     '\1,''WYRM'')'],
+    ['launch_rally', 'cf_wyrm_target(',
+     '(ELSIF\s+p_target_type\s*=\s*''DRAGON''\s+THEN\s+t\s*:=\s*cf_dragon_target\(\s*(\w+)\s*,)',
+     'ELSIF p_target_type = ''WYRM'' THEN   -- part 114
+    t := cf_wyrm_target(\2, p_target_id);
     v_def := t.hp;
-  ELSIF p_target_type = ''WYRM'' THEN   -- part 114
-    t := cf_wyrm_target(me, p_target_id);
-    v_def := t.hp;'],
-    ['resolve_due_battles', 'ELSIF (SELECT target_type FROM rallies WHERE id = v_id) = ''DRAGON'' THEN
-      PERFORM cf_resolve_dragon_rally(v_id);',
-                            'ELSIF (SELECT target_type FROM rallies WHERE id = v_id) = ''DRAGON'' THEN
-      PERFORM cf_resolve_dragon_rally(v_id);
-    ELSIF (SELECT target_type FROM rallies WHERE id = v_id) = ''WYRM'' THEN   -- part 114
-      PERFORM cf_resolve_wyrm_rally(v_id);'],
-    ['resolve_due_battles', 'ELSIF v_tt = ''DRAGON'' THEN
-      PERFORM cf_resolve_dragon_march(v_id);',
-                            'ELSIF v_tt = ''DRAGON'' THEN
-      PERFORM cf_resolve_dragon_march(v_id);
-    ELSIF v_tt = ''WYRM'' THEN   -- part 114
-      PERFORM cf_resolve_wyrm_march(v_id);'],
-    ['resolve_due_battles', 'PERFORM cf_dragon_tick();',
-                            'PERFORM cf_dragon_tick();
+  \1'],
+    ['resolve_due_battles', 'cf_resolve_wyrm_rally',
+     '(ELSIF\s+\(\s*SELECT\s+target_type\s+FROM\s+rallies\s+WHERE\s+id\s*=\s*v_id\s*\)\s*=\s*''DRAGON''\s+THEN)',
+     'ELSIF (SELECT target_type FROM rallies WHERE id = v_id) = ''WYRM'' THEN   -- part 114
+      PERFORM cf_resolve_wyrm_rally(v_id);
+    \1'],
+    ['resolve_due_battles', 'cf_resolve_wyrm_march',
+     '(ELSIF\s+v_tt\s*=\s*''DRAGON''\s+THEN)',
+     'ELSIF v_tt = ''WYRM'' THEN   -- part 114
+      PERFORM cf_resolve_wyrm_march(v_id);
+    \1'],
+    ['resolve_due_battles', 'cf_wyrm_tick',
+     '(PERFORM\s+cf_dragon_tick\s*\(\s*\)\s*;)',
+     '\1
   PERFORM cf_wyrm_tick();   -- the Ancient Wyrm (part 114)']
   ];
 BEGIN
-  FOR i IN 1..array_length(reps, 1) LOOP
+  i := 1;
+  WHILE i <= array_length(reps, 1) LOOP
     f := reps[i][1];
     SELECT p.oid INTO STRICT o FROM pg_proc p WHERE p.proname = f AND p.pronamespace = 'public'::regnamespace
        AND (f <> 'dispatch_march' OR p.pronargs = 8) AND (f <> 'launch_rally' OR p.pronargs = 7);
     d := pg_get_functiondef(o);
-    CONTINUE WHEN position(reps[i][3] IN d) > 0;
-    n := replace(d, reps[i][2], reps[i][3]);
-    IF n = d THEN RAISE EXCEPTION 'part 114: no match in % for: %', f, left(reps[i][2], 80); END IF;
-    EXECUTE n;
+    n := d;
+    -- every patch for this function goes into one new version of it
+    WHILE i <= array_length(reps, 1) AND reps[i][1] = f LOOP
+      IF position(reps[i][2] IN n) = 0 THEN
+        d := n;
+        n := regexp_replace(d, reps[i][3], reps[i][4]);
+        IF n = d THEN RAISE EXCEPTION 'part 114: no match in % for: %', f, left(reps[i][3], 80); END IF;
+      END IF;
+      i := i + 1;
+    END LOOP;
+    IF n <> pg_get_functiondef(o) THEN EXECUTE n; END IF;
   END LOOP;
 END $patch$;

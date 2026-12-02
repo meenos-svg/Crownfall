@@ -349,7 +349,7 @@ fun DrawScope.drawEntitySprite(painter: IsoPainter, art: ImageBitmap, kind: Enti
         drawIsoRing(cx, cy, r * (1.05f + 0.08f * pulse), v.accent.copy(alpha = 0.8f - 0.4f * pulse), 5f, painter.runeDash)
     }
     if (v.has(EntityVisual.BESIEGED)) drawIsoRing(cx, cy, r * (1.2f + pulse * 0.3f), Color(0xFFE0402A).copy(alpha = 0.6f * (1f - pulse)), 4f)
-    drawIsoRing(cx, cy + 4f, v.spriteW * 0.36f, Color(0x55000000))
+    drawIsoRing(cx, cy + 4f, v.spriteW * 0.36f, Color(0x2E000000))
     val dw = v.spriteW; val dh = dw * art.height / art.width
     val left = cx - dw / 2; val top = cy - dh * v.anchorY
     val alpha = when { v.has(EntityVisual.LOCKED) -> 0.6f; v.has(EntityVisual.ARRIVING) -> 0.55f; else -> 1f }

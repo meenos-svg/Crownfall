@@ -83,6 +83,7 @@ fun ArmyPicker(
                 QuickChip("With meat shields") { onChange(TierPicks.withMeatShields(home, cap)) }
             }
         }
+        TierPicks.smallLayerWarning(army)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = CrownGold) }
         val owned = TroopType.entries.filter { home[it] > 0L }
         if (owned.isEmpty()) {
             Text("No troops here.", style = MaterialTheme.typography.bodySmall, color = WeatheredAsh)

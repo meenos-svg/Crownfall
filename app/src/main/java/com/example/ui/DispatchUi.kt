@@ -139,6 +139,10 @@ fun DispatchScreen(
                 SmallPick("Highest first", Modifier.weight(1f).testTag("dispatch_highest")) { army = TierPicks.highestFirst(home, cap) }
                 SmallPick("With meat shields", Modifier.weight(1f).testTag("dispatch_shields")) { army = TierPicks.withMeatShields(home, cap) }
             }
+            TierPicks.smallLayerWarning(army)?.let {
+                Text(it, color = Color(0xFFFFD9A0), fontSize = 13.sp, modifier = Modifier.fillMaxWidth().background(Color(0xFF3A2410))
+                    .padding(horizontal = 14.dp, vertical = 6.dp).testTag("dispatch_small_layers"))
+            }
             // ---- totals
             Row(Modifier.fillMaxWidth().background(Color(0xFF1C1A18)).padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("🐎", fontSize = 26.sp)

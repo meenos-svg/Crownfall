@@ -167,7 +167,9 @@ data class TacticalReport(
                 val wounded = if (fSide > 0) (wSide.toDouble() * st.dead / fSide).roundToLong().coerceIn(0L, st.dead) else 0L
                 StackReport(side, cls.row, cls, st.type, st.tier, st.start, st.left, wounded, st.dead - wounded, st.kills,
                     extra.dealt.getOrElse(i) { 0L }, extra.taken.getOrElse(i) { 0L }, st.soaked,
-                    wasTrampledMicroLayer = st.left == 0L && st.start < (if (st.attacker) th.first else th.second),
+                    // part 111: judged by the troops standing as the round it fell began
+                    wasTrampledMicroLayer = st.left == 0L && (collapsed?.let { c -> if (c <= 1) st.start else alive[i].getOrNull(c - 2) } ?: st.start) <
+                        (if (st.attacker) th.first else th.second),
                     collapsedAtRound = collapsed, aliveByRound = alive[i])
             }
             val ordered = reports.sortedWith(compareBy({ it.side }, { it.rowOrder }, { it.tier }))

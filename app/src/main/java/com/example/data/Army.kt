@@ -115,6 +115,29 @@ object TierPicks {
 
     private fun room(cap: Long?, a: Army): Long = if (cap == null) Long.MAX_VALUE else (cap - a.units).coerceAtLeast(0L)
 
+    /** Layer size the battle engine needs for a stack to shield (1% of the army, at least 250; part 108). */
+    fun layerThreshold(units: Long): Long = maxOf(250L, (units + 99) / 100)
+
+    /**
+     * Picked tier stacks too small to shield (part 111): they fight behind the full-size layers of their row.
+     * Only for types picked at more than one tier. Each entry: type, tier, count.
+     */
+    fun smallLayers(army: Army): List<Triple<TroopType, Int, Long>> {
+        val th = layerThreshold(army.units)
+        // only within a type picked at more than one tier: a lone small group isn't a layer in front of anything
+        return army.tiers.filterValues { m -> m.count { it.value > 0 } > 1 }
+            .flatMap { (t, m) -> m.filter { it.value in 1 until th }.map { Triple(t, it.key, it.value) } }
+            .sortedWith(compareBy({ ORDER.indexOf(it.first) }, { it.second }))
+    }
+
+    /** One line for the send screens, or null. */
+    fun smallLayerWarning(army: Army): String? {
+        val small = smallLayers(army).takeIf { it.isNotEmpty() } ?: return null
+        return "⚠ " + small.take(3).joinToString(", ") { (t, tier, n) -> "T$tier ${t.displayName.substringAfterLast(' ')} ($n)" } +
+            (if (small.size > 3) " and ${small.size - 3} more" else "") +
+            " under the ${"%,d".format(layerThreshold(army.units))}-troop layer size: too small to shield, they fight behind the full layers of their row."
+    }
+
     /** Your best troops first: every T4, then T3 ... until the march is full. */
     fun highestFirst(home: Army, cap: Long?, from: Army = Army()): Army {
         var a = from
@@ -135,12 +158,13 @@ object TierPicks {
     fun withMeatShields(home: Army, cap: Long?): Army {
         val top = home.tiers.values.flatMap { m -> m.filterValues { it > 0 }.keys }.maxOrNull() ?: return highestFirst(home, cap)
         val size = minOf(cap ?: home.units, home.units)
-        var budget = (size * SHIELD_SHARE).toLong()
+        val th = layerThreshold(size)
+        var budget = maxOf((size * SHIELD_SHARE).toLong(), th)   // part 111: a shield must be big enough to count
         var a = Army()
         for (t in 1 until top) for (type in ORDER) {
             if (budget <= 0) break
             val take = minOf(home.tier(type, t), budget)
-            if (take <= 0) continue
+            if (take < th) continue   // too small to shield: it would only fight from the back
             a = a.withTier(type, t, take); budget -= take
         }
         return highestFirst(home, cap, a)

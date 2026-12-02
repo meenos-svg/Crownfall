@@ -11,6 +11,7 @@ import kotlinx.serialization.json.doubleOrNull
  * Sample battles for checking the tactical report (part 110). The fixture is a real engine run (SQL 108-110):
  * a 200,000-troop layered mage march (T3+T4 infantry shields, a cavalry screen and a 50-troop T1 infantry micro-layer
  * that gets trampled) against a castle with traps. Debug builds ship it as assets/fixtures/layered_mage_march.json.
+ * Recorded before part 111: today that 50-troop layer would fight from the back of its row instead of being trampled.
  */
 object BattleFixtures {
     fun sampleLog(json: String): BattleLog {

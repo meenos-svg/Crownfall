@@ -38,6 +38,8 @@ What's still to build, and what to keep an eye on. Update this with every part.
 | Arena & Expedition details that are ours | Part 71 | Retinue tier by stars (1-4★ → T1-T4, 5★ T4); ladder rivals fill the list when fewer than 3 lords are near your rating; Elo K = 32; Sovereign top-50 split 1-10 / 11-25 / 26-50; expedition enemies are two rotating classes (60 / 40) at the band's tier, and you fight with your own troops (nothing is lost). No fight replay screen yet. |
 
 | Ancient Wyrm numbers that are ours | Part 114 | Friday 20:00 New York for 24 h; HP 300M at level 1 (x1.5 a level); a blow of 1.5M raw per 200,000 troops struck (x1.25 a level), so every strike costs about the same share; armour 150; phases at 2/3 and 1/3; Scales 10 + 1 per 20,000 damage. Rewards (part 115) and shop prices / limits are ours too. Local sims: a 200k mixed march deals ~82M (27% of a level 1) and ~14% of it ends up wounded. |
+| Alliance Tech v2 numbers that are ours | Part 117 | Card 1 costs 1,000 × Keep level of the rotating resource (Stone × 0.45, Gold × 0.12), card 2 four times that; the free tap is card 1 once a UTC day and still adds cooldown; gem donations skip the cooldown and work while overheated; Funds to stock a store item = its Honor Coin price; existing alliances start with 3 of each item; weekly rankings reset Monday 00:00 UTC. |
+| Alliance Tech v2 stats with nothing to act on yet | Part 117 | Rapid Fortification (banners are planted instantly, no build or repair timer) and the depot half of Alliance Vault (no depot; the daily trade cap half works). Iron Garrison applies whenever you defend at home; Unbreakable Realm and Homeland Zeal apply when your castle stands in your alliance's territory. |
 
 ## Things to watch (balance)
 

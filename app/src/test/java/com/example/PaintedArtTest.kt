@@ -59,4 +59,10 @@ class PaintedArtTest {
         for (t in com.example.data.RoyalTitle.entries) assertTrue("royal_${t.name.lowercase()}", drawable("royal_${t.name.lowercase()}").exists())
         for (d in com.example.data.ServerDecree.entries) assertTrue("royal_${d.name.lowercase()}", drawable("royal_${d.name.lowercase()}").exists())
     }
+
+    @Test
+    fun `quests and events have icons`() {
+        for (q in com.example.data.DailyQuest.entries) assertTrue("quest_${q.name.lowercase()}", drawable("quest_${q.name.lowercase()}").exists())
+        for (e in com.example.data.EventKind.entries) assertTrue("event_${e.name.lowercase()}", drawable("event_${e.name.lowercase()}").exists())
+    }
 }

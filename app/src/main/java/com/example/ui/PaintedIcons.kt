@@ -96,3 +96,11 @@ fun royalArt(name: String): Int {
     val ctx = LocalContext.current
     return remember(name) { ctx.resources.getIdentifier("royal_${name.lowercase()}", "drawable", ctx.packageName) }
 }
+
+/** Painted art by name (quest_<x>, event_<x>…), 0 when none (part 91). */
+@SuppressLint("DiscouragedApi")
+@Composable
+fun namedArt(name: String): Int {
+    val ctx = LocalContext.current
+    return remember(name) { ctx.resources.getIdentifier(name, "drawable", ctx.packageName) }
+}

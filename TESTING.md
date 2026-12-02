@@ -847,3 +847,4 @@ Most need a second Google account (a friend or a second phone).
 - [ ] VIP Store: Granary / Timber / Stone crates, Field Surgeon, Levy of Footmen and Elite Riders show painted icons; Gem Shop: Rally Recall too
 - [ ] Academy: the six research branch badges show painted icons
 - [ ] Royal Court: every title and the three decrees show painted icons
+- [ ] Daily Quests: each quest shows a painted icon; Events: the event title shows its painted icon

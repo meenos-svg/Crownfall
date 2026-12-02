@@ -186,7 +186,9 @@ private fun QuestRow(q: DailyQuest, empire: PlayerEmpire, nowEpochMs: Long, m: D
     ) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(44.dp).clip(CircleShape).background(Color(0xFF3A2A18)), contentAlignment = Alignment.Center) {
-                Text(q.icon, fontSize = 22.sp)
+                val qArt = namedArt("quest_${q.name.lowercase()}")
+                if (qArt != 0) androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(qArt), q.title, modifier = Modifier.size(36.dp))
+                else Text(q.icon, fontSize = 22.sp)
             }
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {

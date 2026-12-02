@@ -805,7 +805,7 @@ private fun CostChip(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center
         ) {
-            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(13.dp))
+            ResourceIcon(icon, tint, null, Modifier.size(15.dp))
             Spacer(Modifier.width(3.dp))
             Text(
                 text = formatCompact(amount),
@@ -982,7 +982,11 @@ private fun WallSection(empire: PlayerEmpire, nowEpochMs: Long, onBuild: (com.ex
             Surface(color = Color(0x22000000), shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(t.icon, modifier = Modifier.width(28.dp))
+                        val tArt = trapArt(t)
+                        if (tArt != 0) androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(tArt), t.title,
+                            alpha = if (locked) 0.45f else 1f, modifier = Modifier.size(44.dp))
+                        else Text(t.icon, modifier = Modifier.width(28.dp))
+                        Spacer(Modifier.width(6.dp))
                         Column(Modifier.weight(1f)) {
                             Text("T${t.tier} ${t.title}", style = MaterialTheme.typography.bodyMedium, color = if (locked) WeatheredAsh else ParchmentIvory)
                             Text(if (locked) "Unlocks at Wall Lv ${t.unlockWall} and Workshop Lv ${t.unlockWorkshop}"

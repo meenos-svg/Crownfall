@@ -326,7 +326,7 @@ private fun stepFor(cap: Long): Long = when { cap >= 1000 -> 50L; cap >= 300 -> 
 @Composable
 private fun HallRes(icon: ImageVector, tint: Color, v: Long) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, null, tint = tint, modifier = Modifier.size(16.dp))
+        ResourceIcon(icon, tint, null, Modifier.size(18.dp))
         Spacer(Modifier.width(4.dp))
         Text(formatCompact(v), color = ParchmentIvory, fontSize = 14.sp)
     }
@@ -451,7 +451,7 @@ private fun CostCell(icon: ImageVector, tint: Color, need: Long, have: Long, mod
             .padding(horizontal = 10.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(icon, null, tint = tint, modifier = Modifier.size(20.dp))
+        ResourceIcon(icon, tint, null, Modifier.size(22.dp))
         Spacer(Modifier.width(8.dp))
         Text("%,d".format(need), color = if (have >= need) ParchmentIvory else Color(0xFFFF6B5E), fontSize = 16.sp)
     }

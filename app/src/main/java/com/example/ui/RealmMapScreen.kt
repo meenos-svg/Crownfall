@@ -373,7 +373,8 @@ fun RealmMapScreen(
                 "castle1", "castle2", "castle3", "stronghold", "bastion", "obsidian", "camp",
                 "lm_mine", "lm_quarry", "lm_lumber", "lm_farm", "lm_shrine",
                 "res_food", "res_timber", "res_stone", "res_gold",
-                "mon1", "mon2", "mon3", "mon4", "mon5", "boss1", "boss2", "boss3", "boss4", "boss5"   // part 89
+                "mon1", "mon2", "mon3", "mon4", "mon5", "boss1", "boss2", "boss3", "boss4", "boss5",   // part 89
+                "dragon"   // part 90
             ).mapNotNull { name ->
                 runCatching {
                     appContext.assets.open("mapsprites/$name.webp").use { BitmapFactory.decodeStream(it)?.asImageBitmap() }

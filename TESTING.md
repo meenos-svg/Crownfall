@@ -834,3 +834,9 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Realm map: monsters show as their painted picture (wolves, bandit camp, harpies, golem, outpost) with "Lv N" under them; ones above your hunting level are faded
 - [ ] Rally bosses show their own picture (Dreadfang … Sovereign Behemoth) with the ☠ name
 - [ ] Tapping a Fortified Outpost or the Sovereign Behemoth shows its picture in the panel
+
+## Realm art, traps and resource icons (part 90, app only)
+- [ ] Realm map: castles, strongholds, bastions, obsidian spires, camps, landmarks and resource tiles show the new inked art at the same size as before
+- [ ] The Red Dragon shows as a painted dragon instead of the drawn icon
+- [ ] Wall panel: each trap type shows its picture (faded while locked)
+- [ ] Top bar, Training Hall and upgrade costs show painted wheat / logs / stone / coins

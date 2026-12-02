@@ -33,4 +33,11 @@ class PaintedArtTest {
             for (k in listOf("mon$n", "boss$n")) assertTrue(k, listOf(File("src/main/assets/mapsprites/$k.webp"), File("app/src/main/assets/mapsprites/$k.webp")).any { it.exists() })
         }
     }
+
+    @Test
+    fun `traps resource icons and realm sprites are painted`() {
+        for (t in com.example.data.TrapType.entries) assertTrue("trap ${t.name}", drawable("trap_${t.name.lowercase()}").exists())
+        for (r in listOf("food", "wood", "stone", "gold")) assertTrue("ic_res_$r", drawable("ic_res_$r").exists())
+        assertTrue("dragon sprite", listOf(File("src/main/assets/mapsprites/dragon.webp"), File("app/src/main/assets/mapsprites/dragon.webp")).any { it.exists() })
+    }
 }

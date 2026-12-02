@@ -24,7 +24,7 @@ class TierArmiesTest {
         assertEquals(listOf(4, 1), home.tiersOf(TroopType.INFANTRY))
         assertEquals(2000L, home.tier(TroopType.INFANTRY, 1))
         assertTrue(TierPicks.mixed(home))
-        assertFalse(TierPicks.mixed(Army.of(PlayerEmpire(infantry = 10, troopTiers = mapOf("infantry" to 2L)))))
+        assertFalse(TierPicks.mixed(Army(infantry = 10, tiers = mapOf(TroopType.INFANTRY to mapOf(2 to 10L)))))
     }
 
     @Test fun `picking a tier keeps the type total in step`() {
@@ -69,7 +69,7 @@ class TierArmiesTest {
     }
 
     @Test fun `only one tier means no shields`() {
-        val one = Army.of(PlayerEmpire(infantry = 100, troopTiers = mapOf("infantry" to 3L)))
+        val one = Army(infantry = 100, tiers = mapOf(TroopType.INFANTRY to mapOf(3 to 100L)))
         assertEquals(TierPicks.highestFirst(one, 60), TierPicks.withMeatShields(one, 60))
     }
 

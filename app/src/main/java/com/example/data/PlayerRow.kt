@@ -4,8 +4,14 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import java.time.OffsetDateTime
 
-/** Realm maps on the server are 1400x1400; the current map screen draws 0..99. */
+/** Server map units per map square (part 96: realms are 4,200 x 4,200 units = 300 x 300 squares). */
 const val SERVER_MAP_SCALE = 14
+
+/** Map squares across a realm (part 96: was 100). */
+const val REALM_SQUARES = 300L
+
+/** The realm's centre square, home of the Sovereign Citadel. */
+const val REALM_CENTER = 150L
 
 /** One row of the Supabase `players` table. */
 @Serializable

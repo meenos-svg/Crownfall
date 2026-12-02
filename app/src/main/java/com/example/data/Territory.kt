@@ -3,7 +3,7 @@ package com.example.data
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-/** An alliance banner (part 67): claims the 9 x 9 tiles round its centre on the 600 x 600 grid. */
+/** An alliance banner (part 67): claims the 9 x 9 tiles round its centre on the 1800 x 1800 grid. */
 @Serializable
 data class TurfBanner(
     val id: String = "",

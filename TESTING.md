@@ -869,3 +869,12 @@ Most need a second Google account (a friend or a second phone).
 
 ## Gear redrawn (part 95, app only)
 - [ ] Armory: helmets, chest armor, boots, rings and talismans show the new inked art for every rarity (Common → Sovereign)
+
+## Bigger realm (SQL 96)
+- [ ] Run SQL part 96 after part 84 (it only rescales once; running it again changes nothing)
+- [ ] Realm map: things are spread out with room between them; pinch out far enough to see the whole realm
+- [ ] Your castle, alliance strongholds, monsters, tiles, sites and landmarks kept their place relative to the painting
+- [ ] Coordinates go up to 300 (X:Y readout, Go To, Precise Teleport takes 3 digits)
+- [ ] A march to a nearby monster still takes a reasonable time (same share of the map: 1.5x as long as before)
+- [ ] The Sovereign Citadel and its four turrets sit in the middle; the Black Soil keeps castles off the centre
+- [ ] New players and teleports land on open ground (not water, lava or mountains)

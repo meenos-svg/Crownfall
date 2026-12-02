@@ -927,3 +927,8 @@ Most need a second Google account (a friend or a second phone).
 - [ ] No monsters or resource tiles on the marsh; can't teleport a castle onto it or onto the Citadel; no shields on it
 - [ ] Far out, the Citadel shows as a big crown pin; an alliance holding it gets a large territory round it
 
+
+## No more War tab (part 105, app only)
+- [ ] The bottom bar has no War tab (Realm/Citadel, Heroes, Bag, Alliance, Mail); on a tablet the side rail has none either
+- [ ] Mail → War has "My battles" and "Alliance"; only your own battles count toward the Mail badge
+- [ ] Profile → ⚙ Settings has Sign out; rename is the ✎ on your profile; the shield is the top bar's shield chip

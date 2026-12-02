@@ -1,6 +1,13 @@
 package com.example.ui
 
 import androidx.compose.foundation.background
+import com.example.ui.theme.BurnishedCharcoal
+import com.example.ui.theme.StoneSilver
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -124,5 +131,26 @@ fun RankingsDialog(
                 }
             }
         }
+    }
+}
+
+/** #1 gold, #2 silver, #3 bronze, then plain (moved here from the old War Room, part 105). */
+@Composable
+internal fun RankBadge(rank: Int) {
+    val color = when (rank) {
+        1 -> CrownGold
+        2 -> StoneSilver
+        3 -> Color(0xFFCD7F32)
+        else -> BurnishedCharcoal
+    }
+    val textColor = if (rank <= 3) DarkInkOnGold else ParchmentIvory
+    Box(
+        modifier = Modifier
+            .size(32.dp)
+            .clip(CircleShape)
+            .background(color),
+        contentAlignment = Alignment.Center
+    ) {
+        Text("#$rank", style = MaterialTheme.typography.labelMedium, color = textColor, fontWeight = FontWeight.Bold)
     }
 }

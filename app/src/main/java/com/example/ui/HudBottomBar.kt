@@ -46,7 +46,7 @@ private val BarItems = listOf(
     BarItem(-2, "⚔", "Heroes", "nav_heroes"),   // part 99: opens the hero roster
     BarItem(-3, "🎒", "Bag", "nav_bag"),          // part 99: opens Items
     BarItem(2, "🛡", "Alliance", "nav_alliance"),
-    BarItem(3, "⚔", "War Room", "nav_war_room"),
+    // part 105: no War tab. Battle reports are in Mail, rankings and your name in your profile, alliance wars in Alliance
     BarItem(4, "✉", "Mail", "nav_mail")
 )
 

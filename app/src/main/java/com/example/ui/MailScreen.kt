@@ -51,6 +51,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -86,7 +87,7 @@ fun mailUnreadTotal(
     scoutReports: List<ScoutReport>, allianceNotices: List<AllianceMessage>
 ): Int {
     val hidden = Mail.hidden(ctx)
-    fun logs(f: MailFolder) = battleLogs.filter { Mail.folderOf(it) == f && it.id !in hidden }.map { it.createdAt.ms() }
+    fun logs(f: MailFolder) = battleLogs.filter { Mail.folderOf(it) == f && it.id !in hidden && Mail.isMine(it, myUid) }.map { it.createdAt.ms() }
     return mail.count { it.isUnreadFor(myUid) } +
         Mail.unseen(logs(MailFolder.WAR), Mail.seenAt(ctx, MailFolder.WAR)) +
         Mail.unseen(logs(MailFolder.DRAGON), Mail.seenAt(ctx, MailFolder.DRAGON)) +
@@ -138,7 +139,11 @@ fun MailScreen(
     val systemMail = Mail.systemMail(mail)
     val eventMail = Mail.eventMail(mail)
     val notices = allianceMessages.filter { Mail.isAllianceNotice(it.messageType) }.sortedByDescending { it.createdAt.ms() }
-    fun logs(f: MailFolder) = battleLogs.filter { Mail.folderOf(it) == f && it.id !in hidden }
+    // part 105: War reports split into your own battles and your alliance's (the old War tab's list)
+    var warAlliance by rememberSaveable { mutableStateOf(false) }
+    fun logs(f: MailFolder) = battleLogs.filter {
+        Mail.folderOf(it) == f && it.id !in hidden && (f != MailFolder.WAR || Mail.isMine(it, myUid) != warAlliance)
+    }
         .sortedWith(compareByDescending<BattleLog> { it.id in starred }.thenByDescending { it.createdAt.ms() })
     val scouts = scoutReports.filter { it.id !in hidden }
         .sortedWith(compareByDescending<ScoutReport> { it.id in starred }.thenByDescending { it.createdAtMs })
@@ -225,6 +230,19 @@ fun MailScreen(
                             }
                         }
                         else -> {
+                            if (folder == MailFolder.WAR) item {
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    listOf(false to "My battles", true to "Alliance").forEach { (ally, label) ->
+                                        val on = warAlliance == ally
+                                        Text(label, color = if (on) Color(0xFF2A1A0A) else Color(0xFF5A4630), fontWeight = FontWeight.Bold,
+                                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                            modifier = Modifier.weight(1f).clip(RoundedCornerShape(8.dp))
+                                                .background(if (on) Color(0xFFD9B45A) else Color(0x33D9B45A))
+                                                .clickable { warAlliance = ally }.padding(vertical = 8.dp)
+                                                .testTag(if (ally) "mail_war_alliance" else "mail_war_mine"))
+                                    }
+                                }
+                            }
                             val list = logs(folder)
                             if (list.isEmpty()) item { EmptyNote(when (folder) {
                                 MailFolder.DRAGON -> "No dragon fights yet."

@@ -124,7 +124,8 @@ fun LordProfileSheet(
     armory: ArmoryActions = ArmoryActions(),
     onMail: (String) -> Unit = {},
     onSetLordSkin: (LordSkin) -> Unit = {},
-    onOpenRankings: () -> Unit = {}
+    onOpenRankings: () -> Unit = {},
+    onSignOut: () -> Unit = {}
 ) {
     val result by produceState<Result<LordProfile>?>(initialValue = null, playerId, reloadKey) {
         value = loadProfile(playerId)
@@ -193,7 +194,16 @@ fun LordProfileSheet(
             onDismissRequest = { settingsOpen = false },
             containerColor = ForgedIron,
             title = { Text("Settings", color = CrownGold, fontFamily = FontFamily.Serif) },
-            text = { Column(Modifier.verticalScroll(rememberScrollState())) { NotificationSettings() } },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    NotificationSettings()
+                    // part 105: Sign out lives here now (the War tab is gone)
+                    Spacer(Modifier.height(14.dp))
+                    TextButton(onClick = { settingsOpen = false; onSignOut() }, modifier = Modifier.fillMaxWidth().testTag("sign_out_button")) {
+                        Text("Sign out", color = EmberCrimson, fontWeight = FontWeight.Bold)
+                    }
+                }
+            },
             confirmButton = { TextButton(onClick = { settingsOpen = false }) { Text("Done", color = CrownGold) } }
         )
         if (editMotto) {

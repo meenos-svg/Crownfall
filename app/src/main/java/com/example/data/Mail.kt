@@ -50,6 +50,9 @@ object Mail {
     fun systemMail(all: List<MailItem>) = all.filter { it.isSystem && !isEventMail(it) }
 
     /** Which report folder a battle belongs in. */
+    /** One of your own battles (you attacked or were attacked), not just your alliance's. */
+    fun isMine(log: BattleLog, myUid: String): Boolean = log.attackerUid == myUid || log.defenderUid == myUid
+
     fun folderOf(log: BattleLog): MailFolder = when {
         log.battleType == "GATHER" -> MailFolder.HARVEST
         log.defenderTag == "DRAGON" -> MailFolder.DRAGON

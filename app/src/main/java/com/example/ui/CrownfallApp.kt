@@ -101,6 +101,8 @@ private val CrownfallDestinations = listOf(
 )
 
 private const val MAIL_TAB = 4
+/** The old War Room tab's slot (part 105): kept so the other tabs keep their numbers, never shown. */
+private const val WAR_TAB_RETIRED = 3
 
 @Composable
 fun CrownfallMainShell(
@@ -280,7 +282,8 @@ fun CrownfallMainShell(
             armory = armoryActions,
             onMail = { name -> profileUid = null; mailComposeTo = name; selectedTab = MAIL_TAB },
             onSetLordSkin = viewModel::setLordSkin,
-            onOpenRankings = { profileUid = null; rankingsOpen = true }
+            onOpenRankings = { profileUid = null; rankingsOpen = true },
+            onSignOut = { profileUid = null; signOutUser(credentialManager = credentialManager, scope = scope, onSignOutComplete = onSignedOut) }
         )
     }
     // part 102: rankings live behind your avatar (Profile → Rankings), not on the bottom bar
@@ -465,6 +468,7 @@ fun CrownfallMainShell(
                     ) {
                         Spacer(Modifier.height(12.dp))
                         CrownfallDestinations.forEachIndexed { index, dest ->
+                            if (index == WAR_TAB_RETIRED) return@forEachIndexed   // part 105: no War tab
                             val selected = selectedTab == index
                             NavigationRailItem(
                                 selected = selected,
@@ -692,23 +696,6 @@ fun CrownfallMainShell(
                                         onCancelApplication = viewModel::cancelApplication,
                                         onRespondApplication = viewModel::respondApplication,
                                         onLoadLeaderboard = viewModel::loadLeaderboard
-                                    )
-
-                                    3 -> WarRoomScreen(
-                                        empire = emp,
-                                        alliance = currentAlliance,
-                                        kingdoms = kingdoms,
-                                        alliances = alliances,
-                                        battleLogs = battleLogs,
-                                        onRenameLord = viewModel::renameLord,
-                                        onActivateShield = viewModel::activateShield,
-                                        onSignOut = {
-                                            signOutUser(
-                                                credentialManager = credentialManager,
-                                                scope = scope,
-                                                onSignOutComplete = onSignedOut
-                                            )
-                                        }
                                     )
 
                                     else -> MailScreen(

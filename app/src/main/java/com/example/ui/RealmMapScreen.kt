@@ -484,7 +484,9 @@ fun RealmMapScreen(
                 sprite = when (lm.kind) { "MINE" -> "lm_mine"; "QUARRY" -> "lm_quarry"; "LUMBER" -> "lm_lumber"; "FARM" -> "lm_farm"
                     "CITADEL" -> if (mapArt?.sprites?.containsKey("citadel") == true) "citadel" else "lm_shrine"
                     "TURRET" -> if (mapArt?.sprites?.containsKey("turret") == true) "turret" else "bastion"; else -> "lm_shrine" },
-                spriteW = when (lm.kind) { "CITADEL" -> 1250f; "TURRET" -> 380f; else -> 400f }, anchorY = if (lm.kind == "CITADEL") 0.66f else 0.62f)
+                // the base diamond of the citadel art spans its 9x9 footprint; the turret stands on its round base
+                spriteW = when (lm.kind) { "CITADEL" -> 1200f; "TURRET" -> 400f; else -> 400f },
+                anchorY = when (lm.kind) { "CITADEL" -> 0.64f; "TURRET" -> if (mapArt?.sprites?.containsKey("turret") == true) 0.83f else 0.70f; else -> 0.62f })
         }
         is MapTarget.DragonSite -> EntityVisual(Color(0xFF7A1E1E), Color(0xFFFF8A3D), "${t.dragon.name} • Lv ${t.dragon.level}",
             level = t.dragon.level, hp = t.dragon.hpFraction, pin = PinGlyph.DRAGON, flags = EntityVisual.MAJOR,
@@ -529,7 +531,7 @@ fun RealmMapScreen(
                     EntityKind.DRAGON -> EntityVisual(Color(0xFF7A1E1E), Color(0xFFFF8A3D), e.name, hp = 0.9f, pin = PinGlyph.DRAGON, flags = EntityVisual.MAJOR, sprite = "dragon", spriteW = 470f, anchorY = 0.70f)
                     EntityKind.LANDMARK -> EntityVisual(Color(0xFF8C8270), CrownGold, e.name, pin = PinGlyph.LANDMARK, n1 = 80, flags = EntityVisual.MAJOR, sprite = "lm_shrine", spriteW = 420f, anchorY = 0.62f)
                     EntityKind.CITADEL -> EntityVisual(Color(0xFF8C8270), CrownGold, e.name, pin = PinGlyph.THRONE, n1 = 160, flags = EntityVisual.MAJOR,
-                        sprite = if (mapArt?.sprites?.containsKey("citadel") == true) "citadel" else "lm_shrine", spriteW = 1250f, anchorY = 0.66f)
+                        sprite = if (mapArt?.sprites?.containsKey("citadel") == true) "citadel" else "lm_shrine", spriteW = 1200f, anchorY = 0.64f)
                     EntityKind.BASTION -> EntityVisual(Color(0xFF2B2630), EmberCrimson, e.name, pin = PinGlyph.LANDMARK, n1 = 70, flags = EntityVisual.MAJOR, sprite = "bastion", spriteW = 420f)
                     EntityKind.RESOURCE -> { val rt = listOf(ResourceType.FOOD, ResourceType.TIMBER, ResourceType.STONE, ResourceType.GOLD)[e.level % 4]
                         EntityVisual(resColor(rt), level = e.level, sprite = resSprite(rt), spriteW = 175f, anchorY = 0.62f, tag = fieldName(rt), tagColor = Color(0xFFE8D9A8)) }

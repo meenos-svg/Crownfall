@@ -957,3 +957,13 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Hospital rows show wounded per tier ("highest tiers heal first"); healed troops return at their tier
 - [ ] Rally joiners and Citadel garrison members each get back their own tiers
 
+## The 4-tab tactical battle report (part 110: app + SQL 110)
+- [ ] Run SQL part 110 after 109; battles still resolve
+- [ ] Debug build: Mail → War → "🧪 Sample battle report (debug)" → Battle Details opens the dark 4-tab report
+- [ ] Header: VICTORY / DEFEAT, "Fought 5 / 20 Rounds", Castle Siege, both sides' power lost and green / amber / red casualty bars
+- [ ] Tactics: row timelines for Traps / Infantry / Cavalry, "Infantry held" vs "Frontline collapsed in round 2" pills, damage nullified, the amber "Micro-layer trampled!" warning, flank / mage / siege numbers, 1-2 insights
+- [ ] Layers: Row 0 traps to Row 5 siege, T1 → T4, tags "Trampled", "Collapsed R2 (Ate … Overkill)", "Untouched"; Side-by-Side / Attacker / Defender toggle
+- [ ] Replay: step, slide, Play 1x / 2x; bars drain, rows turn to 💀, arcs for flank (crimson), cleave (violet), siege (amber), gold shield ring; 3-6 feed lines
+- [ ] Buffs: ATK / DEF / HP per class, march size, trap ATK for both sides
+- [ ] "Classic details" still opens the old page; battles from before part 110 open the old page directly
+

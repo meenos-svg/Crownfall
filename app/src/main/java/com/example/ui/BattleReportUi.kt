@@ -160,7 +160,14 @@ fun BattleReportScreen(log: BattleLog, myUid: String, starred: Boolean, onStar: 
                     var detailsOpen by remember { mutableStateOf(false) }
                     GildedButton(text = "Battle Details", onClick = { detailsOpen = true },
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 60.dp, vertical = 14.dp).testTag("battle_details_button"))
-                    if (detailsOpen) BattleDetailsDialog(log, d, castle, iWon) { detailsOpen = false }
+                    if (detailsOpen) {
+                        // part 110: the 4-tab tactical report; the classic page for older battles (or on request)
+                        val tactical = remember(log) { com.example.data.TacticalReport.from(log) }
+                        var classic by remember { mutableStateOf(false) }
+                        if (tactical == null || classic) BattleDetailsDialog(log, d, castle, iWon) { if (tactical == null) detailsOpen = false else classic = false }
+                        else TacticalReportDialog(tactical, if (log.attackerWon == iWon) com.example.data.Side.ATTACKER else com.example.data.Side.DEFENDER,
+                            onClassic = { classic = true }, onDismiss = { detailsOpen = false })
+                    }
                     }
                     Spacer(Modifier.height(16.dp))
                 }

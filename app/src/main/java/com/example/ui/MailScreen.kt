@@ -243,6 +243,14 @@ fun MailScreen(
                                     }
                                 }
                             }
+                            if (folder == MailFolder.WAR && com.example.BuildConfig.DEBUG) item {
+                                // debug builds only (part 110): the tactical report on a 200k layered mage march
+                                Text("🧪 Sample battle report (debug)", color = Color(0xFF5A4630), fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.fillMaxWidth().clickable {
+                                        runCatching { ctx.assets.open("fixtures/layered_mage_march.json").bufferedReader().use { it.readText() } }
+                                            .getOrNull()?.let { battle = com.example.data.BattleFixtures.sampleLog(it) }
+                                    }.padding(8.dp).testTag("mail_sample_report"))
+                            }
                             val list = logs(folder)
                             if (list.isEmpty()) item { EmptyNote(when (folder) {
                                 MailFolder.DRAGON -> "No dragon fights yet."

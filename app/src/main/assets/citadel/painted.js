@@ -1,10 +1,11 @@
 /*
- * Crownfall painted citadel.
+ * Crownfall painted citadel (part 85: the city map).
  *
- * A hand-painted background (assets/painted/bg.jpg, 2048x2048, open ground with no painted plots) with building
- * pictures placed on top. Buildings that have their own pictures swap them as they
- * level up (4 stages); buildings without pictures yet use a tap zone on the painted
- * background. Speaks the same API as the old 3D diorama so the Kotlin side is unchanged:
+ * One painted map (assets/painted/city.jpg, 2048x2048, drawn at 3072x3072): the obsidian citadel in
+ * the middle with a pad for every building, and six districts outside the walls with 4 plots each
+ * (Gold Mines north, Quarries west, Sawmills east, Field Camp south-west, Farms south, Drill Yard
+ * south-east). Building pictures are placed on the pads and swap as they level up (4 stages);
+ * buildings without pictures yet use a tap zone. Speaks the same API as the old 3D diorama:
  *   window.CrownfallDiorama.updateState / zoomIn / zoomOut / recenter / showHarvestPopup
  *   window.CrownfallBridge.onBuildingAction(key, INFO|UPGRADE|SPEEDUP|RECRUIT) / onHarvestTapped / onDioramaReady
  */
@@ -12,42 +13,81 @@
   "use strict";
 
   var ASSET = "https://citadel.crownfall.local/assets/painted/";
-  var W = 2048, H = 2048;
+  var MAP = 2048;          // pixels in city.jpg
+  var SC = 1.5;            // world pixels per map pixel
+  var W = MAP * SC, H = MAP * SC;
+  var TOWN = 2048;         // zoom reference: the old town painting's width
 
-  // World coordinates are background pixels. `x, y` is the ground point under the
-  // building (bottom-centre of its picture); `w` is the picture width per stage.
-  var BUILDINGS = {
-    KEEP: { label: "Castle", x: 1313, y: 895, sprites: ["castle_1.webp", "castle_2.webp", "castle_3.webp", "castle_4.webp"], w: [705, 705, 705, 705], flames: [[0.142, 0.739], [0.284, 0.84], [0.652, 0.739], [0.582, 0.655]],
-      scaffold: [1295, 760, 720] },
-    ALLIANCE_HALL: { label: "Hall of War", x: 470, y: 1040, sprites: ["hall_1.webp", "hall_2.webp", "hall_3.webp", "hall_4.webp"], w: [190, 210, 225, 240] },
-    BARRACKS: { label: "Barracks", x: 1430, y: 1270, sprites: ["barracks_1.webp", "barracks_2.webp", "barracks_3.webp", "barracks_4.webp"], w: [200, 220, 235, 250] },
-    ARCHERY: { label: "Archery Range", x: 545, y: 1285, sprites: ["archery_1.webp", "archery_2.webp", "archery_3.webp", "archery_4.webp"], w: [180, 200, 210, 220] },
-    SIEGE: { label: "Siege Workshop", x: 830, y: 1262, sprites: ["siege_1.webp", "siege_2.webp", "siege_3.webp", "siege_4.webp"], w: [175, 190, 205, 215],
-      smoke: [[[0.48, 0.03]], [[0.52, 0.02]], [[0.59, 0.03], [0.61, 0.15], [0.74, 0.15]], [[0.59, 0.03], [0.61, 0.15], [0.74, 0.15]]] },
-    STABLES: { label: "Stables", x: 1325, y: 1468, sprites: ["stables_1.webp", "stables_2.webp", "stables_3.webp", "stables_4.webp"], w: [210, 215, 225, 235] },
-    FARM: { label: "Farm", x: 1748, y: 1548, sprites: ["farm_1.webp", "farm_2.webp", "farm_3.webp", "farm_4.webp"], w: [240, 240, 250, 260], resource: "FOOD" },
-    LUMBER: { label: "Sawmill", x: 1525, y: 1592, sprites: ["lumber_1.webp", "lumber_2.webp", "lumber_3.webp", "lumber_4.webp"], w: [200, 215, 230, 245], resource: "TIMBER" },
-    QUARRY: { label: "Quarry", x: 1760, y: 1250, sprites: ["quarry_1.webp", "quarry_2.webp", "quarry_3.webp", "quarry_4.webp"], w: [200, 210, 220, 230], resource: "STONE" },
-    // Placeholder art (recoloured barracks) until the painted Drill Grounds arrive.
-    // The round plaza in front of the Keep (around x 970, y 940) is kept clear for the courtyard.
-    DRILL: { label: "Drill Grounds", x: 655, y: 1165, sprites: ["drill_1.webp", "drill_2.webp", "drill_3.webp", "drill_4.webp"], w: [183, 191, 199, 207] },
-    // On the grassy plot by the north wall, up and right of the Alliance Hall.
-    ACADEMY: { label: "Academy", x: 610, y: 955, sprites: ["academy_1.webp", "academy_2.webp", "academy_3.webp", "academy_4.webp"], w: [195, 200, 205, 210] },
-    // Painted into the map itself (the tall tower on the east wall): no sprite, just a tap area.
-    WATCHTOWER: { label: "Watchtower", x: 1785, y: 852, r: 70, box: [1712, 600, 150, 255], scaffold: [1785, 866, 240] },
-    // From Iron Crown. Painted in 4 stages, on the plot left of the Gold Mint.
-    HOSPITAL: { label: "Field Hospital", x: 330, y: 1335, sprites: ["hospital_1.webp", "hospital_2.webp", "hospital_3.webp", "hospital_4.webp"], w: [173, 181, 189, 197] },
-    // The big gatehouse painted into the south-west wall (below the Field Hospital): no sprite, just a tap area.
-    WALL: { label: "City Wall", x: 430, y: 1680, r: 90, box: [318, 1400, 224, 290], scaffold: [430, 1690, 260] },
-    // From Iron Crown. Painted in 4 stages, on the plot between the Hospital and the Farmstead.
-    FORGE: { label: "Blacksmith Forge", x: 1205, y: 1212, sprites: ["forge_1.webp", "forge_2.webp", "forge_3.webp", "forge_4.webp"], w: [183, 191, 199, 207] },
-    // From Iron Crown. Painted in 4 stages, on the west plot inside the gate.
-    STOREHOUSE: { label: "Storehouse", x: 1010, y: 1360, sprites: ["storehouse_1.webp", "storehouse_2.webp", "storehouse_3.webp", "storehouse_4.webp"], w: [173, 181, 189, 197] },
-    // Placeholder art (recoloured Academy / Hall) until painted ones arrive (part 56).
-    MAGE_SPIRE: { label: "Mage Spire", x: 800, y: 1418, sprites: ["spire_1.webp", "spire_2.webp", "spire_3.webp", "spire_4.webp"], w: [175, 180, 185, 190] },
-    EMBASSY: { label: "Embassy", x: 1588, y: 1062, sprites: ["embassy_1.webp", "embassy_2.webp", "embassy_3.webp", "embassy_4.webp"], w: [165, 175, 185, 195] },
-    MINT: { label: "Gold Mine", x: 1590, y: 1360, sprites: ["mint_1.webp", "mint_2.webp", "mint_3.webp", "mint_4.webp"], w: [190, 200, 210, 220], resource: "GOLD" }
+  // Pads in map pixels (centre of each paved platform), from the layout the map was painted on.
+  var PADS = {
+    KEEP: [1024, 840], ACADEMY: [744, 940], EMBASSY: [1304, 940], ALLIANCE_HALL: [544, 1035], ARCHERY: [784, 1035],
+    SIEGE: [1024, 1035], STOREHOUSE: [1264, 1035], WATCHTOWER: [1504, 1035], MAGE_SPIRE: [714, 1130], FORGE: [1334, 1130],
+    BARRACKS: [854, 1195], STABLES: [1194, 1195],
+    MINT: [[640, 330], [860, 250], [1180, 250], [1400, 330]],
+    QUARRY: [[130, 700], [330, 800], [120, 930], [170, 1200]],
+    LUMBER: [[1918, 700], [1718, 800], [1928, 930], [1878, 1200]],
+    HOSPITAL: [[450, 1470], [240, 1580], [480, 1700], [260, 1840]],
+    FARM: [[880, 1520], [1060, 1640], [880, 1780], [1080, 1900]],
+    DRILL: [[1600, 1470], [1810, 1580], [1570, 1700], [1790, 1840]]
   };
+  var GROUND = 30;         // map px from a pad's centre down to where a building stands
+
+  // `x, y` (filled in below) is the ground point under the building (bottom-centre of its picture);
+  // `w` is the picture width per stage, in world pixels.
+  var BUILDINGS = {
+    // The sandstone keep recoloured to obsidian with gold trim (painted/obsidian_keep_N), its braziers are in the art.
+    KEEP: { label: "Castle", sprites: ["obsidian_keep_1.webp", "obsidian_keep_2.webp", "obsidian_keep_3.webp", "obsidian_keep_4.webp"], w: [470, 500, 530, 560], flames: [], ground: 95 },
+    ALLIANCE_HALL: { label: "Hall of War", sprites: ["hall_1.webp", "hall_2.webp", "hall_3.webp", "hall_4.webp"], w: [240, 250, 260, 270], ground: 44 },
+    BARRACKS: { label: "Barracks", sprites: ["barracks_1.webp", "barracks_2.webp", "barracks_3.webp", "barracks_4.webp"], w: [240, 250, 260, 270], ground: 44 },
+    ARCHERY: { label: "Archery Range", sprites: ["archery_1.webp", "archery_2.webp", "archery_3.webp", "archery_4.webp"], w: [240, 250, 260, 270], ground: 44 },
+    SIEGE: { label: "Siege Workshop", sprites: ["siege_1.webp", "siege_2.webp", "siege_3.webp", "siege_4.webp"], w: [240, 250, 260, 270], ground: 44 },
+    STABLES: { label: "Stables", sprites: ["stables_1.webp", "stables_2.webp", "stables_3.webp", "stables_4.webp"], w: [240, 250, 260, 270], ground: 44 },
+    FARM: { label: "Farm", sprites: ["farm_1.webp", "farm_2.webp", "farm_3.webp", "farm_4.webp"], w: [240, 250, 260, 270], resource: "FOOD", ground: 44 },
+    LUMBER: { label: "Sawmill", sprites: ["lumber_1.webp", "lumber_2.webp", "lumber_3.webp", "lumber_4.webp"], w: [240, 250, 260, 270], resource: "TIMBER", ground: 44 },
+    QUARRY: { label: "Quarry", sprites: ["quarry_1.webp", "quarry_2.webp", "quarry_3.webp", "quarry_4.webp"], w: [240, 250, 260, 270], resource: "STONE", ground: 44 },
+    // Painted by Gemini to match the map (part 85): Hall, Academy, Embassy, Mage Spire, Drill Grounds, Barracks, Archery, Siege, Stables, Forge, Storehouse, Field Hospital, Farm, Sawmill, Quarry, Gold Mine, Watchtower.
+    DRILL: { label: "Drill Grounds", sprites: ["drill_1.webp", "drill_2.webp", "drill_3.webp", "drill_4.webp"], w: [240, 250, 260, 270], ground: 44 },
+    ACADEMY: { label: "Academy", sprites: ["academy_1.webp", "academy_2.webp", "academy_3.webp", "academy_4.webp"], w: [240, 250, 260, 270], ground: 44 },
+    // Painted by Gemini to match the map; one picture for every level until the other stages arrive.
+    WATCHTOWER: { label: "Watchtower", sprites: ["watchtower_1.webp", "watchtower_1.webp", "watchtower_1.webp", "watchtower_1.webp"], w: [235, 235, 235, 235], ground: 44 },
+    HOSPITAL: { label: "Field Hospital", sprites: ["hospital_1.webp", "hospital_2.webp", "hospital_3.webp", "hospital_4.webp"], w: [240, 250, 260, 270], ground: 44 },
+    // The south gatehouse painted into the map: a tap area.
+    WALL: { label: "City Wall", at: [1024, 1330], box: [940, 1200, 170, 150] },
+    FORGE: { label: "Blacksmith Forge", sprites: ["forge_1.webp", "forge_2.webp", "forge_3.webp", "forge_4.webp"], w: [240, 250, 260, 270], ground: 44 },
+    STOREHOUSE: { label: "Storehouse", sprites: ["storehouse_1.webp", "storehouse_2.webp", "storehouse_3.webp", "storehouse_4.webp"], w: [240, 250, 260, 270], ground: 44 },
+    MAGE_SPIRE: { label: "Mage Spire", sprites: ["spire_1.webp", "spire_2.webp", "spire_3.webp", "spire_4.webp"], w: [240, 250, 260, 270], ground: 44 },
+    EMBASSY: { label: "Embassy", sprites: ["embassy_1.webp", "embassy_2.webp", "embassy_3.webp", "embassy_4.webp"], w: [240, 250, 260, 270], ground: 44 },
+    MINT: { label: "Gold Mine", sprites: ["mint_1.webp", "mint_2.webp", "mint_3.webp", "mint_4.webp"], w: [240, 250, 260, 270], resource: "GOLD", ground: 44 }
+  };
+
+  // Extra plots 2-4 (part 75) share their first building's pictures.
+  var PLOT_NAMES = { MINT: "Gold Mine", LUMBER: "Sawmill", FARM: "Farm", QUARRY: "Quarry", HOSPITAL: "Field Hospital", DRILL: "Drill Grounds" };
+  var PLOT_UNLOCK = [0, 0, 10, 15, 20];
+  Object.keys(PLOT_NAMES).forEach(function (kind) {
+    var src = BUILDINGS[kind];
+    for (var n = 2; n <= 4; n++) {
+      BUILDINGS[kind + n] = { label: PLOT_NAMES[kind] + " " + n, sprites: src.sprites, w: src.w, ground: src.ground, plot: { kind: kind, n: n } };
+    }
+  });
+
+  // Place everything: map pixels -> world pixels.
+  function padOf(key) {
+    var b = BUILDINGS[key];
+    if (b.plot) return PADS[b.plot.kind][b.plot.n - 1];
+    var p = PADS[key];
+    return p && typeof p[0] === "number" ? p : p ? p[0] : null;
+  }
+  Object.keys(BUILDINGS).forEach(function (key) {
+    var b = BUILDINGS[key], p = padOf(key);
+    if (b.at) p = b.at;
+    b.x = p[0] * SC;
+    b.y = (p[1] + (b.at ? 0 : (b.ground || GROUND))) * SC;
+    if (b.box) b.box = b.box.map(function (v) { return v * SC; });
+  });
+
+  // District banners, map pixels.
+  var DISTRICTS = [["Gold Mines", 1024, 150], ["Quarries", 230, 590], ["Sawmills", 1820, 590],
+                   ["Field Camp", 330, 1330], ["Farmlands", 700, 1440], ["Drill Yard", 1700, 1330]];
   var KEYS = Object.keys(BUILDINGS);
   var DOT = { FOOD: "#e8b04a", TIMBER: "#6fae5c", STONE: "#b8b6ae", GOLD: "#ffd95c" };
 
@@ -64,11 +104,14 @@
   bg.style.width = W + "px";
   bg.style.height = H + "px";
 
+
   // ------------------------------------------------------------------ bridge
 
   var dragged = false;
   function tapBuilding(key) {
     if (dragged) return;
+    var b = BUILDINGS[key];
+    if (b && b.plot && !plotBuilt(key)) { tapEmptyPlot(key); return; }
     if (menuKey === key) { hideMenu(); return; }
     showMenu(key);
   }
@@ -268,8 +311,68 @@
     node.taskTime = task.querySelector(".task-time");
 
     // resources bank themselves now, so no ready-to-collect bubbles
+    if (b.plot) {
+      var pa2 = anchorAt(b.x, b.y - 10);
+      var pad = document.createElement("div");
+      pad.className = "plot-pad locked";
+      pad.innerHTML = '<div class="seal"></div><div class="cap"></div>';
+      pad.addEventListener("click", function (ev) { ev.stopPropagation(); tapBuilding(key); });
+      pa2.appendChild(pad);
+      scaledEls.push({ el: pad, base: "translate(-50%, -100%)", origin: "50% 100%" });
+      node.pad = pad;
+      node.padSeal = pad.querySelector(".seal");
+      node.padCap = pad.querySelector(".cap");
+      if (node.sprite) node.sprite.style.display = "none";
+      pill.style.display = "none";
+    }
     nodes[key] = node;
   });
+
+  // ------------------------------------------------------------------ estate plots
+
+  var LOCK_SVG = '<svg viewBox="0 0 40 40"><path d="M13 18v-5a7 7 0 0 1 14 0v5" fill="none" stroke="#c9c2b4" stroke-width="3.2"/>' +
+    '<rect x="9" y="17" width="22" height="17" rx="3" fill="#b89458" stroke="#4a2e12" stroke-width="1.5"/>' +
+    '<circle cx="20" cy="24.5" r="2.6" fill="#3b2508"/><path d="M20 26v4" stroke="#3b2508" stroke-width="2.2"/></svg>';
+
+  function plotBuilt(key) {
+    var d = lastData[key] || {};
+    return (Number(d.level) || 0) >= 1 || Boolean(d.isUpgrading);
+  }
+
+  function setPad(key, d) {
+    var pad = (nodes[key] || {}).pad;
+    if (!pad) return;
+    var seal = pad.querySelector(".seal"), cap = pad.querySelector(".cap");
+    var locked = Boolean(d.locked);
+    pad.classList.toggle("locked", locked);
+    pad.classList.toggle("open", !locked && Boolean(d.canUpgrade));
+    pad.classList.toggle("poor", !locked && !d.canUpgrade);
+    var icon = locked ? "LOCK" : "UPGRADE";
+    if (seal.dataset.icon !== icon) { seal.innerHTML = locked ? LOCK_SVG : ICONS.UPGRADE; seal.dataset.icon = icon; }
+    cap.innerHTML = locked ? "Castle <b>" + (Number(d.unlockAt) || "?") + "</b>" : "Build <b>" + BUILDINGS[key].label + "</b>";
+  }
+
+  function toast(x, y, text) {
+    var a = anchorAt(x, y);
+    var t = document.createElement("div");
+    t.className = "toast";
+    t.textContent = text;
+    t.style.transformOrigin = "50% 100%";
+    t.style.transform = "translate(-50%, -100%) scale(" + (1 / cam.z).toFixed(4) + ")";
+    a.appendChild(t);
+    setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 1900);
+  }
+
+  function tapEmptyPlot(key) {
+    var b = BUILDINGS[key], d = lastData[key] || {};
+    hideMenu();
+    if (d.locked || !lastData[key]) {
+      toast(b.x, b.y - 70, b.label + " opens at Castle Lv " + (d.unlockAt || PLOT_UNLOCK[b.plot.n]));
+      return;
+    }
+    if (!d.canUpgrade && d.blocker) toast(b.x, b.y - 70, d.blocker);
+    sendAction(key, d.canUpgrade ? "UPGRADE" : "INFO");
+  }
 
   function setStage(key, stage) {
     var b = BUILDINGS[key], n = nodes[key];
@@ -306,6 +409,7 @@
   }
 
   KEYS.forEach(function (k) { setStage(k, 1); });
+  KEYS.forEach(function (k) { var b = BUILDINGS[k]; if (b.plot) setPad(k, { locked: true, unlockAt: PLOT_UNLOCK[b.plot.n] }); });
 
   // ------------------------------------------------------------------ construction
   // While a building upgrades: animated scaffolding with billowing dust; when it finishes, a dust burst.
@@ -373,46 +477,56 @@
     return d;
   }
 
-  // lava glow: west lava field, the north-east river and the volcano craters
-  [[120, 940, 220], [260, 800, 200], [420, 720, 180], [80, 1060, 160], [500, 640, 150], [180, 680, 160],
-   [1120, 400, 170], [1300, 300, 170], [1480, 200, 160], [1640, 90, 150], [980, 470, 150],
-   [260, 330, 120], [430, 190, 110], [1010, 110, 110], [1150, 120, 90]].forEach(function (p, i) {
-    fx("glow", p[0] - p[2] / 2, p[1] - p[2] / 2, {
-      width: p[2] + "px", height: p[2] + "px", "animation-delay": (i * 0.37) + "s"
-    });
+  // map effects, placed in map pixels
+  function fxm(cls, x, y, style) { return fx(cls, x * SC, y * SC, style); }
+
+  // lava glow along the north-west lava river and the volcano craters
+  [[60, 320, 160], [200, 360, 170], [330, 420, 170], [420, 500, 160], [520, 580, 170], [620, 610, 160], [700, 630, 140],
+   [490, 150, 120], [965, 50, 140], [1310, 70, 110], [1480, 150, 110]].forEach(function (p, i) {
+    fxm("glow", p[0] - p[2] / 2, p[1] - p[2] / 2, { width: (p[2] * SC) + "px", height: (p[2] * SC) + "px", "animation-delay": (i * 0.37) + "s" });
   });
-  // embers drifting up from the lava
-  for (var e = 0; e < 40; e++) {
-    var lavaPts = [[120, 940], [260, 800], [420, 720], [500, 640], [1120, 400], [1300, 300], [1480, 200]];
+  for (var e = 0; e < 36; e++) {
+    var lavaPts = [[200, 360], [330, 420], [520, 580], [620, 610], [965, 60], [490, 150]];
     var lp = lavaPts[e % lavaPts.length];
-    fx("ember", lp[0] + Math.sin(e * 3.1) * 70, lp[1] + Math.cos(e * 2.3) * 40, {
+    fxm("ember", lp[0] + Math.sin(e * 3.1) * 40, lp[1] + Math.cos(e * 2.3) * 25, {
       "--dx": (Math.sin(e) * 24).toFixed(0) + "px",
       "animation-duration": (2.2 + (e % 5) * 0.5) + "s",
       "animation-delay": (-(e * 0.41) % 3) + "s"
     });
   }
   // volcano smoke
-  [[260, 320], [430, 180], [1010, 100], [1150, 110], [130, 600]].forEach(function (v, vi) {
-    for (var s2 = 0; s2 < 4; s2++) {
-      fx("smoke", v[0] - 17, v[1] - 13, { "animation-delay": (-(s2 * 1.75 + vi * 0.9)) + "s" });
-    }
+  [[480, 120], [960, 30], [1300, 50], [1500, 120]].forEach(function (v, vi) {
+    for (var s2 = 0; s2 < 4; s2++) fxm("smoke", v[0] - 12, v[1] - 9, { "animation-delay": (-(s2 * 1.75 + vi * 0.9)) + "s" });
   });
-  // a few village hearths
-  [[330, 1380], [1700, 1050], [560, 1640]].forEach(function (v, vi) {
-    for (var k = 0; k < 3; k++) fx("smoke chimney", v[0] - 12, v[1] - 14, { "animation-delay": (-(k * 2.3 + vi)) + "s" });
+  // torches and braziers on the walls, the keep and the gate; camp fires
+  [[885, 1335], [1040, 1335], [910, 1185], [1068, 1185], [818, 725], [1155, 718], [310, 900], [1625, 900],
+   [430, 940], [1520, 940], [570, 775], [1390, 770], [580, 1020], [1380, 1030], [920, 1075], [1068, 1075],
+   [740, 190], [895, 205], [1025, 225], [1195, 200], [1228, 285], [1415, 305], [537, 268], [690, 285],
+   [345, 1405], [228, 1645]].forEach(function (p, i) {
+    fxm("flame-glow torch", p[0] - 7, p[1] - 9, { "animation-delay": (i * 0.07) + "s" });
   });
-  // drifting cloud wisps around the sky palace
-  [[620, 300, 260, 80], [860, 380, 220, 70], [700, 160, 200, 60]].forEach(function (c, i) {
-    fx("wisp", c[0], c[1], { width: c[2] + "px", height: c[3] + "px", "animation-delay": (-i * 7) + "s" });
+  [[345, 1400], [228, 1640]].forEach(function (v, vi) {
+    for (var k = 0; k < 3; k++) fxm("smoke chimney", v[0] - 8, v[1] - 12, { "animation-delay": (-(k * 2.3 + vi * 1.3)) + "s" });
   });
-  // sparkles on the rivers and lakes
-  [[1760, 500], [1900, 470], [1930, 1120], [160, 1700], [300, 1760], [1700, 1780], [1820, 1860], [1100, 1990]].forEach(function (p, i) {
-    fx("sparkle", p[0], p[1], { "animation-delay": (i * 0.53) + "s" });
+  // sparkles on the river
+  [[1180, 1380], [1120, 1480], [1140, 1600], [1190, 1720], [1160, 1850], [1130, 1980]].forEach(function (p, i) {
+    fxm("sparkle", p[0], p[1], { "animation-delay": (i * 0.61) + "s" });
   });
   // a flock of birds crossing now and then
   for (var b2 = 0; b2 < 5; b2++) {
-    fx("bird", -60 - b2 * 22, 900 + b2 * 12, { "animation-duration": "30s", "animation-delay": (-(b2 * 0.6)) + "s" });
+    fx("bird", -60 - b2 * 22, 1500 + b2 * 12, { "animation-duration": "30s", "animation-delay": (-(b2 * 0.6)) + "s" });
   }
+
+  // district banners
+  DISTRICTS.forEach(function (dd) {
+    var a = anchorAt(dd[1] * SC, dd[2] * SC);
+    var el = document.createElement("div");
+    el.className = "district";
+    el.textContent = dd[0];
+    a.appendChild(el);
+    scaledEls.push({ el: el, base: "translate(-50%, -50%)", origin: "50% 50%" });
+  });
+
   // flickering fire on the keep's summit braziers (shown at its final stage)
   var keepFlames = [];
   function updateKeepFlames(stage) {
@@ -433,7 +547,7 @@
   var cam = { z: 1, tx: 0, ty: 0 };
   var minZ = 1, maxZ = 3;
   var target = null; // smooth zoom target
-  var DEFAULT_FOCUS = { x: 1000, y: 920 };
+  var DEFAULT_FOCUS = { x: 1024 * SC, y: 1010 * SC };
 
   function screenSize() { return { w: viewport.clientWidth || window.innerWidth, h: viewport.clientHeight || window.innerHeight }; }
 
@@ -475,12 +589,13 @@
   function resetLimits() {
     var s = screenSize();
     minZ = Math.max(s.w / W, s.h / H);
-    maxZ = minZ * 4;
+    maxZ = Math.max(s.w / TOWN, s.h / TOWN) * 4;   // same close-up as before the estate grew
   }
 
   function recenter() {
     resetLimits();
-    focusOn(DEFAULT_FOCUS.x, DEFAULT_FOCUS.y, minZ * 1.25);
+    var s = screenSize();
+    focusOn(DEFAULT_FOCUS.x, DEFAULT_FOCUS.y, Math.max(s.w / TOWN, s.h / TOWN) * 1.25);   // opens on the town
   }
 
   var pointers = {};
@@ -570,6 +685,13 @@
         var n = nodes[key], data = bmap[key];
         if (!n || !data) return;
         lastData[key] = data;
+        if (BUILDINGS[key].plot) {
+          var built = plotBuilt(key);
+          if (n.sprite) n.sprite.style.display = built ? "" : "none";
+          n.pill.style.display = built ? "" : "none";
+          n.pad.style.display = built ? "none" : "";
+          if (!built) { setPad(key, data); if (n.task) n.task.style.display = "none"; return; }
+        }
         var isSel = selected === key || menuKey === key;
         var upg = Boolean(data.isUpgrading);
         var can = Boolean(data.canUpgrade);

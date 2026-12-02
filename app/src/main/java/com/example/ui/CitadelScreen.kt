@@ -120,7 +120,8 @@ private class CitadelDioramaBridge(
     private val onBuildingTappedCallback: (BuildingType) -> Unit,
     private val onBuildingActionCallback: (BuildingType, String) -> Unit,
     private val onHarvestTappedCallback: (ResourceType) -> Unit,
-    private val onDioramaReadyCallback: () -> Unit
+    private val onDioramaReadyCallback: () -> Unit,
+    private val onPlotActionCallback: (BuildingType, Int, String) -> Unit = { _, _, _ -> }
 ) {
     private val mainHandler = Handler(Looper.getMainLooper())
 
@@ -133,8 +134,10 @@ private class CitadelDioramaBridge(
     /** A bubble above a building was tapped: INFO, UPGRADE, SPEEDUP or RECRUIT. */
     @JavascriptInterface
     fun onBuildingAction(rawKey: String?, action: String?) {
-        val building = rawKey?.let { BuildingType.fromRaw(it) } ?: return
+        val (building, n) = rawKey?.let { com.example.data.Plots.parse(it) } ?: return
         val act = action?.takeIf { it in setOf("INFO", "UPGRADE", "SPEEDUP", "RECRUIT", "RESEARCH", "REPORTS", "HEAL") } ?: return
+        // Extra plots on the estate ring (part 85): "FARM3" etc.
+        if (n > 1) { mainHandler.post { onPlotActionCallback(building, n, act) }; return }
         mainHandler.post { onBuildingActionCallback(building, act) }
     }
 
@@ -293,6 +296,24 @@ fun CitadelScreen(
         Unit
     }
 
+    // Taps on the extra plots around the town (part 85).
+    val latestPlotAction by rememberUpdatedState { bType: BuildingType, n: Int, action: String ->
+        val now = System.currentTimeMillis()
+        val key = com.example.data.Plots.key(bType, n)
+        when (action) {
+            "UPGRADE" -> {
+                if (com.example.data.Plots.blocker(empire, bType, n, now) == null) onUpgradePlot(bType, n) else selectedBuilding = bType
+            }
+            "SPEEDUP" -> when {
+                empire.activeBuildKey == key && empire.activeBuildEndsAtMs > now -> onSpeedupBuilding()
+                empire.build2Key == key && empire.build2EndsAtMs > now -> onSpeedupBuild2()
+                else -> selectedBuilding = bType
+            }
+            else -> selectedBuilding = bType    // the drawer lists every plot of this building
+        }
+        Unit
+    }
+
     fun pushHarvestPopup(resourceType: ResourceType, amount: Long) {
         if (amount <= 0L) return
         val wv = webViewRef ?: return
@@ -319,6 +340,9 @@ fun CitadelScreen(
             },
             onDioramaReadyCallback = {
                 dioramaReady = true
+            },
+            onPlotActionCallback = { bType, n, action ->
+                latestPlotAction(bType, n, action)
             }
         )
     }
@@ -727,6 +751,27 @@ private fun buildDioramaStateJson(
             put("taskAction", task?.action ?: "")
         }
         buildingsObj.put(bType.name, item)
+    }
+
+    // Extra plots 2-4 for the estate ring (part 85).
+    for (kind in com.example.data.Plots.KINDS) {
+        for (n in 2..com.example.data.Plots.MAX) {
+            val key = com.example.data.Plots.key(kind, n)
+            val inQ1 = empire.activeBuildKey == key && empire.activeBuildEndsAtMs > nowEpochMs
+            val inQ2 = empire.build2Key == key && empire.build2EndsAtMs > nowEpochMs
+            val ends = if (inQ1) empire.activeBuildEndsAtMs else empire.build2EndsAtMs
+            val blocker = com.example.data.Plots.blocker(empire, kind, n, nowEpochMs)
+            val unlockAt = com.example.data.Plots.unlockCastle(kind, n)
+            buildingsObj.put(key, JSONObject().apply {
+                put("level", com.example.data.Plots.level(empire, kind, n))
+                put("isUpgrading", inQ1 || inQ2)
+                put("countdown", if (inQ1 || inQ2) formatCountdown((ends - nowEpochMs).coerceAtLeast(0L)) else "")
+                put("canUpgrade", blocker == null)
+                put("blocker", blocker ?: "")
+                put("locked", empire.keepLevel < unlockAt)
+                put("unlockAt", unlockAt)
+            })
+        }
     }
 
     return JSONObject().apply {

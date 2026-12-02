@@ -809,3 +809,12 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Reports: a new battle report appears within ~10 s; old ones stay in the list
 - [ ] Alliance chat: new lines appear within ~5 s
 - [ ] Supabase → Reports → Egress drops sharply compared with before
+
+## City map (part 85, app only)
+- [ ] The city opens on the Castle; pinch out to see the whole map with the six district banners
+- [ ] Every building stands on its own paved pad; the Watchtower pad by the east wall opens the Watchtower
+- [ ] All 4 Farms / Sawmills / Quarries / Gold Mines / Field Hospitals / Drill Grounds are in their district (plot 1 included)
+- [ ] Below Castle 10 every extra plot shows a lock and "Castle 10 / 15 / 20"; tapping one says when it opens
+- [ ] At Castle 10+ plot 2 of each kind shows a glowing hammer "Build Farm 2"; tapping starts construction (or opens the panel if you can't afford it)
+- [ ] A plot under construction shows scaffolding and a countdown; Speed Up from its bubbles works
+- [ ] Torches flicker, lava glows, volcanoes smoke, the river sparkles

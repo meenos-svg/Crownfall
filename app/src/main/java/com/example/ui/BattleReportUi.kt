@@ -114,84 +114,37 @@ fun BattleReportScreen(log: BattleLog, myUid: String, starred: Boolean, onStar: 
                         }
                     }
 
-                    // ---- why
-                    TanHeader(if (iWon) "Why You Won" else "Why You Lost", center = true)
-                    PaperPanel {
-                        PowerBar(log.attackerPower, log.defenderPower)
-                        Spacer(Modifier.height(6.dp))
-                        BattleWhy.reasons(log).forEach { r ->
-                            Row(Modifier.padding(vertical = 3.dp)) {
-                                Text("•", color = PaperRed, fontSize = 15.sp, modifier = Modifier.width(14.dp))
-                                Text(r, color = PaperInk, fontSize = 14.sp)
-                            }
-                        }
-                        if (!d.present) Text("Older report: full details are recorded for battles from now on.", color = PaperDim, fontSize = 12.sp,
-                            modifier = Modifier.padding(top = 4.dp))
+                    // ---- both teams (part 106: laid out like other 4X reports)
+                    val atkLeft = d.attLeft?.values?.sum() ?: -1L
+                    val defLeft = d.defLeft?.values?.sum() ?: -1L
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
+                        TeamBox(Modifier.weight(1f), "${tagged(log.attackerTag, log.attackerName)}'s team", buildList {
+                            add("Kills" to log.defenderLosses); add("Losses" to log.attackerLosses)
+                            add("Wounded" to log.attackerWounded); add("Survivors" to atkLeft)
+                            if (castle) add("Trap Losses" to 0L)
+                        })
+                        TeamBox(Modifier.weight(1f), "${tagged(log.defenderTag, log.defenderName)}'s team", buildList {
+                            add("Kills" to log.attackerLosses); add("Losses" to log.defenderLosses)
+                            add("Wounded" to log.defenderWounded); add("Survivors" to defLeft)
+                            if (castle) add("Trap Losses" to log.trapsLost)
+                        })
                     }
 
-                    // ---- round-by-round battles (part 46): casualties, bonuses, survival, wall, the rounds
-                    d.sim?.let { sim -> SimSections(log, d, sim, castle) }
-
-                    // ---- both sides, stat by stat
-                    TanHeader("Battle Stats", center = true)
-                    PaperPanel {
-                        CompareHead(log.attackerName, log.defenderName)
-                        val atkSent = d.attSent?.values?.sum(); val defHome = d.defBefore?.values?.sum()
-                        val rows = buildList {
-                            if (d.attLord != null || d.defLord != null) add(Triple("Lord level", d.attLord?.toString() ?: "—", d.defLord?.toString() ?: "—"))
-                            add(Triple("Troops", atkSent?.let { "%,d".format(it) } ?: "?", defHome?.let { "%,d".format(it) } ?: "?"))
-                            add(Triple(if (d.sim != null) "Fighting strength" else "Battle power", formatCompact(log.attackerPower), formatCompact(log.defenderPower)))
-                            add(Triple("Kills", "%,d".format(log.defenderLosses), "%,d".format(log.attackerLosses)))
-                            add(Triple("Losses", "%,d".format(log.attackerLosses), "%,d".format(log.defenderLosses)))
-                            add(Triple("Wounded", "%,d".format(log.attackerWounded), "%,d".format(log.defenderWounded)))
-                            add(Triple("Survivors", d.attLeft?.values?.sum()?.let { "%,d".format(it) } ?: "?", d.defLeft?.values?.sum()?.let { "%,d".format(it) } ?: "?"))
-                            if (d.attPowerLost != null || d.defPowerLost != null)
-                                add(Triple("Power lost", d.attPowerLost?.let { formatCompact(it) } ?: "—", d.defPowerLost?.let { formatCompact(it) } ?: "—"))
-                            add(Triple("Troop tiers", "×${"%.2f".format(d.attTier)}", "×${"%.2f".format(d.defTier)}"))
-                            val counter = log.counterPct * if (log.battleType == "DEFENSE") -1 else 1
-                            add(Triple("Army mix", pct(counter.toDouble()), pct(-counter.toDouble())))
-                            add(Triple("Attack bonus", pct(d.attBonus.sumOf { it.second }), if (d.bothSides) pct(d.defAtkBonus.sumOf { it.second }) else "—"))
-                            add(Triple("Defence bonus", if (d.bothSides) pct(d.attDefBonus.sumOf { it.second }) else "—", pct(d.defBonus.sumOf { it.second })))
-                            if (castle) {
-                                add(Triple("Wall & keep", "—", "+" + formatCompact(d.wallPower + d.keepPower)))
-                                add(Triple("Traps", "—", "%,d".format(d.traps.values.sum())))
-                                add(Triple("Traps lost", "—", "%,d".format(log.trapsLost)))
-                            }
-                        }
-                        rows.forEachIndexed { i, (k, a, b) -> CompareRow(k, a, b, shaded = i % 2 == 1) }
-                    }
-
-                    // ---- every bonus, both sides
+                    // ---- troop attributes: every bonus, both sides, in one list
                     if (d.present) {
-                        TanHeader("Attack Bonuses", center = true)
+                        TanHeader("Troop Attributes", center = true)
                         PaperPanel {
                             CompareHead(log.attackerName, log.defenderName)
-                            val other = d.defAtkBonus.toMap()
-                            d.attBonus.forEachIndexed { i, (n, v) ->
-                                CompareRow(n, pct(v), other[n]?.let { pct(it) } ?: "—", shaded = i % 2 == 1, dimA = v == 0.0, dimB = (other[n] ?: 0.0) == 0.0)
+                            val atk = LinkedHashMap<String, Double>().apply { d.attBonus.forEach { (n, v) -> put(n, v) }; d.attDefBonus.forEach { (n, v) -> put(n, v) } }
+                            val def = LinkedHashMap<String, Double>().apply { d.defAtkBonus.forEach { (n, v) -> put(n, v) }; d.defBonus.forEach { (n, v) -> put(n, v) } }
+                            (atk.keys + def.keys).distinct().forEachIndexed { i, n ->
+                                val a = atk[n]; val b = def[n]
+                                CompareRow(n, a?.let { pct(it) } ?: "—", b?.let { pct(it) } ?: "—", shaded = i % 2 == 1,
+                                    dimA = (a ?: 0.0) == 0.0, dimB = (b ?: 0.0) == 0.0)
                             }
+                            if (!d.bothSides) Text("Older report: only part of each side's bonuses was recorded.",
+                                color = PaperDim, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
                         }
-                        TanHeader("Defence Bonuses", center = true)
-                        PaperPanel {
-                            CompareHead(log.attackerName, log.defenderName)
-                            val mine = d.attDefBonus.toMap()
-                            d.defBonus.forEachIndexed { i, (n, v) ->
-                                CompareRow(n, mine[n]?.let { pct(it) } ?: "—", pct(v), shaded = i % 2 == 1, dimA = (mine[n] ?: 0.0) == 0.0, dimB = v == 0.0)
-                            }
-                        }
-                        if (!d.bothSides) Text("Older report: the attacker's defence and the defender's attack are recorded for battles from now on.",
-                            color = PaperDim, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp))
-                    }
-
-                    // ---- each army, troop by troop
-                    if (d.attSent != null || d.defBefore != null) {
-                        TanHeader("Attacker's Army", center = true)
-                        PaperPanel { ArmyList(d.attSent, d.attLeft, { d.attTierOf(it) }, AtkRed) }
-                        TanHeader("Defender's Army", center = true)
-                        PaperPanel { ArmyList(d.defBefore, d.defLeft, { d.defTierOf(it) }, DefBlue) }
-                    }
-
-                    if (d.present) {
                         if (castle) {
                             TanHeader("Castle Defences", center = true)
                             PaperPanel {
@@ -202,6 +155,12 @@ fun BattleReportScreen(log: BattleLog, myUid: String, starred: Boolean, onStar: 
                             }
                         }
                     }
+
+                    // ---- everything else (troop by troop, why, round by round) behind one button
+                    var detailsOpen by remember { mutableStateOf(false) }
+                    GildedButton(text = "Battle Details", onClick = { detailsOpen = true },
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 60.dp, vertical = 14.dp).testTag("battle_details_button"))
+                    if (detailsOpen) BattleDetailsDialog(log, d, castle, iWon) { detailsOpen = false }
                     }
                     Spacer(Modifier.height(16.dp))
                 }
@@ -529,6 +488,44 @@ private fun RoundRow(r: com.example.data.SimRound, shaded: Boolean) {
                 if (r.trapsBroken > 0) add("Siege smashed ${r.trapsBroken} traps")
             }
             if (notes.isNotEmpty()) Text(notes.joinToString(" · "), color = PaperDim, fontSize = 11.sp, modifier = Modifier.padding(start = 38.dp))
+        }
+    }
+}
+
+/**
+ * Battle Details (part 106): each army troop by troop (sent → survivors, losses), why the battle went as it did, and
+ * the round-by-round fight, kept off the report's front page.
+ */
+@Composable
+private fun BattleDetailsDialog(log: BattleLog, d: BattleDetails, castle: Boolean, iWon: Boolean, onDismiss: () -> Unit) {
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        Column(Modifier.fillMaxSize().background(Color(0xFF14110F)).statusBarsPadding().navigationBarsPadding()) {
+            ReportTitleBar("Battle Details", onBack = onDismiss)
+            ParchmentPage {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    if (d.attSent != null || d.defBefore != null) {
+                        TanHeader("Attacker: ${tagged(log.attackerTag, log.attackerName)}", center = true)
+                        PaperPanel { ArmyList(d.attSent, d.attLeft, { d.attTierOf(it) }, AtkRed) }
+                        TanHeader("Defender: ${tagged(log.defenderTag, log.defenderName)}", center = true)
+                        PaperPanel { ArmyList(d.defBefore, d.defLeft, { d.defTierOf(it) }, DefBlue) }
+                    }
+                    TanHeader(if (iWon) "Why You Won" else "Why You Lost", center = true)
+                    PaperPanel {
+                        PowerBar(log.attackerPower, log.defenderPower)
+                        Spacer(Modifier.height(6.dp))
+                        BattleWhy.reasons(log).forEach { r ->
+                            Row(Modifier.padding(vertical = 3.dp)) {
+                                Text("•", color = PaperRed, fontSize = 15.sp, modifier = Modifier.width(14.dp))
+                                Text(r, color = PaperInk, fontSize = 14.sp)
+                            }
+                        }
+                    }
+                    d.sim?.let { sim -> SimSections(log, d, sim, castle) }
+                    if (!d.present) Text("Older report: full details are recorded for battles from now on.", color = PaperDim, fontSize = 12.sp,
+                        modifier = Modifier.padding(14.dp))
+                    Spacer(Modifier.height(16.dp))
+                }
+            }
         }
     }
 }

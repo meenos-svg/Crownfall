@@ -26,7 +26,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Forest
 import androidx.compose.material.icons.filled.Grass
-import androidx.compose.material.icons.filled.HourglassTop
 import androidx.compose.material.icons.filled.Landscape
 import androidx.compose.material.icons.filled.MonetizationOn
 import androidx.compose.material.icons.filled.Shield
@@ -177,11 +176,10 @@ fun CrownfallTopResourceHud(
                     if (empire != null) {   // tap to stack more shield time
                         val on = empire.shieldUntilEpochMs > nowEpochMs
                         HudChip(Icons.Filled.Shield, if (on) ArcaneEmerald else WeatheredAsh,
-                            if (on) com.example.data.Shield.format(empire.shieldUntilEpochMs - nowEpochMs) else "+", "Peace Shield",
+                            // part 102: a live countdown in hours (e.g. 30:15:22) while a shield is up
+                            if (on) com.example.data.formatCountdown(empire.shieldUntilEpochMs - nowEpochMs) else "+", "Peace Shield",
                             Modifier.clickable(onClick = onShieldClick).testTag("hud_shield"))
                     }
-                    HudChip(Icons.Filled.HourglassTop, GildedHighlight, empire?.let { com.example.data.Speedups.short(it) } ?: "0m", "Speed-ups (5, 15 and 60 minutes)")
-                    Text("🎒", fontSize = 16.sp, modifier = Modifier.clickable(onClick = onBagClick).padding(horizontal = 4.dp).testTag("hud_bag"))
                 }
             }
         }
@@ -207,7 +205,7 @@ private fun HudChip(icon: ImageVector, tint: Color, text: String, desc: String, 
     ) {
         Icon(icon, contentDescription = desc, tint = tint, modifier = Modifier.size(13.dp))
         Spacer(Modifier.width(3.dp))
-        Text(text, style = MaterialTheme.typography.labelMedium, color = ParchmentIvory)
+        Text(text, style = MaterialTheme.typography.labelMedium, color = ParchmentIvory, maxLines = 1, softWrap = false)
     }
 }
 

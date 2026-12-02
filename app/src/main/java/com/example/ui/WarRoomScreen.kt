@@ -85,8 +85,7 @@ fun WarRoomScreen(
     onActivateShield: (Int) -> Unit,
     onSignOut: () -> Unit
 ) {
-    var mainTab by remember { mutableIntStateOf(0) } // 0 = Rankings, 1 = Battle Logs, 2 = Lord Profile
-    var rankingType by remember { mutableIntStateOf(0) } // 0 = Top Lords, 1 = Top Alliances
+    var mainTab by remember { mutableIntStateOf(1) } // 1 = Battle Logs, 2 = Lord Profile (Rankings moved to your profile, part 102)
     var logFilter by remember { mutableIntStateOf(0) } // 0 = Realm, 1 = Mine, 2 = Alliance
 
     val filteredLogs = remember(battleLogs, logFilter, empire.userId, empire.allianceId) {
@@ -151,13 +150,6 @@ fun WarRoomScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 WarTabChip(
-                    selected = mainTab == 0,
-                    label = "Rankings",
-                    icon = Icons.Filled.EmojiEvents,
-                    onClick = { mainTab = 0 },
-                    modifier = Modifier.weight(1f).testTag("war_tab_rankings")
-                )
-                WarTabChip(
                     selected = mainTab == 1,
                     label = "Battle Logs",
                     icon = Icons.Filled.HistoryEdu,
@@ -175,143 +167,6 @@ fun WarRoomScreen(
         }
 
         when (mainTab) {
-            0 -> {
-                item {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        FilterChip(
-                            selected = rankingType == 0,
-                            onClick = { rankingType = 0 },
-                            label = { Text("Top Lords") },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = CrownGold,
-                                selectedLabelColor = DarkInkOnGold,
-                                containerColor = ForgedIron,
-                                labelColor = ParchmentIvory
-                            ),
-                            modifier = Modifier.weight(1f).height(44.dp)
-                        )
-                        FilterChip(
-                            selected = rankingType == 1,
-                            onClick = { rankingType = 1 },
-                            label = { Text("Top Alliances") },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = WarCrimson,
-                                selectedLabelColor = ParchmentIvory,
-                                containerColor = ForgedIron,
-                                labelColor = ParchmentIvory
-                            ),
-                            modifier = Modifier.weight(1f).height(44.dp)
-                        )
-                    }
-                }
-
-                if (rankingType == 0) {
-                    if (kingdoms.isEmpty()) {
-                        item {
-                            ObsidianCard {
-                                Text(
-                                    "No lords recorded in Realm I yet.",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = WeatheredAsh
-                                )
-                            }
-                        }
-                    } else {
-                        itemsIndexed(kingdoms, key = { _, k -> k.ownerUid }) { index, k ->
-                            val isMe = k.ownerUid == empire.userId
-                            ObsidianCard(highlightBorder = if (isMe) CrownGold else EtchedSteel) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        modifier = Modifier.weight(1f)
-                                    ) {
-                                        RankBadge(index + 1)
-                                        Spacer(Modifier.width(12.dp))
-                                        Column {
-                                            Text(
-                                                text = (if (k.allianceTag.isNotBlank()) "[${k.allianceTag}] " else "") + k.lordName,
-                                                style = MaterialTheme.typography.titleSmall,
-                                                color = if (isMe) GildedHighlight else ParchmentIvory,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
-                                            Text(
-                                                text = "Keep Lv.${k.keepLevel} • (${k.coordX}, ${k.coordY})",
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = WeatheredAsh
-                                            )
-                                        }
-                                    }
-                                    Text(
-                                        text = formatCompact(k.power),
-                                        style = MonoStatStyle,
-                                        color = CrownGold
-                                    )
-                                }
-                            }
-                        }
-                    }
-                } else {
-                    if (alliances.isEmpty()) {
-                        item {
-                            ObsidianCard {
-                                Text(
-                                    "No alliances have been forged yet. Found the first banner in the Alliance tab!",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = WeatheredAsh
-                                )
-                            }
-                        }
-                    } else {
-                        itemsIndexed(alliances, key = { _, a -> a.id }) { index, a ->
-                            ObsidianCard(highlightBorder = if (a.id == empire.allianceId) CrownGold else EtchedSteel) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        modifier = Modifier.weight(1f)
-                                    ) {
-                                        RankBadge(index + 1)
-                                        Spacer(Modifier.width(12.dp))
-                                        Column {
-                                            Text(
-                                                text = "[${a.tag}] ${a.name}",
-                                                style = MaterialTheme.typography.titleSmall,
-                                                color = ParchmentIvory,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
-                                            Text(
-                                                text = "${a.memberCount}/30 Lords • ${a.motto}",
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = WeatheredAsh,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
-                                        }
-                                    }
-                                    Text(
-                                        text = formatCompact(a.totalPower),
-                                        style = MonoStatStyle,
-                                        color = CrownGold
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
             1 -> {
                 item {
                     Row(
@@ -394,7 +249,7 @@ private fun WarTabChip(
 }
 
 @Composable
-private fun RankBadge(rank: Int) {
+internal fun RankBadge(rank: Int) {
     val color = when (rank) {
         1 -> CrownGold
         2 -> StoneSilver

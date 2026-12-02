@@ -708,31 +708,6 @@ fun RealmMapScreen(
             frame?.let { drawRealmIso(painter, it, camera, localDensity, smoothNow, textMeasurer) }
         }
 
-        // Debug builds: zoom presets, the demo realm, and a send-march shortcut (the spec's toolbar)
-        if (com.example.BuildConfig.DEBUG) {
-            Row(
-                Modifier.align(Alignment.CenterEnd).padding(end = 6.dp)
-                    .clip(RoundedCornerShape(10.dp)).background(Color(0xCC0B0B0F)).padding(4.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    listOf(0.25f, 0.6f, 1.2f).forEach { z ->
-                        Text("${z}x", color = ParchmentIvory, fontSize = 11.sp, modifier = Modifier
-                            .clip(RoundedCornerShape(6.dp)).background(Color(0xFF2A211A))
-                            .clickable { camera = camera.copy(zoom = z).clamped() }.padding(horizontal = 6.dp, vertical = 3.dp))
-                    }
-                    Text(if (demoMode) "Real" else "Demo", color = GildedHighlight, fontSize = 11.sp, modifier = Modifier
-                        .clip(RoundedCornerShape(6.dp)).background(Color(0xFF3A2614))
-                        .clickable { demoMode = !demoMode }.padding(horizontal = 6.dp, vertical = 3.dp).testTag("map_debug_demo"))
-                    Text("March", color = GildedHighlight, fontSize = 11.sp, modifier = Modifier
-                        .clip(RoundedCornerShape(6.dp)).background(Color(0xFF3A2614))
-                        .clickable { (selectedTarget ?: ringTarget)?.let { dispatchTarget = it; ringTarget = null } }
-                        .padding(horizontal = 6.dp, vertical = 3.dp))
-                    Text("z %.2f\n%s".format(camera.zoom, LodTier.of(camera.zoom).name.take(5)), color = WeatheredAsh, fontSize = 9.sp)
-                }
-            }
-        }
-
         // Status banners under the top bar (expedition, dragon away, stronghold hint)
         Column(
             modifier = Modifier
@@ -796,7 +771,6 @@ fun RealmMapScreen(
                 MapToolButton("🗺", "World", "map_overview") { overviewOpen = true }
                 MapToolButton("🔎", "Search", "map_search") { searchOpen = true }
                 if (realms.size > 1) MapToolButton("🌍", "Realms", "map_realms") { realmsOpen = true }
-                MapToolButton("👑", "Court", "map_court", onClick = onOpenRoyalCourt)
             }
             // Coordinates of the middle of the screen, a go-to search, and Return home
             val (cxw, cyw) = if (canvasSize.width > 0) screenToWorld(Offset(canvasSize.width / 2f, canvasSize.height / 2f), canvasSize)

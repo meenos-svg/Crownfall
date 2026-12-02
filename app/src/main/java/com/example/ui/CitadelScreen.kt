@@ -135,7 +135,7 @@ private class CitadelDioramaBridge(
     @JavascriptInterface
     fun onBuildingAction(rawKey: String?, action: String?) {
         val (building, n) = rawKey?.let { com.example.data.Plots.parse(it) } ?: return
-        val act = action?.takeIf { it in setOf("INFO", "UPGRADE", "SPEEDUP", "RECRUIT", "RESEARCH", "REPORTS", "HEAL", "FORGE") } ?: return
+        val act = action?.takeIf { it in setOf("INFO", "UPGRADE", "SPEEDUP", "RECRUIT", "RESEARCH", "REPORTS", "HEAL", "FORGE", "HEROES", "EMBASSY", "HELP", "CHESTS", "TRAPS") } ?: return
         // Extra plots on the estate ring (part 85): "FARM3" etc.
         if (n > 1) { mainHandler.post { onPlotActionCallback(building, n, act) }; return }
         mainHandler.post { onBuildingActionCallback(building, act) }
@@ -290,6 +290,11 @@ fun CitadelScreen(
             "RESEARCH" -> { researchOpen = true }
             "HEAL" -> { healOpen = true }
             "FORGE" -> { forgeOpen = true }   // the Blacksmith Forge's own bubble opens the Armory
+            "HEROES" -> onOpenHeroes()
+            "EMBASSY" -> { onLoadEmbassy(); help.onLoad(); embassyOpen = true }
+            "HELP" -> help.onHelpAll()
+            "CHESTS" -> help.onOpenChests()
+            "TRAPS" -> { selectedBuilding = BuildingType.WALL }   // the Wall's panel builds and repairs traps
             "REPORTS" -> onOpenScoutReports()
             "RECRUIT" -> {
                 val troops = GameCatalog.troopTypesFor(bType)
@@ -376,7 +381,9 @@ fun CitadelScreen(
             empire = empire,
             pendingAll = pendingAll,
             nowEpochMs = nowEpochMs,
-            selectedBuilding = selectedBuilding
+            selectedBuilding = selectedBuilding,
+            helps = help.canHelp.size,
+            chests = help.chests
         )
         wv.evaluateJavascript(
             "window.CrownfallDiorama && window.CrownfallDiorama.updateState($stateJson);",
@@ -713,7 +720,9 @@ private fun buildDioramaStateJson(
     empire: PlayerEmpire,
     pendingAll: ResourceCost,
     nowEpochMs: Long,
-    selectedBuilding: BuildingType?
+    selectedBuilding: BuildingType?,
+    helps: Int = 0,
+    chests: Long = 0L
 ): String {
     val activeBuild = BuildingType.fromRaw(empire.activeBuildKey)
     val buildingsObj = JSONObject()
@@ -750,6 +759,14 @@ private fun buildDioramaStateJson(
             put("pendingFormatted", formatCompact(pending))
             put("heals", bType == BuildingType.HOSPITAL)
             put("forges", bType == BuildingType.FORGE)
+            put("heroes", bType == BuildingType.KEEP)
+            put("embassy", bType == BuildingType.EMBASSY)
+            if (bType == BuildingType.ALLIANCE_HALL && empire.allianceId.isNotBlank()) {
+                put("allianceHall", true)
+                put("helps", helps)
+                put("chests", chests)
+            }
+            put("traps", bType == BuildingType.WALL)
             put("isHealing", bType == BuildingType.HOSPITAL && com.example.data.Fortifications.isHealing(empire, nowEpochMs))
             val task = dioramaTask(empire, bType, nowEpochMs)
             put("task", task?.text ?: "")

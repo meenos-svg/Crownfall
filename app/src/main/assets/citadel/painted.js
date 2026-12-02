@@ -163,6 +163,21 @@
     '<g transform="rotate(-35 24 9)"><rect x="17" y="5" width="13" height="6" rx="1.2" fill="#9aa2ab" stroke="#25292e" stroke-width="1.2"/>' +
     '<rect x="22.3" y="11" width="2.6" height="11" rx="1" fill="#8a5a2b" stroke="#3a210c" stroke-width="1"/></g>' +
     '<circle cx="11" cy="12" r="1.4" fill="#ffb347"/><circle cx="8" cy="9" r="1" fill="#ffd34d"/></svg>';
+  // a knight's helm (Keep: Heroes)
+  ICONS.HEROES = '<svg viewBox="0 0 40 40"><path d="M9 30V17c0-7 5-12 11-12s11 5 11 12v13l-4 3H13z" fill="#b8c0c9" stroke="#2b3036" stroke-width="1.4" stroke-linejoin="round"/>' +
+    '<path d="M12 19h16v4H12z" fill="#2b3036"/><path d="M20 5v25" stroke="#7d868f" stroke-width="1.4"/>' +
+    '<path d="M20 5c3-4 8-4 10-1-3 0-6 1-8 4z" fill="#c0392b" stroke="#6b1a12" stroke-width="1"/></svg>';
+  // two clasped hands (Embassy, Alliance help)
+  ICONS.EMBASSY = '<svg viewBox="0 0 40 40"><path d="M5 16l8-5 7 4 7-4 8 5-6 9-9 6-9-6z" fill="#e7b98f" stroke="#5a3a1a" stroke-width="1.3" stroke-linejoin="round"/>' +
+    '<path d="M13 11l7 8 7-8" fill="none" stroke="#5a3a1a" stroke-width="1.2"/><path d="M4 15l4 9M36 15l-4 9" stroke="#2f5aa8" stroke-width="3.5" stroke-linecap="round"/></svg>';
+  ICONS.HELP = ICONS.EMBASSY;
+  // a treasure chest (alliance chests)
+  ICONS.CHESTS = '<svg viewBox="0 0 40 40"><path d="M6 17c0-6 6-9 14-9s14 3 14 9z" fill="#a0612b" stroke="#3a210c" stroke-width="1.3"/>' +
+    '<rect x="6" y="17" width="28" height="15" rx="2" fill="#8a5a2b" stroke="#3a210c" stroke-width="1.3"/>' +
+    '<path d="M6 21h28" stroke="#e6c25a" stroke-width="2"/><rect x="17" y="18" width="6" height="7" rx="1" fill="#ffd34d" stroke="#8a5a00"/></svg>';
+  // spikes (Wall: traps)
+  ICONS.TRAPS = '<svg viewBox="0 0 40 40"><path d="M4 33h32" stroke="#3a2a18" stroke-width="3"/>' +
+    '<path d="M7 33l4-20 4 20M15 33l5-25 5 25M25 33l4-20 4 20" fill="#9aa2ab" stroke="#25292e" stroke-width="1.3" stroke-linejoin="round"/></svg>';
   var lastData = {};
   var stateSeen = false;   // the first update only sets things up; bursts play on later changes
   var menuKey = null;
@@ -179,6 +194,11 @@
     if (d.heals) list.push({ action: "HEAL", label: d.isHealing ? "Healing" : "Heal", cls: "red" });
     if (d.researches) list.push({ action: "RESEARCH", label: d.isResearching ? "Researching" : "Research", cls: "" });
     if (d.forges) list.push({ action: "FORGE", label: "Forge", cls: "red" });
+    if (d.heroes) list.push({ action: "HEROES", label: "Heroes", cls: "" });
+    if (d.embassy) list.push({ action: "EMBASSY", label: "Embassy", cls: "" });
+    if (d.allianceHall) list.push({ action: "HELP", label: d.helps > 0 ? "Help (" + d.helps + ")" : "Help", cls: d.helps > 0 ? "green" : "", off: !(d.helps > 0) });
+    if (d.chests > 0) list.push({ action: "CHESTS", label: "Chests (" + d.chests + ")", cls: "green" });
+    if (d.traps) list.push({ action: "TRAPS", label: "Traps", cls: "red" });
     return list;
   }
 

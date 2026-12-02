@@ -196,7 +196,8 @@
     if (d.forges) list.push({ action: "FORGE", label: "Forge", cls: "red" });
     if (d.heroes) list.push({ action: "HEROES", label: "Heroes", cls: "" });
     if (d.embassy) list.push({ action: "EMBASSY", label: "Embassy", cls: "" });
-    if (d.allianceHall) list.push({ action: "HELP", label: d.helps > 0 ? "Help (" + d.helps + ")" : "Help", cls: d.helps > 0 ? "green" : "", off: !(d.helps > 0) });
+    if (d.embassyHelp) list.push({ action: "HELP", label: d.helps > 0 ? "Help (" + d.helps + ")" : "Help", cls: d.helps > 0 ? "green" : "" });
+    if (d.allianceHall) list.push({ action: "HELP", label: d.helps > 0 ? "Help (" + d.helps + ")" : "Help", cls: d.helps > 0 ? "green" : "" });
     if (d.chests > 0) list.push({ action: "CHESTS", label: "Chests (" + d.chests + ")", cls: "green" });
     if (d.traps) list.push({ action: "TRAPS", label: "Traps", cls: "red" });
     return list;

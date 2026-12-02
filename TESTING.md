@@ -878,3 +878,10 @@ Most need a second Google account (a friend or a second phone).
 - [ ] A march to a nearby monster still takes a reasonable time (same share of the map: 1.5x as long as before)
 - [ ] The Sovereign Citadel and its four turrets sit in the middle; the Black Soil keeps castles off the centre
 - [ ] New players and teleports land on open ground (not water, lava or mountains)
+
+## Realm 1's new map (SQL 97)
+- [ ] Run SQL part 97 after part 96
+- [ ] Realm 1 shows the new painted map: sharp when zoomed in, no visible seams between the 9 pieces
+- [ ] No castle, monster, tile or landmark sits in the sea, a river, a lake, lava or on a mountain
+- [ ] Precise Teleport / founding a stronghold onto water or mountains is refused; open grass works
+- [ ] Realms 2 and 3 still show their old maps (visit through the Waygate)

@@ -3,7 +3,7 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `96` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `97` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -98,3 +98,4 @@ throwaway project, never on the live game.
 | 83 | Faster battles: troop-on-troop damage x2 at Tier 1 rising to x5 at Tier 4, so mixed-army battles end in about 7–10 rounds (maxed about 12) instead of running to the 20-round limit; walls and traps unchanged |
 | 84 | Lean downloads: the app fetches only what changed (map_spawns_since, marches_since, newer battle reports and chat lines) instead of whole lists every few seconds — about 90% less data; daily clean-up of reports and chat over 30 days and finished marches over 7 days |
 | 96 | Bigger realm: every realm is 3x wider (4,200 units, 300 × 300 map squares, 1,800 × 1,800 tiles); every stored position is scaled once (castles, strongholds, camps, marches, rallies, spawns, banners, sites, landmarks, dragon), zones scale with it, marches cover 2.4 tiles a second (was 1.2, so the same share of the map takes 1.5x as long), 3x monsters and resource tiles and 2x rally bosses; the land mask is read at a third of the scale (parts 85–95 were app-only art) |
+| 97 | Realm 1's new painted map: a full-detail land map (one bit per square, `land_mask_hi`) traced from the new painting's water, lava and mountains; castles, strongholds, camps, landmarks and the dragon on blocked ground move to the nearest open spot; monsters and tiles never spawn on water, lava or mountains (all realms); Bastion 3 moves out of a lava rift |

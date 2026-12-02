@@ -7,7 +7,7 @@ What's still to build, and what to keep an eye on. Update this with every part.
 | Item | Where it came from | Notes |
 | :--- | :--- | :--- |
 | Sanctuary revive rules | Part 59 | Ours: once a day after 3 daily quests, a quarter of the pool, 30 Food + 30 Wood a troop, pool kept 7 days. |
-| Bigger realm rules that are ours | Part 96 | 3x size (300 × 300 squares), march speed doubled per tile so trips are 1.5x, 3x monsters / tiles and 2x bosses. The realm painting is the old 1,600 px one stretched 3x, so it's soft when zoomed in: a new painted map (or 3 × 3 painted sections) would sharpen it. |
+| Bigger realm rules that are ours | Part 96 | 3x size (300 × 300 squares), march speed doubled per tile so trips are 1.5x, 3x monsters / tiles and 2x bosses. Realm 1 has a new 4,500 px painted map (part 97, made from `tools/realm/layout.py` and painted by Gemini in 9 pieces, stitched with `tools/realm/stitch.py`); realms 2 and 3 still use their old paintings stretched 3x, and need their own layouts and paintings (misty lakes, volcanic). A realm minimap (Gemini's overview painting) is not built yet. |
 | Mages at higher tiers | Part 52 | More troop tiers were promised; the roster stops at T4. |
 | Gem sources | Part 61 / 68 | 1,000 starting Gems, Daily Activity chests (500 a day), 10–150 per alliance chest. (The old daily quest chest's 300 Gems and keys went with it.) Gems buy VIP points (100 for 100, 1,000 for 900; ours, part 76). |
 | Banner burning rules that are ours | Part 72 | 50,000 militia guard (+ Turf Supremacy), any member can burn, attackers' wounded go 60% to hospital; the spec gives only the 15,000 Duel points. |

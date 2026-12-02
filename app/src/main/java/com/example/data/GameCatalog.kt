@@ -458,7 +458,7 @@ object GameCatalog {
         // 8 Shadow Bastions (PvE Raids & Alliance Rallies)
         WorldNpcNode("bastion_1", "Ashen Watchtower", "BASTION", 1, 85, 103, 850, null, 600, 500, 400, 260),
         WorldNpcNode("bastion_2", "Ironfang Outpost", "BASTION", 2, 199, 79, 1650, null, 950, 820, 680, 420),
-        WorldNpcNode("bastion_3", "Crimson Redoubt", "BASTION", 3, 133, 187, 2800, null, 1450, 1250, 1050, 680),
+        WorldNpcNode("bastion_3", "Crimson Redoubt", "BASTION", 3, 131, 186, 2800, null, 1450, 1250, 1050, 680),
         WorldNpcNode("bastion_4", "Dreadspire Keep", "BASTION", 4, 223, 175, 4500, null, 2100, 1850, 1600, 1050),
         WorldNpcNode("bastion_5", "Obsidian Citadel", "BASTION", 5, 139, 163, 7200, null, 3200, 2800, 2500, 1800),
         WorldNpcNode("bastion_6", "Blighted Fortress", "BASTION", 2, 67, 217, 1800, null, 1000, 900, 740, 450),

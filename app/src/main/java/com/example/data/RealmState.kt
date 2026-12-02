@@ -12,7 +12,7 @@ import kotlin.random.Random
  *    entity, so a tap on any covered tile finds the castle or boss.
  *  - [territory]: the alliance slot owning each tile, or -1.
  */
-class RealmGrid(val terrain: ByteArray = ByteArray(TILE_COUNT)) {
+class RealmTiles(val terrain: ByteArray = ByteArray(TILE_COUNT)) {
     init { require(terrain.size == TILE_COUNT) { "terrain must have $TILE_COUNT cells" } }
 
     val occupancy = IntArray(TILE_COUNT) { -1 }
@@ -75,14 +75,14 @@ class RealmGrid(val terrain: ByteArray = ByteArray(TILE_COUNT)) {
         const val EDGE_TOP_LEFT = 8
 
         /** Loads terrain.bin bytes, falling back to open grass with a sea edge when missing or the wrong size. */
-        fun fromTerrain(bytes: ByteArray?): RealmGrid {
-            if (bytes != null && bytes.size == TILE_COUNT) return RealmGrid(bytes)
+        fun fromTerrain(bytes: ByteArray?): RealmTiles {
+            if (bytes != null && bytes.size == TILE_COUNT) return RealmTiles(bytes)
             val t = ByteArray(TILE_COUNT)
             for (y in 0 until GRID_SIZE) for (x in 0 until GRID_SIZE) {
                 val edge = x < 6 || y < 6 || x >= GRID_SIZE - 6 || y >= GRID_SIZE - 6
                 t[tileIndex(x, y)] = (if (edge) ISO_MAP_CONFIG.T_WATER else ISO_MAP_CONFIG.T_GRASS).toByte()
             }
-            return RealmGrid(t)
+            return RealmTiles(t)
         }
     }
 }
@@ -119,13 +119,13 @@ class RealmScene(val kinds: Array<EntityKind>, val gx: IntArray, val gy: IntArra
     val drawOrder: IntArray = (0 until kinds.size).sortedWith(compareBy({ depth[it] }, { size[it] }, { gx[it] })).toIntArray()
 
     /** Writes every footprint into [grid]'s occupancy; important entities win shared tiles. */
-    fun register(grid: RealmGrid) {
+    fun register(grid: RealmTiles) {
         grid.clearOccupancy()
         (0 until count).sortedBy { kinds[it].pickPriority }.forEach { i -> grid.force(i, gx[i], gy[i], size[i]) }
     }
 
     /** Index of the entity at (gx, gy) — or on one of the tiles just south of it, since tall bodies rise north. */
-    fun pick(grid: RealmGrid, tx: Int, ty: Int): Int {
+    fun pick(grid: RealmTiles, tx: Int, ty: Int): Int {
         for ((dx, dy) in PICK_PROBE) {
             val e = grid.entityAt(tx + dx, ty + dy); if (e >= 0) return e
         }
@@ -155,12 +155,12 @@ class RealmScene(val kinds: Array<EntityKind>, val gx: IntArray, val gy: IntArra
 object RealmDemoSeeder {
     data class Placed(val kind: EntityKind, val x: Int, val y: Int, val owner: Int = -1, val level: Int = 1, val name: String = "")
     data class DemoMarch(val fromX: Int, val fromY: Int, val toX: Int, val toY: Int, val owner: Int, val progress: Float)
-    class Demo(val grid: RealmGrid, val entities: List<Placed>, val marches: List<DemoMarch>, val allianceTags: List<String>)
+    class Demo(val grid: RealmTiles, val entities: List<Placed>, val marches: List<DemoMarch>, val allianceTags: List<String>)
 
     private val NAMES = listOf("Aldric", "Brienne", "Caspian", "Dagny", "Eamon", "Freya", "Gareth", "Hilde", "Ivo", "Jorun",
         "Kael", "Liora", "Magnus", "Nessa", "Osric", "Petra", "Quill", "Rowan", "Sigrid", "Tobin")
 
-    fun seed(grid: RealmGrid = RealmGrid.fromTerrain(null), seed: Int = 100): Demo {
+    fun seed(grid: RealmTiles = RealmTiles.fromTerrain(null), seed: Int = 100): Demo {
         val rnd = Random(seed)
         val out = ArrayList<Placed>()
         grid.clearOccupancy(); grid.clearTerritory()

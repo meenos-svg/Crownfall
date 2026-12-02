@@ -6,7 +6,7 @@ import com.example.data.IsoMath
 import com.example.data.LodTier
 import com.example.data.EntityKind
 import com.example.data.RealmDemoSeeder
-import com.example.data.RealmGrid
+import com.example.data.RealmTiles
 import com.example.data.RealmScene
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -79,7 +79,7 @@ class IsoMapTest {
     }
 
     @Test fun `flat occupancy blocks overlap, water and the clearance ring`() {
-        val g = RealmGrid.fromTerrain(null)
+        val g = RealmTiles.fromTerrain(null)
         assertEquals(ISO_MAP_CONFIG.TILE_COUNT, g.occupancy.size)
         assertEquals(10 * 300 + 7, ISO_MAP_CONFIG.tileIndex(7, 10))
         assertTrue(g.place(0, 100, 100, 3))
@@ -97,7 +97,7 @@ class IsoMapTest {
         val t = ByteArray(ISO_MAP_CONFIG.TILE_COUNT)
         t[ISO_MAP_CONFIG.tileIndex(50, 60)] = ISO_MAP_CONFIG.T_ROCK.toByte()
         t[ISO_MAP_CONFIG.tileIndex(51, 60)] = ISO_MAP_CONFIG.T_FOREST.toByte()
-        val g = RealmGrid.fromTerrain(t)
+        val g = RealmTiles.fromTerrain(t)
         assertTrue(g.isBlocked(50, 60)); assertFalse(g.isBlocked(51, 60)); assertTrue(g.isBlocked(-1, 0))
         assertFalse(g.place(0, 49, 59, 2)); assertTrue(g.place(0, 51, 59, 2))
     }
@@ -112,7 +112,7 @@ class IsoMapTest {
         assertEquals(99, scene.gx[1]); assertEquals(99, scene.gy[1])
         val order = scene.drawOrder.toList()
         assertEquals(listOf(2, 1, 0), order.filter { it != 3 })
-        val g = RealmGrid.fromTerrain(null); scene.register(g)
+        val g = RealmTiles.fromTerrain(null); scene.register(g)
         assertEquals(1, scene.pick(g, 101, 99)); assertEquals(1, scene.pick(g, 99, 101))
         assertEquals(0, scene.pick(g, 121, 121)); assertEquals(0, scene.pick(g, 120, 121))
         assertEquals(2, scene.pick(g, 90, 90))
@@ -121,15 +121,15 @@ class IsoMapTest {
     }
 
     @Test fun `territory outlines only its perimeter`() {
-        val g = RealmGrid.fromTerrain(null)
+        val g = RealmTiles.fromTerrain(null)
         g.claim(0, 50, 50, 6)
         g.claim(1, 60, 50, 3)                       // overlaps: the first claim keeps its tiles
         assertEquals(0, g.ownerAt(56, 50)); assertEquals(1, g.ownerAt(57, 50)); assertEquals(-1, g.ownerAt(43, 50))
         assertEquals(0, g.edgeMask(50, 50))         // interior: no lines
-        assertEquals(RealmGrid.EDGE_TOP_LEFT, g.edgeMask(44, 50))
-        assertEquals(RealmGrid.EDGE_TOP_RIGHT or RealmGrid.EDGE_TOP_LEFT, g.edgeMask(44, 44))
-        assertEquals(RealmGrid.EDGE_BOTTOM_RIGHT, g.edgeMask(56, 50))   // borders the other alliance
-        assertEquals(RealmGrid.EDGE_BOTTOM_LEFT, g.edgeMask(50, 56))
+        assertEquals(RealmTiles.EDGE_TOP_LEFT, g.edgeMask(44, 50))
+        assertEquals(RealmTiles.EDGE_TOP_RIGHT or RealmTiles.EDGE_TOP_LEFT, g.edgeMask(44, 44))
+        assertEquals(RealmTiles.EDGE_BOTTOM_RIGHT, g.edgeMask(56, 50))   // borders the other alliance
+        assertEquals(RealmTiles.EDGE_BOTTOM_LEFT, g.edgeMask(50, 56))
     }
 
     @Test fun `visible window covers the screen and is clamped`() {

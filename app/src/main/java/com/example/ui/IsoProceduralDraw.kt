@@ -15,7 +15,7 @@ import com.example.data.ISO_MAP_CONFIG
 import com.example.data.ISO_MAP_CONFIG.HALF_H
 import com.example.data.ISO_MAP_CONFIG.HALF_W
 import com.example.data.IsoMath
-import com.example.data.RealmGrid
+import com.example.data.RealmTiles
 
 /**
  * Procedural isometric art for the realm map (part 100): shaded prisms, flat 2:1 rings and diamonds. No bitmaps.
@@ -214,7 +214,7 @@ fun DrawScope.drawIsoMarchAvatar(p: Path, wx: Float, wy: Float, dirX: Float, dir
 /** Owned tiles of each alliance slot as one fill path and one perimeter path, in world units. Built once per change. */
 class TerritoryPaths(val fill: Array<Path>, val edges: Array<Path>)
 
-fun buildTerritoryPaths(grid: RealmGrid, slots: Int): TerritoryPaths {
+fun buildTerritoryPaths(grid: RealmTiles, slots: Int): TerritoryPaths {
     val fill = Array(slots) { Path() }; val edges = Array(slots) { Path() }
     if (slots == 0) return TerritoryPaths(fill, edges)
     val n = ISO_MAP_CONFIG.GRID_SIZE
@@ -227,10 +227,10 @@ fun buildTerritoryPaths(grid: RealmGrid, slots: Int): TerritoryPaths {
         f.moveTo(cx, cy - HALF_H); f.lineTo(cx + HALF_W, cy); f.lineTo(cx, cy + HALF_H); f.lineTo(cx - HALF_W, cy); f.close()
         val m = grid.edgeMask(gx, gy); if (m == 0) continue
         val e = edges[o]
-        if (m and RealmGrid.EDGE_TOP_RIGHT != 0) { e.moveTo(cx, cy - HALF_H); e.lineTo(cx + HALF_W, cy) }
-        if (m and RealmGrid.EDGE_BOTTOM_RIGHT != 0) { e.moveTo(cx + HALF_W, cy); e.lineTo(cx, cy + HALF_H) }
-        if (m and RealmGrid.EDGE_BOTTOM_LEFT != 0) { e.moveTo(cx, cy + HALF_H); e.lineTo(cx - HALF_W, cy) }
-        if (m and RealmGrid.EDGE_TOP_LEFT != 0) { e.moveTo(cx - HALF_W, cy); e.lineTo(cx, cy - HALF_H) }
+        if (m and RealmTiles.EDGE_TOP_RIGHT != 0) { e.moveTo(cx, cy - HALF_H); e.lineTo(cx + HALF_W, cy) }
+        if (m and RealmTiles.EDGE_BOTTOM_RIGHT != 0) { e.moveTo(cx + HALF_W, cy); e.lineTo(cx, cy + HALF_H) }
+        if (m and RealmTiles.EDGE_BOTTOM_LEFT != 0) { e.moveTo(cx, cy + HALF_H); e.lineTo(cx - HALF_W, cy) }
+        if (m and RealmTiles.EDGE_TOP_LEFT != 0) { e.moveTo(cx - HALF_W, cy); e.lineTo(cx, cy - HALF_H) }
     }
     return TerritoryPaths(fill, edges)
 }
@@ -246,7 +246,7 @@ fun DrawScope.drawTerritory(t: TerritoryPaths, colors: Array<Color>, fillAlpha: 
 // ---------------------------------------------------------------- terrain
 
 /** The vector ground for the visible window (close zoom): one diamond per tile, batched into one path per terrain. */
-fun DrawScope.drawIsoGround(painter: IsoPainter, grid: RealmGrid, x0: Int, x1: Int, y0: Int, y1: Int, gridLines: Boolean, lineWorld: Float) {
+fun DrawScope.drawIsoGround(painter: IsoPainter, grid: RealmTiles, x0: Int, x1: Int, y0: Int, y1: Int, gridLines: Boolean, lineWorld: Float) {
     val paths = painter.terrainPaths
     for (pth in paths) pth.reset()
     for (gy in y0..y1) for (gx in x0..x1) {
@@ -263,7 +263,7 @@ fun DrawScope.drawIsoGround(painter: IsoPainter, grid: RealmGrid, x0: Int, x1: I
 }
 
 /** Mountains as stacked prisms, forest as little cones, water as a lighter inset (tactical zoom only). */
-fun DrawScope.drawIsoTerrainRelief(painter: IsoPainter, grid: RealmGrid, x0: Int, x1: Int, y0: Int, y1: Int) {
+fun DrawScope.drawIsoTerrainRelief(painter: IsoPainter, grid: RealmTiles, x0: Int, x1: Int, y0: Int, y1: Int) {
     val p = painter.path
     for (gy in y0..y1) for (gx in x0..x1) {
         val t = grid.terrain[ISO_MAP_CONFIG.tileIndex(gx, gy)].toInt()
@@ -290,7 +290,7 @@ fun DrawScope.drawIsoTerrainRelief(painter: IsoPainter, grid: RealmGrid, x0: Int
  * The whole realm's ground as one bitmap for far zoom (8 x 4 px per tile, 2400 x 1200), filled pixel by pixel from the
  * terrain array: tiles keep their exact diamonds and a faint edge. Built once per realm off the main thread.
  */
-fun bakeGroundBitmap(grid: RealmGrid, pxPerTile: Int = 8): ImageBitmap {
+fun bakeGroundBitmap(grid: RealmTiles, pxPerTile: Int = 8): ImageBitmap {
     val n = ISO_MAP_CONFIG.GRID_SIZE
     val w = n * pxPerTile; val h = n * pxPerTile / 2
     val unit = ISO_MAP_CONFIG.TILE_WIDTH / pxPerTile                 // world units per bitmap px

@@ -16,7 +16,7 @@ import com.example.data.ISO_MAP_CONFIG
 import com.example.data.IsoCamera
 import com.example.data.IsoMath
 import com.example.data.LodTier
-import com.example.data.RealmGrid
+import com.example.data.RealmTiles
 import com.example.data.RealmScene
 
 /** How one entity looks, precomputed when the data changes (never in the draw loop). */
@@ -53,7 +53,7 @@ class MarchVisual(
 
 /** Everything the realm canvas needs for one frame. */
 class RealmFrame(
-    val grid: RealmGrid,
+    val grid: RealmTiles,
     val ground: ImageBitmap?,
     val scene: RealmScene,
     val visuals: Array<EntityVisual>,

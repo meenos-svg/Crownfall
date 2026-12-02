@@ -129,7 +129,7 @@ import com.example.data.ISO_MAP_CONFIG
 import com.example.data.IsoCamera
 import com.example.data.IsoMath
 import com.example.data.LodTier
-import com.example.data.RealmGrid
+import com.example.data.RealmTiles
 import com.example.data.RealmScene
 import kotlin.math.hypot
 import kotlin.math.roundToInt
@@ -364,13 +364,13 @@ fun RealmMapScreen(
     val realmId = shownRealmId.ifBlank { "realm-1" }
     val appContext = LocalContext.current.applicationContext
     var demoMode by remember { mutableStateOf(false) }   // debug builds: the seeded demo realm
-    val realGrid by produceState<RealmGrid?>(initialValue = null, realmId) {
+    val realGrid by produceState<RealmTiles?>(initialValue = null, realmId) {
         value = withContext(Dispatchers.IO) {
-            RealmGrid.fromTerrain(runCatching { appContext.assets.open("realms/$realmId/terrain.bin").use { it.readBytes() } }.getOrNull())
+            RealmTiles.fromTerrain(runCatching { appContext.assets.open("realms/$realmId/terrain.bin").use { it.readBytes() } }.getOrNull())
         }
     }
     val demo = remember(demoMode, realGrid) {
-        if (demoMode) realGrid?.let { com.example.data.RealmDemoSeeder.seed(RealmGrid(it.terrain.copyOf())) } else null
+        if (demoMode) realGrid?.let { com.example.data.RealmDemoSeeder.seed(RealmTiles(it.terrain.copyOf())) } else null
     }
     val grid = demo?.grid ?: realGrid
     val ground by produceState<ImageBitmap?>(initialValue = null, grid) {

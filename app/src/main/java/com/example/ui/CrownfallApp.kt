@@ -164,6 +164,8 @@ fun CrownfallMainShell(
     val mapEmpire by viewModel.mapEmpire.collectAsStateWithLifecycle()
     val landmarks by viewModel.landmarks.collectAsStateWithLifecycle()
     val dragons by viewModel.dragons.collectAsStateWithLifecycle()
+    val wyrm by viewModel.wyrm.collectAsStateWithLifecycle()
+    val wyrmShop by viewModel.wyrmShop.collectAsStateWithLifecycle()
     val spawns by viewModel.spawns.collectAsStateWithLifecycle()
     val banners by viewModel.banners.collectAsStateWithLifecycle()
     val allianceOverview by viewModel.allianceOverview.collectAsStateWithLifecycle()
@@ -646,6 +648,13 @@ fun CrownfallMainShell(
                                         onStrikeDragon = viewModel::strikeDragon,
                                         onRallyDragon = viewModel::rallyDragon,
                                         onLoadDragonBoard = viewModel::loadDragonBoard,
+                                        wyrm = wyrm,
+                                        wyrmShop = wyrmShop,
+                                        onStrikeWyrm = viewModel::strikeWyrm,
+                                        onRallyWyrm = viewModel::rallyWyrm,
+                                        onLoadWyrmShop = viewModel::loadWyrmShop,
+                                        onBuyWyrm = { viewModel.buyWyrmItem(it) },
+                                        onSetCosmetics = viewModel::setCosmetics,
                                         onScoutCastle = viewModel::scoutCastle,
                                         hudPadding = if (fullBleed) innerPadding else PaddingValues(0.dp),
                                         questsBadge = com.example.data.Daily.badge(emp, nowEpochMs),

@@ -61,6 +61,9 @@ private fun pct(v: Double) = (if (v >= 0) "+" else "") + "%.0f".format(v) + "%"
  */
 @Composable
 fun BattleReportScreen(log: BattleLog, myUid: String, starred: Boolean, onStar: () -> Unit, onDelete: () -> Unit, onDismiss: () -> Unit) {
+    // part 116: a strike on the Ancient Wyrm has its own report
+    val wyrmStrike = remember(log) { com.example.data.WyrmStrike.from(log) }
+    if (wyrmStrike != null) { WyrmStrikeReport(log, wyrmStrike, onDismiss); return }
     val d = BattleDetails(log.details)
     val harvest = log.battleType == "GATHER"
     val iWon = log.victory

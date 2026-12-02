@@ -265,6 +265,7 @@ private fun BattleRow.toBattleLog(me: String): BattleLog {
         "BASTION" -> "NPC"
         "RESOURCE" -> "NODE"
         "DRAGON" -> "DRAGON"
+        "WYRM" -> "WYRM"
         else -> ""
     }
     return BattleLog(

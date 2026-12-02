@@ -74,6 +74,7 @@ class CrownfallViewModel(
     private val expeditionRepository: ExpeditionRepository = ExpeditionRepository(),
     private val landmarkRepository: LandmarkRepository = LandmarkRepository(),
     private val dragonRepository: DragonRepository = DragonRepository(),
+    private val wyrmRepository: com.example.data.WyrmRepository = com.example.data.WyrmRepository(),
     private val spawnRepository: com.example.data.SpawnRepository = com.example.data.SpawnRepository(),
     private val profileRepository: ProfileRepository = ProfileRepository(),
     private val allianceHub: AllianceHubRepository = AllianceHubRepository()
@@ -418,6 +419,44 @@ class CrownfallViewModel(
 
     fun rallyDragon(dragon: Dragon) {
         launchAllianceRally("DRAGON", dragon.id, dragon.name, dragon.coordX, dragon.coordY, dragon.hp)
+    }
+
+    // ---------------------------------------------------------------- the Ancient Wyrm (parts 114-116)
+    val wyrm: StateFlow<com.example.data.WyrmState?> = wyrmRepository.observe()
+        .catch { error -> Log.w(TAG, "Error observing the Wyrm", error); emit(null) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), null)
+
+    private val _wyrmShop = MutableStateFlow<com.example.data.WyrmShop?>(null)
+    val wyrmShop: StateFlow<com.example.data.WyrmShop?> = _wyrmShop
+
+    fun strikeWyrm(w: com.example.data.WyrmInfo, army: Army) {
+        dispatchMarch("RAID", "WYRM", w.id, w.name, w.coordX, w.coordY, army)
+    }
+
+    fun rallyWyrm(w: com.example.data.WyrmInfo) {
+        launchAllianceRally("WYRM", w.id, w.name, w.coordX, w.coordY, w.hp)
+    }
+
+    fun loadWyrmShop() {
+        viewModelScope.launch {
+            wyrmRepository.shop().onSuccess { _wyrmShop.value = it }.onFailure { Log.w(TAG, "Wyrm shop failed", it) }
+        }
+    }
+
+    fun buyWyrmItem(key: String, qty: Int = 1) {
+        runAction {
+            wyrmRepository.buy(key, qty)
+                .onSuccess { _wyrmShop.value = it; postMessage("Bought from the Wyrm shop!") }
+                .onFailure { postMessage(it.localizedMessage ?: "Could not buy that.") }
+        }
+    }
+
+    fun setCosmetics(title: String?, frame: String?) {
+        runAction {
+            wyrmRepository.setCosmetics(title, frame)
+                .onSuccess { loadWyrmShop(); postMessage("Looking sharp!") }
+                .onFailure { postMessage(it.localizedMessage ?: "Could not change that.") }
+        }
     }
 
     suspend fun loadDragonBoard(dragonId: String): DragonBoard? =

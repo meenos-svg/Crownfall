@@ -32,7 +32,7 @@ enum class MailFolder(val label: String, val icon: String, val tint: Long, val s
     SCOUT("Scout Report", "🔭", 0xFF9A7A3A),
     EVENTS("Events", "🏆", 0xFF7A6E44),
     SYSTEM("System", "✉", 0xFF5E6266),
-    DRAGON("Dragon Report", "🐉", 0xFF4A6E9A, section = 1),
+    DRAGON("Dragon & Wyrm", "🐉", 0xFF4A6E9A, section = 1),
     HARVEST("Harvest Report", "🌾", 0xFF4A7A52, section = 1)
 }
 
@@ -55,7 +55,7 @@ object Mail {
 
     fun folderOf(log: BattleLog): MailFolder = when {
         log.battleType == "GATHER" -> MailFolder.HARVEST
-        log.defenderTag == "DRAGON" -> MailFolder.DRAGON
+        log.defenderTag == "DRAGON" || log.defenderTag == "WYRM" -> MailFolder.DRAGON
         else -> MailFolder.WAR
     }
 

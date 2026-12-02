@@ -259,10 +259,11 @@ fun MailScreen(
                             }) }
                             items(list, key = { it.id }) { log ->
                                 val won = Mail.iWon(log, myUid)
+                                val wyrmHit = log.defenderTag == "WYRM"   // part 116: a strike, not a win or a loss
                                 PaperListRow(
-                                    icon = if (folder == MailFolder.HARVEST) "🌾" else if (won) "🏆" else "💀",
+                                    icon = if (folder == MailFolder.HARVEST) "🌾" else if (wyrmHit) "🐲" else if (won) "🏆" else "💀",
                                     title = (if (log.id in starred) "★ " else "") + "${log.attackerName} vs ${log.defenderName}",
-                                    line = (if (folder == MailFolder.HARVEST) "Harvest" else if (won) "Victory" else "Defeat") +
+                                    line = (if (folder == MailFolder.HARVEST) "Harvest" else if (wyrmHit) (if (won) "Slain! ${formatCompact(log.defenderLosses)} damage" else "Strike • ${formatCompact(log.defenderLosses)} damage") else if (won) "Victory" else "Defeat") +
                                         " • losses ${formatCompact(log.troopsLost)}" +
                                         (log.lootFood + log.lootTimber + log.lootStone + log.lootGold).let { if (it > 0) " • plunder ${formatCompact(it)}" else "" },
                                     time = agoText(log.createdAt.ms(), nowEpochMs),

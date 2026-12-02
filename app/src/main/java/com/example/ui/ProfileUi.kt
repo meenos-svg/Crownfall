@@ -123,7 +123,8 @@ fun LordProfileSheet(
     myEmpire: PlayerEmpire? = null,
     armory: ArmoryActions = ArmoryActions(),
     onMail: (String) -> Unit = {},
-    onSetLordSkin: (LordSkin) -> Unit = {}
+    onSetLordSkin: (LordSkin) -> Unit = {},
+    onOpenRankings: () -> Unit = {}
 ) {
     val result by produceState<Result<LordProfile>?>(initialValue = null, playerId, reloadKey) {
         value = loadProfile(playerId)
@@ -164,6 +165,7 @@ fun LordProfileSheet(
                     onRecord = { recordOpen = true },
                     onTalents = onOpenTalents,
                     onHeroes = onOpenHeroes,
+                    onRankings = onOpenRankings,
                     onAvatar = onChangeAvatar,
                     onSettings = { settingsOpen = true },
                     onMail = { onMail(profile.username) },
@@ -253,6 +255,7 @@ private fun ProfileBody(
     onRecord: () -> Unit,
     onTalents: () -> Unit,
     onHeroes: () -> Unit = {},
+    onRankings: () -> Unit = {},
     onAvatar: () -> Unit,
     onSettings: () -> Unit,
     onMail: () -> Unit,
@@ -342,7 +345,7 @@ private fun ProfileBody(
             if (isMe) {
                 val free = empire?.let { Lord.pointsFree(it) } ?: 0L
                 RoundAction("✦", if (free > 0) "Talents: $free" else "Talents", highlight = free > 0, onClick = onTalents)
-                RoundAction("🦸", "Heroes", onClick = onHeroes)
+                RoundAction("🏆", "Rankings", onClick = onRankings)   // part 102: Heroes is on the bottom bar now
                 RoundAction("🎭", "Avatar", onClick = onAvatar)
                 RoundAction("⚙", "Settings", onClick = onSettings)
             } else {

@@ -199,6 +199,7 @@ fun CrownfallMainShell(
     AlertTimers(empire = empire, marches = marches, myUid = viewModel.currentUserId)
     var showAvatarPicker by remember { mutableStateOf(false) }
     var profileUid by remember { mutableStateOf<String?>(null) }
+    var rankingsOpen by remember { mutableStateOf(false) }
     var mailComposeTo by remember { mutableStateOf<String?>(null) }
     var vipOpen by rememberSaveable { mutableStateOf(false) }
     var gemShopOpen by rememberSaveable { mutableStateOf(false) }
@@ -278,7 +279,18 @@ fun CrownfallMainShell(
             myEmpire = empire,
             armory = armoryActions,
             onMail = { name -> profileUid = null; mailComposeTo = name; selectedTab = MAIL_TAB },
-            onSetLordSkin = viewModel::setLordSkin
+            onSetLordSkin = viewModel::setLordSkin,
+            onOpenRankings = { profileUid = null; rankingsOpen = true }
+        )
+    }
+    // part 102: rankings live behind your avatar (Profile → Rankings), not on the bottom bar
+    if (rankingsOpen && empire != null) {
+        RankingsDialog(
+            empire = empire,
+            kingdoms = kingdoms,
+            alliances = alliances,
+            onViewProfile = { uid -> rankingsOpen = false; profileUid = uid },
+            onDismiss = { rankingsOpen = false }
         )
     }
     // Watchtower: the list of scout reports, and the report on screen

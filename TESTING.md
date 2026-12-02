@@ -913,3 +913,9 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Return, World overview, Targets and Go-to still move the map to the right place
 - [ ] Debug build: the toolbar on the right (0.25x / 0.6x / 1.2x, Demo realm, March)
 
+
+## Rankings in your profile (part 102, app only)
+- [ ] Tap your avatar: the profile's bottom row has 🏆 Rankings (where Heroes was; Heroes is on the bottom bar)
+- [ ] Rankings opens full screen with Top Lords / Top Alliances; tap a lord to open their profile; ✕ closes
+- [ ] The War tab opens on Battle Logs and no longer has a Rankings button
+- [ ] Top bar: the speed-up chip shows whole hours (e.g. "30h") on one line, never one letter per line; tapping it opens the Bag

@@ -180,8 +180,10 @@ fun CrownfallTopResourceHud(
                             if (on) com.example.data.Shield.format(empire.shieldUntilEpochMs - nowEpochMs) else "+", "Peace Shield",
                             Modifier.clickable(onClick = onShieldClick).testTag("hud_shield"))
                     }
-                    HudChip(Icons.Filled.HourglassTop, GildedHighlight, empire?.let { com.example.data.Speedups.short(it) } ?: "0m", "Speed-ups (5, 15 and 60 minutes)")
-                    Text("🎒", fontSize = 16.sp, modifier = Modifier.clickable(onClick = onBagClick).padding(horizontal = 4.dp).testTag("hud_bag"))
+                    // part 102: whole hours only, so the chip never squeezes (the Bag is on the bottom bar now)
+                    HudChip(Icons.Filled.HourglassTop, GildedHighlight,
+                        empire?.let { val m = com.example.data.Speedups.totalMinutes(it); if (m >= 60) "${m / 60}h" else "${m}m" } ?: "0m",
+                        "Speed-ups (5, 15 and 60 minutes)", Modifier.clickable(onClick = onBagClick).testTag("hud_speedups"))
                 }
             }
         }
@@ -207,7 +209,7 @@ private fun HudChip(icon: ImageVector, tint: Color, text: String, desc: String, 
     ) {
         Icon(icon, contentDescription = desc, tint = tint, modifier = Modifier.size(13.dp))
         Spacer(Modifier.width(3.dp))
-        Text(text, style = MaterialTheme.typography.labelMedium, color = ParchmentIvory)
+        Text(text, style = MaterialTheme.typography.labelMedium, color = ParchmentIvory, maxLines = 1, softWrap = false)
     }
 }
 

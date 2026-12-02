@@ -25,7 +25,7 @@ class EstateMapTest {
     fun `the city picture is shipped`() {
         for (f in listOf("painted.html", "painted.js", "painted/city.jpg")) assertTrue("missing $f", asset(f).exists())
         assertTrue(asset("painted.html").readText().contains("painted/city.jpg"))
-        for (n in 1..4) assertTrue(asset("painted/obsidian_keep_$n.webp").exists())
+        for (n in 1..4) assertTrue(asset("painted/castle_$n.webp").exists())
     }
 
     @Test

@@ -592,6 +592,10 @@ class CrownfallViewModel(
                             if (err.cause is MarchStillMarching) {
                                 delay(2_000L)
                                 resolvingMarchIds.remove(march.id)
+                            } else if (NetErrors.isConnectionProblem(err.localizedMessage ?: err.cause?.localizedMessage)) {
+                                // a dropped request: try this march again shortly, quietly (part 104)
+                                delay(5_000L)
+                                resolvingMarchIds.remove(march.id)
                             } else {
                                 postMessage(err.localizedMessage ?: "March report unavailable.")
                             }

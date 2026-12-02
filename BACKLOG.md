@@ -7,7 +7,7 @@ What's still to build, and what to keep an eye on. Update this with every part.
 | Item | Where it came from | Notes |
 | :--- | :--- | :--- |
 | Sanctuary revive rules | Part 59 | Ours: once a day after 3 daily quests, a quarter of the pool, 30 Food + 30 Wood a troop, pool kept 7 days. |
-| Missing painted art | Part 87 | Fortified Outpost monster (family 5) and the Sovereign Behemoth (boss 5) have no picture yet; realm map markers are still icons. |
+| Missing painted art | Part 88 | Fortified Outpost monster (family 5) and the Sovereign Behemoth (boss 5) have no picture yet; realm map markers are still icons. |
 | Mages at higher tiers | Part 52 | More troop tiers were promised; the roster stops at T4. |
 | Gem sources | Part 61 / 68 | 1,000 starting Gems, Daily Activity chests (500 a day), 10–150 per alliance chest. (The old daily quest chest's 300 Gems and keys went with it.) Gems buy VIP points (100 for 100, 1,000 for 900; ours, part 76). |
 | Banner burning rules that are ours | Part 72 | 50,000 militia guard (+ Turf Supremacy), any member can burn, attackers' wounded go 60% to hospital; the spec gives only the 15,000 Duel points. |

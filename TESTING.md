@@ -824,7 +824,7 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Tapping a building near any edge slides it into view so its Info / Upgrade / Speed Up bubbles can be tapped
 - [ ] The map's edges fade softly into the dark background
 
-## Painted troops, heroes and monsters (part 87, app only)
+## Painted troops, heroes and monsters (part 88, app only)
 - [ ] City: the Castle shows its new painted levels; the Watchtower grows through 4 levels
 - [ ] Training Hall: each troop shows its squad; tapping tiers I–IV on the strip swaps the picture (locked tiers grey)
 - [ ] Heroes: every hero card shows a portrait (grey until summoned); opening a hero shows it large

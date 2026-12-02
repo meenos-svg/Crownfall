@@ -864,3 +864,4 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Profile / lord picker: all 8 lords show the new inked art (Iron Lord and Lady Sovereign fade out at the waist)
 - [ ] Armory: weapons show the new swords for every rarity
 - [ ] Battle, gathering and scout reports, the forge and the Alliance Help tile show the new inked banners
+- [ ] Alliance Hall / scout banner (citadel on the cliff), War Room (burning siege plain) and Alliance screen (war-council chamber) show the new backdrops

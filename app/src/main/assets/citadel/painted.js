@@ -546,15 +546,7 @@
     fx("bird", -60 - b2 * 22, 1500 + b2 * 12, { "animation-duration": "30s", "animation-delay": (-(b2 * 0.6)) + "s" });
   }
 
-  // district banners
-  DISTRICTS.forEach(function (dd) {
-    var a = anchorAt(dd[1] * SC, dd[2] * SC);
-    var el = document.createElement("div");
-    el.className = "district";
-    el.textContent = dd[0];
-    a.appendChild(el);
-    scaledEls.push({ el: el, base: "translate(-50%, -50%)", origin: "50% 50%" });
-  });
+  // (district banners removed: the buildings speak for themselves)
 
   // flickering fire on the keep's summit braziers (shown at its final stage)
   var keepFlames = [];
@@ -759,7 +751,7 @@
           n.buildSpan.style.display = "inline";
           n.upSpan.style.display = "none";
         } else {
-          n.levelSpan.textContent = "Lv." + (Number(data.level) || 1);
+          n.levelSpan.textContent = String(Number(data.level) || 1);   // a small level badge; the name shows in Info
           n.buildSpan.style.display = "none";
           n.upSpan.style.display = can ? "inline-flex" : "none";
         }

@@ -52,16 +52,18 @@
     .anchor { position: absolute; width: 0; height: 0; pointer-events: none; }
     .scaled { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; }
 
+    /* a small level badge under each building (no name bar) */
     .building-pill { position: absolute; left: 0; top: 0; transform: translate(-50%, 0); pointer-events: auto;
-      display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 2px; min-width: 22px; height: 22px;
+      padding: 0 5px; box-sizing: border-box; border-radius: 999px;
       background: rgba(14, 15, 22, 0.88); border: 1px solid rgba(212, 175, 55, 0.48);
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45); white-space: nowrap; cursor: pointer; }
     .building-pill.menu-open { visibility: hidden; }
     .building-pill.selected { border-color: #f2d272; box-shadow: 0 0 12px rgba(242, 210, 114, 0.55); }
     .building-pill.upgradeable { border-color: rgba(46, 158, 107, 0.92); }
     .building-pill.upgrading { border-color: #d4af37; }
-    .pill-name { color: #f4efe6; font-size: 10px; font-weight: 600; letter-spacing: 0.2px; }
-    .pill-level { color: #f2d272; font-size: 10px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .pill-name { display: none; }
+    .pill-level { color: #f2d272; font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; }
     .pill-up-arrow { display: inline-flex; align-items: center; justify-content: center; width: 13px; height: 13px;
       border-radius: 50%; background: rgba(46, 158, 107, 0.28); color: #4ce39c; font-size: 9px; font-weight: 900; line-height: 1; }
     .pill-build-icon { color: #f2d272; font-size: 10px; font-weight: 700; }

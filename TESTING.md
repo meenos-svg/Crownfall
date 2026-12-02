@@ -802,6 +802,14 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Battle reports show fewer rounds (most fights end well before round 20)
 - [ ] Counters unchanged: e.g. Cavalry still beats Ranged at equal power
 
+## Lean downloads (SQL 84)
+- [ ] Run SQL part 84 after part 83
+- [ ] Map: monsters and tiles still appear; a monster you kill disappears within ~20 s; a newly taken tile updates
+- [ ] Marches: a march you send shows up, moves and disappears when it lands, as before
+- [ ] Reports: a new battle report appears within ~10 s; old ones stay in the list
+- [ ] Alliance chat: new lines appear within ~5 s
+- [ ] Supabase → Reports → Egress drops sharply compared with before
+
 ## City map (part 85, app only)
 - [ ] The city opens on the Castle; pinch out to see the whole map with the six district banners
 - [ ] Every building stands on its own paved pad; the Watchtower pad by the east wall opens the Watchtower

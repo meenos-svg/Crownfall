@@ -818,3 +818,8 @@ Most need a second Google account (a friend or a second phone).
 - [ ] At Castle 10+ plot 2 of each kind shows a glowing hammer "Build Farm 2"; tapping starts construction (or opens the panel if you can't afford it)
 - [ ] A plot under construction shows scaffolding and a countdown; Speed Up from its bubbles works
 - [ ] Torches flicker, lava glows, volcanoes smoke, the river sparkles
+
+## City map edges (part 86, app only)
+- [ ] You can scroll the city a little past every edge, so the bottom row (Farm 4, Drill Grounds 4, Field Hospital 4) comes up above the chat bar and buttons
+- [ ] Tapping a building near any edge slides it into view so its Info / Upgrade / Speed Up bubbles can be tapped
+- [ ] The map's edges fade softly into the dark background

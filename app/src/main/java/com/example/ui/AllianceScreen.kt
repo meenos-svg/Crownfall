@@ -69,7 +69,6 @@ import com.example.data.AllianceRally
 import com.example.data.AlliancePact
 import com.example.data.Stronghold
 import androidx.compose.material.icons.filled.Handshake
-import com.example.data.AllianceTechType
 import com.example.data.PlayerEmpire
 import com.example.data.RealmKingdom
 import com.example.data.ResourceAidRequest
@@ -108,7 +107,7 @@ fun AllianceScreen(
     onResolveRally: (AllianceRally) -> Unit,
     onRequestAid: (ResourceType, Long) -> Unit,
     onDonateAid: (ResourceAidRequest) -> Unit,
-    onContributeTech: (AllianceTechType) -> Unit,
+    onContributeTech: () -> Unit,
     onInviteLord: (RealmKingdom) -> Unit,
     onToggleOfficer: (String) -> Unit,
     onTransferLeadership: (String) -> Unit,

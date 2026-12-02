@@ -190,19 +190,44 @@ class EmpireRepository(
         else "${Plots.name(key)} reached Level ${Plots.level(after, type, n)}!"
     }
 
-    // ---------------------------------------------------------------- Alliance tech (part 66)
+    // ---------------------------------------------------------------- Alliance tech (part 117)
 
     suspend fun allianceTech(): Result<AllianceTechState> = supabaseResult {
         AllianceTechState.parse(client.postgrest.rpc("my_alliance_tech").decodeAs<JsonObject>())
     }
 
-    suspend fun donateAllianceTech(node: AllianceNode, gems: Boolean): Result<Unit> = supabaseResult {
-        client.postgrest.rpc("donate_alliance_tech", buildJsonObject { put("p_node", node.name); put("p_pay", if (gems) "GEMS" else "RES") })
-        runCatching { refreshOwnEmpire() }; Unit
+    /** Donate with card 1 (basic / free), 2 (bundle) or 3 (Gems). */
+    suspend fun donateAllianceTech(node: String, card: Int): Result<DonationResult> = supabaseResult {
+        val o = client.postgrest.rpc("donate_alliance_tech_card", buildJsonObject { put("p_node", node); put("p_card", card) }).decodeAs<JsonObject>()
+        runCatching { refreshOwnEmpire() }
+        DonationResult.parse(node, o)
     }
 
-    suspend fun researchAllianceTech(node: AllianceNode): Result<AllianceTechState> = supabaseResult {
-        AllianceTechState.parse(client.postgrest.rpc("research_alliance_tech", buildJsonObject { put("p_node", node.name) }).decodeAs<JsonObject>())
+    suspend fun startAllianceTechResearch(node: String): Result<AllianceTechState> = supabaseResult {
+        AllianceTechState.parse(client.postgrest.rpc("start_alliance_tech_research", buildJsonObject { put("p_node", node) }).decodeAs<JsonObject>())
+    }
+
+    suspend fun setAllianceTechRecommended(node: String?): Result<Unit> = supabaseResult {
+        client.postgrest.rpc("set_alliance_tech_recommended", buildJsonObject { put("p_node", node) }); Unit
+    }
+
+    suspend fun clearDonationCooldown(): Result<Long> = supabaseResult {
+        val o = client.postgrest.rpc("clear_donation_cooldown").decodeAs<JsonObject>()
+        runCatching { refreshOwnEmpire() }
+        (o["gems"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.toLongOrNull() ?: 0L
+    }
+
+    suspend fun allianceTechRankings(period: RankPeriod): Result<List<DonorRank>> = supabaseResult {
+        DonorRank.parseList(client.postgrest.rpc("alliance_tech_rankings", buildJsonObject { put("p_period", period.api) })
+            .decodeAs<kotlinx.serialization.json.JsonArray>())
+    }
+
+    suspend fun allianceStore(): Result<AllianceStoreState> = supabaseResult {
+        AllianceStoreState.parse(client.postgrest.rpc("my_alliance_store").decodeAs<JsonObject>())
+    }
+
+    suspend fun stockAllianceStore(item: String, qty: Int): Result<AllianceStoreState> = supabaseResult {
+        AllianceStoreState.parse(client.postgrest.rpc("stock_alliance_store", buildJsonObject { put("p_item", item); put("p_qty", qty) }).decodeAs<JsonObject>())
     }
 
     // ---------------------------------------------------------------- Bag & upkeep (part 64)

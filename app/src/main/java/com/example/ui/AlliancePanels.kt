@@ -51,7 +51,6 @@ import androidx.compose.ui.unit.dp
 import com.example.data.Alliance
 import com.example.data.AllianceMessage
 import com.example.data.AllianceRally
-import com.example.data.AllianceTechType
 import com.example.data.GameCatalog
 import com.example.data.PlayerEmpire
 import com.example.data.RealmKingdom
@@ -389,7 +388,7 @@ fun AllianceAidAndTechPanel(
     aidRequests: List<ResourceAidRequest>,
     onRequestAid: (ResourceType, Long) -> Unit,
     onDonateAid: (ResourceAidRequest) -> Unit,
-    onContributeTech: (AllianceTechType) -> Unit
+    onContributeTech: () -> Unit
 ) {
     var selectedAidRes by remember { mutableStateOf(ResourceType.FOOD) }
 
@@ -402,11 +401,11 @@ fun AllianceAidAndTechPanel(
         item {
             ObsidianCard(highlightBorder = CrownGold.copy(alpha = 0.45f)) {
                 Text("ALLIANCE TECH", style = MaterialTheme.typography.titleSmall, color = CrownGold)
-                Text("Donate to Growth, Territory and War techs for Honor Coins; officers research them.",
+                Text("Donate to Growth, Economy, Warfare and Territory techs for Honor Coins; R4/R5 research them.",
                     style = MaterialTheme.typography.bodySmall, color = WeatheredAsh)
                 Spacer(Modifier.height(6.dp))
                 GildedButton(text = "Open Alliance Tech • 🏅 ${formatCompact(empire.honorCoins)}", icon = Icons.Filled.Science,
-                    onClick = { onContributeTech(AllianceTechType.MARCH_SPEED) }, modifier = Modifier.fillMaxWidth().testTag("open_alliance_tech"))
+                    onClick = onContributeTech, modifier = Modifier.fillMaxWidth().testTag("open_alliance_tech"))
             }
         }
 

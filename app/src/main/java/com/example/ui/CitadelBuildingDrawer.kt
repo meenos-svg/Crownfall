@@ -579,7 +579,7 @@ private fun EconomyProductionSection(
     }
     val collectAmount = accrued.coerceAtLeast(0L).let { if (it < floor) 0L else it }
     val accent = resourceAccentColor(resourceType)
-    val yieldBonusPct = (alliance?.techYieldLevel ?: 0L) * 8L
+    val yieldBonusPct = 0L   // the retired alliance techs no longer count (part 117)
 
     ObsidianCard(highlightBorder = accent.copy(alpha = 0.7f)) {
         Row(
@@ -736,9 +736,7 @@ private fun AllianceHallOverviewSection(empire: PlayerEmpire, alliance: Alliance
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                TechMiniBadge("March +${alliance.techMarchLevel * 5}%", Modifier.weight(1f))
-                TechMiniBadge("Yield +${alliance.techYieldLevel * 8}%", Modifier.weight(1f))
-                TechMiniBadge("Atk +${alliance.techAttackLevel * 6}%", Modifier.weight(1f))
+                TechMiniBadge("Alliance Tech: open the Alliance screen", Modifier.weight(1f))
             }
         } else {
             Text(

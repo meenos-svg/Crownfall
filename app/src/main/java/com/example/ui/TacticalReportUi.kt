@@ -521,6 +521,11 @@ private fun BuffsTab(r: TacticalReport) {
         item { CountCompare("Army march size", r.marchSize.first, r.marchSize.second) }
         items(r.buffs, key = { it.label }) { b -> BuffCompare(b.label, b.attacker, b.defender, max) }
         item { BuffCompare("Trap ATK", 0.0, r.trapAtk, max, leftNa = true) }
+        if (r.allianceTech.isNotEmpty()) {
+            item { Text("ALLIANCE TECH", color = Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp)) }
+            val atMax = r.allianceTech.flatMap { listOf(it.attacker, it.defender) }.maxOrNull()?.coerceAtLeast(1.0) ?: 1.0
+            items(r.allianceTech, key = { "at_" + it.label }) { b -> BuffCompare(b.label, b.attacker, b.defender, atMax) }
+        }
     }
 }
 

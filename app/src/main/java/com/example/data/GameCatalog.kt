@@ -174,29 +174,6 @@ enum class TroopType(
     }
 }
 
-enum class AllianceTechType(
-    val firestoreField: String,
-    val displayName: String,
-    val description: String,
-    val bonusPerLevelPercent: Int
-) {
-    MARCH_SPEED(
-        "techMarchLevel", "Warhorn Logistics",
-        "Reduces army march travel time across the realm by 5% per level.", 5
-    ),
-    RESOURCE_YIELD(
-        "techYieldLevel", "Imperial Harvest",
-        "Boosts Citadel passive resource production by 8% per level.", 8
-    ),
-    RALLY_ATTACK(
-        "techAttackLevel", "Crimson Vanguard",
-        "Increases Raid & Alliance Rally combat power by 6% per level.", 6
-    ),
-    CITADEL_DEFENSE(
-        "techDefenseLevel", "Obsidian Ramparts",
-        "Fortifies Citadel garrison defense power by 6% per level.", 6
-    )
-}
 
 data class ResourceCost(
     val food: Long = 0L,
@@ -279,7 +256,7 @@ object GameCatalog {
         empire.keepLevel >= BuildingCurves.unlockCastle(economyBuildingFor(resource))
 
     fun hourlyRates(empire: PlayerEmpire, alliance: Alliance?): ResourceCost {
-        val y = 1.0 + ((alliance?.techYieldLevel ?: 0L) * 0.08)
+        val y = 1.0   // the retired alliance techs no longer count (part 117)
         fun r(t: ResearchType) = y + Research.bonusPct(empire, t) / 100.0   // research adds on top, like the server
         // every plot of the kind counts (part 75, cf_plot_yield)
         fun base(res: ResourceType, b: BuildingType, lv: Long) = yieldBase(res, lv) + Plots.extras(empire, b).sumOf { yieldBase(res, it) }
@@ -374,7 +351,7 @@ object GameCatalog {
         val dist = hypot((toX - fromX).toDouble(), (toY - fromY).toDouble())
         // part 54: distance in tiles / (speed x (1 + march speed bonus) x 0.01), at speed 120 (TroopRoster.travelMs scales to the army)
         // part 57 / 96: the map is an 1800 x 1800 tile grid, 6 tiles to one map square
-        val bonus = ((alliance?.techMarchLevel ?: 0L) * 5L + cartographyPct) / 100.0
+        val bonus = cartographyPct / 100.0   // alliance march speed comes from the server snapshot (part 117)
         val seconds = maxOf(kotlin.math.ceil(dist * TILES_PER_SQUARE / (240.0 * (1 + bonus) * 0.01) - 1e-9).toLong(), 3L)
         return seconds * 1000L
     }
@@ -392,7 +369,7 @@ object GameCatalog {
         alliance: Alliance?,
         npcNode: WorldNpcNode? = null
     ): CombatOutcome {
-        val attackBonus = 1.0 + ((alliance?.techAttackLevel ?: 0L) * 0.06)
+        val attackBonus = 1.0
         val siegeBonus = if (targetType == "BASTION" || targetType == "KINGDOM") siegeSent * 12L else 0L
         val effectiveAttacker = ((attackerPower + siegeBonus) * attackBonus).roundToLong()
 

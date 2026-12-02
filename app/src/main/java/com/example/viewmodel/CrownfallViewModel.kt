@@ -11,7 +11,6 @@ import com.example.data.AllianceInvite
 import com.example.data.AllianceMessage
 import com.example.data.AllianceRally
 import com.example.data.AllianceRepository
-import com.example.data.AllianceTechType
 import com.example.data.BattleLog
 import com.example.data.BuildingType
 import com.example.data.EmpireRepository
@@ -788,30 +787,74 @@ class CrownfallViewModel(
         }
     }
 
+    // ---------------------------------------------------------------- Alliance tech (part 117)
     private val _allianceTech = MutableStateFlow<com.example.data.AllianceTechState?>(null)
     val allianceTech: StateFlow<com.example.data.AllianceTechState?> = _allianceTech
     fun loadAllianceTech() { viewModelScope.launch { empireRepository.allianceTech().onSuccess { _allianceTech.value = it } } }
 
-    fun donateAllianceTech(node: com.example.data.AllianceNode, gems: Boolean) {
-        runAction {
-            empireRepository.donateAllianceTech(node, gems)
-                .onSuccess { postMessage("Donated to ${node.title}: +${if (gems) "1,800" else "600"} Honor Coins."); loadAllianceTech() }
+    /** The last donation's result, for the crit pop-up. */
+    private val _lastDonation = MutableStateFlow<com.example.data.DonationResult?>(null)
+    val lastDonation: StateFlow<com.example.data.DonationResult?> = _lastDonation
+    private var donating = false
+
+    /** Donate without the busy overlay so taps can follow each other quickly. */
+    fun donateAllianceTech(node: String, card: Int) {
+        if (donating) return
+        donating = true
+        viewModelScope.launch {
+            empireRepository.donateAllianceTech(node, card)
+                .onSuccess { _lastDonation.value = it }
                 .onFailure { postMessage(it.localizedMessage ?: "Couldn't donate.") }
+            empireRepository.allianceTech().onSuccess { _allianceTech.value = it }
+            donating = false
         }
     }
 
-    fun researchAllianceTech(node: com.example.data.AllianceNode) {
+    fun startAllianceTechResearch(node: String) {
         runAction {
-            empireRepository.researchAllianceTech(node)
-                .onSuccess { _allianceTech.value = it; postMessage("${node.title} researched!") }
-                .onFailure { postMessage(it.localizedMessage ?: "Couldn't research.") }
+            empireRepository.startAllianceTechResearch(node)
+                .onSuccess { _allianceTech.value = it; postMessage("${com.example.data.AllianceTechConfig.byId[node]?.title ?: "Tech"}: research started.") }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't start the research.") }
+        }
+    }
+
+    fun setAllianceTechRecommended(node: String?) {
+        runAction {
+            empireRepository.setAllianceTechRecommended(node)
+                .onSuccess { loadAllianceTech(); postMessage(if (node == null) "Recommendation cleared." else "Recommended for donations.") }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't recommend that.") }
+        }
+    }
+
+    fun clearDonationCooldown() {
+        runAction {
+            empireRepository.clearDonationCooldown()
+                .onSuccess { postMessage("Cooldown cleared for 💎$it."); loadAllianceTech() }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't clear the cooldown.") }
+        }
+    }
+
+    private val _techRankings = MutableStateFlow<List<com.example.data.DonorRank>>(emptyList())
+    val techRankings: StateFlow<List<com.example.data.DonorRank>> = _techRankings
+    fun loadTechRankings(period: com.example.data.RankPeriod) {
+        viewModelScope.launch { empireRepository.allianceTechRankings(period).onSuccess { _techRankings.value = it } }
+    }
+
+    private val _allianceStore = MutableStateFlow<com.example.data.AllianceStoreState?>(null)
+    val allianceStore: StateFlow<com.example.data.AllianceStoreState?> = _allianceStore
+    fun loadAllianceStore() { viewModelScope.launch { empireRepository.allianceStore().onSuccess { _allianceStore.value = it } } }
+    fun stockAllianceStore(item: com.example.data.GemItem, qty: Int) {
+        runAction {
+            empireRepository.stockAllianceStore(item.name, qty)
+                .onSuccess { _allianceStore.value = it; postMessage("Stocked ${item.title} x$qty.") }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't stock that.") }
         }
     }
 
     fun buyGemItem(item: com.example.data.GemItem, arg: kotlinx.serialization.json.JsonObject = kotlinx.serialization.json.JsonObject(emptyMap()), honor: Boolean = false, useItem: Boolean = false) {
         runAction {
             empireRepository.gemShopBuy(item, arg, honor, useItem)
-                .onSuccess { postMessage("${item.title}: done.") }
+                .onSuccess { postMessage("${item.title}: done."); if (honor) loadAllianceStore() }
                 .onFailure { postMessage(it.localizedMessage ?: "Couldn't buy that.") }
         }
     }
@@ -1679,16 +1722,6 @@ class CrownfallViewModel(
             allianceRepository.donateAid(emp, alliance, request)
                 .onSuccess { postMessage("Aid dispatched! +45 Honor & +75 Alliance Tech XP") }
                 .onFailure { postMessage(it.localizedMessage ?: "Unable to donate aid.") }
-        }
-    }
-
-    fun contributeAllianceTech(techType: AllianceTechType) {
-        val emp = currentEmpireOrWarn() ?: return
-        val alliance = currentAlliance.value ?: return
-        runAction {
-            allianceRepository.contributeAllianceTech(emp, alliance, techType)
-                .onSuccess { postMessage(it) }
-                .onFailure { postMessage(it.localizedMessage ?: "Unable to fund alliance tech.") }
         }
     }
 

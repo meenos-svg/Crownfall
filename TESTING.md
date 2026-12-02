@@ -858,3 +858,4 @@ Most need a second Google account (a friend or a second phone).
 ## Title screen and event banners (part 93, app only)
 - [ ] Login screen, profile, Training Hall and Alliance Chat tile show the new obsidian throne hall
 - [ ] Events: the weekly event page opens with its painted banner (Call to Arms / Master Builders / Blood and Glory / Harvest Festival)
+- [ ] Alliance: the overview, rankings and crest picker show painted crests (dragon, lion, flame, tree, eagle) instead of coloured dots

@@ -2,6 +2,7 @@ package com.example.ui
 
 import android.annotation.SuppressLint
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Forest
 import androidx.compose.material.icons.filled.Grass
@@ -103,4 +104,13 @@ fun royalArt(name: String): Int {
 fun namedArt(name: String): Int {
     val ctx = LocalContext.current
     return remember(name) { ctx.resources.getIdentifier(name, "drawable", ctx.packageName) }
+}
+
+/** An alliance's painted crest (part 93): crest_<colour>.webp, or a dot in the crest colour. */
+@Composable
+fun CrestBadge(crest: String, size: androidx.compose.ui.unit.Dp) {
+    val art = namedArt("crest_${crest.lowercase()}")
+    if (art != 0) Image(painterResource(art), crest, modifier = Modifier.size(size))
+    else androidx.compose.foundation.layout.Box(Modifier.size(size * 0.45f).then(
+        Modifier.background(crestColor(crest), androidx.compose.foundation.shape.CircleShape)))
 }

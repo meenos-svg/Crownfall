@@ -130,9 +130,7 @@ fun AllianceHomePanel(
         item {
             ObsidianCard(highlightBorder = crestColor(overview.crest)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier.size(14.dp).clip(CircleShape).background(crestColor(overview.crest))
-                    )
+                    CrestBadge(overview.crest, 32.dp)
                     Spacer(Modifier.width(8.dp))
                     Text("[${overview.tag}] ${overview.name}", style = MaterialTheme.typography.titleMedium,
                         color = ParchmentIvory, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -309,6 +307,7 @@ fun AllianceSettingsDialog(
                                 .clickable { crest = c },
                             contentAlignment = Alignment.Center
                         ) {
+                            CrestBadge(c, 30.dp)
                             if (crest == c) Text("✓", color = Color.White, fontWeight = FontWeight.Bold)
                         }
                     }
@@ -605,7 +604,7 @@ fun AllianceLeaderboardPanel(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("#${i + 1}", style = MaterialTheme.typography.titleMedium,
                             color = if (i < 3) CrownGold else WeatheredAsh, modifier = Modifier.width(44.dp))
-                        Box(Modifier.size(12.dp).clip(CircleShape).background(crestColor(a.crest)))
+                        CrestBadge(a.crest, 26.dp)
                         Spacer(Modifier.width(8.dp))
                         Column(Modifier.weight(1f)) {
                             Text("[${a.tag}] ${a.name}", style = MaterialTheme.typography.titleSmall,

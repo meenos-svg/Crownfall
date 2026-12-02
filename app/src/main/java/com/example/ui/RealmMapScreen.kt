@@ -359,6 +359,14 @@ fun RealmMapScreen(
     val appContext = LocalContext.current.applicationContext
     val terrain by produceState<RealmTerrain?>(initialValue = null, realmId) {
         value = withContext(Dispatchers.IO) {
+            // part 97: a detailed realm comes as 9 tiles (assets/realms/<realm>/0..8.jpg), loaded at half the memory
+            val tiles = runCatching {
+                val opts = BitmapFactory.Options().apply { inPreferredConfig = android.graphics.Bitmap.Config.RGB_565 }
+                (0 until 9).map { i ->
+                    appContext.assets.open("realms/$realmId/$i.jpg").use { BitmapFactory.decodeStream(it, null, opts)!!.asImageBitmap() }
+                }
+            }.getOrNull()
+            if (tiles != null) return@withContext RealmTerrain(tiles[0], emptyList(), emptyList(), painted = true, tiles = tiles)
             runCatching {
                 appContext.assets.open("realms/$realmId.jpg").use { stream ->
                     BitmapFactory.decodeStream(stream)?.asImageBitmap()
@@ -477,7 +485,21 @@ fun RealmMapScreen(
                 // part 96: the painting (and its trees and peaks, made for 100 squares) is stretched over the 300-square realm
                 val stretch = REALM_SQUARES / RealmTerrainGenerator.WORLD_SIZE
                 val bottomRight = worldToScreenF(REALM_SQUARES.toFloat(), REALM_SQUARES.toFloat(), canvasSize)
-                drawImage(
+                val tiles = t.tiles
+                if (tiles != null) {
+                    // part 97: each tile covers a third of the realm; skip the ones off screen
+                    val tw = (bottomRight.x - topLeft.x) / 3f; val th = (bottomRight.y - topLeft.y) / 3f
+                    tiles.forEachIndexed { i, img ->
+                        val l = topLeft.x + (i % 3) * tw; val tp = topLeft.y + (i / 3) * th
+                        if (l + tw < 0 || tp + th < 0 || l > size.width || tp > size.height) return@forEachIndexed
+                        drawImage(
+                            image = img, srcOffset = IntOffset.Zero, srcSize = IntSize(img.width, img.height),
+                            dstOffset = IntOffset(l.roundToInt(), tp.roundToInt()),
+                            dstSize = IntSize((l + tw).roundToInt() - l.roundToInt() + 1, (tp + th).roundToInt() - tp.roundToInt() + 1),
+                            filterQuality = FilterQuality.Medium
+                        )
+                    }
+                } else drawImage(
                     image = t.image,
                     srcOffset = IntOffset.Zero,
                     srcSize = IntSize(t.image.width, t.image.height),

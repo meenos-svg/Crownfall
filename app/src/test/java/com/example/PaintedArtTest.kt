@@ -91,4 +91,10 @@ class PaintedArtTest {
     fun `every crest colour has a crest`() {
         for (c in listOf("crimson", "gold", "obsidian", "emerald", "royal")) assertTrue("crest_$c", drawable("crest_$c").exists())
     }
+
+    @Test
+    fun `realm 1 ships its 9 painted tiles`() {
+        for (i in 0 until 9) assertTrue("realm-1/$i.jpg",
+            listOf(File("src/main/assets/realms/realm-1/$i.jpg"), File("app/src/main/assets/realms/realm-1/$i.jpg")).any { it.exists() })
+    }
 }

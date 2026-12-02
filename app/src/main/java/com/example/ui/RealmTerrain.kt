@@ -21,7 +21,9 @@ class RealmTerrain(
     val trees: List<Offset>,
     val peaks: List<Offset>,
     /** True when the image is a hand-painted realm map (it already shows roads, trees and peaks). */
-    val painted: Boolean = false
+    val painted: Boolean = false,
+    /** Part 97: a detailed painted realm in 3 x 3 tiles (row by row), drawn instead of [image] when present. */
+    val tiles: List<ImageBitmap>? = null
 )
 
 object RealmTerrainGenerator {

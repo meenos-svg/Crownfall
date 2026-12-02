@@ -302,6 +302,7 @@ fun RealmMapScreen(
     var dispatchTarget by remember { mutableStateOf<MapTarget?>(null) }
     var scoutConfirm by remember { mutableStateOf<MapTarget.PlayerCastle?>(null) }
     var realmsOpen by remember { mutableStateOf(false) }
+    var overviewOpen by remember { mutableStateOf(false) }   // part 98
     var gotoOpen by remember { mutableStateOf(false) }
 
     var foundSpot by remember { mutableStateOf<Pair<Long, Long>?>(null) }
@@ -960,6 +961,7 @@ fun RealmMapScreen(
         ) {
             // Left: map tools
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                MapToolButton("🗺", "World", "map_overview") { overviewOpen = true }
                 MapToolButton("🎯", "Targets", "map_targets") { targetsOpen = true }
                 if (realms.size > 1) MapToolButton("🌍", "Realms", "map_realms") { realmsOpen = true }
                 MapToolButton("👑", "Court", "map_court", onClick = onOpenRoyalCourt)
@@ -1180,6 +1182,20 @@ fun RealmMapScreen(
                 onLaunchRally("STRONGHOLD", live.id, live.displayName, live.coordX, live.coordY, live.defensePower(0L))
                 selectedTarget = null
             }
+        )
+    }
+
+    if (overviewOpen) {
+        val view = if (canvasSize.width > 0) {
+            val a = screenToWorld(Offset(0f, 0f), canvasSize); val b = screenToWorld(Offset(canvasSize.width.toFloat(), canvasSize.height.toFloat()), canvasSize)
+            Offset(a.first.toFloat(), a.second.toFloat()) to Offset(b.first.toFloat(), b.second.toFloat())
+        } else null
+        RealmOverview(
+            realmId = realmId, realmName = realms.firstOrNull { it.id == realmId }?.name ?: "",
+            myUid = empire.userId, myAllianceId = empire.allianceId, pactAllianceIds = pactAllianceIds,
+            kingdoms = kingdoms, strongholds = strongholdsHere, landmarks = landmarksHere,
+            banners = banners.filter { it.realmId.isBlank() || it.realmId == shownRealmId }, spawns = spawnsHere, dragon = dragonHere,
+            view = view, onGo = { x, y -> centerOn(x, y) }, onDismiss = { overviewOpen = false }
         )
     }
 

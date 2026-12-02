@@ -863,3 +863,4 @@ Most need a second Google account (a friend or a second phone).
 ## Old-style art redrawn (part 94, app only)
 - [ ] Profile / lord picker: all 8 lords show the new inked art (Iron Lord and Lady Sovereign fade out at the waist)
 - [ ] Armory: weapons show the new swords for every rarity
+- [ ] Battle, gathering and scout reports, the forge and the Alliance Help tile show the new inked banners

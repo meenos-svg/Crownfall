@@ -932,3 +932,8 @@ Most need a second Google account (a friend or a second phone).
 - [ ] The bottom bar has no War tab (Realm/Citadel, Heroes, Bag, Alliance, Mail); on a tablet the side rail has none either
 - [ ] Mail → War has "My battles" and "Alliance"; only your own battles count toward the Mail badge
 - [ ] Profile → ⚙ Settings has Sign out; rename is the ✎ on your profile; the shield is the top bar's shield chip
+
+## Troops stored per tier (part 107: app + SQL 107)
+- [ ] Run SQL part 107 after 103; training, healing, marching, losses and Academy promotions all work exactly as before
+- [ ] Training Hall shows your troop counts as before (a per-tier line appears once you own more than one tier, from part 109)
+

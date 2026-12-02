@@ -6,11 +6,13 @@
   <title>Crownfall Citadel</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
-    html, body { width: 100%; height: 100%; overflow: hidden; background: #2b2418; touch-action: none;
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #1b1915; touch-action: none;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     #viewport { position: fixed; inset: 0; overflow: hidden; }
     #world { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
     #bg { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
+    /* the map's edges fade into the page colour, so scrolling past them under the app's bars looks soft */
+    #edgefade { position: absolute; left: 0; top: 0; pointer-events: none; box-shadow: inset 0 0 90px 50px #1b1915; }
 
     /* estate plots (part 85): empty or locked pads around the town */
     .plot-pad { position: absolute; left: 0; top: 0; transform: translate(-50%, -100%); pointer-events: auto; cursor: pointer;
@@ -173,6 +175,7 @@
   <div id="viewport">
     <div id="world">
       <img id="bg" alt="" src="https://citadel.crownfall.local/assets/painted/city.jpg">
+      <div id="edgefade"></div>
       <div id="sprites"></div>
       <div id="fx"></div>
       <div id="labels"></div>

@@ -103,6 +103,8 @@
   world.style.height = H + "px";
   bg.style.width = W + "px";
   bg.style.height = H + "px";
+  var edgefade = document.getElementById("edgefade");
+  if (edgefade) { edgefade.style.width = W + "px"; edgefade.style.height = H + "px"; }
 
 
   // ------------------------------------------------------------------ bridge
@@ -219,6 +221,7 @@
     KEYS.forEach(function (k) { if (nodes[k] && nodes[k].pill) nodes[k].pill.classList.toggle("menu-open", k === key); });
     renderMenu();
     applyCam();
+    keepInView(key);
   }
 
   function hideMenu() {
@@ -551,11 +554,32 @@
 
   function screenSize() { return { w: viewport.clientWidth || window.innerWidth, h: viewport.clientHeight || window.innerHeight }; }
 
+  // The app's bars cover the top and bottom of the screen (resources, chat, buttons), so the map may
+  // scroll this far past its edges (screen px) to bring every building into the clear part.
+  var EDGE = { top: 150, bottom: 170, left: 40, right: 90 };
   function clampCam() {
     var s = screenSize();
     var ww = W * cam.z, hh = H * cam.z;
-    cam.tx = ww <= s.w ? (s.w - ww) / 2 : Math.min(0, Math.max(s.w - ww, cam.tx));
-    cam.ty = hh <= s.h ? (s.h - hh) / 2 : Math.min(0, Math.max(s.h - hh, cam.ty));
+    cam.tx = Math.min(EDGE.left, Math.max(s.w - ww - EDGE.right, cam.tx));
+    cam.ty = Math.min(EDGE.top, Math.max(s.h - hh - EDGE.bottom, cam.ty));
+  }
+
+  // Slide a tapped building (and its bubbles underneath) into the clear part of the screen.
+  var pan = null;
+  function keepInView(key) {
+    var b = BUILDINGS[key], n = nodes[key];
+    if (!b || !n) return;
+    var s = screenSize();
+    var top = cam.ty + (n.peakY != null ? n.peakY : b.y - 200) * cam.z;
+    var bottom = cam.ty + b.y * cam.z + 120;          // the bubbles hang ~120 px below the ground point
+    var x = cam.tx + b.x * cam.z;
+    var dy = 0, dx = 0;
+    if (bottom > s.h - EDGE.bottom) dy = (s.h - EDGE.bottom) - bottom;
+    else if (top < EDGE.top) dy = EDGE.top - top;
+    var half = Math.min(170, s.w / 2 - 10);           // half the bubble row
+    if (x < half) dx = half - x;
+    else if (x > s.w - half - EDGE.right / 2) dx = (s.w - half - EDGE.right / 2) - x;
+    if (dx || dy) pan = { tx: cam.tx + dx, ty: cam.ty + dy };
   }
 
   function applyCam() {
@@ -611,6 +635,7 @@
       vel.x = vel.y = 0;
     }
     target = null;
+    pan = null;
   });
 
   viewport.addEventListener("pointermove", function (ev) {
@@ -661,6 +686,11 @@
         cam.tx += vel.x; cam.ty += vel.y;
         vel.x *= 0.9; vel.y *= 0.9;
         applyCam();
+      }
+      if (pan) {
+        cam.tx += (pan.tx - cam.tx) * 0.22; cam.ty += (pan.ty - cam.ty) * 0.22;
+        applyCam();
+        if (Math.abs(pan.tx - cam.tx) + Math.abs(pan.ty - cam.ty) < 0.5) pan = null;
       }
       if (target) {
         var s = screenSize();

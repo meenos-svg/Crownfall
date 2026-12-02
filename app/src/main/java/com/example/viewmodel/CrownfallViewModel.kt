@@ -437,6 +437,11 @@ class CrownfallViewModel(
         launchAllianceRally("WYRM", w.id, w.name, w.coordX, w.coordY, w.hp)
     }
 
+    /** Part 116: remember the map search's kind and level on the server (quietly). */
+    fun rememberMapSearch(kind: String, level: Int) {
+        viewModelScope.launch { empireRepository.saveMapSearch(kind, level).onFailure { Log.w(TAG, "Saving the map search failed", it) } }
+    }
+
     fun loadWyrmShop() {
         viewModelScope.launch {
             wyrmRepository.shop().onSuccess { _wyrmShop.value = it }.onFailure { Log.w(TAG, "Wyrm shop failed", it) }

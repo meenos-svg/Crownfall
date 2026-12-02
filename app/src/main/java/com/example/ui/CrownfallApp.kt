@@ -649,6 +649,7 @@ fun CrownfallMainShell(
                                         onRallyDragon = viewModel::rallyDragon,
                                         onLoadDragonBoard = viewModel::loadDragonBoard,
                                         wyrm = wyrm,
+                                        onRememberSearch = viewModel::rememberMapSearch,
                                         wyrmShop = wyrmShop,
                                         onStrikeWyrm = viewModel::strikeWyrm,
                                         onRallyWyrm = viewModel::rallyWyrm,

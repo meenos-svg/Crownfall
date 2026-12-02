@@ -1003,3 +1003,8 @@ Most need a second Google account (a friend or a second phone).
 - [ ] The strike's report (Mail → Dragon & Wyrm) shows damage, its health before → after, phases crossed, your layers and a round-by-round feed; "nobody died"
 - [ ] Scales Shop: buy items until the weekly limit; Titles & Frames: once earned, pick Wyrmslayer and the Wyrmscale frame; the HUD portrait ring turns emerald-violet and your profile shows "🐲 Wyrmslayer"
 
+
+## Map search remembers (part 116: app + SQL 116)
+- [ ] Run SQL part 116
+- [ ] Search Monster level 7, close the panel, reopen it: it opens on Monster at 7; Farm keeps its own level
+- [ ] Sign in on another device: the search opens where you left it

@@ -932,3 +932,7 @@ Most need a second Google account (a friend or a second phone).
 - [ ] The bottom bar has no War tab (Realm/Citadel, Heroes, Bag, Alliance, Mail); on a tablet the side rail has none either
 - [ ] Mail → War has "My battles" and "Alliance"; only your own battles count toward the Mail badge
 - [ ] Profile → ⚙ Settings has Sign out; rename is the ✎ on your profile; the shield is the top bar's shield chip
+
+## Battle reports like other 4X games (part 106, app only)
+- [ ] A battle report shows: title, position, time, actions; resources; Attacker VS Defender with WIN; both teams (Kills, Losses, Wounded, Survivors, Trap Losses for castles); Troop Attributes (all bonuses, both sides, one list); Castle Defences for castle fights
+- [ ] "Battle Details" opens each army troop by troop, why you won or lost, and the round-by-round fight

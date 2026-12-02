@@ -15,11 +15,22 @@ data class HuntingState(val chests: Long = 0L)
 class SpawnRepository {
     private val client get() = SupabaseProvider.client
 
-    fun observeSpawns(realmId: String): Flow<List<WorldSpawn>> = pollingFlow(TAG, 20_000L) {
-        client.from("world_spawns").select {
-            filter { eq("realm_id", realmId) }
-            limit(1000)
-        }.decodeList<WorldSpawn>()
+    /** Only what changed since the last check (part 84); the whole realm the first time or after an hour away. */
+    fun observeSpawns(realmId: String): Flow<List<WorldSpawn>> = pollingFlowOf(TAG, 20_000L) {
+        var since: String? = null
+        val cache = LinkedHashMap<String, WorldSpawn>()
+        suspend {
+            val o = client.postgrest.rpc("map_spawns_since", buildJsonObject {
+                put("p_realm", realmId); since?.let { put("p_since", it) }
+            }).decodeAs<JsonObject>()
+            if ((o["full"] as? JsonPrimitive)?.content == "true") cache.clear()
+            (o["rows"] as? kotlinx.serialization.json.JsonArray).orEmpty().forEach { el ->
+                runCatching { deltaJson.decodeFromJsonElement(WorldSpawn.serializer(), el) }.getOrNull()?.let { cache[it.id] = it }
+            }
+            (o["gone"] as? kotlinx.serialization.json.JsonArray).orEmpty().forEach { el -> cache.remove((el as? JsonPrimitive)?.content) }
+            (o["now"] as? JsonPrimitive)?.content?.let { since = it }
+            cache.values.toList()
+        }
     }
 
     /** Alliance banners of a realm (part 67). */

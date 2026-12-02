@@ -166,12 +166,26 @@ class AllianceRepository(
         }
     }
 
-    fun observeMessages(allianceId: String, userId: String): Flow<List<AllianceMessage>> = pollingFlow(TAG, 5_000L) {
-        client.from("alliance_messages").select {
-            filter { eq("alliance_id", allianceId) }
+    /** The last 80 lines; after the first load only newer ones (part 84), with a full refresh every 2 minutes. */
+    fun observeMessages(allianceId: String, userId: String): Flow<List<AllianceMessage>> = pollingFlowOf(TAG, 5_000L) {
+        val cache = LinkedHashMap<String, MessageRow>()
+        var polls = 0
+        suspend { messagesDelta(allianceId, cache, polls++) }
+    }
+
+    private suspend fun messagesDelta(allianceId: String, cache: LinkedHashMap<String, MessageRow>, poll: Int): List<AllianceMessage> {
+        val newest = cache.values.mapNotNull { it.createdAt }.maxOrNull()
+        val full = newest == null || poll % 24 == 0
+        val fresh = client.from("alliance_messages").select {
+            filter { eq("alliance_id", allianceId); if (!full) gt("created_at", isoMinus(newest!!, 30)) }
             order("created_at", Order.DESCENDING)
             limit(80)
-        }.decodeList<MessageRow>().reversed().map { m ->
+        }.decodeList<MessageRow>()
+        if (full) cache.clear()
+        fresh.forEach { cache[it.id] = it }
+        val keep = cache.values.sortedByDescending { it.createdAt.orEmpty() }.take(80)
+        cache.keys.retainAll(keep.map { it.id }.toSet())
+        return keep.reversed().map { m ->
             AllianceMessage(
                 id = m.id,
                 allianceId = m.allianceId,

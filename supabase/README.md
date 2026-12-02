@@ -3,7 +3,7 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `83` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `84` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -96,3 +96,4 @@ throwaway project, never on the live game.
 | 81 | New counters and Siege: a counter wheel (Foot beat Cavalry & Siege, Cavalry & Siege beat Ranged & Mages, Ranged & Mages beat Foot; +25% / -15%, Pikemen +35% vs Cavalry, Infantry +35% vs Siege); field ATK / HP evened out (Infantry & Pikemen x1.145, Cavalry & Mages x0.965, Siege x1.23); Expedition enemies rotate through all six classes |
 | 82 | Max-level balance: every type's research tops out at +50% ATK / +25% DEF / +25% HP (class DEF research now adds HP too; Mage extras moved to all-troop bonuses), DEF % divides damage taken so equal buffs cancel, Pikemen get Infantry hero bonuses, hero skills 0.06 of the spec % (cap +120% per type), stronger Siege heroes |
 | 83 | Faster battles: troop-on-troop damage x2 at Tier 1 rising to x5 at Tier 4, so mixed-army battles end in about 7–10 rounds (maxed about 12) instead of running to the 20-round limit; walls and traps unchanged |
+| 84 | Lean downloads: the app fetches only what changed (map_spawns_since, marches_since, newer battle reports and chat lines) instead of whole lists every few seconds — about 90% less data; daily clean-up of reports and chat over 30 days and finished marches over 7 days |

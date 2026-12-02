@@ -11,7 +11,6 @@
     #viewport { position: fixed; inset: 0; overflow: hidden; }
     #world { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
     #bg { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
-    #inner { position: absolute; display: block; pointer-events: none; }
 
     /* estate plots (part 85): empty or locked pads around the town */
     .plot-pad { position: absolute; left: 0; top: 0; transform: translate(-50%, -100%); pointer-events: auto; cursor: pointer;
@@ -173,8 +172,7 @@
 <body>
   <div id="viewport">
     <div id="world">
-      <img id="bg" alt="" src="https://citadel.crownfall.local/assets/painted/estate.jpg">
-      <img id="inner" alt="" src="https://citadel.crownfall.local/assets/painted/inner.webp">
+      <img id="bg" alt="" src="https://citadel.crownfall.local/assets/painted/city.jpg">
       <div id="sprites"></div>
       <div id="fx"></div>
       <div id="labels"></div>

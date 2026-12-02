@@ -7,42 +7,46 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
-/** Part 85: the estate ring around the painted town has a spot for every extra plot. */
+/** Part 85: the painted city map has a pad for every building and every extra plot. */
 class EstateMapTest {
     private fun asset(path: String): File =
         listOf(File("src/main/assets/citadel/$path"), File("app/src/main/assets/citadel/$path")).firstOrNull { it.exists() }
             ?: File("src/main/assets/citadel/$path")
 
-    @Test
-    fun `the estate pictures are shipped`() {
-        for (f in listOf("painted.html", "painted.js", "painted/estate.jpg", "painted/inner.webp")) {
-            assertTrue("missing $f", asset(f).exists())
-        }
-        val html = asset("painted.html").readText()
-        assertTrue(html.contains("painted/estate.jpg"))
-        assertTrue(html.contains("painted/inner.webp"))
+    private val js by lazy { asset("painted.js").readText() }
+    private val pads by lazy { js.substringAfter("var PADS = {").substringBefore("};") }
+
+    private fun spots(key: String): List<Pair<Int, Int>> {
+        val body = Regex("""\b$key: (\[\[.*?]]|\[\d+, \d+])""", RegexOption.DOT_MATCHES_ALL).find(pads)?.groupValues?.get(1) ?: return emptyList()
+        return Regex("""\[(\d+), (\d+)]""").findAll(body).map { it.groupValues[1].toInt() to it.groupValues[2].toInt() }.toList()
     }
 
     @Test
-    fun `every extra plot has three spots on the ring`() {
-        val js = asset("painted.js").readText()
-        val block = js.substringAfter("var PLOT_SPOTS = {").substringBefore("};")
+    fun `the city picture is shipped`() {
+        for (f in listOf("painted.html", "painted.js", "painted/city.jpg")) assertTrue("missing $f", asset(f).exists())
+        assertTrue(asset("painted.html").readText().contains("painted/city.jpg"))
+        for (n in 1..4) assertTrue(asset("painted/obsidian_keep_$n.webp").exists())
+    }
+
+    @Test
+    fun `every multi-plot building has four pads in its district`() {
         for (kind in Plots.KINDS) {
-            val line = block.lines().firstOrNull { it.trim().startsWith("${kind.name}:") }
-            assertTrue("no spots for $kind", line != null)
-            val spots = Regex("""\[(\d+), (\d+)]""").findAll(line!!).map { it.groupValues[1].toInt() to it.groupValues[2].toInt() }.toList()
-            assertEquals("$kind needs plots 2..${Plots.MAX}", Plots.MAX - 1, spots.size)
-            for ((x, y) in spots) {
-                assertTrue("$kind spot ($x, $y) is outside the world", x in 0..3072 && y in 0..3072)
-                // not inside the town walls (roughly the middle of the painted 512..2560 square)
-                assertTrue("$kind spot ($x, $y) is inside the town", x !in 760..2320 || y !in 760..2320)
-            }
+            val s = spots(kind.name)
+            assertEquals("$kind needs ${Plots.MAX} pads", Plots.MAX, s.size)
+            for ((x, y) in s) assertTrue("$kind pad ($x, $y) is off the map", x in 0..2048 && y in 0..2048)
         }
+    }
+
+    @Test
+    fun `every other building has a pad`() {
+        val inTown = BuildingType.entries.filter { it !in Plots.KINDS && it != BuildingType.WALL }
+        for (b in inTown) assertEquals("$b needs one pad", 1, spots(b.name).size)
+        val all = (inTown.map { spots(it.name).first() } + Plots.KINDS.flatMap { spots(it.name) })
+        assertEquals("pads overlap", all.size, all.toSet().size)
     }
 
     @Test
     fun `lock levels match the server`() {
-        val js = asset("painted.js").readText()
         val unlock = js.substringAfter("var PLOT_UNLOCK = [").substringBefore("]").split(",").map { it.trim().toLong() }
         for (n in 2..Plots.MAX) assertEquals(Plots.unlockCastle(BuildingType.FARM, n), unlock[n])
     }

@@ -854,3 +854,8 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Alliance Tech: every node shows a painted icon; Tavern: Silver Key / Gold Key / Sovereign Ember headers show painted keys
 - [ ] Daily Activity: each task shows a painted icon
 - [ ] Bottom bar: Alliance, War Room and Mail are painted icons
+
+## Title screen and event banners (part 93, app only)
+- [ ] Login screen, profile, Training Hall and Alliance Chat tile show the new obsidian throne hall
+- [ ] Events: the weekly event page opens with its painted banner (Call to Arms / Master Builders / Blood and Glory / Harvest Festival)
+- [ ] Alliance: the overview, rankings and crest picker show painted crests (dragon, lion, flame, tree, eagle) instead of coloured dots

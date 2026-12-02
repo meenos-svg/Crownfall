@@ -33,6 +33,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.border
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
@@ -78,6 +81,11 @@ fun EventsScreen(status: EventStatus?, nowEpochMs: Long, onRefresh: () -> Unit, 
                 }
                 val k = status.eventKind
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    val banner = namedArt("event_banner_${k.name.lowercase()}")   // part 93
+                    if (banner != 0) androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(banner), k.title,
+                        contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                        modifier = Modifier.fillMaxWidth().aspectRatio(2.4f).clip(RoundedCornerShape(12.dp))
+                            .border(BorderStroke(2.dp, CrownGold), RoundedCornerShape(12.dp)).testTag("event_banner"))
                     Surface(color = EPanel, border = BorderStroke(2.dp, CrownGold), shape = RoundedCornerShape(12.dp)) {
                         Column(Modifier.padding(14.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             val eArt = namedArt("event_${k.name.lowercase()}")

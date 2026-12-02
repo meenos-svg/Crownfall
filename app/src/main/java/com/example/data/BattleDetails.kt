@@ -92,7 +92,7 @@ data class SimRound(
 )
 
 /** What happened in a round, for the replay (part 53). */
-enum class SimEventKind { FLANK, MAGE, TRAPS, BREACH, HERO, OTHER }
+enum class SimEventKind { FLANK, MAGE, TRAPS, BREACH, HERO, SIEGE, SHIELD, FRONT, OTHER }
 
 /**
  * One replay event: a cavalry flank charge, a mage volley, a trap volley ([count] traps firing)
@@ -102,17 +102,25 @@ data class SimEvent(
     val kind: SimEventKind, val attacker: Boolean, val damage: Long = 0L, val kills: Long = 0L,
     val count: Long = 0L, val wall: Long = 0L, val wallLeft: Long = 0L, val traps: Long = 0L,
     /** Heroes whose active skill fired (part 58). */
-    val names: List<String> = emptyList()
+    val names: List<String> = emptyList(),
+    /** Part 108: mage damage that cleaved onto the next stack / came from armor pierce; damage soaked by meat shields. */
+    val cleave: Long = 0L, val pierce: Long = 0L, val soaked: Long = 0L
 ) {
     val text: String get() = when (kind) {
-        SimEventKind.FLANK -> "${if (attacker) "Attacking" else "Defending"} cavalry charged the flank: ${"%,d".format(kills)} down"
-        SimEventKind.MAGE -> "${if (attacker) "Attacking" else "Defending"} mages' spells hit for ${"%,d".format(damage)}: ${"%,d".format(kills)} down"
+        SimEventKind.FLANK -> "${if (attacker) "Attacking" else "Defending"} cavalry charged the flank" +
+            if (kills > 0) ": ${"%,d".format(kills)} down" else " for ${"%,d".format(damage)} damage"
+        SimEventKind.MAGE -> "${if (attacker) "Attacking" else "Defending"} mages' spells hit for ${"%,d".format(damage)}" +
+            (if (kills > 0) ": ${"%,d".format(kills)} down" else "") +
+            (if (cleave > 0 || pierce > 0) " (${"%,d".format(cleave)} cleaved, ${"%,d".format(pierce)} through armour)" else "")
         SimEventKind.TRAPS -> "${"%,d".format(count)} traps fired: ${"%,d".format(kills)} attackers down"
         SimEventKind.BREACH -> buildList {
             if (wall > 0) add(if (wallLeft == 0L) "Siege broke the wall" else "Wall -${"%,d".format(wall)} (${"%,d".format(wallLeft)} left)")
             if (traps > 0) add("siege smashed ${"%,d".format(traps)} traps")
         }.joinToString(", ").replaceFirstChar { it.uppercase() }
         SimEventKind.HERO -> "${if (attacker) "Attacking" else "Defending"} heroes' skills fire: ${names.joinToString(", ")}"
+        SimEventKind.SIEGE -> "${if (attacker) "Attacking" else "Defending"} siege shelled the back rows for ${"%,d".format(damage)}"
+        SimEventKind.SHIELD -> "${if (attacker) "Attacking" else "Defending"} front layers soaked ${"%,d".format(soaked)} overkill damage"
+        SimEventKind.FRONT -> "${if (attacker) "Attacking" else "Defending"} infantry line has fallen"
         SimEventKind.OTHER -> ""
     }
 }
@@ -125,6 +133,10 @@ data class WallState(
     val trapCasualties: Long, val autoRepairedTraps: Long, val autoRepairPct: Double,
     val brokenTraps: Map<TrapType, Long>, val brokenTotal: Long, val repairCost: ResourceCost, val repairTimeSec: Long
 )
+
+/** One (type, tier) stack in a battle (part 108): how many fought, fell, stood, killed, and the overkill it soaked. */
+data class SimStack(val attacker: Boolean, val type: TroopType, val tier: Int, val start: Long, val dead: Long, val left: Long,
+                    val kills: Long, val soaked: Long)
 
 /** A side's battle bonuses as the round simulation used them (percent). */
 data class SimBuff(val atk: Double, val def: Double, val hp: Double, val dealt: Double, val red: Double)
@@ -178,13 +190,24 @@ class SimDetails(private val s: JsonObject) {
             val kind = when (p(v, "k")?.contentOrNull) {
                 "flank" -> SimEventKind.FLANK; "mage" -> SimEventKind.MAGE; "traps" -> SimEventKind.TRAPS; "breach" -> SimEventKind.BREACH
                 "hero" -> SimEventKind.HERO
+                "siege" -> SimEventKind.SIEGE; "shield" -> SimEventKind.SHIELD; "front" -> SimEventKind.FRONT
                 else -> SimEventKind.OTHER
             }
             SimEvent(kind, p(v, "s")?.contentOrNull != "def", vl("dmg"), vl("kills"), vl("n"), vl("wall"), vl("wall_left"), vl("traps"),
-                (v["names"] as? JsonArray)?.mapNotNull { (it as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull }.orEmpty())
+                (v["names"] as? JsonArray)?.mapNotNull { (it as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull }.orEmpty(),
+                cleave = vl("cleave"), pierce = vl("pierce"), soaked = vl("soaked"))
         }.orEmpty()
         SimRound(l("r").toInt(), l("ad"), l("dd"), l("ak"), l("dk"), b("fa"), b("fd"), l("wd"), l("w"), l("tf"), l("tb"), l("aa"), l("da"), events)
     } ?: emptyList()
+
+    /** Every (type, tier) stack's fight (part 108): empty for older reports. */
+    val stacks: List<SimStack> get() = (s["stacks"] as? JsonArray)?.mapNotNull { e ->
+        val o = e as? JsonObject ?: return@mapNotNull null
+        fun l(k: String) = p(o, k)?.longOrNull ?: p(o, k)?.doubleOrNull?.toLong() ?: 0L
+        val type = TroopType.entries.firstOrNull { it.firestoreField == p(o, "k")?.contentOrNull } ?: return@mapNotNull null
+        SimStack(p(o, "s")?.contentOrNull != "def", type, l("t").toInt(), l("start"), l("dead"), l("left"), l("kills"), l("soaked"))
+    } ?: emptyList()
+    val roundsFought: Int get() = (p(s, "rounds_fought")?.longOrNull ?: rounds.size.toLong()).toInt()
 
     /** Trap casualties, auto-repairs and the repair quote (part 53); null for older reports. */
     val wallState: WallState? get() = (s["wall_state"] as? JsonObject)?.let { w ->

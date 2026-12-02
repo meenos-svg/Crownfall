@@ -475,7 +475,8 @@ private fun RoundRow(r: com.example.data.SimRound, shaded: Boolean) {
                 val icon = when (e.kind) {
                     com.example.data.SimEventKind.FLANK -> "🐎"; com.example.data.SimEventKind.MAGE -> "🔮"
                     com.example.data.SimEventKind.TRAPS -> "🪤"; com.example.data.SimEventKind.BREACH -> "🧱"
-                    com.example.data.SimEventKind.HERO -> "⚡"; else -> "•"
+                    com.example.data.SimEventKind.HERO -> "⚡"; com.example.data.SimEventKind.SIEGE -> "💥"
+                    com.example.data.SimEventKind.SHIELD -> "🛡"; com.example.data.SimEventKind.FRONT -> "⚠"; else -> "•"
                 }
                 Text("$icon ${e.text}", color = if (e.attacker) AtkRed else DefBlue, fontSize = 11.sp, modifier = Modifier.padding(start = 38.dp))
             }
@@ -509,6 +510,12 @@ private fun BattleDetailsDialog(log: BattleLog, d: BattleDetails, castle: Boolea
                         TanHeader("Defender: ${tagged(log.defenderTag, log.defenderName)}", center = true)
                         PaperPanel { ArmyList(d.defBefore, d.defLeft, { d.defTierOf(it) }, DefBlue) }
                     }
+                    // part 108: every (type, tier) stack, front to back
+                    val stacks = d.sim?.stacks.orEmpty()
+                    if (stacks.isNotEmpty()) {
+                        TanHeader("Troops by Tier", value = "${d.sim?.roundsFought ?: 0} rounds", center = true)
+                        PaperPanel { StackTable(stacks) }
+                    }
                     TanHeader(if (iWon) "Why You Won" else "Why You Lost", center = true)
                     PaperPanel {
                         PowerBar(log.attackerPower, log.defenderPower)
@@ -529,3 +536,30 @@ private fun BattleDetailsDialog(log: BattleLog, d: BattleDetails, castle: Boolea
         }
     }
 }
+
+/** Part 108: each side's stacks front to back (T1 before T4): fought, fell, left, kills, overkill soaked. */
+@Composable
+private fun StackTable(stacks: List<com.example.data.SimStack>) {
+    listOf(true, false).forEach { att ->
+        val side = stacks.filter { it.attacker == att }
+        if (side.isEmpty()) return@forEach
+        Text(if (att) "Attacker" else "Defender", color = if (att) AtkRed else DefBlue, fontSize = 13.sp, fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(top = 6.dp, bottom = 2.dp))
+        Row(Modifier.fillMaxWidth()) {
+            listOf("Troop" to 1.6f, "Fought" to 1f, "Fell" to 0.9f, "Left" to 0.9f, "Kills" to 0.9f).forEach { (h, w) ->
+                Text(h, color = PaperDim, fontSize = 11.sp, textAlign = if (h == "Troop") TextAlign.Start else TextAlign.End, modifier = Modifier.weight(w))
+            }
+        }
+        side.forEach { st ->
+            Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("${troopEmblem(st.type)} ${st.type.displayName.substringAfter(" ")} ${TroopTiers.roman(st.tier)}" +
+                    if (st.soaked > 0) " 🛡" else "", color = PaperInk, fontSize = 13.sp, maxLines = 1, modifier = Modifier.weight(1.6f))
+                listOf(st.start to 1f, st.dead to 0.9f, st.left to 0.9f, st.kills to 0.9f).forEachIndexed { i, (v, w) ->
+                    Text(formatCompact(v), color = if (i == 1 && v > 0) PaperRed else PaperInk, fontSize = 13.sp, textAlign = TextAlign.End, modifier = Modifier.weight(w))
+                }
+            }
+        }
+    }
+    Text("🛡 = a front layer that soaked overkill damage (a meat shield).", color = PaperDim, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
+}
+

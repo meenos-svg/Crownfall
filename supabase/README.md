@@ -3,7 +3,7 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `109` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `110` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -104,3 +104,4 @@ throwaway project, never on the live game.
 | 107 | Troops stored per tier (`players.troop_stacks`, first step to meat shields): a trigger keeps the stacks and the per-type columns in step (added troops join your current tier, removed ones come off the top, a promotion still moves the whole type), so nothing plays differently yet |
 | 108 | The row-queue battle engine (meat shields): armies split into (type, tier) stacks queued front to back (Infantry, Cavalry, Mages, Ranged, Siege; T1 before T4); cavalry flank charge rounds 1-3, mages ignore 40% DEF and cleave 20% onto the next stack, ranged focus cavalry / mages, siege fires on odd rounds at the traps then the back row; a wiped stack of 250+ (or 1% of its army) soaks overkill, a smaller one passes 85% on; up to 20 rounds, defender wins a stalemate; per-stack results and round events in reports |
 | 109 | Training, upgrading and sending by tier: Academy promotion now unlocks a tier (troops you own stay put); start_troop_training takes a tier (any unlocked one); upgrade_troops pays the cost difference to lift some troops; marches carry their tiers ("_t" in the troop list; senders may pick tiers, otherwise highest first); battles fight and lose by tier, survivors and rally / garrison / embassy shares come home at their own tier; the hospital keeps wounded per tier (highest heal first) |
+| 110 | Battle telemetry for the 4-tab report: each round records every stack still standing and the traps left; each stack its damage dealt and taken; the battle its micro-layer thresholds, overkill that bled through trampled layers, cavalry flank kills, siege backline kills, trap attack bonus and starting traps. Nothing plays differently |

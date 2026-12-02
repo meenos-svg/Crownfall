@@ -88,7 +88,11 @@ data class SimRound(
     val round: Int, val attDamage: Long, val defDamage: Long, val attKills: Long, val defKills: Long,
     val attFlank: Boolean, val defFlank: Boolean, val wallDamage: Long, val wallAfter: Long,
     val trapsFired: Long, val trapsBroken: Long, val attAlive: Long, val defAlive: Long,
-    val events: List<SimEvent> = emptyList()
+    val events: List<SimEvent> = emptyList(),
+    /** Part 110: each stack still standing after this round, in [SimDetails.stacks] order; empty for older reports. */
+    val stackAlive: List<Long> = emptyList(),
+    /** Part 110: traps still on the wall after this round, or null for older reports. */
+    val trapsLeft: Long? = null
 )
 
 /** What happened in a round, for the replay (part 53). */
@@ -167,6 +171,20 @@ class SimDetails(private val s: JsonObject) {
     val defKills get() = troops("def_kills")
     val attBuff get() = buff("att_buff")
     val defBuff get() = buff("def_buff")
+    /** One bonus as the battle used it, in percent: the general one plus the class one ("atk" + "atk_mages"). */
+    fun classBuff(attacker: Boolean, stat: String, type: TroopType?): Double {
+        val o = s[if (attacker) "att_buff" else "def_buff"] as? JsonObject
+        fun d(x: String) = p(o, x)?.doubleOrNull ?: 0.0
+        return d(stat) + (type?.let { d("${stat}_${it.firestoreField}") } ?: 0.0)
+    }
+    fun rawBuff(attacker: Boolean, key: String): Double = p(s[if (attacker) "att_buff" else "def_buff"] as? JsonObject, key)?.doubleOrNull ?: 0.0
+    /** Part 110: each side's micro-layer line (a wiped stack below it was trampled), attacker first; null for older reports. */
+    val thresholds: Pair<Long, Long>? get() = (s["thresh"] as? JsonArray)?.let { a ->
+        val x = (a.getOrNull(0) as? JsonPrimitive)?.doubleOrNull?.toLong(); val y = (a.getOrNull(1) as? JsonPrimitive)?.doubleOrNull?.toLong()
+        if (x != null && y != null) x to y else null
+    }
+    val trapBuff: Double get() = p(s, "trap_buff")?.doubleOrNull ?: 0.0
+    val trapsStart: Long get() = long("traps_start")
     val wallBefore get() = long("wall_before")
     val wallAfter get() = long("wall_after")
     val trapsFired get() = long("traps_fired")
@@ -197,7 +215,9 @@ class SimDetails(private val s: JsonObject) {
                 (v["names"] as? JsonArray)?.mapNotNull { (it as? kotlinx.serialization.json.JsonPrimitive)?.contentOrNull }.orEmpty(),
                 cleave = vl("cleave"), pierce = vl("pierce"), soaked = vl("soaked"))
         }.orEmpty()
-        SimRound(l("r").toInt(), l("ad"), l("dd"), l("ak"), l("dk"), b("fa"), b("fd"), l("wd"), l("w"), l("tf"), l("tb"), l("aa"), l("da"), events)
+        val al = (o["al"] as? JsonArray)?.map { (it as? JsonPrimitive)?.doubleOrNull?.toLong() ?: 0L }.orEmpty()
+        SimRound(l("r").toInt(), l("ad"), l("dd"), l("ak"), l("dk"), b("fa"), b("fd"), l("wd"), l("w"), l("tf"), l("tb"), l("aa"), l("da"), events,
+            al, p(o, "tl")?.doubleOrNull?.toLong())
     } ?: emptyList()
 
     /** Every (type, tier) stack's fight (part 108): empty for older reports. */

@@ -150,7 +150,9 @@ object GroundBaker {
         val w = (n * ISO_MAP_CONFIG.TILE_WIDTH * FAR_PX).toInt(); val h = (n * ISO_MAP_CONFIG.TILE_HEIGHT * FAR_PX).toInt()
         val px = IntArray(w * h)
         bake(tiles, tex, -n * ISO_MAP_CONFIG.HALF_W, 0f, 1f / FAR_PX, w, h, px)
-        val bmp = Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888)
+        // a mutable bitmap: the scenery is painted onto it below (createBitmap(int[]) gives an immutable one)
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        bmp.setPixels(px, 0, w, 0, 0, w, h)
         if (decals != null) {
             val c = android.graphics.Canvas(bmp); val paint = android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG)
             val dst = android.graphics.RectF()
@@ -188,9 +190,10 @@ class GroundChunkCache(private val tiles: RealmTiles, private val tex: GroundTex
         synchronized(ready) { ready[key]?.let { return it } }
         synchronized(pending) { if (!pending.add(key)) return null }
         scope.launch(Dispatchers.Default) {
-            val bmp = gate.withPermit { GroundBaker.bakeChunk(tiles, tex, cx, cy) }
-            synchronized(ready) { ready[key] = bmp }
-            synchronized(pending) { pending.remove(key) }
+            // a chunk that fails to bake is simply left out: the far map shows under it
+            val bmp = runCatching { gate.withPermit { GroundBaker.bakeChunk(tiles, tex, cx, cy) } }.getOrNull()
+            if (bmp != null) synchronized(ready) { ready[key] = bmp }
+            if (bmp != null) synchronized(pending) { pending.remove(key) }   // a failed one stays "pending": no retry every frame
             version.intValue++
         }
         return null

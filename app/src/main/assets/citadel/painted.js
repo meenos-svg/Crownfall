@@ -49,8 +49,8 @@
     // Placeholder art (recoloured barracks) until the painted Drill Grounds arrive.
     DRILL: { label: "Drill Grounds", sprites: ["drill_1.webp", "drill_2.webp", "drill_3.webp", "drill_4.webp"], w: [225, 235, 245, 255] },
     ACADEMY: { label: "Academy", sprites: ["academy_1.webp", "academy_2.webp", "academy_3.webp", "academy_4.webp"], w: [230, 237, 244, 250] },
-    // No picture yet: a tap area on its pad by the east wall.
-    WATCHTOWER: { label: "Watchtower", r: 90 },
+    // Painted by Gemini to match the map; one picture for every level until the other stages arrive.
+    WATCHTOWER: { label: "Watchtower", sprites: ["watchtower_1.webp", "watchtower_1.webp", "watchtower_1.webp", "watchtower_1.webp"], w: [235, 235, 235, 235], ground: 44 },
     HOSPITAL: { label: "Field Hospital", sprites: ["hospital_1.webp", "hospital_2.webp", "hospital_3.webp", "hospital_4.webp"], w: [215, 225, 235, 245] },
     // The south gatehouse painted into the map: a tap area.
     WALL: { label: "City Wall", at: [1024, 1330], box: [940, 1200, 170, 150] },

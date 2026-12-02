@@ -751,7 +751,7 @@
           n.buildSpan.style.display = "inline";
           n.upSpan.style.display = "none";
         } else {
-          n.levelSpan.textContent = String(Number(data.level) || 1);   // a small level badge; the name shows in Info
+          n.levelSpan.textContent = "Lv." + (Number(data.level) || 1);
           n.buildSpan.style.display = "none";
           n.upSpan.style.display = can ? "inline-flex" : "none";
         }

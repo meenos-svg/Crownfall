@@ -191,7 +191,7 @@ fun CrownfallTopResourceHud(
 @Composable
 private fun HudResource(icon: ImageVector, tint: Color, value: Long, label: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, contentDescription = label, tint = tint, modifier = Modifier.size(15.dp))
+        ResourceIcon(icon, tint, label, Modifier.size(18.dp))
         Spacer(Modifier.width(3.dp))
         Text(formatCompact(value), color = ParchmentIvory, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1)
     }

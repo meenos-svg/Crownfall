@@ -339,12 +339,13 @@ class EmpireRepository(
 
     // ---------------------------------------------------------------- troops
 
-    suspend fun startTroopTraining(empire: PlayerEmpire, type: TroopType, qty: Long): Result<Unit> = supabaseResult {
+    suspend fun startTroopTraining(empire: PlayerEmpire, type: TroopType, qty: Long, tier: Int? = null): Result<Unit> = supabaseResult {
         act(
             "start_troop_training",
             buildJsonObject {
                 put("p_troop", type.name)
                 put("p_qty", qty.coerceIn(1L, GameCatalog.trainBatchCap(empire, type)).toInt())
+                if (tier != null) put("p_tier", tier)   // part 109: any unlocked tier
             }
         )
         Unit
@@ -361,10 +362,11 @@ class EmpireRepository(
     }
 
     /** Train and finish at once with an hourglass (or gold). */
-    suspend fun quickTrain(empire: PlayerEmpire, type: TroopType, qty: Long): Result<String> = supabaseResult {
+    suspend fun quickTrain(empire: PlayerEmpire, type: TroopType, qty: Long, tier: Int? = null): Result<String> = supabaseResult {
         act("start_troop_training", buildJsonObject {
             put("p_troop", type.name)
             put("p_qty", qty.coerceIn(1L, GameCatalog.trainBatchCap(empire, type)).toInt())
+            if (tier != null) put("p_tier", tier)
         })
         val after = act("complete_troop_training", buildJsonObject { put("p_use_speedup", true) })
         if (after.activeTrainKey.isNotBlank()) "Training started; speed-ups used, ${formatCountdown(after.activeTrainEndsAtMs - System.currentTimeMillis())} left."
@@ -502,6 +504,13 @@ class EmpireRepository(
 
     suspend fun promoteTroops(type: TroopType): Result<Unit> = supabaseResult {
         act("promote_troops", buildJsonObject { put("p_troop", type.name) }); Unit
+    }
+
+    /** Part 109: lift [qty] troops from tier [from] to [to] for the cost difference. */
+    suspend fun upgradeTroops(type: TroopType, from: Int, to: Int, qty: Long): Result<Unit> = supabaseResult {
+        act("upgrade_troops", buildJsonObject {
+            put("p_troop", type.name); put("p_from", from); put("p_to", to); put("p_qty", qty)
+        }); Unit
     }
 
     suspend fun forgeGear(slot: GearSlot, grade: Int, focus: String): Result<Unit> = supabaseResult {

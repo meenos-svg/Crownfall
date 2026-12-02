@@ -947,3 +947,13 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Round by round shows mage cleave / armour pierce, siege shelling the back rows, front layers soaking damage, and when an infantry line falls
 - [ ] A fight still standing after 20 rounds goes to the defender
 
+## Train, upgrade and send by tier (part 109: app + SQL 109)
+- [ ] Run SQL part 109 after 108; marches, rallies, camps, healing and training all still work
+- [ ] Academy "Unlock" a tier: the troops you own keep their tier; the Training Hall can train any unlocked tier (step the arrows to a lower tier, the cost and time drop)
+- [ ] In the Hall on a lower tier you own: "⇧ Upgrade your T1 troops" lifts some of them for the cost difference
+- [ ] Dispatch with two tiers of a type: one slider per tier; "Highest first" fills with your best, "With meat shields" puts ~15% of low tiers in front
+- [ ] After a battle the T1 layer takes most of the losses; survivors come home at their own tier (Training Hall per-tier line)
+- [ ] Defending at home: you lose the tiers that actually fell, not your best first
+- [ ] Hospital rows show wounded per tier ("highest tiers heal first"); healed troops return at their tier
+- [ ] Rally joiners and Citadel garrison members each get back their own tiers
+

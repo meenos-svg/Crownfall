@@ -22,6 +22,11 @@ object TroopTiers {
         return s.mapNotNull { (k, v) -> k.toIntOrNull()?.takeIf { it in 1..MAX_TIER && v > 0 }?.let { it to v } }.toMap().toSortedMap()
     }
 
+    /** Wounded of this type per tier (part 109), T1..T4. */
+    fun woundedStacks(e: PlayerEmpire, t: TroopType): Map<Int, Long> =
+        e.woundedStacks[t.firestoreField].orEmpty()
+            .mapNotNull { (k, v) -> k.toIntOrNull()?.takeIf { it in 1..MAX_TIER && v > 0 }?.let { it to v } }.toMap().toSortedMap()
+
     /** "T4 1,200 · T1 300", highest tier first; empty when you own none. */
     fun breakdown(e: PlayerEmpire, t: TroopType): String =
         stacks(e, t).entries.sortedByDescending { it.key }.joinToString(" · ") { (tier, n) -> "T$tier ${"%,d".format(n)}" }
@@ -40,10 +45,17 @@ object TroopTiers {
     /** Unit power at this player's tier. */
     fun unitPower(e: PlayerEmpire, t: TroopType): Double = TroopRoster.of(t, tier(e, t)).power.toDouble()
 
-    /** One-off cost to promote to the next tier: the T1 unit cost x 300 x tier². */
+    /** One-off cost to unlock the next tier (promote_troops): the T1 unit cost x 300 x tier². */
     fun promoteCost(t: TroopType, nextTier: Int): ResourceCost {
         val m = 300L * nextTier * nextTier
         return ResourceCost(food = t.foodCost * m, timber = t.timberCost * m, stone = t.stoneCost * m, gold = t.goldCost * m)
+    }
+
+    /** Part 109: cost to lift [qty] troops from tier [from] to tier [to] (the unit cost difference), as upgrade_troops. */
+    fun upgradeCost(t: TroopType, from: Int, to: Int, qty: Long): ResourceCost {
+        val a = TroopRoster.of(t, from); val b = TroopRoster.of(t, to)
+        return ResourceCost(food = maxOf(b.food - a.food, 0L) * qty, timber = maxOf(b.timber - a.timber, 0L) * qty,
+            stone = maxOf(b.stone - a.stone, 0L) * qty, gold = maxOf(b.gold - a.gold, 0L) * qty)
     }
 
     /** Why the next promotion can't happen now, or null. */

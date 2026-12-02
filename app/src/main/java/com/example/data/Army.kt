@@ -3,6 +3,7 @@ package com.example.data
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonObject
 import kotlin.math.roundToLong
 
 /** A group of troops of every kind: what you send on a march, a rally or an expedition. */
@@ -12,7 +13,12 @@ data class Army(
     val archers: Long = 0L,
     val siege: Long = 0L,
     val pikemen: Long = 0L,
-    val mages: Long = 0L
+    val mages: Long = 0L,
+    /**
+     * Part 109: how many of each type at each tier (T1..T4). For your army at home it is what you own; for a march it
+     * is the tiers you picked (sent as "_t"). A type missing here goes out highest tier first.
+     */
+    val tiers: Map<TroopType, Map<Int, Long>> = emptyMap()
 ) {
     operator fun get(type: TroopType): Long = when (type) {
         TroopType.INFANTRY -> infantry
@@ -23,14 +29,30 @@ data class Army(
         TroopType.MAGES -> mages
     }
 
-    /** This army with one troop type set to [n]. */
-    fun with(type: TroopType, n: Long): Army = when (type) {
+    /** This army with one troop type set to [n] (its tiers left to the server: highest first). */
+    fun with(type: TroopType, n: Long): Army = setTotal(type, n).copy(tiers = tiers - type)
+
+    private fun setTotal(type: TroopType, n: Long): Army = when (type) {
         TroopType.INFANTRY -> copy(infantry = n)
         TroopType.CAVALRY -> copy(cavalry = n)
         TroopType.ARCHERS -> copy(archers = n)
         TroopType.SIEGE -> copy(siege = n)
         TroopType.PIKEMEN -> copy(pikemen = n)
         TroopType.MAGES -> copy(mages = n)
+    }
+
+    /** How many of [type] at tier [t]. */
+    fun tier(type: TroopType, t: Int): Long = tiers[type]?.get(t) ?: 0L
+
+    /** The tiers of [type] present here, highest first. */
+    fun tiersOf(type: TroopType): List<Int> = tiers[type].orEmpty().filterValues { it > 0 }.keys.sortedDescending()
+
+    /** This army with [type] tier [t] set to [n]; the type's total follows its tiers. */
+    fun withTier(type: TroopType, t: Int, n: Long): Army {
+        val cur = tiers[type].orEmpty().toMutableMap()
+        if (n > 0) cur[t] = n else cur.remove(t)
+        val next = if (cur.isEmpty()) tiers - type else tiers + (type to cur.toMap())
+        return setTotal(type, cur.values.sum()).copy(tiers = next)
     }
 
     /** Plunder this army can carry home (the server lets each resource fill a quarter of it). */
@@ -40,11 +62,20 @@ data class Army(
     val power: Long get() = TroopType.entries.sumOf { this[it] * it.power }
     val isEmpty: Boolean get() = units <= 0L
 
-    /** The same mix, a share of it (e.g. 0.5 = half of every troop type). */
-    fun scaled(share: Float): Army = Army(
-        (infantry * share).roundToLong(), (cavalry * share).roundToLong(), (archers * share).roundToLong(),
-        (siege * share).roundToLong(), (pikemen * share).roundToLong(), (mages * share).roundToLong()
-    )
+    /** The same mix, a share of it (e.g. 0.5 = half of every troop type, and of every tier). */
+    fun scaled(share: Float): Army {
+        if (tiers.isEmpty()) return Army(
+            (infantry * share).roundToLong(), (cavalry * share).roundToLong(), (archers * share).roundToLong(),
+            (siege * share).roundToLong(), (pikemen * share).roundToLong(), (mages * share).roundToLong()
+        )
+        var out = Army()
+        TroopType.entries.forEach { t ->
+            val byTier = tiers[t]
+            if (byTier.isNullOrEmpty()) out = out.with(t, (this[t] * share).roundToLong())
+            else byTier.forEach { (tier, n) -> out = out.withTier(t, tier, (n * share).roundToLong()) }
+        }
+        return out
+    }
 
     /** The shape the server's p_troops parameter takes. */
     fun toJson(): JsonObject = buildJsonObject {
@@ -54,11 +85,64 @@ data class Army(
         put("siege", siege)
         put("pikemen", pikemen)
         put("mages", mages)
+        val picked = tiers.filterValues { m -> m.values.any { it > 0 } }
+        if (picked.isNotEmpty()) putJsonObject("_t") {
+            picked.forEach { (t, m) -> putJsonObject(t.firestoreField) { m.filterValues { it > 0 }.forEach { (tier, n) -> put(tier.toString(), n) } } }
+        }
     }
 
     companion object {
         fun of(empire: PlayerEmpire): Army = Army(
-            empire.infantry, empire.cavalry, empire.archers, empire.siege, empire.pikemen, empire.mages
+            empire.infantry, empire.cavalry, empire.archers, empire.siege, empire.pikemen, empire.mages,
+            TroopType.entries.associateWith { TroopTiers.stacks(empire, it) }.filterValues { it.isNotEmpty() }
         )
+    }
+}
+
+/**
+ * Quick ways to fill a march from your tiers (part 109). The server fights each tier as its own row, lowest tier in
+ * front, so a thin layer of cheap troops soaks the first blows while your best troops deal the damage.
+ */
+object TierPicks {
+    /** Battle order: who stands in front (cf_bq_order). */
+    val ORDER = listOf(TroopType.INFANTRY, TroopType.PIKEMEN, TroopType.CAVALRY, TroopType.MAGES, TroopType.ARCHERS, TroopType.SIEGE)
+
+    /** Share of the march that "With meat shields" spends on low tiers. */
+    const val SHIELD_SHARE = 0.15
+
+    /** Does [home] own more than one tier of anything? */
+    fun mixed(home: Army): Boolean = home.tiers.values.flatMap { m -> m.filterValues { it > 0 }.keys }.distinct().size > 1
+
+    private fun room(cap: Long?, a: Army): Long = if (cap == null) Long.MAX_VALUE else (cap - a.units).coerceAtLeast(0L)
+
+    /** Your best troops first: every T4, then T3 ... until the march is full. */
+    fun highestFirst(home: Army, cap: Long?, from: Army = Army()): Army {
+        var a = from
+        for (t in 4 downTo 1) for (type in ORDER) {
+            val left = home.tier(type, t) - a.tier(type, t)
+            if (left <= 0) continue
+            val take = minOf(left, room(cap, a))
+            if (take <= 0) return a
+            a = a.withTier(type, t, a.tier(type, t) + take)
+        }
+        return a
+    }
+
+    /**
+     * A layer of your lowest tiers in front (about [SHIELD_SHARE] of the march, front-line troops first), then your
+     * best troops. With only one tier this is the same as [highestFirst].
+     */
+    fun withMeatShields(home: Army, cap: Long?): Army {
+        val top = home.tiers.values.flatMap { m -> m.filterValues { it > 0 }.keys }.maxOrNull() ?: return highestFirst(home, cap)
+        val size = minOf(cap ?: home.units, home.units)
+        var budget = (size * SHIELD_SHARE).toLong()
+        var a = Army()
+        for (t in 1 until top) for (type in ORDER) {
+            if (budget <= 0) break
+            val take = minOf(home.tier(type, t), budget)
+            if (take <= 0) continue
+            a = a.withTier(type, t, take); budget -= take
+        }
+        return highestFirst(home, cap, a)
     }
 }

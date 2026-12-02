@@ -122,21 +122,23 @@ fun TrainingHallScreen(
     empire: PlayerEmpire,
     nowEpochMs: Long,
     start: TroopType,
-    onTrain: (TroopType, Long) -> Unit,
-    onQuickTrain: (TroopType, Long) -> Unit,
+    onTrain: (TroopType, Long, Int) -> Unit,
+    onQuickTrain: (TroopType, Long, Int) -> Unit,
     onSpeedup: () -> Unit,
     onPromote: (TroopType) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    /** Part 109: lift some troops from one tier to a higher unlocked one (type, from, to, how many). */
+    onUpgrade: (TroopType, Int, Int, Long) -> Unit = { _, _, _, _ -> }
 ) {
     // The arrows step through this troop's tiers; the building's other troops (Barracks: Infantry / Pikemen) are tabs.
     val siblings = remember(start) { GameCatalog.troopTypesFor(start.building).ifEmpty { listOf(start) } }
     var troop by remember { mutableStateOf(start) }
     val tier = TroopTiers.tier(empire, troop)
     var viewTier by remember(troop) { mutableIntStateOf(tier) }
-    val viewing = viewTier == tier
+    val viewing = viewTier <= tier   // part 109: any unlocked tier can be trained
     val unlocked = troop.isUnlocked(empire)
     val cap = GameCatalog.trainBatchCap(empire, troop)
-    val unitCost = GameCatalog.trainingCost(troop, 1, tier)
+    val unitCost = GameCatalog.trainingCost(troop, 1, viewTier)
     val affordable = maxAffordable(empire, unitCost).coerceAtMost(cap)
     var qtyF by remember(troop) { mutableFloatStateOf(affordable.coerceAtLeast(1L).toFloat().coerceAtMost(cap.toFloat())) }
     val qty = qtyF.roundToLong().coerceIn(1L, cap)
@@ -147,6 +149,8 @@ fun TrainingHallScreen(
     val unpack = com.example.data.Bag.canUnpackFor(empire, cost)   // auto-unpack the missing crates (part 73)
     val canTrain = unlocked && !trainingThis && !busyOther && (cost.canAfford(empire) || unpack)
     var promoteOpen by remember { mutableStateOf(false) }
+    var upgradeOpen by remember { mutableStateOf(false) }
+    val ownedHere = TroopTiers.stacks(empire, troop)[viewTier] ?: 0L
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Box(Modifier.fillMaxSize().background(Color(0xFF14110F))) {
@@ -305,15 +309,22 @@ fun TrainingHallScreen(
                     if (why != null) Text(why, color = if (unpack && unlocked && !busyOther) ParchmentIvory else EmberCrimson, fontSize = 12.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
                     Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         HallButton("Train + Speed Up ⏱", gold = true, enabled = canTrain,
-                            modifier = Modifier.weight(1f).testTag("hall_quick_train")) { onQuickTrain(troop, qty) }
-                        HallButton("Train  ⏱ ${formatCountdown(duration)}", gold = false, enabled = canTrain,
-                            modifier = Modifier.weight(1f).testTag("hall_train")) { onTrain(troop, qty) }
+                            modifier = Modifier.weight(1f).testTag("hall_quick_train")) { onQuickTrain(troop, qty, viewTier) }
+                        HallButton("Train T$viewTier  ⏱ ${formatCountdown(duration)}", gold = false, enabled = canTrain,
+                            modifier = Modifier.weight(1f).testTag("hall_train")) { onTrain(troop, qty, viewTier) }
+                    }
+                    if (unlocked && viewTier < tier && ownedHere > 0) {
+                        Text("⇧ Upgrade your ${"%,d".format(ownedHere)} T$viewTier troops", color = HallGold, fontSize = 14.sp, fontWeight = FontWeight.Bold,
+                            modifier = Modifier.align(Alignment.CenterHorizontally).clip(RoundedCornerShape(8.dp)).clickable { upgradeOpen = true }
+                                .padding(horizontal = 12.dp, vertical = 6.dp).testTag("hall_upgrade"))
                     }
                 }
             }
         }
 
         if (promoteOpen) PromoteDialog(troop, empire, onPromote = { onPromote(troop); promoteOpen = false }, onDismiss = { promoteOpen = false })
+        if (upgradeOpen) UpgradeDialog(troop, empire, from = viewTier, top = tier, owned = ownedHere,
+            onUpgrade = { to, n -> onUpgrade(troop, viewTier, to, n); upgradeOpen = false }, onDismiss = { upgradeOpen = false })
     }
 }
 
@@ -484,11 +495,11 @@ private fun PromoteDialog(t: TroopType, e: PlayerEmpire, onPromote: () -> Unit, 
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = Color(0xFF1E1A16),
-        title = { Text("Promote to Tier ${TroopTiers.roman(next)}", color = CrownGold, fontWeight = FontWeight.Bold) },
+        title = { Text("Unlock Tier ${TroopTiers.roman(next)}", color = CrownGold, fontWeight = FontWeight.Bold) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 val a = com.example.data.TroopRoster.of(t, cur); val b = com.example.data.TroopRoster.of(t, next)
-                Text("Every ${a.name} you own becomes ${b.name}, and new ones train as ${b.name}.\n" +
+                Text("You can train ${b.name} from now on. The ${a.name} you own stay as they are: keep them as a cheap front line, or upgrade them here.\n" +
                     "ATK ${a.atk}→${b.atk} • DEF ${a.def}→${b.def} • HP ${a.hp}→${b.hp} • Speed ${a.speed}→${b.speed} • Load ${a.load}→${b.load}\n" +
                     "Each one then costs ${formatCompact(b.food)} Food, ${formatCompact(b.timber)} Wood, ${formatCompact(b.stone)} Stone, ${formatCompact(b.gold)} Gold and ${b.secs}s.",
                     color = ParchmentIvory, fontSize = 14.sp)
@@ -498,7 +509,7 @@ private fun PromoteDialog(t: TroopType, e: PlayerEmpire, onPromote: () -> Unit, 
         },
         confirmButton = {
             TextButton(onClick = onPromote, enabled = blocker == null) {
-                Text("Promote", color = if (blocker == null) CrownGold else WeatheredAsh, fontWeight = FontWeight.Bold)
+                Text("Unlock", color = if (blocker == null) CrownGold else WeatheredAsh, fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Close", color = WeatheredAsh) } }
@@ -512,20 +523,63 @@ private fun TierPreview(t: TroopType, view: Int, current: Int, e: PlayerEmpire, 
     Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         val need = TroopTiers.unlockLevel(view, t)
         val msg = when {
-            view < current -> "Your ${t.displayName} are Tier ${TroopTiers.roman(current)} now. New troops train at Tier ${TroopTiers.roman(current)}."
             e.buildingLevel(t.building) < need -> "Tier ${TroopTiers.roman(view)} unlocks at ${t.building.displayName} Lv $need " +
-                "(yours is Lv ${e.buildingLevel(t.building)}). Then promote to raise every ${t.displayName.substringAfter(" ")} you own."
+                "(yours is Lv ${e.buildingLevel(t.building)}). Then unlock it to train it."
             !com.example.data.Research.tierResearched(e, t.firestoreField, view) -> "Tier ${TroopTiers.roman(view)} needs its drills researched in the Academy (Combat or Arcane book)."
-            view == current + 1 -> "Tier ${TroopTiers.roman(view)} is ready. Promote to raise every ${t.displayName.substringAfter(" ")} you own and train new ones at this tier."
-            else -> "Promote to Tier ${TroopTiers.roman(view - 1)} first."
+            view == current + 1 -> "Tier ${TroopTiers.roman(view)} is ready to unlock. Then train new ones at this tier or upgrade the ones you own."
+            else -> "Unlock Tier ${TroopTiers.roman(view - 1)} first."
         }
         Text(msg, color = ParchmentIvory, fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             HallButton("◀ Tier ${TroopTiers.roman(current)}", gold = false, modifier = Modifier.weight(1f).testTag("hall_back_tier")) { onBack() }
             if (view == current + 1) {
-                HallButton("Promote ⇧", gold = true, enabled = e.buildingLevel(t.building) >= need,
+                HallButton("Unlock ⇧", gold = true, enabled = e.buildingLevel(t.building) >= need,
                     modifier = Modifier.weight(1f).testTag("hall_preview_promote")) { onPromote() }
             }
         }
     }
+}
+
+
+/** Part 109: pay the cost difference to lift some troops to a higher tier you've unlocked. */
+@Composable
+private fun UpgradeDialog(t: TroopType, e: PlayerEmpire, from: Int, top: Int, owned: Long, onUpgrade: (Int, Long) -> Unit, onDismiss: () -> Unit) {
+    var to by remember { mutableIntStateOf(top) }
+    val unit = TroopTiers.upgradeCost(t, from, to, 1)
+    val most = maxAffordable(e, unit).coerceIn(0L, owned)
+    var nF by remember(to) { mutableFloatStateOf(most.coerceAtLeast(1L).toFloat()) }
+    val n = nF.roundToLong().coerceIn(1L, owned.coerceAtLeast(1L))
+    val cost = TroopTiers.upgradeCost(t, from, to, n)
+    val a = com.example.data.TroopRoster.of(t, from); val b = com.example.data.TroopRoster.of(t, to)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = Color(0xFF1E1A16),
+        title = { Text("Upgrade ${a.name} → ${b.name}", color = CrownGold, fontWeight = FontWeight.Bold) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (top - from > 1) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (x in (from + 1)..top) {
+                        val on = x == to
+                        Text("T$x", color = if (on) Color(0xFF2A1F0A) else HallGold, fontWeight = FontWeight.Bold,
+                            modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(if (on) HallGold else Color(0xFF2A2420))
+                                .clickable { to = x }.padding(horizontal = 12.dp, vertical = 5.dp))
+                    }
+                }
+                Text("ATK ${a.atk}→${b.atk} • DEF ${a.def}→${b.def} • HP ${a.hp}→${b.hp}", color = ParchmentIvory, fontSize = 13.sp)
+                Slider(value = nF.coerceIn(1f, owned.coerceAtLeast(1L).toFloat()), onValueChange = { nF = it },
+                    valueRange = 1f..owned.coerceAtLeast(2L).toFloat(),
+                    colors = SliderDefaults.colors(thumbColor = HallGold, activeTrackColor = Color(0xFF3B82F6), inactiveTrackColor = Color(0xFF2A2420)),
+                    modifier = Modifier.testTag("upgrade_slider"))
+                Text("${"%,d".format(n)} of ${"%,d".format(owned)}", color = ParchmentIvory, fontSize = 14.sp)
+                ResourceCostRow(cost = cost, empire = e)
+                if (!cost.canAfford(e)) Text("Not enough resources.", color = EmberCrimson, fontSize = 13.sp)
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onUpgrade(to, n) }, enabled = cost.canAfford(e) && owned > 0, modifier = Modifier.testTag("upgrade_go")) {
+                Text("Upgrade", color = if (cost.canAfford(e)) CrownGold else WeatheredAsh, fontWeight = FontWeight.Bold)
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Close", color = WeatheredAsh) } }
+    )
 }

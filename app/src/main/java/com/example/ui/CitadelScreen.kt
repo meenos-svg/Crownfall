@@ -238,11 +238,14 @@ fun CitadelScreen(
     onHealNow: (Map<String, Long>) -> Unit = {},
     onSpeedupHeal: () -> Unit = {},
     onPromoteTroops: (TroopType) -> Unit = {},
+    onUpgradeTroops: (TroopType, Int, Int, Long) -> Unit = { _, _, _, _ -> },
     armory: ArmoryActions = ArmoryActions(),
     help: com.example.data.AllianceHelpActions = com.example.data.AllianceHelpActions(),
     onBuildTraps: (com.example.data.TrapType, Long) -> Unit = { _, _ -> },
     hudPadding: androidx.compose.foundation.layout.PaddingValues = androidx.compose.foundation.layout.PaddingValues(0.dp),
     onQuickTrain: (TroopType, Long) -> Unit = { _, _ -> },
+    onTrainTier: (TroopType, Long, Int) -> Unit = { t, n, _ -> onTrainTroops(t, n) },
+    onQuickTrainTier: (TroopType, Long, Int) -> Unit = { t, n, _ -> onQuickTrain(t, n) },
     myMarches: List<com.example.data.WorldMarch> = emptyList(),
     onOpenRealm: () -> Unit = {},
     onOpenTalents: () -> Unit = {},
@@ -679,8 +682,8 @@ fun CitadelScreen(
     hallTroop?.let { t ->
         TrainingHallScreen(
             empire = empire, nowEpochMs = nowEpochMs, start = t,
-            onTrain = onTrainTroops, onQuickTrain = onQuickTrain, onSpeedup = onSpeedupTraining,
-            onPromote = onPromoteTroops, onDismiss = { hallTroop = null }
+            onTrain = onTrainTier, onQuickTrain = onQuickTrainTier, onSpeedup = onSpeedupTraining,
+            onPromote = onPromoteTroops, onDismiss = { hallTroop = null }, onUpgrade = onUpgradeTroops
         )
     }
 }

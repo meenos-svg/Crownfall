@@ -219,9 +219,10 @@ fun TrainingHallScreen(
                             Text("Battle", color = CrownGold, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                             troop.counters.split("•").map { it.trim() }.filter { it.isNotBlank() }.forEach { line ->
                                 val weak = line.startsWith("weak", ignoreCase = true)
+                                val strong = line.startsWith("strong", ignoreCase = true)   // other lines: row and abilities
                                 Text(
-                                    (if (weak) "▼ " else "▲ ") + line.replaceFirstChar { it.uppercase() },
-                                    color = if (weak) Color(0xFFFF8A80) else Color(0xFFA5D6A7), fontSize = 12.sp,
+                                    (if (weak) "▼ " else if (strong) "▲ " else "◆ ") + line.replaceFirstChar { it.uppercase() },
+                                    color = if (weak) Color(0xFFFF8A80) else if (strong) Color(0xFFA5D6A7) else Color(0xFFE8D8A8), fontSize = 12.sp,
                                     modifier = Modifier.width(130.dp).background(Color(0xB30E0C0A), RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 3.dp)
                                 )
                             }

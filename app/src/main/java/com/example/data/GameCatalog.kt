@@ -132,20 +132,21 @@ enum class TroopType(
     val unlockLevel: Long = 1L
 ) {
     // Costs, time and power below are Tier I; each tier's own numbers are in TroopRoster (part 52).
+    // The counters text matches the battle engine (cf_bq_counter, part 108): ×damage dealt / taken.
     INFANTRY(
-        "infantry", "Infantry", "Lane 1 front line • strong vs Cavalry • weak to Ranged, Mages & Cavalry flanks",
+        "infantry", "Infantry", "Row 1 front line • strong vs Cavalry ×1.25 • weak to Mages ×1.35",
         BuildingType.BARRACKS, 17L, 45L, 35L, 0L, 0L, 4L
     ),
     CAVALRY(
-        "cavalry", "Cavalry", "Lane 2 • charges rounds 1-3 • strong vs Ranged & Mages • weak to Infantry, Ranged & Siege",
+        "cavalry", "Cavalry", "Row 2 • flank charge R1-3: +10%, ¼ of each hit strikes their mages or ranged • strong vs Mages & Ranged ×1.3 • weak to Ranged ×1.44 & Infantry ×1.25",
         BuildingType.STABLES, 15L, 55L, 40L, 0L, 0L, 5L
     ),
     ARCHERS(
-        "archers", "Ranged", "Lane 4 • strong vs Infantry • weak to Cavalry & Mages",
+        "archers", "Ranged", "Row 4 • hits the front stack • strong vs Cavalry & Mages ×1.44 • weak to Cavalry ×1.3 & Siege ×1.2",
         BuildingType.ARCHERY, 13L, 40L, 50L, 0L, 0L, 5L
     ),
     SIEGE(
-        "siege", "Siege", "Lane 4 • batters walls, traps & siege • weak to Cavalry",
+        "siege", "Siege", "Row 5 • fires odd rounds, double strength • breaks walls • traps first ×1.5, then the back row • strong vs Mages, Ranged & Siege ×1.2 • weak to Siege ×1.2",
         BuildingType.SIEGE, 18L, 50L, 60L, 20L, 0L, 7L,
         unlockBuilding = BuildingType.SIEGE, unlockLevel = 2L
     ),
@@ -156,7 +157,7 @@ enum class TroopType(
         unlockBuilding = BuildingType.BARRACKS, unlockLevel = 99L
     ),
     MAGES(
-        "mages", "Mages", "Lane 3 • strong vs Infantry & Ranged • fragile, weak to Cavalry",
+        "mages", "Mages", "Row 3 • ignores 40% of DEF • cleaves 20% onto the stack behind • strong vs Infantry ×1.35 • weak to Ranged ×1.44, Cavalry ×1.3 & Siege ×1.2",
         BuildingType.MAGE_SPIRE, 13L, 45L, 45L, 10L, 0L, 6L
     );
 

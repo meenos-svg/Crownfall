@@ -372,13 +372,13 @@ object GameCatalog {
     ): Long {
         val dist = hypot((toX - fromX).toDouble(), (toY - fromY).toDouble())
         // part 54: distance in tiles / (speed x (1 + march speed bonus) x 0.01), at speed 120 (TroopRoster.travelMs scales to the army)
-        // part 57: the map is a 600 x 600 tile grid, 6 tiles to one map square
+        // part 57 / 96: the map is an 1800 x 1800 tile grid, 6 tiles to one map square
         val bonus = ((alliance?.techMarchLevel ?: 0L) * 5L + cartographyPct) / 100.0
-        val seconds = maxOf(kotlin.math.ceil(dist * TILES_PER_SQUARE / (120.0 * (1 + bonus) * 0.01) - 1e-9).toLong(), 3L)
+        val seconds = maxOf(kotlin.math.ceil(dist * TILES_PER_SQUARE / (240.0 * (1 + bonus) * 0.01) - 1e-9).toLong(), 3L)
         return seconds * 1000L
     }
 
-    /** 600 grid tiles across the 100 map squares. */
+    /** 6 grid tiles to a map square (1800 tiles across 300 squares since part 96). Marches cover 2.4 tiles a second. */
     const val TILES_PER_SQUARE = 6.0
 
     fun techUpgradeCostXp(currentLevel: Long): Long = 200L + currentLevel * 250L
@@ -456,28 +456,28 @@ object GameCatalog {
 
     val worldNpcNodes: List<WorldNpcNode> = listOf(
         // 8 Shadow Bastions (PvE Raids & Alliance Rallies)
-        WorldNpcNode("bastion_1", "Ashen Watchtower", "BASTION", 1, 28, 34, 850, null, 600, 500, 400, 260),
-        WorldNpcNode("bastion_2", "Ironfang Outpost", "BASTION", 2, 66, 26, 1650, null, 950, 820, 680, 420),
-        WorldNpcNode("bastion_3", "Crimson Redoubt", "BASTION", 3, 44, 62, 2800, null, 1450, 1250, 1050, 680),
-        WorldNpcNode("bastion_4", "Dreadspire Keep", "BASTION", 4, 74, 58, 4500, null, 2100, 1850, 1600, 1050),
-        WorldNpcNode("bastion_5", "Obsidian Citadel", "BASTION", 5, 46, 54, 7200, null, 3200, 2800, 2500, 1800),
-        WorldNpcNode("bastion_6", "Blighted Fortress", "BASTION", 2, 22, 72, 1800, null, 1000, 900, 740, 450),
-        WorldNpcNode("bastion_7", "Gilded Bastion", "BASTION", 3, 80, 82, 3100, null, 1500, 1300, 1100, 950),
-        WorldNpcNode("bastion_8", "Shattered Crown Fort", "BASTION", 4, 30, 18, 5200, null, 2400, 2100, 1900, 1300),
+        WorldNpcNode("bastion_1", "Ashen Watchtower", "BASTION", 1, 85, 103, 850, null, 600, 500, 400, 260),
+        WorldNpcNode("bastion_2", "Ironfang Outpost", "BASTION", 2, 199, 79, 1650, null, 950, 820, 680, 420),
+        WorldNpcNode("bastion_3", "Crimson Redoubt", "BASTION", 3, 133, 187, 2800, null, 1450, 1250, 1050, 680),
+        WorldNpcNode("bastion_4", "Dreadspire Keep", "BASTION", 4, 223, 175, 4500, null, 2100, 1850, 1600, 1050),
+        WorldNpcNode("bastion_5", "Obsidian Citadel", "BASTION", 5, 139, 163, 7200, null, 3200, 2800, 2500, 1800),
+        WorldNpcNode("bastion_6", "Blighted Fortress", "BASTION", 2, 67, 217, 1800, null, 1000, 900, 740, 450),
+        WorldNpcNode("bastion_7", "Gilded Bastion", "BASTION", 3, 241, 247, 3100, null, 1500, 1300, 1100, 950),
+        WorldNpcNode("bastion_8", "Shattered Crown Fort", "BASTION", 4, 91, 55, 5200, null, 2400, 2100, 1900, 1300),
 
         // 12 Rich Realm Resource Nodes (Gathering Expeditions)
-        WorldNpcNode("res_food_1", "Golden Grain Vale", "RESOURCE", 2, 36, 42, 0, ResourceType.FOOD, rewardFood = 950),
-        WorldNpcNode("res_food_2", "Riverbend Pastures", "RESOURCE", 3, 58, 70, 0, ResourceType.FOOD, rewardFood = 1400),
-        WorldNpcNode("res_food_3", "Sunfall Orchards", "RESOURCE", 1, 20, 48, 0, ResourceType.FOOD, rewardFood = 650),
-        WorldNpcNode("res_timber_1", "Darkwood Glade", "RESOURCE", 2, 62, 31, 0, ResourceType.TIMBER, rewardTimber = 950),
-        WorldNpcNode("res_timber_2", "Elder Pine Ridge", "RESOURCE", 3, 26, 56, 0, ResourceType.TIMBER, rewardTimber = 1400),
-        WorldNpcNode("res_timber_3", "Thornbark Thicket", "RESOURCE", 1, 76, 36, 0, ResourceType.TIMBER, rewardTimber = 650),
-        WorldNpcNode("res_stone_1", "Basalt Crag Vein", "RESOURCE", 2, 48, 28, 0, ResourceType.STONE, rewardStone = 850),
-        WorldNpcNode("res_stone_2", "Obsidian Quarry", "RESOURCE", 3, 68, 66, 0, ResourceType.STONE, rewardStone = 1250),
-        WorldNpcNode("res_stone_3", "Granite Chasm", "RESOURCE", 1, 34, 78, 0, ResourceType.STONE, rewardStone = 600),
-        WorldNpcNode("res_gold_1", "Sovereign Gold Seam", "RESOURCE", 3, 40, 47, 0, ResourceType.GOLD, rewardGold = 750),
-        WorldNpcNode("res_gold_2", "Ember Vault Mine", "RESOURCE", 2, 40, 20, 0, ResourceType.GOLD, rewardGold = 520),
-        WorldNpcNode("res_gold_3", "Crownfall Aureate Pit", "RESOURCE", 4, 82, 50, 0, ResourceType.GOLD, rewardGold = 1100)
+        WorldNpcNode("res_food_1", "Golden Grain Vale", "RESOURCE", 2, 109, 127, 0, ResourceType.FOOD, rewardFood = 950),
+        WorldNpcNode("res_food_2", "Riverbend Pastures", "RESOURCE", 3, 175, 211, 0, ResourceType.FOOD, rewardFood = 1400),
+        WorldNpcNode("res_food_3", "Sunfall Orchards", "RESOURCE", 1, 61, 145, 0, ResourceType.FOOD, rewardFood = 650),
+        WorldNpcNode("res_timber_1", "Darkwood Glade", "RESOURCE", 2, 187, 94, 0, ResourceType.TIMBER, rewardTimber = 950),
+        WorldNpcNode("res_timber_2", "Elder Pine Ridge", "RESOURCE", 3, 79, 169, 0, ResourceType.TIMBER, rewardTimber = 1400),
+        WorldNpcNode("res_timber_3", "Thornbark Thicket", "RESOURCE", 1, 229, 109, 0, ResourceType.TIMBER, rewardTimber = 650),
+        WorldNpcNode("res_stone_1", "Basalt Crag Vein", "RESOURCE", 2, 145, 85, 0, ResourceType.STONE, rewardStone = 850),
+        WorldNpcNode("res_stone_2", "Obsidian Quarry", "RESOURCE", 3, 205, 199, 0, ResourceType.STONE, rewardStone = 1250),
+        WorldNpcNode("res_stone_3", "Granite Chasm", "RESOURCE", 1, 103, 235, 0, ResourceType.STONE, rewardStone = 600),
+        WorldNpcNode("res_gold_1", "Sovereign Gold Seam", "RESOURCE", 3, 121, 142, 0, ResourceType.GOLD, rewardGold = 750),
+        WorldNpcNode("res_gold_2", "Ember Vault Mine", "RESOURCE", 2, 121, 61, 0, ResourceType.GOLD, rewardGold = 520),
+        WorldNpcNode("res_gold_3", "Crownfall Aureate Pit", "RESOURCE", 4, 247, 151, 0, ResourceType.GOLD, rewardGold = 1100)
     )
 }
 

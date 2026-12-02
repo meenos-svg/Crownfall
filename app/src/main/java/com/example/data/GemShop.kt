@@ -15,7 +15,7 @@ enum class GemItem(
     IRON_WARD_12H("🔰", "Iron Ward (12 h)", "+10% DEF for all troops for 12 h.", 750, "War buffs"),
     TELEPORT_RANDOM("🌀", "Random Teleport", "Moves your castle to open ground in zones 1–2. Everything must be home.", 400, "Teleports", honor = 20_000),
     TELEPORT_TERRITORY("🏰", "Territory Teleport", "Moves your castle beside one of your alliance's strongholds.", 800, "Teleports", honor = 35_000),
-    TELEPORT_PRECISE("📍", "Precise Teleport", "Moves your castle to the map square you pick (0–99). Inner zones need Castle 10 / 16 / 22.", 1_500, "Teleports", honor = 75_000),
+    TELEPORT_PRECISE("📍", "Precise Teleport", "Moves your castle to the map square you pick (0–299). Inner zones need Castle 10 / 16 / 22.", 1_500, "Teleports", honor = 75_000),
     MARCH_RECALL("⏪", "25% March Recall", "Cuts 25% off a solo march's time left, going or coming back.", 150, "Marches",
         usedFrom = "Use it from a march on the realm map.", honor = 8_000),
     RALLY_RECALL("🛑", "Rally Recall", "Calls an outbound rally home before it strikes. Leader only.", 1_000, "Marches",

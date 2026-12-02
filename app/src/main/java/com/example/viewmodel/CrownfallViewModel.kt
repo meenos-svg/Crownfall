@@ -313,8 +313,8 @@ class CrownfallViewModel(
             siege = if (ready) here!!.siege else 0L,
             pikemen = if (ready) here!!.pikemen else 0L,
             mages = if (ready) here!!.mages else 0L,
-            coordX = here?.coordX ?: 50L,
-            coordY = here?.coordY ?: 50L
+            coordX = here?.coordX ?: 150L,
+            coordY = here?.coordY ?: 150L
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), null)
 

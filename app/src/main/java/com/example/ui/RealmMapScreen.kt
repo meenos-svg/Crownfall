@@ -82,6 +82,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import com.example.data.REALM_CENTER
+import com.example.data.REALM_SQUARES
 import com.example.data.Research
 import com.example.data.ResearchType
 import com.example.data.Alliance
@@ -345,7 +347,7 @@ fun RealmMapScreen(
     /** Pan so the world spot (x, y) sits in the middle of the screen. */
     fun centerOn(wx: Long, wy: Long) {
         val base = minOf(canvasSize.width, canvasSize.height).toFloat().coerceAtLeast(1f) * zoomScale
-        val limit = base * 1.8f
+        val limit = base * REALM_SQUARES / 60f * 1.08f   // part 96: room to reach any corner
         panOffset = Offset(
             (-(wx - empire.coordX) / 60f * base).coerceIn(-limit, limit),
             (-(wy - empire.coordY) / 60f * base).coerceIn(-limit, limit)
@@ -422,9 +424,9 @@ fun RealmMapScreen(
                 .onSizeChanged { canvasSize = it }
                 .pointerInput(Unit) {
                     detectTransformGestures { _, pan, zoom, _ ->
-                        zoomScale = (zoomScale * zoom).coerceIn(0.35f, 3.2f)
+                        zoomScale = (zoomScale * zoom).coerceIn(0.15f, 3.2f)   // part 96: pinch out to see the whole realm
                         // Allow panning across the whole realm from wherever your keep is.
-                        val limit = minOf(canvasSize.width, canvasSize.height) * zoomScale * 1.8f
+                        val limit = minOf(canvasSize.width, canvasSize.height) * zoomScale * REALM_SQUARES / 60f * 1.08f
                         panOffset = Offset(
                             (panOffset.x + pan.x).coerceIn(-limit, limit),
                             (panOffset.y + pan.y).coerceIn(-limit, limit)
@@ -472,9 +474,9 @@ fun RealmMapScreen(
             // Realm landscape
             terrain?.let { t ->
                 val topLeft = worldToScreenF(0f, 0f, canvasSize)
-                val bottomRight = worldToScreenF(
-                    RealmTerrainGenerator.WORLD_SIZE, RealmTerrainGenerator.WORLD_SIZE, canvasSize
-                )
+                // part 96: the painting (and its trees and peaks, made for 100 squares) is stretched over the 300-square realm
+                val stretch = REALM_SQUARES / RealmTerrainGenerator.WORLD_SIZE
+                val bottomRight = worldToScreenF(REALM_SQUARES.toFloat(), REALM_SQUARES.toFloat(), canvasSize)
                 drawImage(
                     image = t.image,
                     srcOffset = IntOffset.Zero,
@@ -498,7 +500,7 @@ fun RealmMapScreen(
                     val treeH = unitPx * 0.9f
                     val treeW = unitPx * 0.42f
                     t.trees.forEach { w ->
-                        val p = worldToScreenF(w.x, w.y, canvasSize)
+                        val p = worldToScreenF(w.x * stretch, w.y * stretch, canvasSize)
                         if (visible(p)) {
                             treePath.moveTo(p.x, p.y - treeH * 0.6f)
                             treePath.lineTo(p.x + treeW, p.y + treeH * 0.4f)
@@ -513,7 +515,7 @@ fun RealmMapScreen(
                     val peakH = unitPx * 1.3f
                     val peakW = unitPx * 0.9f
                     t.peaks.forEach { w ->
-                        val p = worldToScreenF(w.x, w.y, canvasSize)
+                        val p = worldToScreenF(w.x * stretch, w.y * stretch, canvasSize)
                         if (visible(p)) {
                             peakPath.moveTo(p.x, p.y - peakH * 0.6f)
                             peakPath.lineTo(p.x + peakW, p.y + peakH * 0.4f)
@@ -545,7 +547,7 @@ fun RealmMapScreen(
 
             // Old roads from the realm's heart to each Shadow Bastion (painted maps have their own roads)
             val roadEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f), 0f)
-            val heart = worldToScreen(50L, 50L, canvasSize)
+            val heart = worldToScreen(REALM_CENTER, REALM_CENTER, canvasSize)
             if (terrain?.painted != true) GameCatalog.worldNpcNodes.filter { it.targetType == "BASTION" }.forEach { node ->
                 drawLine(
                     color = Color(0xFF8A7650).copy(alpha = 0.55f),
@@ -557,27 +559,27 @@ fun RealmMapScreen(
             }
 
             // Tactical grid lines
-            val step = 10L
-            for (g in 0L..100L step step) {
+            val step = 30L
+            for (g in 0L..REALM_SQUARES step step) {
                 val pStartV = worldToScreen(g, 0L, canvasSize)
-                val pEndV = worldToScreen(g, 100L, canvasSize)
+                val pEndV = worldToScreen(g, REALM_SQUARES, canvasSize)
                 drawLine(EtchedSteel.copy(alpha = 0.10f), pStartV, pEndV, strokeWidth = 1f)
 
                 val pStartH = worldToScreen(0L, g, canvasSize)
-                val pEndH = worldToScreen(100L, g, canvasSize)
+                val pEndH = worldToScreen(REALM_SQUARES, g, canvasSize)
                 drawLine(EtchedSteel.copy(alpha = 0.10f), pStartH, pEndH, strokeWidth = 1f)
             }
 
-            // Realm Center Citadel Territory Ring around (50, 50)
-            val centerCrown = worldToScreen(50L, 50L, canvasSize)
+            // Realm Center Citadel Territory Ring around the centre square
+            val centerCrown = worldToScreen(REALM_CENTER, REALM_CENTER, canvasSize)
             drawCircle(
                 color = WarCrimson.copy(alpha = 0.14f),
-                radius = 120f * zoomScale,
+                radius = 360f * zoomScale,
                 center = centerCrown
             )
             drawCircle(
                 color = CrownGold.copy(alpha = 0.35f),
-                radius = 120f * zoomScale,
+                radius = 360f * zoomScale,
                 center = centerCrown,
                 style = Stroke(width = 2f)
             )
@@ -963,7 +965,7 @@ fun RealmMapScreen(
                         contentAlignment = Alignment.Center
                     ) { Text("🔍", fontSize = 15.sp) }
                     Spacer(Modifier.width(10.dp))
-                    Text("X:${cxw.coerceIn(0L, 100L)}   Y:${cyw.coerceIn(0L, 100L)}", color = ParchmentIvory, fontSize = 17.sp,
+                    Text("X:${cxw.coerceIn(0L, REALM_SQUARES)}   Y:${cyw.coerceIn(0L, REALM_SQUARES)}", color = ParchmentIvory, fontSize = 17.sp,
                         fontWeight = FontWeight.Bold, fontFamily = androidx.compose.ui.text.font.FontFamily.Serif)
                 }
                 Spacer(Modifier.width(8.dp))
@@ -1628,18 +1630,18 @@ private fun TargetsDialog(targets: List<MapTarget>, homeX: Long, homeY: Long, on
 private fun GoToDialog(onGo: (Long, Long) -> Unit, onDismiss: () -> Unit) {
     var x by remember { mutableStateOf("") }
     var y by remember { mutableStateOf("") }
-    val xv = x.toLongOrNull()?.takeIf { it in 0L..100L }
-    val yv = y.toLongOrNull()?.takeIf { it in 0L..100L }
+    val xv = x.toLongOrNull()?.takeIf { it in 0L..REALM_SQUARES }
+    val yv = y.toLongOrNull()?.takeIf { it in 0L..REALM_SQUARES }
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = ForgedIron,
         title = { Text("Go to coordinates", color = CrownGold, fontWeight = FontWeight.Bold) },
         text = {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                androidx.compose.material3.OutlinedTextField(x, { x = it.filter(Char::isDigit).take(3) }, label = { Text("X (0-100)") },
+                androidx.compose.material3.OutlinedTextField(x, { x = it.filter(Char::isDigit).take(3) }, label = { Text("X (0-$REALM_SQUARES)") },
                     singleLine = true, modifier = Modifier.weight(1f),
                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number))
-                androidx.compose.material3.OutlinedTextField(y, { y = it.filter(Char::isDigit).take(3) }, label = { Text("Y (0-100)") },
+                androidx.compose.material3.OutlinedTextField(y, { y = it.filter(Char::isDigit).take(3) }, label = { Text("Y (0-$REALM_SQUARES)") },
                     singleLine = true, modifier = Modifier.weight(1f),
                     keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Number))
             }

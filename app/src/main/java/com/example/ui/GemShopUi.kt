@@ -121,7 +121,7 @@ fun GemShopScreen(empire: PlayerEmpire, nowMs: Long, onBuy: (GemItem, JsonObject
         var y by remember(item) { mutableStateOf(empire.coordY.toString()) }
         val precise = item == GemItem.TELEPORT_PRECISE
         val sx = x.toLongOrNull(); val sy = y.toLongOrNull()
-        val spotOk = !precise || (sx != null && sy != null && sx in 0..99 && sy in 0..99)
+        val spotOk = !precise || (sx != null && sy != null && sx in 0 until com.example.data.REALM_SQUARES.toInt() && sy in 0 until com.example.data.REALM_SQUARES.toInt())
         AlertDialog(
             onDismissRequest = { confirm = null },
             title = { Text(item.title) },
@@ -129,8 +129,8 @@ fun GemShopScreen(empire: PlayerEmpire, nowMs: Long, onBuy: (GemItem, JsonObject
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("${item.blurb}\n\nSpend " + (if (honor) "🏅 ${formatCompact(item.honor ?: 0)}" else "💎 ${formatCompact(item.gems)}") + "?")
                     if (precise) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedTextField(x, { x = it.filter(Char::isDigit).take(2) }, Modifier.weight(1f), label = { Text("X") }, singleLine = true)
-                        OutlinedTextField(y, { y = it.filter(Char::isDigit).take(2) }, Modifier.weight(1f), label = { Text("Y") }, singleLine = true)
+                        OutlinedTextField(x, { x = it.filter(Char::isDigit).take(3) }, Modifier.weight(1f), label = { Text("X") }, singleLine = true)
+                        OutlinedTextField(y, { y = it.filter(Char::isDigit).take(3) }, Modifier.weight(1f), label = { Text("Y") }, singleLine = true)
                     }
                 }
             },

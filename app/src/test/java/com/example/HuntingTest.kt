@@ -55,14 +55,15 @@ class HuntingTest {
         assertEquals(30_000L, Tiles.reserve(ResourceType.FOOD, 1)); assertEquals(2_800_000L, Tiles.reserve(ResourceType.TIMBER, 7))
         assertEquals(1_260_000L, Tiles.reserve(ResourceType.STONE, 7)); assertEquals(336_000L, Tiles.reserve(ResourceType.GOLD, 7))
         assertEquals(1800L, Tiles.gatherSecs(ResourceType.FOOD, 30_000, 0.0))     // 30 minutes
-        assertEquals(4, RealmGrid.zone(300, 300)); assertEquals(3, RealmGrid.zone(300, 380))
-        assertEquals(2, RealmGrid.zone(300, 150)); assertEquals(1, RealmGrid.zone(10, 10))
+        // part 96: the grid is 1800 x 1800, centre (900, 900)
+        assertEquals(4, RealmGrid.zone(900, 900)); assertEquals(3, RealmGrid.zone(900, 1140))
+        assertEquals(2, RealmGrid.zone(900, 450)); assertEquals(1, RealmGrid.zone(10, 10))
         assertEquals(300L, RealmGrid.tileOf(700)); assertEquals(700L, RealmGrid.unitsOf(300))
     }
 
     @Test fun marchesCountTiles() {
-        // 10 map squares = 60 tiles: 60 / 1.2 = 50 s at speed 120
-        assertEquals(50_000L, GameCatalog.marchDurationMs(0, 0, 10, 0, null))
+        // 10 map squares = 60 tiles: 60 / 2.4 = 25 s at speed 240
+        assertEquals(25_000L, GameCatalog.marchDurationMs(0, 0, 10, 0, null))   // part 96: 2.4 tiles a second
     }
 
     @Test fun speedupsCutLargestFirst() {

@@ -132,7 +132,7 @@ private fun StoreCard(item: VipItem, level: Int, bought: Int, why: String?, onBu
     ) {
         Box(Modifier.size(58.dp).clip(CircleShape).background(Brush.radialGradient(listOf(Color(0xFF6A5020), Color(0xFF2A1E0C))))
             .border(BorderStroke(1.dp, StoreGold.copy(alpha = 0.6f)), CircleShape).alpha(if (locked) 0.45f else 1f),
-            contentAlignment = Alignment.Center) { Text(item.icon, fontSize = 28.sp) }
+            contentAlignment = Alignment.Center) { ItemIcon(item.key, item.icon, 44.dp) }
         Spacer(Modifier.height(6.dp))
         Text(item.title, color = ParchmentIvory, fontSize = 14.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         Text(item.blurb, color = WeatheredAsh, fontSize = 11.sp, textAlign = TextAlign.Center, maxLines = 2, modifier = Modifier.height(30.dp))

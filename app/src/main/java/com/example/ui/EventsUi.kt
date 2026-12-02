@@ -80,7 +80,12 @@ fun EventsScreen(status: EventStatus?, nowEpochMs: Long, onRefresh: () -> Unit, 
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Surface(color = EPanel, border = BorderStroke(2.dp, CrownGold), shape = RoundedCornerShape(12.dp)) {
                         Column(Modifier.padding(14.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("${k.icon}  ${k.title}", color = EGold, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 22.sp)
+                            val eArt = namedArt("event_${k.name.lowercase()}")
+                            androidx.compose.foundation.layout.Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                if (eArt != 0) androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(eArt), null,
+                                    modifier = Modifier.size(52.dp).padding(end = 8.dp))
+                                Text((if (eArt != 0) "" else "${k.icon}  ") + k.title, color = EGold, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 22.sp)
+                            }
                             Text(k.howToScore, color = ParchmentIvory, fontSize = 13.sp)
                             Text("Your points: ${formatCompact(status.points)}" + (status.rank?.let { "  •  rank #$it" } ?: ""),
                                 color = EGreen, fontWeight = FontWeight.Bold, fontSize = 15.sp)

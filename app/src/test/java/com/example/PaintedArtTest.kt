@@ -40,4 +40,29 @@ class PaintedArtTest {
         for (r in listOf("food", "wood", "stone", "gold")) assertTrue("ic_res_$r", drawable("ic_res_$r").exists())
         assertTrue("dragon sprite", listOf(File("src/main/assets/mapsprites/dragon.webp"), File("app/src/main/assets/mapsprites/dragon.webp")).any { it.exists() })
     }
+
+    @Test
+    fun `item icons are shipped`() {
+        for (n in listOf("shield", "cloak", "war_horn", "iron_ward", "teleport_random", "teleport_territory", "teleport_precise", "march_recall",
+                "speedup", "build_speedup", "research_speedup", "train_speedup", "heal_speedup", "extinguish", "vip", "ration_seal",
+                "builder_hammer", "talent_reset", "crate_food", "crate_wood", "crate_stone", "crate_gold",
+                "rally_recall", "field_surgeon", "recruits", "elite_riders")) assertTrue("item_$n", drawable("item_$n").exists())
+    }
+
+    @Test
+    fun `research branches have icons`() {
+        for (b in com.example.data.ResearchBranch.entries) assertTrue("research_${b.name.lowercase()}", drawable("research_${b.name.lowercase()}").exists())
+    }
+
+    @Test
+    fun `royal titles and decrees have icons`() {
+        for (t in com.example.data.RoyalTitle.entries) assertTrue("royal_${t.name.lowercase()}", drawable("royal_${t.name.lowercase()}").exists())
+        for (d in com.example.data.ServerDecree.entries) assertTrue("royal_${d.name.lowercase()}", drawable("royal_${d.name.lowercase()}").exists())
+    }
+
+    @Test
+    fun `quests and events have icons`() {
+        for (q in com.example.data.DailyQuest.entries) assertTrue("quest_${q.name.lowercase()}", drawable("quest_${q.name.lowercase()}").exists())
+        for (e in com.example.data.EventKind.entries) assertTrue("event_${e.name.lowercase()}", drawable("event_${e.name.lowercase()}").exists())
+    }
 }

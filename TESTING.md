@@ -840,3 +840,11 @@ Most need a second Google account (a friend or a second phone).
 - [ ] The Red Dragon shows as a painted dragon instead of the drawn icon
 - [ ] Wall panel: each trap type shows its picture (faded while locked)
 - [ ] Top bar, Training Hall and upgrade costs show painted wheat / logs / stone / coins
+
+## Painted item icons (part 91, app only)
+- [ ] Gem Shop: shields, cloak, horn, ward, teleports, recall, every speed-up, extinguisher, VIP points, ration seal, builder hammer and talent tome show painted icons
+- [ ] VIP Store: hourglasses, shield, VIP points and field surgeon show painted icons (others keep their emoji)
+- [ ] VIP Store: Granary / Timber / Stone crates, Field Surgeon, Levy of Footmen and Elite Riders show painted icons; Gem Shop: Rally Recall too
+- [ ] Academy: the six research branch badges show painted icons
+- [ ] Royal Court: every title and the three decrees show painted icons
+- [ ] Daily Quests: each quest shows a painted icon; Events: the event title shows its painted icon

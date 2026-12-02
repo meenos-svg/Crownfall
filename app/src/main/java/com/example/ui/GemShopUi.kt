@@ -101,7 +101,7 @@ fun GemShopScreen(empire: PlayerEmpire, nowMs: Long, onBuy: (GemItem, JsonObject
                                     .clickable(enabled = why == null) { confirm = item }.padding(10.dp).testTag("gem_${item.name}"),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text(item.icon, fontSize = 24.sp, modifier = Modifier.width(36.dp))
+                                ItemIcon(item.name, item.icon, 36.dp, Modifier.width(40.dp))
                                 Column(Modifier.weight(1f)) {
                                     Text(item.title, color = ParchmentIvory, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                                     Text(item.blurb, color = WeatheredAsh, fontSize = 11.sp)

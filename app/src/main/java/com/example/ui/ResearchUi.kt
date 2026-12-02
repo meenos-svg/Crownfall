@@ -190,7 +190,9 @@ private fun BranchBadge(b: ResearchBranch, empire: PlayerEmpire, onOpen: (Resear
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable { onOpen(b) }.testTag("research_branch_${b.name.lowercase()}")) {
         Box(Modifier.size(84.dp).clip(CircleShape).background(Brush.radialGradient(listOf(Color(b.tint), Color(b.tint).copy(alpha = 0.55f))))
             .border(BorderStroke(4.dp, Color(0xFFC8B48A)), CircleShape), contentAlignment = Alignment.Center) {
-            Text(b.icon, fontSize = 38.sp)
+            val bArt = researchBranchRes(b.name)
+            if (bArt != 0) androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(bArt), b.title, modifier = Modifier.size(58.dp))
+            else Text(b.icon, fontSize = 38.sp)
         }
         Scroll(b.title, Ink2)
         Text("${Research.branchPercent(empire, b)}%", color = Ink2, fontSize = 12.sp)

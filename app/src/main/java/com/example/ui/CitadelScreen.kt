@@ -135,7 +135,7 @@ private class CitadelDioramaBridge(
     @JavascriptInterface
     fun onBuildingAction(rawKey: String?, action: String?) {
         val (building, n) = rawKey?.let { com.example.data.Plots.parse(it) } ?: return
-        val act = action?.takeIf { it in setOf("INFO", "UPGRADE", "SPEEDUP", "RECRUIT", "RESEARCH", "REPORTS", "HEAL") } ?: return
+        val act = action?.takeIf { it in setOf("INFO", "UPGRADE", "SPEEDUP", "RECRUIT", "RESEARCH", "REPORTS", "HEAL", "FORGE") } ?: return
         // Extra plots on the estate ring (part 85): "FARM3" etc.
         if (n > 1) { mainHandler.post { onPlotActionCallback(building, n, act) }; return }
         mainHandler.post { onBuildingActionCallback(building, act) }
@@ -259,6 +259,7 @@ fun CitadelScreen(
     var infoBuilding by remember { mutableStateOf<BuildingType?>(null) }
     var researchOpen by remember { mutableStateOf(false) }
     var healOpen by remember { mutableStateOf(false) }
+    var forgeOpen by remember { mutableStateOf(false) }
     var embassyOpen by remember { mutableStateOf(false) }
     var hallTroop by remember { mutableStateOf<TroopType?>(null) }
     var quickOpen by remember { mutableStateOf(false) }
@@ -288,6 +289,7 @@ fun CitadelScreen(
             "INFO" -> { infoBuilding = bType }
             "RESEARCH" -> { researchOpen = true }
             "HEAL" -> { healOpen = true }
+            "FORGE" -> { forgeOpen = true }   // the Blacksmith Forge's own bubble opens the Armory
             "REPORTS" -> onOpenScoutReports()
             "RECRUIT" -> {
                 val troops = GameCatalog.troopTypesFor(bType)
@@ -669,6 +671,7 @@ fun CitadelScreen(
             onDismiss = { embassyOpen = false }
         )
     }
+    if (forgeOpen) ArmoryScreen(empire, armory, onDismiss = { forgeOpen = false })
     if (healOpen) {
         HospitalHealScreen(
             empire = empire, nowEpochMs = nowEpochMs,
@@ -746,6 +749,7 @@ private fun buildDioramaStateJson(
             put("pendingAmount", pending)
             put("pendingFormatted", formatCompact(pending))
             put("heals", bType == BuildingType.HOSPITAL)
+            put("forges", bType == BuildingType.FORGE)
             put("isHealing", bType == BuildingType.HOSPITAL && com.example.data.Fortifications.isHealing(empire, nowEpochMs))
             val task = dioramaTask(empire, bType, nowEpochMs)
             put("task", task?.text ?: "")

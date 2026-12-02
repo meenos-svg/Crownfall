@@ -7,7 +7,7 @@
  * south-east). Building pictures are placed on the pads and swap as they level up (4 stages);
  * buildings without pictures yet use a tap zone. Speaks the same API as the old 3D diorama:
  *   window.CrownfallDiorama.updateState / zoomIn / zoomOut / recenter / showHarvestPopup
- *   window.CrownfallBridge.onBuildingAction(key, INFO|UPGRADE|SPEEDUP|RECRUIT) / onHarvestTapped / onDioramaReady
+ *   window.CrownfallBridge.onBuildingAction(key, INFO|UPGRADE|SPEEDUP|RECRUIT|REPORTS|HEAL|RESEARCH|FORGE) / onHarvestTapped / onDioramaReady
  */
 (function () {
   "use strict";
@@ -157,6 +157,12 @@
     '<path d="M20 8 L20 30" stroke="#5a3a1a" stroke-width="1"/><path d="M15 30 L20 20 L25 30 Z" fill="#6b4422"/>' +
     '<rect x="25" y="5" width="12" height="12" rx="2.5" fill="#fff" stroke="#8a1c1c" stroke-width="1"/>' +
     '<path d="M31 7.5v7M27.5 11h7" stroke="#d22a2a" stroke-width="2.6" stroke-linecap="round"/></svg>';
+  // an anvil and hammer (the Blacksmith Forge opens the Armory)
+  ICONS.FORGE = '<svg viewBox="0 0 40 40"><path d="M6 17h24c0 4-3 6-7 6h-2v4h5v5H10v-5h5v-4h-2c-4 0-7-2-7-6z" fill="#6f7680" stroke="#25292e" stroke-width="1.3" stroke-linejoin="round"/>' +
+    '<path d="M30 17h5c-1 2.5-3 3.5-5 3.5z" fill="#565c64" stroke="#25292e" stroke-width="1.1"/>' +
+    '<g transform="rotate(-35 24 9)"><rect x="17" y="5" width="13" height="6" rx="1.2" fill="#9aa2ab" stroke="#25292e" stroke-width="1.2"/>' +
+    '<rect x="22.3" y="11" width="2.6" height="11" rx="1" fill="#8a5a2b" stroke="#3a210c" stroke-width="1"/></g>' +
+    '<circle cx="11" cy="12" r="1.4" fill="#ffb347"/><circle cx="8" cy="9" r="1" fill="#ffd34d"/></svg>';
   var lastData = {};
   var stateSeen = false;   // the first update only sets things up; bursts play on later changes
   var menuKey = null;
@@ -172,6 +178,7 @@
     if (d.scouts) list.push({ action: "REPORTS", label: "Reports", cls: "" });
     if (d.heals) list.push({ action: "HEAL", label: d.isHealing ? "Healing" : "Heal", cls: "red" });
     if (d.researches) list.push({ action: "RESEARCH", label: d.isResearching ? "Researching" : "Research", cls: "" });
+    if (d.forges) list.push({ action: "FORGE", label: "Forge", cls: "red" });
     return list;
   }
 

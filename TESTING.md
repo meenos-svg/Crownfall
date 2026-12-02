@@ -984,3 +984,9 @@ Most need a second Google account (a friend or a second phone).
 - [ ] A battle's "army mix" % follows the Training Hall's counters (e.g. Mages into Infantry shows a bonus)
 - [ ] Campaign, stronghold and landmark fights still resolve
 
+## The Ancient Wyrm, part 1: the fight (SQL 114, server only)
+- [ ] Run SQL part 114 after 113. Nothing shows in the app until part 116.
+- [ ] Friday 20:00 New York time: every realm gets a Wyrm north of the Citadel and alliance chat announces it
+- [ ] (SQL editor) `select * from wyrms;` shows it; a march or rally on it (part 116 adds the buttons) leaves troops wounded, never dead
+- [ ] If it isn't slain, it leaves after 24 hours; the next week's is a level lower (a level higher if slain)
+

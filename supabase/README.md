@@ -3,7 +3,7 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `111` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `112` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -106,3 +106,4 @@ throwaway project, never on the live game.
 | 109 | Training, upgrading and sending by tier: Academy promotion now unlocks a tier (troops you own stay put); start_troop_training takes a tier (any unlocked one); upgrade_troops pays the cost difference to lift some troops; marches carry their tiers ("_t" in the troop list; senders may pick tiers, otherwise highest first); battles fight and lose by tier, survivors and rally / garrison / embassy shares come home at their own tier; the hospital keeps wounded per tier (highest heal first) |
 | 110 | Battle telemetry for the 4-tab report: each round records every stack still standing and the traps left; each stack its damage dealt and taken; the battle its micro-layer thresholds, overkill that bled through trampled layers, cavalry flank kills, siege backline kills, trap attack bonus and starting traps. Nothing plays differently |
 | 111 | No "rainbow" micro-layers: a layer's size is judged by the troops standing as the round it falls begins (a 1-troop leftover no longer soaks a round), a too-small layer passes 100% of the leftover damage on (was 85%), and too-small layers fight behind the full-size stacks of their row (siege shells the last full-size stack). Real meat shields are unchanged |
+| 112 | Shield tier matters: a falling full-size layer soaks at most 3x its own HP (was everything); the rest goes on to the next stack. Higher tiers have far more HP, so a T3 shield now protects much better than a T1 one of the same size |

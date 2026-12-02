@@ -152,8 +152,9 @@ object TierPicks {
     }
 
     /**
-     * A layer of your lowest tiers in front (about [SHIELD_SHARE] of the march, front-line troops first), then your
-     * best troops. With only one tier this is the same as [highestFirst].
+     * A shield layer in front (about [SHIELD_SHARE] of the march, front-line troops first), then your best troops.
+     * Part 112: a falling layer soaks up to 3x its own HP, so the shield comes from your highest tier below the top
+     * (T3 before T2 before T1). With only one tier this is the same as [highestFirst].
      */
     fun withMeatShields(home: Army, cap: Long?): Army {
         val top = home.tiers.values.flatMap { m -> m.filterValues { it > 0 }.keys }.maxOrNull() ?: return highestFirst(home, cap)
@@ -161,7 +162,7 @@ object TierPicks {
         val th = layerThreshold(size)
         var budget = maxOf((size * SHIELD_SHARE).toLong(), th)   // part 111: a shield must be big enough to count
         var a = Army()
-        for (t in 1 until top) for (type in ORDER) {
+        for (t in (top - 1) downTo 1) for (type in ORDER) {
             if (budget <= 0) break
             val take = minOf(home.tier(type, t), budget)
             if (take < th) continue   // too small to shield: it would only fight from the back

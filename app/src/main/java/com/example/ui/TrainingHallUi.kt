@@ -207,6 +207,9 @@ fun TrainingHallScreen(
                         ) {
                             Text("👥 Owned:", color = CrownGold, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                             Text("%,d".format(empire.troopCount(troop)), color = ParchmentIvory, fontSize = 17.sp)
+                            // part 107: how many at each tier
+                            val byTier = TroopTiers.stacks(empire, troop)
+                            if (byTier.size > 1) Text(TroopTiers.breakdown(empire, troop), color = Color(0xFFBFB5A0), fontSize = 12.sp)
                         }
                         Column(Modifier.padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text("Battle", color = CrownGold, fontSize = 14.sp, fontWeight = FontWeight.Bold)

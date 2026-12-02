@@ -12,6 +12,20 @@ object TroopTiers {
     fun roman(tier: Int): String = ROMAN[tier.coerceIn(1, MAX_TIER) - 1]
     fun label(e: PlayerEmpire, t: TroopType): String = "T${tier(e, t)}"
 
+    /**
+     * How many of this type you own at each tier, T1..T4 (part 107). Falls back to "all at your current tier" for a
+     * player row from before part 107.
+     */
+    fun stacks(e: PlayerEmpire, t: TroopType): Map<Int, Long> {
+        val s = e.troopStacks[t.firestoreField]
+        if (s.isNullOrEmpty()) return e.troopCount(t).takeIf { it > 0 }?.let { mapOf(tier(e, t) to it) } ?: emptyMap()
+        return s.mapNotNull { (k, v) -> k.toIntOrNull()?.takeIf { it in 1..MAX_TIER && v > 0 }?.let { it to v } }.toMap().toSortedMap()
+    }
+
+    /** "T4 1,200 · T1 300", highest tier first; empty when you own none. */
+    fun breakdown(e: PlayerEmpire, t: TroopType): String =
+        stacks(e, t).entries.sortedByDescending { it.key }.joinToString(" · ") { (tier, n) -> "T$tier ${"%,d".format(n)}" }
+
     /** Building level needed for a tier (part 52): T2 at 6 (7 for ranged and siege), T3 at 13 (14 for ranged,
      *  mages and siege), T4 at 21 (22). Catapults need the Workshop at 2 even at T1. Same as cf_tier_unlock_level. */
     fun unlockLevel(tier: Int, field: String = "infantry"): Long = when {

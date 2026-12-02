@@ -936,3 +936,8 @@ Most need a second Google account (a friend or a second phone).
 ## Battle reports like other 4X games (part 106, app only)
 - [ ] A battle report shows: title, position, time, actions; resources; Attacker VS Defender with WIN; both teams (Kills, Losses, Wounded, Survivors, Trap Losses for castles); Troop Attributes (all bonuses, both sides, one list); Castle Defences for castle fights
 - [ ] "Battle Details" opens each army troop by troop, why you won or lost, and the round-by-round fight
+
+## Troops stored per tier (part 107: app + SQL 107)
+- [ ] Run SQL part 107 after 103; training, healing, marching, losses and Academy promotions all work exactly as before
+- [ ] Training Hall shows your troop counts as before (a per-tier line appears once you own more than one tier, from part 109)
+

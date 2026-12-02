@@ -25,6 +25,9 @@ spill = np.maximum(g - np.maximum(r, b), 0)
 im[..., 1] = g - spill * 0.9 * (1 - alpha * 0.6)
 edge = alpha < 0.97
 im[..., 1] = np.where(edge, np.minimum(im[..., 1], np.maximum(r, b) * 1.02), im[..., 1])
+# soft pixels (smoke, glow) still tinted by the screen fade out instead of showing a green haze
+soft = alpha < 0.97
+alpha = np.where(soft, alpha * (1 - np.clip((gs + 5) / 30, 0, 1)), alpha)
 a = np.asarray(Image.fromarray((alpha * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.8)))
 rgba = np.dstack([np.clip(im, 0, 255).astype(np.uint8), a])
 

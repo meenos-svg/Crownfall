@@ -35,8 +35,8 @@
   // `x, y` (filled in below) is the ground point under the building (bottom-centre of its picture);
   // `w` is the picture width per stage, in world pixels.
   var BUILDINGS = {
-    // The sandstone keep recoloured to obsidian with gold trim (painted/obsidian_keep_N), its braziers are in the art.
-    KEEP: { label: "Castle", sprites: ["obsidian_keep_1.webp", "obsidian_keep_2.webp", "obsidian_keep_3.webp", "obsidian_keep_4.webp"], w: [470, 500, 530, 560], flames: [], ground: 95 },
+    // Painted by Gemini to match the map (part 87): the obsidian castle, 4 levels, on the raised terrace.
+    KEEP: { label: "Castle", sprites: ["castle_1.webp", "castle_2.webp", "castle_3.webp", "castle_4.webp"], w: [500, 520, 545, 570], flames: [], ground: 92 },
     ALLIANCE_HALL: { label: "Hall of War", sprites: ["hall_1.webp", "hall_2.webp", "hall_3.webp", "hall_4.webp"], w: [240, 250, 260, 270], ground: 44 },
     BARRACKS: { label: "Barracks", sprites: ["barracks_1.webp", "barracks_2.webp", "barracks_3.webp", "barracks_4.webp"], w: [240, 250, 260, 270], ground: 44 },
     ARCHERY: { label: "Archery Range", sprites: ["archery_1.webp", "archery_2.webp", "archery_3.webp", "archery_4.webp"], w: [240, 250, 260, 270], ground: 44 },
@@ -48,8 +48,7 @@
     // Painted by Gemini to match the map (part 85): Hall, Academy, Embassy, Mage Spire, Drill Grounds, Barracks, Archery, Siege, Stables, Forge, Storehouse, Field Hospital, Farm, Sawmill, Quarry, Gold Mine, Watchtower.
     DRILL: { label: "Drill Grounds", sprites: ["drill_1.webp", "drill_2.webp", "drill_3.webp", "drill_4.webp"], w: [240, 250, 260, 270], ground: 44 },
     ACADEMY: { label: "Academy", sprites: ["academy_1.webp", "academy_2.webp", "academy_3.webp", "academy_4.webp"], w: [240, 250, 260, 270], ground: 44 },
-    // Painted by Gemini to match the map; one picture for every level until the other stages arrive.
-    WATCHTOWER: { label: "Watchtower", sprites: ["watchtower_1.webp", "watchtower_1.webp", "watchtower_1.webp", "watchtower_1.webp"], w: [235, 235, 235, 235], ground: 44 },
+    WATCHTOWER: { label: "Watchtower", sprites: ["watchtower_1.webp", "watchtower_2.webp", "watchtower_3.webp", "watchtower_4.webp"], w: [180, 200, 235, 250], ground: 44 },
     HOSPITAL: { label: "Field Hospital", sprites: ["hospital_1.webp", "hospital_2.webp", "hospital_3.webp", "hospital_4.webp"], w: [240, 250, 260, 270], ground: 44 },
     // The south gatehouse painted into the map: a tap area.
     WALL: { label: "City Wall", at: [1024, 1330], box: [940, 1200, 170, 150] },

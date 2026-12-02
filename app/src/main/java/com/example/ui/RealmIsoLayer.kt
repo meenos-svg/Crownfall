@@ -4,14 +4,20 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import com.example.data.DecalSet
 import com.example.data.EntityKind
+import com.example.data.RealmDecals
 import com.example.data.ISO_MAP_CONFIG
 import com.example.data.IsoCamera
 import com.example.data.IsoMath
@@ -34,7 +40,14 @@ class EntityVisual(
     val pin: PinGlyph? = null,
     /** City tier 1-3, landmark spire height, etc. */
     val n1: Int = 1,
-    val flags: Int = 0
+    val flags: Int = 0,
+    /** Painted sprite (assets/mapsprites/<name>.webp), its width in world units and ground anchor (part 101). */
+    val sprite: String? = null,
+    val spriteW: Float = 0f,
+    val anchorY: Float = 0.72f,
+    /** Level shield + name under it, like "14 Orc" (monsters, resource fields, bosses). */
+    val tag: String? = null,
+    val tagColor: Color = Color(0xFFF2B33D)
 ) {
     fun has(f: Int) = flags and f != 0
     companion object {
@@ -54,7 +67,13 @@ class MarchVisual(
 /** Everything the realm canvas needs for one frame. */
 class RealmFrame(
     val grid: RealmTiles,
+    /** Whole-realm ground: painted (part 101) or the flat fallback. */
     val ground: ImageBitmap?,
+    /** Close-zoom painted ground chunks; null = no textures, use [ground] / vector tiles. */
+    val chunks: GroundChunkCache?,
+    val decals: DecalSet?,
+    val decalArt: Array<ImageBitmap?>,
+    val sprites: Map<String, ImageBitmap>,
     val scene: RealmScene,
     val visuals: Array<EntityVisual>,
     val territory: TerritoryPaths?,
@@ -65,6 +84,8 @@ class RealmFrame(
 
 /** Vector ground (and grid) from this zoom up; the baked bitmap below it. */
 private const val VECTOR_GROUND_ZOOM = 0.5f
+/** Painted ground chunks from this zoom up; the whole-realm painting below it. */
+private const val CHUNK_ZOOM = 0.32f
 
 /**
  * Draws the realm in the spec's 7 layers. 1–5 in world space under one camera transform:
@@ -88,15 +109,29 @@ fun DrawScope.drawRealmIso(painter: IsoPainter, frame: RealmFrame, camera: IsoCa
     drawRect(Color(0xFF14283C))                         // the sea beyond the realm
 
     withTransform({ translate(ox, oy); scale(s, s, Offset.Zero) }) {
-        // 1. terrain
+        // 1. terrain: the painted far map underneath, sharp chunks on top when close enough
         val g = frame.ground
-        if (camera.zoom < VECTOR_GROUND_ZOOM && g != null) {
+        val painted = frame.chunks != null
+        if (g != null && (painted || camera.zoom < VECTOR_GROUND_ZOOM)) {
             val n = ISO_MAP_CONFIG.GRID_SIZE
             drawImage(g, IntOffset.Zero, IntSize(g.width, g.height),
                 dstOffset = IntOffset((-n * ISO_MAP_CONFIG.HALF_W).toInt(), 0),
                 dstSize = IntSize((n * ISO_MAP_CONFIG.TILE_WIDTH).toInt(), (n * ISO_MAP_CONFIG.TILE_HEIGHT).toInt()),
                 filterQuality = FilterQuality.Medium)
-        } else {
+        }
+        if (painted && camera.zoom >= CHUNK_ZOOM) {
+            val cache = frame.chunks!!
+            val c0x = (x0 / GroundBaker.CHUNK).coerceAtLeast(0); val c1x = (x1 / GroundBaker.CHUNK).coerceAtMost(GroundBaker.CHUNKS - 1)
+            val c0y = (y0 / GroundBaker.CHUNK).coerceAtLeast(0); val c1y = (y1 / GroundBaker.CHUNK).coerceAtMost(GroundBaker.CHUNKS - 1)
+            val vl = -ox / s; val vt = -oy / s; val vr = (w - ox) / s; val vb = (h - oy) / s
+            for (cy in c0y..c1y) for (cx in c0x..c1x) {
+                val bx = GroundBaker.chunkX(cx, cy); val by = GroundBaker.chunkY(cx, cy)
+                if (bx > vr || by > vb || bx + GroundBaker.CHUNK_W < vl || by + GroundBaker.CHUNK_H < vt) continue
+                val img = cache.get(cx, cy) ?: continue
+                drawImage(img, IntOffset.Zero, IntSize(img.width, img.height), IntOffset(bx.toInt(), by.toInt()),
+                    IntSize(GroundBaker.CHUNK_W.toInt(), GroundBaker.CHUNK_H.toInt()), filterQuality = FilterQuality.Low)
+            }
+        } else if (!painted && camera.zoom >= VECTOR_GROUND_ZOOM) {
             drawIsoGround(painter, grid, x0, x1, y0, y1, gridLines = tier == LodTier.TACTICAL, lineWorld = px)
             if (tier == LodTier.TACTICAL) drawIsoTerrainRelief(painter, grid, x0, x1, y0, y1)
         }
@@ -142,14 +177,34 @@ fun DrawScope.drawRealmIso(painter: IsoPainter, frame: RealmFrame, camera: IsoCa
                 drawIsoMarchAvatar(p, ax + (bx - ax) * t, ay + (by - ay) * t, bx - ax, by - ay, m.color)
             }
         }
+        val dec = frame.decals
+        var nextDecal = 0
+        fun drawDecalsUpTo(depth: Float) {
+            if (dec == null) return
+            val order = dec.drawOrder
+            while (nextDecal < order.size && dec.depth(order[nextDecal]) + 0.5f <= depth) {
+                val i = order[nextDecal++]
+                val dx = dec.gx[i]; val dy = dec.gy[i]
+                if (dx < x0 - 2 || dx > x1 + 6 || dy < y0 - 2 || dy > y1 + 6) continue
+                val art = frame.decalArt.getOrNull(dec.sprite[i]) ?: continue
+                val dw = dec.width[i]; val dh = dw * art.height / art.width
+                val ay = RealmDecals.anchorY(dec.sprite[i])
+                val wx = IsoMath.worldX(dx, dy); val wy = IsoMath.worldY(dx, dy)
+                drawImage(art, IntOffset.Zero, IntSize(art.width, art.height), IntOffset((wx - dw / 2).toInt(), (wy - dh * ay).toInt()),
+                    IntSize(dw.toInt(), dh.toInt()), filterQuality = FilterQuality.Low)
+            }
+        }
         if (tier != LodTier.STRATEGIC) {
             val order = scene.drawOrder
             for (oi in order.indices) {
                 val i = order[oi]
                 val gx = scene.gx[i]; val gy = scene.gy[i]; val n = scene.size[i]
+                drawDecalsUpTo(scene.depth[i].toFloat())
                 drawMarchesUpTo(scene.depth[i].toFloat())
                 if (gx + n < x0 || gx > x1 || gy + n < y0 || gy > y1) continue
                 val v = vis[i]
+                val art = v.sprite?.let { frame.sprites[it] }
+                if (art != null) { drawEntitySprite(painter, art, scene.kinds[i], gx, gy, n, v, pulse); continue }
                 when (scene.kinds[i]) {
                     EntityKind.RESOURCE -> drawIsoMine(p, gx, gy, v.main, v.has(EntityVisual.DEPLETED))
                     EntityKind.MONSTER -> drawIsoMonster(p, gx, gy, v.main, bob)
@@ -161,6 +216,7 @@ fun DrawScope.drawRealmIso(painter: IsoPainter, frame: RealmFrame, camera: IsoCa
                         drawIsoLandmark(p, gx, gy, v.main, v.accent, v.n1.toFloat(), if (v.has(EntityVisual.ALLY) || v.has(EntityVisual.MINE)) v.accent else null)
                 }
             }
+            drawDecalsUpTo(Float.MAX_VALUE)
         }
         drawMarchesUpTo(Float.MAX_VALUE)
         // 5. fog of war: a later part
@@ -209,6 +265,14 @@ fun DrawScope.drawRealmIso(painter: IsoPainter, frame: RealmFrame, camera: IsoCa
                     val bw = n * ISO_MAP_CONFIG.HALF_W * s * 1.1f
                     val top = IsoMath.worldY(gx.toFloat(), gy.toFloat()) * s + oy
                     drawSegmentedBar(Offset(sx, top - 14f * density), bw.coerceAtLeast(60f * density), v.hp, kind == EntityKind.FORTRESS)
+                }
+            }
+            v.tag != null && tier != LodTier.STRATEGIC -> {
+                drawLevelTag(p, measurer, v.level, v.tag, Offset(sx, sy + below), if (v.has(EntityVisual.LOCKED)) Color(0xFF9A948A) else v.tagColor)
+                if (tier == LodTier.TACTICAL && v.hp >= 0f) {
+                    val bw = n * ISO_MAP_CONFIG.HALF_W * s * 1.1f
+                    val top = IsoMath.worldY(gx.toFloat(), gy.toFloat()) * s + oy
+                    drawSegmentedBar(Offset(sx, top - 14f * density), bw.coerceAtLeast(60f * density), v.hp, false)
                 }
             }
             v.pill != null && tier != LodTier.STRATEGIC ->
@@ -269,4 +333,59 @@ fun pickEntity(frame: RealmFrame, camera: IsoCamera, w: Float, h: Float, density
     val wp = camera.screenToWorld(tx, ty, w, h, density)
     val (gx, gy) = IsoMath.worldToGrid(wp.x, wp.y)
     return frame.scene.pick(frame.grid, gx, gy)
+}
+
+/**
+ * A painted entity standing on its footprint: a soft ground shadow, the art with its ground point at the footprint's
+ * centre, and the touches that say whose it is (your ring, an ally ring, a shield, a pennant, a siege glow).
+ */
+fun DrawScope.drawEntitySprite(painter: IsoPainter, art: ImageBitmap, kind: EntityKind, gx: Int, gy: Int, n: Int, v: EntityVisual, pulse: Float) {
+    val cx = footCx(gx, gy, n); val cy = footCy(gx, gy, n)
+    val r = n * ISO_MAP_CONFIG.HALF_W
+    if (v.has(EntityVisual.MINE)) drawIsoRing(cx, cy, r * 1.25f, Color(0x55F2C14E))
+    else if (kind == EntityKind.CITY && v.has(EntityVisual.ALLY)) drawIsoRing(cx, cy, r * 1.2f, Color(0x4D3D6FD9))
+    if (kind == EntityKind.BOSS || kind == EntityKind.DRAGON) {
+        drawIsoRing(cx, cy, r * (1.05f + 0.08f * pulse), v.main.copy(alpha = 0.16f))
+        drawIsoRing(cx, cy, r * (1.05f + 0.08f * pulse), v.accent.copy(alpha = 0.8f - 0.4f * pulse), 5f, painter.runeDash)
+    }
+    if (v.has(EntityVisual.BESIEGED)) drawIsoRing(cx, cy, r * (1.2f + pulse * 0.3f), Color(0xFFE0402A).copy(alpha = 0.6f * (1f - pulse)), 4f)
+    drawIsoRing(cx, cy + 4f, v.spriteW * 0.36f, Color(0x2E000000))
+    val dw = v.spriteW; val dh = dw * art.height / art.width
+    val left = cx - dw / 2; val top = cy - dh * v.anchorY
+    val alpha = when { v.has(EntityVisual.LOCKED) -> 0.6f; v.has(EntityVisual.ARRIVING) -> 0.55f; else -> 1f }
+    drawImage(art, IntOffset.Zero, IntSize(art.width, art.height), IntOffset(left.toInt(), top.toInt()), IntSize(dw.toInt(), dh.toInt()),
+        alpha = alpha, filterQuality = FilterQuality.Low)
+    when (kind) {
+        EntityKind.CITY, EntityKind.FORTRESS, EntityKind.CAMP ->
+            drawPennant(Offset(cx + dw * 0.08f, top + dh * 0.16f), dw * 0.16f, if (kind == EntityKind.CITY && !v.has(EntityVisual.MINE)) v.main else v.main)
+        EntityKind.LANDMARK -> if (v.has(EntityVisual.ALLY)) drawPennant(Offset(cx + dw * 0.3f, top + dh * 0.3f), dw * 0.14f, v.accent)
+        else -> {}
+    }
+    if (v.has(EntityVisual.SHIELD)) {
+        val sr = dw * 0.55f
+        drawOval(Color(0x3363B8FF), Offset(cx - sr, cy - sr * 1.15f), Size(sr * 2f, sr * 1.45f))
+        drawOval(Color(0xAA9AD4FF), Offset(cx - sr, cy - sr * 1.15f), Size(sr * 2f, sr * 1.45f), style = Stroke(4f))
+    }
+}
+
+/** "[shield 14] Orc": a steel level shield and the name in gold with a dark outline (screen px). */
+fun DrawScope.drawLevelTag(p: Path, measurer: TextMeasurer, level: Int, name: String, anchor: Offset, nameColor: Color) {
+    val d = density
+    val lv = measurer.measure(androidx.compose.ui.text.AnnotatedString(level.toString()),
+        androidx.compose.ui.text.TextStyle(color = Color(0xFFEDEFF2), fontSize = 10.sp,
+            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold))
+    val nm = measurer.measure(androidx.compose.ui.text.AnnotatedString(name),
+        androidx.compose.ui.text.TextStyle(color = nameColor, fontSize = 11.sp,
+            fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+            shadow = androidx.compose.ui.graphics.Shadow(Color.Black, Offset(0f, 1f * d), 3f * d)))
+    val sh = 22f * d; val sw = 20f * d
+    val total = sw + 3f * d + nm.size.width
+    val left = anchor.x - total / 2; val top = anchor.y
+    // shield: flat top, pointed bottom, steel blue with a light rim
+    p.reset()
+    p.moveTo(left, top); p.lineTo(left + sw, top); p.lineTo(left + sw, top + sh * 0.62f); p.lineTo(left + sw / 2, top + sh); p.lineTo(left, top + sh * 0.62f); p.close()
+    drawPath(p, Color(0xFF2E3B52))
+    drawPath(p, Color(0xFF9FB0C8), style = Stroke(1.5f * d))
+    drawText(lv, topLeft = Offset(left + (sw - lv.size.width) / 2, top + (sh * 0.8f - lv.size.height) / 2))
+    drawText(nm, topLeft = Offset(left + sw + 3f * d, top + (sh * 0.8f - nm.size.height) / 2))
 }

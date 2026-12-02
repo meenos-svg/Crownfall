@@ -5,6 +5,7 @@ import com.example.data.IsoCamera
 import com.example.data.IsoMath
 import com.example.data.LodTier
 import com.example.data.EntityKind
+import com.example.data.RealmDecals
 import com.example.data.RealmDemoSeeder
 import com.example.data.RealmTiles
 import com.example.data.RealmScene
@@ -161,5 +162,38 @@ class IsoMapTest {
         }
         // the pass through the mountains is open, the range around it isn't
         assertTrue(demo.grid.isBlocked(198, 100)); assertFalse(demo.grid.isBlocked(197, 143) && demo.grid.isBlocked(199, 143))
+    }
+
+    @Test fun `scenery sits on its terrain and keeps clear of the map's things`() {
+        val t = ByteArray(ISO_MAP_CONFIG.TILE_COUNT)
+        for (y in 0 until 300) for (x in 0 until 300) {
+            t[ISO_MAP_CONFIG.tileIndex(x, y)] = when {
+                x < 6 || y < 6 || x >= 294 || y >= 294 -> ISO_MAP_CONFIG.T_WATER
+                x in 30..44 && y in 30..44 -> ISO_MAP_CONFIG.T_ROCK
+                x in 60..90 && y in 60..90 -> ISO_MAP_CONFIG.T_FOREST
+                else -> ISO_MAP_CONFIG.T_GRASS
+            }.toByte()
+        }
+        val g = RealmTiles.fromTerrain(t)
+        val scene = RealmScene.of(listOf(Triple(EntityKind.CITY, 70, 70), Triple(EntityKind.BOSS, 150, 150)))
+        scene.register(g)
+        val d = RealmDecals.place(g)
+        assertTrue(d.count > 100)
+        val mtns = (0 until d.count).filter { d.sprite[it] < 4 }
+        assertTrue(mtns.size >= 20)
+        mtns.forEach { assertEquals(ISO_MAP_CONFIG.T_ROCK, g.terrainAt(d.gx[it].toInt(), d.gy[it].toInt())) }
+        val trees = (0 until d.count).filter { d.sprite[it] in 4..11 && d.gx[it] in 60f..91f && d.gy[it] in 60f..91f }
+        assertTrue(trees.size > 50)
+        // nothing grows on the castle (70..71) or right next to it, or under the boss
+        (0 until d.count).forEach {
+            val x = d.gx[it]; val y = d.gy[it]
+            assertFalse(x in 68.5f..73.5f && y in 68.5f..73.5f)
+            assertFalse(x in 148.5f..152.5f && y in 148.5f..152.5f)
+            assertFalse(g.terrainAt(x.toInt(), y.toInt()) == ISO_MAP_CONFIG.T_WATER)
+        }
+        // same realm, same scenery
+        assertEquals(d.count, RealmDecals.place(g).count)
+        // back to front
+        for (k in 1 until d.count) assertTrue(d.depth(d.drawOrder[k - 1]) <= d.depth(d.drawOrder[k]))
     }
 }

@@ -207,3 +207,93 @@ object RealmDemoSeeder {
         return Demo(grid, out, marches, tags)
     }
 }
+
+/**
+ * Painted scenery on the realm map (part 101): mountains on rock, tree clumps in forests, lone trees, bushes, flowers,
+ * rocks and reeds on open ground. Placed deterministically from the terrain (same realm → same scenery), never on or
+ * next to anything standing on the map. Each decal is a ground point (grid units), a sprite and a width.
+ */
+class DecalSet(val gx: FloatArray, val gy: FloatArray, val sprite: IntArray, val width: FloatArray) {
+    val count: Int get() = sprite.size
+    /** Back-to-front by ground point. */
+    val drawOrder: IntArray = (0 until sprite.size).sortedBy { gx[it] + gy[it] }.toIntArray()
+    fun depth(i: Int): Float = gx[i] + gy[i]
+}
+
+object RealmDecals {
+    /** Sprite ids: assets/mapdecals/<name>.webp. */
+    val SPRITES = listOf("mtn1", "mtn2", "mtn3", "mtn4",
+        "tree1", "tree2", "tree3", "tree4", "tree5", "tree6", "tree7", "tree8",
+        "det1", "det2", "det3", "det4", "det5", "det6", "det7", "det8", "det9", "det10", "det11", "det12")
+    const val MTN = 0; const val PINE = 4; const val OAK = 6; const val BAOBAB = 8; const val PALM = 10; const val BUSH = 11
+    private const val ROCKS_A = 12; private const val ROCKS_B = 13; private const val ROCKS_C = 17; private const val MOSSY = 22
+    private const val REEDS = 20; private const val TUFT = 16; private const val LOG = 19
+    private val PLANTS = intArrayOf(14, 15, 16, 18, 21, 23)       // bushes, white / purple / red flowers, grass tuft
+    /** Ground anchor (fraction of height from the top where the sprite meets the ground). */
+    fun anchorY(sprite: Int): Float = when { sprite < 4 -> 0.80f; sprite < 12 -> 0.90f; else -> 0.78f }
+
+    private fun hash(x: Int, y: Int, salt: Int): Int {
+        var h = x * 374761393 + y * 668265263 + salt * 1274126177
+        h = (h xor (h ushr 13)) * 1274126177
+        return (h xor (h ushr 16)) and 0x7fffffff
+    }
+    private fun rnd(x: Int, y: Int, salt: Int): Float = (hash(x, y, salt) % 10_000) / 10_000f
+
+    fun place(tiles: RealmTiles): DecalSet {
+        val n = ISO_MAP_CONFIG.GRID_SIZE
+        val gx = ArrayList<Float>(); val gy = ArrayList<Float>(); val sp = ArrayList<Int>(); val w = ArrayList<Float>()
+        fun add(x: Float, y: Float, s: Int, width: Float) { gx += x; gy += y; sp += s; w += width }
+        fun t(x: Int, y: Int) = tiles.terrainAt(x, y)
+        fun crowded(x: Int, y: Int, r: Int): Boolean {
+            for (dy in -r..r) for (dx in -r..r) if (tiles.entityAt(x + dx, y + dy) >= 0) return true
+            return false
+        }
+        val taken = BooleanArray(ISO_MAP_CONFIG.TILE_COUNT)
+        // mountains: a 3x3 block that's mostly rock gets one painted mountain
+        for (by in 0 until n / 3) for (bx in 0 until n / 3) {
+            var c = 0; var sx = 0f; var sy = 0f
+            for (y in by * 3 until by * 3 + 3) for (x in bx * 3 until bx * 3 + 3) if (t(x, y) == ISO_MAP_CONFIG.T_ROCK) { c++; sx += x + 0.5f; sy += y + 0.5f }
+            if (c >= 5) {
+                add(sx / c + (rnd(bx, by, 1) - 0.5f) * 0.6f, sy / c + (rnd(bx, by, 2) - 0.5f) * 0.6f,
+                    MTN + hash(bx, by, 3) % 4, 440f * (0.85f + 0.3f * rnd(bx, by, 4)))
+                for (y in by * 3 until by * 3 + 3) for (x in bx * 3 until bx * 3 + 3) taken[ISO_MAP_CONFIG.tileIndex(x, y)] = true
+            }
+        }
+        // forests: 2x2 blocks with trees, one species per stretch of woods
+        for (by in 0 until n / 2) for (bx in 0 until n / 2) {
+            var c = 0
+            for (y in by * 2 until by * 2 + 2) for (x in bx * 2 until bx * 2 + 2) if (t(x, y) == ISO_MAP_CONFIG.T_FOREST) c++
+            if (c < 2 || crowded(bx * 2, by * 2, 2)) continue
+            val region = hash(bx / 6, by / 6, 5) % 10
+            val base = when { region < 6 -> PINE; region < 9 -> OAK; else -> BAOBAB }
+            add(bx * 2 + 1f + (rnd(bx, by, 6) - 0.5f) * 0.8f, by * 2 + 1f + (rnd(bx, by, 7) - 0.5f) * 0.8f,
+                base + hash(bx, by, 8) % 2, 200f * (0.85f + 0.3f * rnd(bx, by, 9)))
+        }
+        // open ground: a few lone trees, plants and rocks; reeds and palms by the water; stones by the mountains
+        for (y in 1 until n - 1) for (x in 1 until n - 1) {
+            val tt = t(x, y); val i = ISO_MAP_CONFIG.tileIndex(x, y)
+            if (taken[i]) continue
+            val r = rnd(x, y, 11)
+            if (tt == ISO_MAP_CONFIG.T_ROCK) {
+                if (r < 0.35f) add(x + 0.5f, y + 0.5f, if (r < 0.12f) ROCKS_A else if (r < 0.24f) ROCKS_B else ROCKS_C, 120f)
+                continue
+            }
+            if (tt >= ISO_MAP_CONFIG.T_BLOCKED_FROM || tt == ISO_MAP_CONFIG.T_DIRT || tt == ISO_MAP_CONFIG.T_FOREST) continue
+            if (crowded(x, y, 1)) continue
+            val byWater = t(x + 1, y) == ISO_MAP_CONFIG.T_WATER || t(x - 1, y) == ISO_MAP_CONFIG.T_WATER ||
+                t(x, y + 1) == ISO_MAP_CONFIG.T_WATER || t(x, y - 1) == ISO_MAP_CONFIG.T_WATER
+            val jx = x + 0.25f + rnd(x, y, 12) * 0.5f; val jy = y + 0.25f + rnd(x, y, 13) * 0.5f
+            when {
+                byWater && r < 0.22f -> add(jx, jy, if (r < 0.15f) REEDS else TUFT, 80f)
+                byWater && r < 0.25f -> add(jx, jy, PALM, 150f)
+                r < 0.010f -> add(jx, jy, OAK + hash(x, y, 14) % 2, 190f)
+                r < 0.016f -> add(jx, jy, BAOBAB + hash(x, y, 15) % 2, 190f)
+                r < 0.020f -> add(jx, jy, PINE + hash(x, y, 16) % 2, 180f)
+                r < 0.024f -> add(jx, jy, BUSH, 130f)
+                r < 0.030f -> add(jx, jy, if (r < 0.027f) MOSSY else LOG, 110f)
+                r < 0.050f -> add(jx, jy, PLANTS[hash(x, y, 17) % PLANTS.size], 80f)
+            }
+        }
+        return DecalSet(gx.toFloatArray(), gy.toFloatArray(), sp.toIntArray(), w.toFloatArray())
+    }
+}

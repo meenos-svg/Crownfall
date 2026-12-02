@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -70,7 +71,11 @@ fun AllianceTechScreen(
                         Column(Modifier.fillMaxWidth().background(Color(0x22FFFFFF), RoundedCornerShape(10.dp))
                             .border(BorderStroke(1.dp, if (n.full) CrownGold else Color(0x22FFFFFF)), RoundedCornerShape(10.dp)).padding(10.dp),
                             verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text("${n.node.icon} ${n.node.title} • Lv ${n.level}/${n.max}", color = ParchmentIvory, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                            val nArt = namedArt("tech_${n.node.name.lowercase()}")
+                            androidx.compose.foundation.layout.Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                if (nArt != 0) androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(nArt), null, modifier = Modifier.size(40.dp).padding(end = 6.dp))
+                                Text((if (nArt != 0) "" else "${n.node.icon} ") + "${n.node.title} • Lv ${n.level}/${n.max}", color = ParchmentIvory, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                            }
                             Text(n.node.what + ": " + (if (n.level > 0) "+${fmt(n.value)}${n.node.unit}" else "none yet") +
                                 (if (!n.maxed) " → +${fmt(n.next)}${n.node.unit}" else " (max)") +
                                 (if (n.node.needsTurf) " • works once territory banners arrive" else ""), color = WeatheredAsh, fontSize = 11.sp)

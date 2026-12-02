@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -59,7 +60,11 @@ fun TavernScreen(
                     Column(Modifier.fillMaxWidth().background(Color(0xFF221A14), RoundedCornerShape(12.dp))
                         .border(BorderStroke(1.dp, CrownGold.copy(alpha = 0.5f)), RoundedCornerShape(12.dp)).padding(12.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("${b.icon} ${b.title}", color = CrownGold, fontSize = 17.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif)
+                        val kArt = namedArt("tavern_${b.name.lowercase()}")
+                        androidx.compose.foundation.layout.Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                            if (kArt != 0) androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(kArt), null, modifier = Modifier.size(44.dp).padding(end = 6.dp))
+                            Text((if (kArt != 0) "" else "${b.icon} ") + b.title, color = CrownGold, fontSize = 17.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif)
+                        }
                         Text(b.rates, color = WeatheredAsh, fontSize = 11.sp)
                         when (b) {
                             Banner.SILVER -> Text(if (st.silverFreeLeft > 0) "${st.silverFreeLeft} free today" +

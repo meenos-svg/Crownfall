@@ -123,7 +123,11 @@ fun CrownfallBottomBar(
                                     else Brush.radialGradient(listOf(Color(0x332A211A), Color(0x00000000)))
                                 ),
                             contentAlignment = Alignment.Center
-                        ) { Text(item.icon, fontSize = 24.sp) }
+                        ) {
+                            val navArt = namedArt(item.tag)
+                            if (navArt != 0) androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(navArt), item.label, modifier = Modifier.size(34.dp))
+                            else Text(item.icon, fontSize = 24.sp)
+                        }
                         val badge = if (item.index == 4) mailBadge else 0
                         if (badge > 0) {
                             Box(

@@ -70,4 +70,15 @@ class PaintedArtTest {
     fun `vip perks have icons`() {
         for (v in com.example.data.VipPerk.entries) assertTrue("vip_${v.name.lowercase()}", drawable("vip_${v.name.lowercase()}").exists())
     }
+
+    @Test
+    fun `alliance tech tavern activity and nav have icons`() {
+        for (n in com.example.data.AllianceNode.entries) assertTrue("tech_${n.name.lowercase()}", drawable("tech_${n.name.lowercase()}").exists())
+        for (b in com.example.data.Banner.entries) assertTrue("tavern_${b.name.lowercase()}", drawable("tavern_${b.name.lowercase()}").exists())
+        for (t in com.example.data.ActivityTask.entries) {
+            val k = t.name.lowercase()
+            assertTrue("activity_$k", drawable("activity_$k").exists() || drawable("quest_$k").exists())
+        }
+        for (k in listOf("nav_alliance", "nav_war_room", "nav_mail")) assertTrue(k, drawable(k).exists())
+    }
 }

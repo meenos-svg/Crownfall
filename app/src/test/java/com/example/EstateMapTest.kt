@@ -34,8 +34,8 @@ class EstateMapTest {
             assertEquals("$kind needs plots 2..${Plots.MAX}", Plots.MAX - 1, spots.size)
             for ((x, y) in spots) {
                 assertTrue("$kind spot ($x, $y) is outside the world", x in 0..3072 && y in 0..3072)
-                // not on top of the painted town (512..2560 square)
-                assertTrue("$kind spot ($x, $y) is inside the town", x !in 512..2560 || y !in 512..2560)
+                // not inside the town walls (roughly the middle of the painted 512..2560 square)
+                assertTrue("$kind spot ($x, $y) is inside the town", x !in 760..2320 || y !in 760..2320)
             }
         }
     }

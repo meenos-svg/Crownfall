@@ -63,12 +63,12 @@
 
   // Extra plots 2-4 (part 75) on the estate ring, in world pixels. Same pictures as plot 1.
   var PLOT_SPOTS = {
-    MINT:     [[1000, 420], [1560, 380], [2150, 420]],
-    LUMBER:   [[2820, 1050], [2840, 1400], [2820, 2140]],
-    FARM:     [[880, 2900], [1240, 2960], [2010, 2900]],
-    QUARRY:   [[260, 1000], [240, 1390], [270, 1780]],
-    HOSPITAL: [[200, 2700], [430, 2790], [240, 2980]],
-    DRILL:    [[2690, 2720], [2930, 2800], [2770, 2990]]
+    MINT:     [[260, 860], [1450, 480], [2000, 440]],
+    LUMBER:   [[2700, 660], [2730, 1230], [2740, 2220]],
+    FARM:     [[1150, 2660], [1320, 2930], [2080, 2990]],
+    QUARRY:   [[210, 1200], [330, 1450], [430, 2230]],
+    HOSPITAL: [[880, 2480], [420, 2650], [700, 2990]],
+    DRILL:    [[2500, 2720], [2790, 2580], [2720, 2930]]
   };
   var PLOT_NAMES = { MINT: "Gold Mine", LUMBER: "Sawmill", FARM: "Farm", QUARRY: "Quarry", HOSPITAL: "Field Hospital", DRILL: "Drill Grounds" };
   var PLOT_UNLOCK = [0, 0, 10, 15, 20];
@@ -80,8 +80,8 @@
         plot: { kind: kind, n: n } };
     });
   });
-  var DISTRICTS = [["Gold Mines", 1560, 150], ["Lumber Woods", 2830, 760], ["Farmlands", 1440, 2640],
-                   ["Quarries", 250, 760], ["Field Camp", 300, 2560], ["Drill Yard", 2810, 2560]];
+  var DISTRICTS = [["Gold Mines", 1450, 200], ["Lumber Woods", 2820, 420], ["Farmlands", 1500, 2460],
+                   ["Quarries", 250, 1000], ["Field Camp", 300, 2400], ["Drill Yard", 2750, 2400]];
   var KEYS = Object.keys(BUILDINGS);
   var DOT = { FOOD: "#e8b04a", TIMBER: "#6fae5c", STONE: "#b8b6ae", GOLD: "#ffd95c" };
 
@@ -519,10 +519,10 @@
     fx("bird", -60 - b2 * 22, 1500 + b2 * 12, { "animation-duration": "30s", "animation-delay": (-(b2 * 0.6)) + "s" });
   }
   // estate ring: sparkles on the rivers, smoke from the camp fires and the drill yard
-  [[1590, 2700], [1620, 2880], [2700, 1745], [2900, 1720], [380, 2170], [180, 2210]].forEach(function (p, i) {
+  [[1760, 2480], [1700, 2700], [1560, 2900], [1440, 3040]].forEach(function (p, i) {
     fx("sparkle", p[0], p[1], { "animation-delay": (i * 0.61) + "s" });
   });
-  [[150, 2620], [420, 2980], [2650, 2950]].forEach(function (v, vi) {
+  [[385, 2560]].forEach(function (v, vi) {
     for (var k = 0; k < 3; k++) fx("smoke chimney", v[0] - 12, v[1] - 14, { "animation-delay": (-(k * 2.3 + vi * 1.3)) + "s" });
   });
   // district banners

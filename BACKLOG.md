@@ -37,7 +37,7 @@ What's still to build, and what to keep an eye on. Update this with every part.
 | Duel details that are ours | Part 70 | Kill points use the victim's best troop tier (battle logs keep totals only) and go to the rally leader, not every member. No weekly prize for the winning alliance (the spec has only the tally). The old weekly event (part 30) still exists on the server but its screen is gone. |
 | Arena & Expedition details that are ours | Part 71 | Retinue tier by stars (1-4★ → T1-T4, 5★ T4); ladder rivals fill the list when fewer than 3 lords are near your rating; Elo K = 32; Sovereign top-50 split 1-10 / 11-25 / 26-50; expedition enemies are two rotating classes (60 / 40) at the band's tier, and you fight with your own troops (nothing is lost). No fight replay screen yet. |
 
-| Ancient Wyrm numbers that are ours | Part 114 | Friday 20:00 New York for 24 h; HP 300M at level 1 (x1.5 a level); a blow of 1.5M raw per 200,000 troops struck (x1.25 a level), so every strike costs about the same share; armour 150; phases at 2/3 and 1/3; Scales 10 + 1 per 20,000 damage. Local sims: a 200k mixed march deals ~82M (27% of a level 1) and ~14% of it ends up wounded. |
+| Ancient Wyrm numbers that are ours | Part 114 | Friday 20:00 New York for 24 h; HP 300M at level 1 (x1.5 a level); a blow of 1.5M raw per 200,000 troops struck (x1.25 a level), so every strike costs about the same share; armour 150; phases at 2/3 and 1/3; Scales 10 + 1 per 20,000 damage. Rewards (part 115) and shop prices / limits are ours too. Local sims: a 200k mixed march deals ~82M (27% of a level 1) and ~14% of it ends up wounded. |
 
 ## Things to watch (balance)
 

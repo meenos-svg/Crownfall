@@ -990,3 +990,9 @@ Most need a second Google account (a friend or a second phone).
 - [ ] (SQL editor) `select * from wyrms;` shows it; a march or rally on it (part 116 adds the buttons) leaves troops wounded, never dead
 - [ ] If it isn't slain, it leaves after 24 hours; the next week's is a level lower (a level higher if slain)
 
+## The Ancient Wyrm, part 2: rewards (SQL 115, server only)
+- [ ] Run SQL part 115 after 114
+- [ ] When the Wyrm falls or leaves, everyone who struck it gets a mail with the everyone chest, their rank reward and (top 3 alliances) the alliance reward
+- [ ] Slain: rewards are 50% bigger; the killing blow and the top 3 get the Wyrmslayer title and Wyrmscale frame
+- [ ] Scales shop limits reset when the next Wyrm rises
+

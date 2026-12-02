@@ -3,6 +3,7 @@ package com.example.viewmodel
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.data.NetErrors
 import com.example.data.Alliance
 import com.example.data.MailItem
 import com.example.data.ResearchType
@@ -591,6 +592,10 @@ class CrownfallViewModel(
                             if (err.cause is MarchStillMarching) {
                                 delay(2_000L)
                                 resolvingMarchIds.remove(march.id)
+                            } else if (NetErrors.isConnectionProblem(err.localizedMessage ?: err.cause?.localizedMessage)) {
+                                // a dropped request: try this march again shortly, quietly (part 104)
+                                delay(5_000L)
+                                resolvingMarchIds.remove(march.id)
                             } else {
                                 postMessage(err.localizedMessage ?: "March report unavailable.")
                             }
@@ -604,8 +609,21 @@ class CrownfallViewModel(
         _snackbarMessage.value = null
     }
 
+    private var lastNetNoticeMs = 0L
+
+    /**
+     * Shows a message. Connection failures (no internet, DNS, timeouts) never show their raw HTTP text: players get one
+     * plain line, at most once every 30 seconds, since the game retries on its own (part 104).
+     */
     private fun postMessage(msg: String) {
-        _snackbarMessage.value = msg
+        if (NetErrors.isConnectionProblem(msg)) {
+            val now = System.currentTimeMillis()
+            if (now - lastNetNoticeMs < 30_000L) return
+            lastNetNoticeMs = now
+            _snackbarMessage.value = NetErrors.FRIENDLY
+            return
+        }
+        _snackbarMessage.value = NetErrors.clean(msg)
     }
 
     private fun currentEmpireOrWarn(): PlayerEmpire? {

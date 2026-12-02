@@ -37,6 +37,7 @@ object ISO_MAP_CONFIG {
     const val PIN_DP = 32f
     const val PIN_SMALL_DP = 28f
     const val PIN_BIG_DP = 36f
+    const val PIN_THRONE_DP = 46f
 
     /** Tiles of padding around the screen when culling. */
     const val CULL_PADDING = 3
@@ -51,6 +52,8 @@ object ISO_MAP_CONFIG {
     const val FORTRESS_TERRITORY_RADIUS = 6
     /** A held sanctuary / landmark claims its 3x3 plus this ring. */
     const val LANDMARK_TERRITORY_RADIUS = 3
+    /** The Citadel's 9x9 plus this ring, for the alliance that holds it. */
+    const val CITADEL_TERRITORY_RADIUS = 9
 
     /** Territory fill alpha by tier, and the perimeter line. */
     const val TERRITORY_FILL_ALPHA = 0.14f
@@ -70,7 +73,8 @@ object ISO_MAP_CONFIG {
         CITY(2, 0.90f, 22f),         // player castles: 2x2 walls (h 22) + keep (h 56), 1-tile clearance ring
         FORTRESS(2, 0.90f, 26f),     // alliance strongholds and visitor camps
         BOSS(3, 0.70f, 96f),         // rally bosses and the dragon: monolith on a rune ring
-        LANDMARK(3, 0.90f, 14f);     // sanctuaries, passes, the citadel, bastions
+        LANDMARK(3, 0.90f, 14f),     // sanctuaries, passes, bastions
+        THRONE(9, 0.90f, 30f);       // the Sovereign Citadel at the realm's heart: the biggest thing on the map (part 103)
 
         val tiles: Int get() = size * size
     }
@@ -84,6 +88,8 @@ object ISO_MAP_CONFIG {
     const val T_FOREST = 2
     const val T_DIRT = 3
     const val T_SNOW = 4
+    /** The Black Soil marsh round the Citadel (set at load from BlackSoil, not stored in terrain.bin). */
+    const val T_MARSH = 5
     const val T_ROCK = 8
     const val T_WATER = 9
     const val T_LAVA = 10
@@ -92,7 +98,7 @@ object ISO_MAP_CONFIG {
     /** Terrain colours (ARGB). */
     val TERRAIN_COLORS: Map<Int, Long> = mapOf(
         T_GRASS to 0xFF55763A, T_MEADOW to 0xFF6E8E43, T_FOREST to 0xFF2F5130, T_DIRT to 0xFF8F7A55,
-        T_SNOW to 0xFFD9DCE0, T_ROCK to 0xFF6B655E, T_WATER to 0xFF2D5477, T_LAVA to 0xFFA8401E
+        T_SNOW to 0xFFD9DCE0, T_MARSH to 0xFF2B2620, T_ROCK to 0xFF6B655E, T_WATER to 0xFF2D5477, T_LAVA to 0xFFA8401E
     )
 
     /** Alliance colours for rivals (own, pact and unaligned have fixed colours in the UI). */

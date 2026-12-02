@@ -919,3 +919,11 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Rankings opens full screen with Top Lords / Top Alliances; tap a lord to open their profile; ✕ closes
 - [ ] The War tab opens on Battle Logs and no longer has a Rankings button
 - [ ] Top bar: no speed-up chip; with a shield up, the shield chip counts down live in hours (e.g. 30:15:22) on one line; with none it shows "+" (tap to add one)
+
+## The great Citadel and the Black Soil (part 103: app + SQL 103)
+- [ ] Run SQL part 103 after part 100; the notice says how many castles moved and spawns were cleared
+- [ ] The Citadel at the realm's heart is huge (9x9 squares), far bigger than castles; tap anywhere on it to select it
+- [ ] Round it, the Black Soil: a dark dead marsh (squares 137-165) with only the odd rock or log, the four turrets inside it on four sides
+- [ ] No monsters or resource tiles on the marsh; can't teleport a castle onto it or onto the Citadel; no shields on it
+- [ ] Far out, the Citadel shows as a big crown pin; an alliance holding it gets a large territory round it
+

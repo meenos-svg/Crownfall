@@ -108,8 +108,14 @@ data class RoyalCourt(
     val canDecree get() = isKing && decreeReady == true
 }
 
-/** The Black Soil: the 40 x 40 square round the Sovereign Citadel (map units 680..720). No shields, half speed. */
+/**
+ * The Black Soil: the no-man's-land marsh round the Sovereign Citadel, squares 137-165 (map units 1918..2323, cf_in_black_soil,
+ * part 103). No castles, shields, banners or spawns.
+ */
 object BlackSoil {
-    fun contains(x: Double, y: Double) = x in 680.0..720.0 && y in 680.0..720.0
+    const val FIRST_SQUARE = 137
+    const val LAST_SQUARE = 165
+    fun contains(x: Double, y: Double) = x in 1918.0..2323.999 && y in 1918.0..2323.999
+    fun containsSquare(x: Int, y: Int) = x in FIRST_SQUARE..LAST_SQUARE && y in FIRST_SQUARE..LAST_SQUARE
     const val GARRISON_CAP = 1_000_000L
 }

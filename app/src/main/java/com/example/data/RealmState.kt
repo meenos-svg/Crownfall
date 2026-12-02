@@ -75,6 +75,14 @@ class RealmTiles(val terrain: ByteArray = ByteArray(TILE_COUNT)) {
         const val EDGE_TOP_LEFT = 8
 
         /** Loads terrain.bin bytes, falling back to open grass with a sea edge when missing or the wrong size. */
+        /** The Black Soil marsh painted over the realm's ground (open land only; water and rock stay). */
+        fun withBlackSoil(t: RealmTiles): RealmTiles {
+            for (y in BlackSoil.FIRST_SQUARE..BlackSoil.LAST_SQUARE) for (x in BlackSoil.FIRST_SQUARE..BlackSoil.LAST_SQUARE) {
+                val i = tileIndex(x, y); if (t.terrain[i] < ISO_MAP_CONFIG.T_BLOCKED_FROM) t.terrain[i] = ISO_MAP_CONFIG.T_MARSH.toByte()
+            }
+            return t
+        }
+
         fun fromTerrain(bytes: ByteArray?): RealmTiles {
             if (bytes != null && bytes.size == TILE_COUNT) return RealmTiles(bytes)
             val t = ByteArray(TILE_COUNT)
@@ -97,7 +105,8 @@ enum class EntityKind(val footprint: ISO_MAP_CONFIG.Footprint) {
     BOSS(ISO_MAP_CONFIG.Footprint.BOSS),
     DRAGON(ISO_MAP_CONFIG.Footprint.BOSS),
     LANDMARK(ISO_MAP_CONFIG.Footprint.LANDMARK),
-    BASTION(ISO_MAP_CONFIG.Footprint.LANDMARK);
+    BASTION(ISO_MAP_CONFIG.Footprint.LANDMARK),
+    CITADEL(ISO_MAP_CONFIG.Footprint.THRONE);
 
     val size: Int get() = footprint.size
     /** 1x1 things vanish in the strategic view. */
@@ -183,7 +192,7 @@ object RealmDemoSeeder {
         val tags = listOf("LION", "WOLF", "RAVN")
         val homes = listOf(80 to 90, 220 to 100, 120 to 220)
         // the pass's sanctuary and the realm's heart first: they're the landmarks everything else gives way to
-        near(EntityKind.LANDMARK, 150, 150, 2, name = "Citadel")
+        near(EntityKind.CITADEL, 151, 151, 1, name = "Sovereign Citadel")
         near(EntityKind.LANDMARK, 198, 143, 1, name = "Pass of Kings")
         homes.forEachIndexed { a, (hx, hy) ->
             near(EntityKind.FORTRESS, hx, hy, 3, owner = a, level = 3, name = "[${tags[a]}] Fortress")
@@ -276,6 +285,10 @@ object RealmDecals {
             val r = rnd(x, y, 11)
             if (tt == ISO_MAP_CONFIG.T_ROCK) {
                 if (r < 0.35f) add(x + 0.5f, y + 0.5f, if (r < 0.12f) ROCKS_A else if (r < 0.24f) ROCKS_B else ROCKS_C, 120f)
+                continue
+            }
+            if (tt == ISO_MAP_CONFIG.T_MARSH) {   // the Black Soil: bare, with the odd boulder or dead log
+                if (r < 0.03f && !crowded(x, y, 1)) add(x + 0.5f, y + 0.5f, if (r < 0.018f) ROCKS_C else LOG, 105f)
                 continue
             }
             if (tt >= ISO_MAP_CONFIG.T_BLOCKED_FROM || tt == ISO_MAP_CONFIG.T_DIRT || tt == ISO_MAP_CONFIG.T_FOREST) continue

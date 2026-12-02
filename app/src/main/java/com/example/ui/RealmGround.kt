@@ -65,11 +65,14 @@ object GroundBaker {
         ISO_MAP_CONFIG.T_SNOW -> GroundTextures.SAND
         ISO_MAP_CONFIG.T_WATER -> GroundTextures.WATER
         ISO_MAP_CONFIG.T_LAVA -> GroundTextures.LAVA
+        ISO_MAP_CONFIG.T_MARSH -> GroundTextures.DIRT
         else -> GroundTextures.SAVANNA
     }
     /** Brightness per terrain (forest floor darker, rock greyer, snow lighter), x256. */
     private fun tintOf(t: Int): Int = when (t) {
-        ISO_MAP_CONFIG.T_FOREST -> 205; ISO_MAP_CONFIG.T_ROCK -> 215; ISO_MAP_CONFIG.T_SNOW -> 290; else -> 256
+        ISO_MAP_CONFIG.T_FOREST -> 205; ISO_MAP_CONFIG.T_ROCK -> 215; ISO_MAP_CONFIG.T_SNOW -> 290
+        ISO_MAP_CONFIG.T_MARSH -> 92            // the Black Soil: dark, dead earth
+        else -> 256
     }
 
     private fun hash(x: Int, y: Int): Int {

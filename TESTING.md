@@ -967,3 +967,9 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Buffs: ATK / DEF / HP per class, march size, trap ATK for both sides
 - [ ] "Classic details" still opens the old page; battles from before part 110 open the old page directly
 
+## No rainbow micro-layers (part 111: app + SQL 111)
+- [ ] Run SQL part 111 after 110; battles still resolve
+- [ ] Dispatch: pick 1 T1 + 1 T2 infantry with your T4s: an amber note says they're under the layer size and fight from the back
+- [ ] "With meat shields" always makes a layer of at least the layer size (250, or 1% of the march)
+- [ ] A report where a big stack was ground down to a few troops before it fell tags it "Trampled"
+

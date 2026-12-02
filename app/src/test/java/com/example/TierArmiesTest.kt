@@ -63,9 +63,9 @@ class TierArmiesTest {
         assertEquals(0L, best.tier(TroopType.INFANTRY, 1))
         val a = TierPicks.withMeatShields(home, cap = 600)
         assertEquals(600L, a.units)
-        assertEquals(90L, a.tier(TroopType.INFANTRY, 1))       // 15% of the march
+        assertEquals(250L, a.tier(TroopType.INFANTRY, 1))      // 15% of the march, but at least the 250 layer size
         assertEquals(300L, a.tier(TroopType.INFANTRY, 4))
-        assertEquals(210L, a.tier(TroopType.CAVALRY, 4))
+        assertEquals(50L, a.tier(TroopType.CAVALRY, 4))
     }
 
     @Test fun `only one tier means no shields`() {
@@ -83,5 +83,16 @@ class TierArmiesTest {
     @Test fun `wounded tiers are read`() {
         val e = PlayerEmpire(woundedStacks = mapOf("infantry" to mapOf("1" to 30L, "3" to 5L)))
         assertEquals(mapOf(1 to 30L, 3 to 5L), TroopTiers.woundedStacks(e, TroopType.INFANTRY))
+    }
+
+    @Test fun `tiny tier layers are flagged`() {
+        val rainbow = Army(cavalry = 40000, tiers = mapOf(TroopType.CAVALRY to mapOf(4 to 40000L)))
+            .withTier(TroopType.INFANTRY, 1, 1).withTier(TroopType.INFANTRY, 2, 1).withTier(TroopType.INFANTRY, 4, 50000)
+        assertEquals(901L, TierPicks.layerThreshold(90_002))
+        assertEquals(listOf(1, 2), TierPicks.smallLayers(rainbow).map { it.second })
+        assertTrue(TierPicks.smallLayerWarning(rainbow)!!.contains("T1 Infantry (1)"))
+        // the quick fills never make tiny layers
+        assertTrue(TierPicks.smallLayers(TierPicks.withMeatShields(home, 600)).isEmpty())
+        assertEquals(null, TierPicks.smallLayerWarning(Army(infantry = 5)))
     }
 }

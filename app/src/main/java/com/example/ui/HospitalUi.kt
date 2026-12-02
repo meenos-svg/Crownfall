@@ -179,7 +179,7 @@ private fun WoundedRow(t: TroopType, tier: Int, value: Long, max: Long, onChange
         verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(64.dp).clip(RoundedCornerShape(6.dp))
             .background(Brush.verticalGradient(listOf(Color(0xFF5B6B7A), Color(0xFF2E3A44))))) {
-            val art = troopArt(t)
+            val art = troopArt(t, tier)   // the picture of the tier being healed
             if (art != 0) Image(painterResource(art), t.displayName, contentScale = ContentScale.Crop, alignment = Alignment.TopCenter,
                 modifier = Modifier.fillMaxSize())
             else Text(troopEmblem(t), fontSize = 34.sp, modifier = Modifier.align(Alignment.Center))

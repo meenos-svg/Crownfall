@@ -801,3 +801,11 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Run SQL part 83 after part 82
 - [ ] Battle reports show fewer rounds (most fights end well before round 20)
 - [ ] Counters unchanged: e.g. Cavalry still beats Ranged at equal power
+
+## Estate map (part 85, app only)
+- [ ] The city opens on the town as before; pinch out to see the whole estate with district banners
+- [ ] Below Castle 10 every extra plot shows a lock and "Castle 10 / 15 / 20"; tapping one says when it opens
+- [ ] At Castle 10+ plot 2 of each kind shows a glowing hammer "Build Farm 2"; tapping starts construction (or opens the panel if you can't afford it)
+- [ ] A plot under construction shows scaffolding and a countdown; Speed Up from its bubbles works
+- [ ] Built plots show the same picture as the main building, changing at Lv 5 / 10 / 15, and their Info / Upgrade bubbles work
+- [ ] No visible hard edge where the painted town meets the estate ring

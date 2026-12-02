@@ -1,8 +1,11 @@
 /*
  * Crownfall painted citadel.
  *
- * A hand-painted background (assets/painted/bg.jpg, 2048x2048, open ground with no painted plots) with building
- * pictures placed on top. Buildings that have their own pictures swap them as they
+ * The estate (part 85): a 3072x3072 world. The hand-painted walled town (assets/painted/inner.webp,
+ * the old 2048x2048 bg.jpg with a soft edge) sits in the middle at (512, 512); around it the estate
+ * ring (assets/painted/estate.jpg, drawn at 3072) holds the extra plots: Gold Mines north, Sawmills
+ * east, Farms south, Quarries west, Hospital camp south-west, Drill yard south-east.
+ * Building pictures are placed on top. Buildings that have their own pictures swap them as they
  * level up (4 stages); buildings without pictures yet use a tap zone on the painted
  * background. Speaks the same API as the old 3D diorama so the Kotlin side is unchanged:
  *   window.CrownfallDiorama.updateState / zoomIn / zoomOut / recenter / showHarvestPopup
@@ -12,7 +15,9 @@
   "use strict";
 
   var ASSET = "https://citadel.crownfall.local/assets/painted/";
-  var W = 2048, H = 2048;
+  var W = 3072, H = 3072;
+  var OFF = 512;          // where the painted town (2048x2048) sits in the world
+  var TOWN = 2048;
 
   // World coordinates are background pixels. `x, y` is the ground point under the
   // building (bottom-centre of its picture); `w` is the picture width per stage.
@@ -48,12 +53,42 @@
     EMBASSY: { label: "Embassy", x: 1588, y: 1062, sprites: ["embassy_1.webp", "embassy_2.webp", "embassy_3.webp", "embassy_4.webp"], w: [165, 175, 185, 195] },
     MINT: { label: "Gold Mine", x: 1590, y: 1360, sprites: ["mint_1.webp", "mint_2.webp", "mint_3.webp", "mint_4.webp"], w: [190, 200, 210, 220], resource: "GOLD" }
   };
+  // The town's coordinates above are in painting pixels: move them into the world.
+  Object.keys(BUILDINGS).forEach(function (k) {
+    var b = BUILDINGS[k];
+    b.x += OFF; b.y += OFF;
+    if (b.box) { b.box[0] += OFF; b.box[1] += OFF; }
+    if (b.scaffold) { b.scaffold[0] += OFF; b.scaffold[1] += OFF; }
+  });
+
+  // Extra plots 2-4 (part 75) on the estate ring, in world pixels. Same pictures as plot 1.
+  var PLOT_SPOTS = {
+    MINT:     [[1000, 420], [1560, 380], [2150, 420]],
+    LUMBER:   [[2820, 1050], [2840, 1400], [2820, 2140]],
+    FARM:     [[880, 2900], [1240, 2960], [2010, 2900]],
+    QUARRY:   [[260, 1000], [240, 1390], [270, 1780]],
+    HOSPITAL: [[200, 2700], [430, 2790], [240, 2980]],
+    DRILL:    [[2690, 2720], [2930, 2800], [2770, 2990]]
+  };
+  var PLOT_NAMES = { MINT: "Gold Mine", LUMBER: "Sawmill", FARM: "Farm", QUARRY: "Quarry", HOSPITAL: "Field Hospital", DRILL: "Drill Grounds" };
+  var PLOT_UNLOCK = [0, 0, 10, 15, 20];
+  Object.keys(PLOT_SPOTS).forEach(function (kind) {
+    var src = BUILDINGS[kind];
+    PLOT_SPOTS[kind].forEach(function (p, i) {
+      var n = i + 2;
+      BUILDINGS[kind + n] = { label: PLOT_NAMES[kind] + " " + n, x: p[0], y: p[1], sprites: src.sprites, w: src.w,
+        plot: { kind: kind, n: n } };
+    });
+  });
+  var DISTRICTS = [["Gold Mines", 1560, 150], ["Lumber Woods", 2830, 760], ["Farmlands", 1440, 2640],
+                   ["Quarries", 250, 760], ["Field Camp", 300, 2560], ["Drill Yard", 2810, 2560]];
   var KEYS = Object.keys(BUILDINGS);
   var DOT = { FOOD: "#e8b04a", TIMBER: "#6fae5c", STONE: "#b8b6ae", GOLD: "#ffd95c" };
 
   var viewport = document.getElementById("viewport");
   var world = document.getElementById("world");
   var bg = document.getElementById("bg");
+  var inner = document.getElementById("inner");
   var spriteLayer = document.getElementById("sprites");
   var fxLayer = document.getElementById("fx");
   var labelLayer = document.getElementById("labels");
@@ -63,12 +98,18 @@
   world.style.height = H + "px";
   bg.style.width = W + "px";
   bg.style.height = H + "px";
+  if (inner) {
+    inner.style.left = OFF + "px"; inner.style.top = OFF + "px";
+    inner.style.width = TOWN + "px"; inner.style.height = TOWN + "px";
+  }
 
   // ------------------------------------------------------------------ bridge
 
   var dragged = false;
   function tapBuilding(key) {
     if (dragged) return;
+    var b = BUILDINGS[key];
+    if (b && b.plot && !plotBuilt(key)) { tapEmptyPlot(key); return; }
     if (menuKey === key) { hideMenu(); return; }
     showMenu(key);
   }
@@ -268,8 +309,68 @@
     node.taskTime = task.querySelector(".task-time");
 
     // resources bank themselves now, so no ready-to-collect bubbles
+    if (b.plot) {
+      var pa2 = anchorAt(b.x, b.y - 10);
+      var pad = document.createElement("div");
+      pad.className = "plot-pad locked";
+      pad.innerHTML = '<div class="seal"></div><div class="cap"></div>';
+      pad.addEventListener("click", function (ev) { ev.stopPropagation(); tapBuilding(key); });
+      pa2.appendChild(pad);
+      scaledEls.push({ el: pad, base: "translate(-50%, -100%)", origin: "50% 100%" });
+      node.pad = pad;
+      node.padSeal = pad.querySelector(".seal");
+      node.padCap = pad.querySelector(".cap");
+      if (node.sprite) node.sprite.style.display = "none";
+      pill.style.display = "none";
+    }
     nodes[key] = node;
   });
+
+  // ------------------------------------------------------------------ estate plots
+
+  var LOCK_SVG = '<svg viewBox="0 0 40 40"><path d="M13 18v-5a7 7 0 0 1 14 0v5" fill="none" stroke="#c9c2b4" stroke-width="3.2"/>' +
+    '<rect x="9" y="17" width="22" height="17" rx="3" fill="#b89458" stroke="#4a2e12" stroke-width="1.5"/>' +
+    '<circle cx="20" cy="24.5" r="2.6" fill="#3b2508"/><path d="M20 26v4" stroke="#3b2508" stroke-width="2.2"/></svg>';
+
+  function plotBuilt(key) {
+    var d = lastData[key] || {};
+    return (Number(d.level) || 0) >= 1 || Boolean(d.isUpgrading);
+  }
+
+  function setPad(key, d) {
+    var pad = (nodes[key] || {}).pad;
+    if (!pad) return;
+    var seal = pad.querySelector(".seal"), cap = pad.querySelector(".cap");
+    var locked = Boolean(d.locked);
+    pad.classList.toggle("locked", locked);
+    pad.classList.toggle("open", !locked && Boolean(d.canUpgrade));
+    pad.classList.toggle("poor", !locked && !d.canUpgrade);
+    var icon = locked ? "LOCK" : "UPGRADE";
+    if (seal.dataset.icon !== icon) { seal.innerHTML = locked ? LOCK_SVG : ICONS.UPGRADE; seal.dataset.icon = icon; }
+    cap.innerHTML = locked ? "Castle <b>" + (Number(d.unlockAt) || "?") + "</b>" : "Build <b>" + BUILDINGS[key].label + "</b>";
+  }
+
+  function toast(x, y, text) {
+    var a = anchorAt(x, y);
+    var t = document.createElement("div");
+    t.className = "toast";
+    t.textContent = text;
+    t.style.transformOrigin = "50% 100%";
+    t.style.transform = "translate(-50%, -100%) scale(" + (1 / cam.z).toFixed(4) + ")";
+    a.appendChild(t);
+    setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 1900);
+  }
+
+  function tapEmptyPlot(key) {
+    var b = BUILDINGS[key], d = lastData[key] || {};
+    hideMenu();
+    if (d.locked || !lastData[key]) {
+      toast(b.x, b.y - 70, b.label + " opens at Castle Lv " + (d.unlockAt || PLOT_UNLOCK[b.plot.n]));
+      return;
+    }
+    if (!d.canUpgrade && d.blocker) toast(b.x, b.y - 70, d.blocker);
+    sendAction(key, d.canUpgrade ? "UPGRADE" : "INFO");
+  }
 
   function setStage(key, stage) {
     var b = BUILDINGS[key], n = nodes[key];
@@ -306,6 +407,7 @@
   }
 
   KEYS.forEach(function (k) { setStage(k, 1); });
+  KEYS.forEach(function (k) { var b = BUILDINGS[k]; if (b.plot) setPad(k, { locked: true, unlockAt: PLOT_UNLOCK[b.plot.n] }); });
 
   // ------------------------------------------------------------------ construction
   // While a building upgrades: animated scaffolding with billowing dust; when it finishes, a dust burst.
@@ -373,11 +475,14 @@
     return d;
   }
 
+  // town effects are placed in painting pixels
+  function fxt(cls, x, y, style) { return fx(cls, x + OFF, y + OFF, style); }
+
   // lava glow: west lava field, the north-east river and the volcano craters
   [[120, 940, 220], [260, 800, 200], [420, 720, 180], [80, 1060, 160], [500, 640, 150], [180, 680, 160],
    [1120, 400, 170], [1300, 300, 170], [1480, 200, 160], [1640, 90, 150], [980, 470, 150],
    [260, 330, 120], [430, 190, 110], [1010, 110, 110], [1150, 120, 90]].forEach(function (p, i) {
-    fx("glow", p[0] - p[2] / 2, p[1] - p[2] / 2, {
+    fxt("glow", p[0] - p[2] / 2, p[1] - p[2] / 2, {
       width: p[2] + "px", height: p[2] + "px", "animation-delay": (i * 0.37) + "s"
     });
   });
@@ -385,7 +490,7 @@
   for (var e = 0; e < 40; e++) {
     var lavaPts = [[120, 940], [260, 800], [420, 720], [500, 640], [1120, 400], [1300, 300], [1480, 200]];
     var lp = lavaPts[e % lavaPts.length];
-    fx("ember", lp[0] + Math.sin(e * 3.1) * 70, lp[1] + Math.cos(e * 2.3) * 40, {
+    fxt("ember", lp[0] + Math.sin(e * 3.1) * 70, lp[1] + Math.cos(e * 2.3) * 40, {
       "--dx": (Math.sin(e) * 24).toFixed(0) + "px",
       "animation-duration": (2.2 + (e % 5) * 0.5) + "s",
       "animation-delay": (-(e * 0.41) % 3) + "s"
@@ -394,25 +499,42 @@
   // volcano smoke
   [[260, 320], [430, 180], [1010, 100], [1150, 110], [130, 600]].forEach(function (v, vi) {
     for (var s2 = 0; s2 < 4; s2++) {
-      fx("smoke", v[0] - 17, v[1] - 13, { "animation-delay": (-(s2 * 1.75 + vi * 0.9)) + "s" });
+      fxt("smoke", v[0] - 17, v[1] - 13, { "animation-delay": (-(s2 * 1.75 + vi * 0.9)) + "s" });
     }
   });
   // a few village hearths
   [[330, 1380], [1700, 1050], [560, 1640]].forEach(function (v, vi) {
-    for (var k = 0; k < 3; k++) fx("smoke chimney", v[0] - 12, v[1] - 14, { "animation-delay": (-(k * 2.3 + vi)) + "s" });
+    for (var k = 0; k < 3; k++) fxt("smoke chimney", v[0] - 12, v[1] - 14, { "animation-delay": (-(k * 2.3 + vi)) + "s" });
   });
   // drifting cloud wisps around the sky palace
   [[620, 300, 260, 80], [860, 380, 220, 70], [700, 160, 200, 60]].forEach(function (c, i) {
-    fx("wisp", c[0], c[1], { width: c[2] + "px", height: c[3] + "px", "animation-delay": (-i * 7) + "s" });
+    fxt("wisp", c[0], c[1], { width: c[2] + "px", height: c[3] + "px", "animation-delay": (-i * 7) + "s" });
   });
   // sparkles on the rivers and lakes
   [[1760, 500], [1900, 470], [1930, 1120], [160, 1700], [300, 1760], [1700, 1780], [1820, 1860], [1100, 1990]].forEach(function (p, i) {
-    fx("sparkle", p[0], p[1], { "animation-delay": (i * 0.53) + "s" });
+    fxt("sparkle", p[0], p[1], { "animation-delay": (i * 0.53) + "s" });
   });
   // a flock of birds crossing now and then
   for (var b2 = 0; b2 < 5; b2++) {
-    fx("bird", -60 - b2 * 22, 900 + b2 * 12, { "animation-duration": "30s", "animation-delay": (-(b2 * 0.6)) + "s" });
+    fx("bird", -60 - b2 * 22, 1500 + b2 * 12, { "animation-duration": "30s", "animation-delay": (-(b2 * 0.6)) + "s" });
   }
+  // estate ring: sparkles on the rivers, smoke from the camp fires and the drill yard
+  [[1590, 2700], [1620, 2880], [2700, 1745], [2900, 1720], [380, 2170], [180, 2210]].forEach(function (p, i) {
+    fx("sparkle", p[0], p[1], { "animation-delay": (i * 0.61) + "s" });
+  });
+  [[150, 2620], [420, 2980], [2650, 2950]].forEach(function (v, vi) {
+    for (var k = 0; k < 3; k++) fx("smoke chimney", v[0] - 12, v[1] - 14, { "animation-delay": (-(k * 2.3 + vi * 1.3)) + "s" });
+  });
+  // district banners
+  DISTRICTS.forEach(function (dd) {
+    var a = anchorAt(dd[1], dd[2]);
+    var el = document.createElement("div");
+    el.className = "district";
+    el.textContent = dd[0];
+    a.appendChild(el);
+    scaledEls.push({ el: el, base: "translate(-50%, -50%)", origin: "50% 50%" });
+  });
+
   // flickering fire on the keep's summit braziers (shown at its final stage)
   var keepFlames = [];
   function updateKeepFlames(stage) {
@@ -433,7 +555,7 @@
   var cam = { z: 1, tx: 0, ty: 0 };
   var minZ = 1, maxZ = 3;
   var target = null; // smooth zoom target
-  var DEFAULT_FOCUS = { x: 1000, y: 920 };
+  var DEFAULT_FOCUS = { x: 1000 + OFF, y: 920 + OFF };
 
   function screenSize() { return { w: viewport.clientWidth || window.innerWidth, h: viewport.clientHeight || window.innerHeight }; }
 
@@ -475,12 +597,13 @@
   function resetLimits() {
     var s = screenSize();
     minZ = Math.max(s.w / W, s.h / H);
-    maxZ = minZ * 4;
+    maxZ = Math.max(s.w / TOWN, s.h / TOWN) * 4;   // same close-up as before the estate grew
   }
 
   function recenter() {
     resetLimits();
-    focusOn(DEFAULT_FOCUS.x, DEFAULT_FOCUS.y, minZ * 1.25);
+    var s = screenSize();
+    focusOn(DEFAULT_FOCUS.x, DEFAULT_FOCUS.y, Math.max(s.w / TOWN, s.h / TOWN) * 1.25);   // opens on the town
   }
 
   var pointers = {};
@@ -570,6 +693,13 @@
         var n = nodes[key], data = bmap[key];
         if (!n || !data) return;
         lastData[key] = data;
+        if (BUILDINGS[key].plot) {
+          var built = plotBuilt(key);
+          if (n.sprite) n.sprite.style.display = built ? "" : "none";
+          n.pill.style.display = built ? "" : "none";
+          n.pad.style.display = built ? "none" : "";
+          if (!built) { setPad(key, data); if (n.task) n.task.style.display = "none"; return; }
+        }
         var isSel = selected === key || menuKey === key;
         var upg = Boolean(data.isUpgrading);
         var can = Boolean(data.canUpgrade);

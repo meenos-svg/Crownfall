@@ -58,11 +58,15 @@ fun MapSearchPanel(
     unlockedMonster: Int,
     onSearch: (MapSearchKind, Int) -> Unit,
     onDismiss: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** Part 116: where the last search was set (from the server), so it opens there. */
+    remembered: com.example.data.MapSearchPrefs = com.example.data.MapSearchPrefs()
 ) {
-    var kindIdx by rememberSaveable { mutableIntStateOf(0) }
+    var kindIdx by rememberSaveable {
+        mutableIntStateOf(MapSearchKind.entries.indexOfFirst { it.name == remembered.kind }.coerceAtLeast(0))
+    }
     val kind = MapSearchKind.entries[kindIdx]
-    val levels = remember { IntArray(MapSearchKind.entries.size) { 1 } }
+    val levels = remember { IntArray(MapSearchKind.entries.size) { i -> (remembered.levels[MapSearchKind.entries[i].name] ?: 1).coerceIn(1, MapSearchKind.entries[i].maxLevel) } }
     var level by remember(kindIdx) { mutableIntStateOf(levels[kindIdx].coerceIn(1, kind.maxLevel)) }
     fun setLevel(l: Int) { level = l.coerceIn(1, kind.maxLevel); levels[kindIdx] = level }
 

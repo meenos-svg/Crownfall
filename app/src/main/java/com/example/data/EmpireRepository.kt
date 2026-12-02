@@ -506,6 +506,11 @@ class EmpireRepository(
         act("promote_troops", buildJsonObject { put("p_troop", type.name) }); Unit
     }
 
+    /** Part 116: the map search's last kind and that kind's level. */
+    suspend fun saveMapSearch(kind: String, level: Int): Result<Unit> = supabaseResult {
+        client.postgrest.rpc("save_map_search", buildJsonObject { put("p_kind", kind); put("p_level", level) }); Unit
+    }
+
     /** Part 109: lift [qty] troops from tier [from] to [to] for the cost difference. */
     suspend fun upgradeTroops(type: TroopType, from: Int, to: Int, qty: Long): Result<Unit> = supabaseResult {
         act("upgrade_troops", buildJsonObject {

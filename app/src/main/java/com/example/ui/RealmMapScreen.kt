@@ -289,6 +289,7 @@ fun RealmMapScreen(
     onBuildMine: (Long, Long, String) -> Unit = { _, _, _ -> },
     onRallyBoss: (com.example.data.WorldSpawn, Boolean) -> Unit = { _, _ -> },
     // part 116: the Ancient Wyrm
+    onRememberSearch: (String, Int) -> Unit = { _, _ -> },
     wyrm: com.example.data.WyrmState? = null,
     wyrmShop: com.example.data.WyrmShop? = null,
     onStrikeWyrm: (com.example.data.WyrmInfo, Army) -> Unit = { _, _ -> },
@@ -849,7 +850,9 @@ fun RealmMapScreen(
             MapSearchPanel(
                 sprites = mapArt?.sprites ?: emptyMap(),
                 unlockedMonster = empire.monsterLevel.toInt() + 1,
+                remembered = empire.mapSearch,
                 onSearch = { kind, level ->
+                    onRememberSearch(kind.name, level)   // part 116: the server keeps it for next time
                     val (cx, cy) = if (canvasSize.width > 0) screenToWorld(Offset(canvasSize.width / 2f, canvasSize.height / 2f), canvasSize)
                         else empire.coordX to empire.coordY
                     val best = spawnsHere.filter { sp ->

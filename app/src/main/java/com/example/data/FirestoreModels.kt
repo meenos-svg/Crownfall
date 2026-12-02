@@ -127,6 +127,8 @@ data class PlayerEmpire(
     val woundedStacks: Map<String, Map<String, Long>> = emptyMap(),
     /** The Ancient Wyrm (parts 114-115): Scales to spend, and the title / avatar frame shown. */
     val wyrmScales: Long = 0L,
+    /** Part 116: the map search's last kind and each kind's level. */
+    val mapSearch: MapSearchPrefs = MapSearchPrefs(),
     val cosmeticTitle: String = "",
     val frame: String = "",
     /** Research levels by key, e.g. FOOD_YIELD -> 3. */
@@ -588,3 +590,7 @@ data class BattleLog(
         "createdAt" to FieldValue.serverTimestamp()
     )
 }
+
+/** The realm map search's memory (part 116): the kind searched last and each kind's level, e.g. MONSTER -> 7. */
+@kotlinx.serialization.Serializable
+data class MapSearchPrefs(val kind: String? = null, val levels: Map<String, Int> = emptyMap())

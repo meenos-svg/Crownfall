@@ -894,7 +894,7 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Tap an empty spot: the main map jumps straight there. Tap a castle, boss or landmark: its details with Go
 
 ## Isometric realm map (part 100: app + SQL 100)
-- [ ] Run SQL part 100 after part 97 (or after 99 if you have it); the notice says how many spawns moved or were cleared
+- [ ] Run SQL part 100 after part 97; the notice says how many spawns moved or were cleared
 - [ ] The realm map is a tilted diamond grid: pinch to zoom stays under your fingers; you can't pan off the realm's edge
 - [ ] Close up: castles, strongholds, monsters, resource tiles, bosses and landmarks are shaded blocks; mountains and forests stand up; boss and stronghold bars show; your marches show a timer
 - [ ] Middle zoom: Lv pills on monsters and name plates on castles; resource labels hide

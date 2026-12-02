@@ -8,6 +8,9 @@ import io.github.jan.supabase.exceptions.RestException
 import io.github.jan.supabase.postgrest.Postgrest
 import io.github.jan.supabase.storage.Storage
 import io.github.jan.supabase.serializer.KotlinXSerializer
+import io.ktor.client.plugins.HttpRequestRetry
+import java.net.ConnectException
+import java.net.UnknownHostException
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.Json
 
@@ -24,6 +27,17 @@ object SupabaseProvider {
                     coerceInputValues = true
                 }
             )
+            // part 104: a request that never left the phone (address lookup failed, connection refused: common right after
+            // the app returns from the background or the phone switches network) is retried quietly. Nothing that reached
+            // the server is ever resent, so a purchase or an attack can't happen twice.
+            httpConfig {
+                install(HttpRequestRetry) {
+                    maxRetries = 3
+                    retryIf { _, _ -> false }
+                    retryOnExceptionIf { _, cause -> cause is UnknownHostException || cause is ConnectException }
+                    exponentialDelay(base = 2.0, maxDelayMs = 4_000L)
+                }
+            }
             install(Auth)
             install(Postgrest)
             install(Storage)

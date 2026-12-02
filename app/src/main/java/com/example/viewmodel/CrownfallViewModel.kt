@@ -604,8 +604,21 @@ class CrownfallViewModel(
         _snackbarMessage.value = null
     }
 
+    private var lastNetNoticeMs = 0L
+
+    /**
+     * Shows a message. Connection failures (no internet, DNS, timeouts) never show their raw HTTP text: players get one
+     * plain line, at most once every 30 seconds, since the game retries on its own (part 104).
+     */
     private fun postMessage(msg: String) {
-        _snackbarMessage.value = msg
+        if (NetErrors.isConnectionProblem(msg)) {
+            val now = System.currentTimeMillis()
+            if (now - lastNetNoticeMs < 30_000L) return
+            lastNetNoticeMs = now
+            _snackbarMessage.value = NetErrors.FRIENDLY
+            return
+        }
+        _snackbarMessage.value = NetErrors.clean(msg)
     }
 
     private fun currentEmpireOrWarn(): PlayerEmpire? {

@@ -4,33 +4,30 @@ package com.example.data
 typealias TroopClass = TroopType
 
 /**
- * The counter wheel (part 81), the same as cf_counter_bonus. Three groups, each beats the next:
- * Foot (Infantry, Pikemen) beat Cavalry & Siege; Cavalry & Siege beat Ranged & Mages; Ranged & Mages beat Foot.
- * Strong = x1.25 damage (Pikemen x1.35 vs Cavalry and x1.15 vs Siege; Infantry x1.35 vs Siege and x1.15 vs Cavalry),
- * weak = x0.85, even otherwise. Siege also hits walls and traps x1.25.
+ * The counters (part 113: the battle engine's, cf_bq_counter / cf_counter_bonus), as damage dealt x.
+ * Infantry x1.25 vs Cavalry; Cavalry x1.3 vs Mages & Ranged; Mages x1.35 vs Infantry; Ranged x1.25 vs Cavalry & Mages
+ * (x1.4375 with their extra 15% focus); Siege x1.2 vs Mages, Ranged & Siege. The weak matchups: Infantry x0.8 vs Mages,
+ * Cavalry x0.8 vs Infantry, Mages x0.8 vs Cavalry & Ranged, Ranged x0.85 vs Infantry, Siege x0.7 vs Infantry & Cavalry.
+ * Pikemen fight as Infantry.
  */
 object Counters {
-    const val ADVANTAGE = 1.25
     const val NEUTRAL = 1.0
-    const val DISADVANTAGE = 0.85
 
-    private val FOOT = setOf(TroopType.INFANTRY, TroopType.PIKEMEN)
-    private val MOBILE = setOf(TroopType.CAVALRY, TroopType.SIEGE)
-    private val RANGED = setOf(TroopType.ARCHERS, TroopType.MAGES)
-
-    fun getCounterMultiplier(attacker: TroopClass, defender: TroopClass): Double = when {
-        attacker == TroopType.PIKEMEN && defender == TroopType.CAVALRY -> 1.35
-        attacker == TroopType.PIKEMEN && defender == TroopType.SIEGE -> 1.15
-        attacker == TroopType.INFANTRY && defender == TroopType.SIEGE -> 1.35
-        attacker == TroopType.INFANTRY && defender == TroopType.CAVALRY -> 1.15
-        attacker in MOBILE && defender in RANGED || attacker in RANGED && defender in FOOT -> ADVANTAGE
-        attacker in FOOT && defender in RANGED || attacker in MOBILE && defender in FOOT || attacker in RANGED && defender in MOBILE -> DISADVANTAGE
-        else -> NEUTRAL
+    fun getCounterMultiplier(attacker: TroopClass, defender: TroopClass): Double {
+        val a = cls(attacker); val d = cls(defender)
+        return when (a) {
+            TroopType.INFANTRY -> when (d) { TroopType.CAVALRY -> 1.25; TroopType.MAGES -> 0.80; else -> NEUTRAL }
+            TroopType.CAVALRY -> when (d) { TroopType.MAGES, TroopType.ARCHERS -> 1.30; TroopType.INFANTRY -> 0.80; else -> NEUTRAL }
+            TroopType.MAGES -> when (d) { TroopType.INFANTRY -> 1.35; TroopType.CAVALRY, TroopType.ARCHERS -> 0.80; else -> NEUTRAL }
+            TroopType.ARCHERS -> when (d) { TroopType.CAVALRY, TroopType.MAGES -> 1.4375; TroopType.INFANTRY -> 0.85; else -> NEUTRAL }
+            TroopType.SIEGE -> when (d) { TroopType.MAGES, TroopType.ARCHERS, TroopType.SIEGE -> 1.20; TroopType.INFANTRY, TroopType.CAVALRY -> 0.70; else -> NEUTRAL }
+            else -> NEUTRAL
+        }
     }
 
     private fun cls(t: TroopClass) = if (t == TroopType.PIKEMEN) TroopType.INFANTRY else t
 
-    /** Battle lane (part 53): 1 Infantry, 2 Cavalry, 3 Mages, 4 Ranged & Siege. */
+    /** Battle row (part 108): 1 Infantry, 2 Cavalry, 3 Mages, 4 Ranged & Siege (siege stands at row 5). */
     fun lane(t: TroopClass): Int = when (cls(t)) {
         TroopType.INFANTRY -> 1; TroopType.CAVALRY -> 2; TroopType.MAGES -> 3; else -> 4
     }

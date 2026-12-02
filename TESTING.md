@@ -978,3 +978,9 @@ Most need a second Google account (a friend or a second phone).
 - [ ] "With meat shields" builds the shield from your highest tier below your best (T3 if you have T3 and T4)
 - [ ] In a big fight a 20k T3 shield saves clearly more T4 than a 20k T1 shield (Layers tab: compare what each soaked)
 
+## Sanctuary tiers and one counter wheel (part 113: app + SQL 113)
+- [ ] Run SQL part 113 after 112
+- [ ] Lose a big defence with a full hospital: revive from the Royal Sanctuary; the Training Hall per-tier line shows them back at their own tiers
+- [ ] A battle's "army mix" % follows the Training Hall's counters (e.g. Mages into Infantry shows a bonus)
+- [ ] Campaign, stronghold and landmark fights still resolve
+

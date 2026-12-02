@@ -936,3 +936,14 @@ Most need a second Google account (a friend or a second phone).
 ## Battle reports like other 4X games (part 106, app only)
 - [ ] A battle report shows: title, position, time, actions; resources; Attacker VS Defender with WIN; both teams (Kills, Losses, Wounded, Survivors, Trap Losses for castles); Troop Attributes (all bonuses, both sides, one list); Castle Defences for castle fights
 - [ ] "Battle Details" opens each army troop by troop, why you won or lost, and the round-by-round fight
+
+## Troops stored per tier (part 107: app + SQL 107)
+- [ ] Run SQL part 107 after 103; training, healing, marching, losses and Academy promotions all work exactly as before
+- [ ] Training Hall shows your troop counts as before (a per-tier line appears once you own more than one tier, from part 109)
+
+## Meat shields: the row-queue battle engine (part 108: app + SQL 108)
+- [ ] Run SQL part 108 after 107; attacks, rallies, defences, the Citadel, camps and arena fights all still resolve
+- [ ] A battle report's Battle Details shows "Troops by Tier" (each side's stacks front to back, 🛡 on layers that soaked overkill)
+- [ ] Round by round shows mage cleave / armour pierce, siege shelling the back rows, front layers soaking damage, and when an infantry line falls
+- [ ] A fight still standing after 20 rounds goes to the defender
+

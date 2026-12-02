@@ -121,6 +121,8 @@ data class PlayerEmpire(
     val traps: Map<String, Long> = emptyMap(),
     /** Troop tier per type (infantry -> 2 means T2). Missing = T1. */
     val troopTiers: Map<String, Long> = emptyMap(),
+    /** Troops per type per tier, {"infantry": {"1": 300, "4": 1200}} (part 107). */
+    val troopStacks: Map<String, Map<String, Long>> = emptyMap(),
     /** Research levels by key, e.g. FOOD_YIELD -> 3. */
     val research: Map<String, Long> = emptyMap(),
     val activeResearchKey: String = "",

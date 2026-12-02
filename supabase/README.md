@@ -3,7 +3,7 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `103` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `108` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -101,3 +101,5 @@ throwaway project, never on the live game.
 | 97 | Realm 1's new painted map: a full-detail land map (one bit per square, `land_mask_hi`) traced from the new painting's water, lava and mountains; castles, strongholds, camps, landmarks and the dragon on blocked ground move to the nearest open spot; monsters and tiles never spawn on water, lava or mountains (all realms); Bastion 3 moves out of a lava rift |
 | 100 | Isometric map footprints: castles and strongholds 2x2 with a 1-square ring, camps 2x2, landmarks / bastions / the dragon / rally bosses 3x3, monsters and tiles 1x1; footprints never overlap or sit on blocked land; spawns stand in the middle of their square and bosses get a 3x3 spot; idle monsters and tiles under a castle, stronghold, camp or the dragon make way (busy ones block the spot); existing overlaps are cleared once |
 | 103 | The Sovereign Citadel is the realm's centrepiece: 9x9 squares (was 3x3); the Black Soil no-man's-land marsh round it grows to squares 137-165 (29x29, turrets inside), no monsters or tiles spawn on it; castles and strongholds on it and camps on the Citadel move to the nearest open spot, idle spawns on it are cleared |
+| 107 | Troops stored per tier (`players.troop_stacks`, first step to meat shields): a trigger keeps the stacks and the per-type columns in step (added troops join your current tier, removed ones come off the top, a promotion still moves the whole type), so nothing plays differently yet |
+| 108 | The row-queue battle engine (meat shields): armies split into (type, tier) stacks queued front to back (Infantry, Cavalry, Mages, Ranged, Siege; T1 before T4); cavalry flank charge rounds 1-3, mages ignore 40% DEF and cleave 20% onto the next stack, ranged focus cavalry / mages, siege fires on odd rounds at the traps then the back row; a wiped stack of 250+ (or 1% of its army) soaks overkill, a smaller one passes 85% on; up to 20 rounds, defender wins a stalemate; per-stack results and round events in reports |

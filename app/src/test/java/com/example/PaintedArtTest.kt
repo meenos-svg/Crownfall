@@ -65,4 +65,9 @@ class PaintedArtTest {
         for (q in com.example.data.DailyQuest.entries) assertTrue("quest_${q.name.lowercase()}", drawable("quest_${q.name.lowercase()}").exists())
         for (e in com.example.data.EventKind.entries) assertTrue("event_${e.name.lowercase()}", drawable("event_${e.name.lowercase()}").exists())
     }
+
+    @Test
+    fun `vip perks have icons`() {
+        for (v in com.example.data.VipPerk.entries) assertTrue("vip_${v.name.lowercase()}", drawable("vip_${v.name.lowercase()}").exists())
+    }
 }

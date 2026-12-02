@@ -848,3 +848,6 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Academy: the six research branch badges show painted icons
 - [ ] Royal Court: every title and the three decrees show painted icons
 - [ ] Daily Quests: each quest shows a painted icon; Events: the event title shows its painted icon
+
+## Painted VIP perk icons (part 92, app only)
+- [ ] VIP screen: all 16 perk cards show painted icons (faded when that perk is 0 at the level shown)

@@ -270,7 +270,12 @@ private fun PerkCard(perk: VipPerk, level: Int, isNext: Boolean, modifier: Modif
                 .background(Brush.radialGradient(listOf(Color(perk.tint).copy(alpha = if (off) 0.35f else 1f), Color(0xFF1A0E08))))
                 .border(BorderStroke(1.dp, Color(0xFF3A3020)), RoundedCornerShape(4.dp)),
             contentAlignment = Alignment.Center
-        ) { Text(perk.icon, fontSize = 30.sp, color = if (off) Color.White.copy(alpha = 0.35f) else Color.White) }
+        ) {
+            val pArt = namedArt("vip_${perk.name.lowercase()}")
+            if (pArt != 0) androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(pArt), perk.title,
+                alpha = if (off) 0.4f else 1f, modifier = Modifier.size(52.dp))
+            else Text(perk.icon, fontSize = 30.sp, color = if (off) Color.White.copy(alpha = 0.35f) else Color.White)
+        }
         Spacer(Modifier.width(8.dp))
         Column(Modifier.fillMaxHeight(), verticalArrangement = Arrangement.SpaceBetween) {
             Text(perk.title, color = if (off) WeatheredAsh else ParchmentIvory, fontSize = 13.sp, maxLines = 2)

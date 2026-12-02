@@ -42,22 +42,22 @@
     ARCHERY: { label: "Archery Range", sprites: ["archery_1.webp", "archery_2.webp", "archery_3.webp", "archery_4.webp"], w: [240, 250, 260, 270], ground: 44 },
     SIEGE: { label: "Siege Workshop", sprites: ["siege_1.webp", "siege_2.webp", "siege_3.webp", "siege_4.webp"], w: [240, 250, 260, 270], ground: 44 },
     STABLES: { label: "Stables", sprites: ["stables_1.webp", "stables_2.webp", "stables_3.webp", "stables_4.webp"], w: [240, 250, 260, 270], ground: 44 },
-    FARM: { label: "Farm", sprites: ["farm_1.webp", "farm_2.webp", "farm_3.webp", "farm_4.webp"], w: [250, 250, 260, 270], resource: "FOOD" },
-    LUMBER: { label: "Sawmill", sprites: ["lumber_1.webp", "lumber_2.webp", "lumber_3.webp", "lumber_4.webp"], w: [230, 245, 258, 270], resource: "TIMBER" },
-    QUARRY: { label: "Quarry", sprites: ["quarry_1.webp", "quarry_2.webp", "quarry_3.webp", "quarry_4.webp"], w: [230, 240, 250, 260], resource: "STONE" },
-    // Painted by Gemini to match the map (part 85): Hall, Academy, Embassy, Mage Spire, Drill Grounds, Barracks, Archery, Siege, Stables, Forge, Storehouse, Watchtower.
+    FARM: { label: "Farm", sprites: ["farm_1.webp", "farm_2.webp", "farm_3.webp", "farm_4.webp"], w: [240, 250, 260, 270], resource: "FOOD", ground: 44 },
+    LUMBER: { label: "Sawmill", sprites: ["lumber_1.webp", "lumber_2.webp", "lumber_3.webp", "lumber_4.webp"], w: [240, 250, 260, 270], resource: "TIMBER", ground: 44 },
+    QUARRY: { label: "Quarry", sprites: ["quarry_1.webp", "quarry_2.webp", "quarry_3.webp", "quarry_4.webp"], w: [240, 250, 260, 270], resource: "STONE", ground: 44 },
+    // Painted by Gemini to match the map (part 85): Hall, Academy, Embassy, Mage Spire, Drill Grounds, Barracks, Archery, Siege, Stables, Forge, Storehouse, Field Hospital, Farm, Sawmill, Quarry, Gold Mine, Watchtower.
     DRILL: { label: "Drill Grounds", sprites: ["drill_1.webp", "drill_2.webp", "drill_3.webp", "drill_4.webp"], w: [240, 250, 260, 270], ground: 44 },
     ACADEMY: { label: "Academy", sprites: ["academy_1.webp", "academy_2.webp", "academy_3.webp", "academy_4.webp"], w: [240, 250, 260, 270], ground: 44 },
     // Painted by Gemini to match the map; one picture for every level until the other stages arrive.
     WATCHTOWER: { label: "Watchtower", sprites: ["watchtower_1.webp", "watchtower_1.webp", "watchtower_1.webp", "watchtower_1.webp"], w: [235, 235, 235, 235], ground: 44 },
-    HOSPITAL: { label: "Field Hospital", sprites: ["hospital_1.webp", "hospital_2.webp", "hospital_3.webp", "hospital_4.webp"], w: [215, 225, 235, 245] },
+    HOSPITAL: { label: "Field Hospital", sprites: ["hospital_1.webp", "hospital_2.webp", "hospital_3.webp", "hospital_4.webp"], w: [240, 250, 260, 270], ground: 44 },
     // The south gatehouse painted into the map: a tap area.
     WALL: { label: "City Wall", at: [1024, 1330], box: [940, 1200, 170, 150] },
     FORGE: { label: "Blacksmith Forge", sprites: ["forge_1.webp", "forge_2.webp", "forge_3.webp", "forge_4.webp"], w: [240, 250, 260, 270], ground: 44 },
     STOREHOUSE: { label: "Storehouse", sprites: ["storehouse_1.webp", "storehouse_2.webp", "storehouse_3.webp", "storehouse_4.webp"], w: [240, 250, 260, 270], ground: 44 },
     MAGE_SPIRE: { label: "Mage Spire", sprites: ["spire_1.webp", "spire_2.webp", "spire_3.webp", "spire_4.webp"], w: [240, 250, 260, 270], ground: 44 },
     EMBASSY: { label: "Embassy", sprites: ["embassy_1.webp", "embassy_2.webp", "embassy_3.webp", "embassy_4.webp"], w: [240, 250, 260, 270], ground: 44 },
-    MINT: { label: "Gold Mine", sprites: ["mint_1.webp", "mint_2.webp", "mint_3.webp", "mint_4.webp"], w: [230, 240, 250, 260], resource: "GOLD" }
+    MINT: { label: "Gold Mine", sprites: ["mint_1.webp", "mint_2.webp", "mint_3.webp", "mint_4.webp"], w: [240, 250, 260, 270], resource: "GOLD", ground: 44 }
   };
 
   // Extra plots 2-4 (part 75) share their first building's pictures.
@@ -66,7 +66,7 @@
   Object.keys(PLOT_NAMES).forEach(function (kind) {
     var src = BUILDINGS[kind];
     for (var n = 2; n <= 4; n++) {
-      BUILDINGS[kind + n] = { label: PLOT_NAMES[kind] + " " + n, sprites: src.sprites, w: src.w, plot: { kind: kind, n: n } };
+      BUILDINGS[kind + n] = { label: PLOT_NAMES[kind] + " " + n, sprites: src.sprites, w: src.w, ground: src.ground, plot: { kind: kind, n: n } };
     }
   });
 

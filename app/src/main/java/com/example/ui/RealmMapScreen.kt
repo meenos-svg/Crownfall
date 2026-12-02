@@ -370,7 +370,8 @@ fun RealmMapScreen(
     var demoMode by remember { mutableStateOf(false) }   // debug builds: the seeded demo realm
     val realGrid by produceState<RealmTiles?>(initialValue = null, realmId) {
         value = withContext(Dispatchers.IO) {
-            RealmTiles.fromTerrain(runCatching { appContext.assets.open("realms/$realmId/terrain.bin").use { it.readBytes() } }.getOrNull())
+            RealmTiles.withBlackSoil(   // part 103: the marsh round the Citadel
+                RealmTiles.fromTerrain(runCatching { appContext.assets.open("realms/$realmId/terrain.bin").use { it.readBytes() } }.getOrNull()))
         }
     }
     val demo = remember(demoMode, realGrid) {
@@ -386,7 +387,7 @@ fun RealmMapScreen(
             }
             val sprites = listOf("castle1", "castle2", "castle3", "stronghold", "bastion", "obsidian", "camp",
                 "lm_mine", "lm_quarry", "lm_lumber", "lm_farm", "lm_shrine", "res_food", "res_timber", "res_stone", "res_gold",
-                "mon1", "mon2", "mon3", "mon4", "mon5", "boss1", "boss2", "boss3", "boss4", "boss5", "dragon").mapNotNull { name ->
+                "mon1", "mon2", "mon3", "mon4", "mon5", "boss1", "boss2", "boss3", "boss4", "boss5", "dragon", "citadel", "turret").mapNotNull { name ->
                 runCatching { appContext.assets.open("mapsprites/$name.webp").use { BitmapFactory.decodeStream(it)?.asImageBitmap() } }.getOrNull()?.let { name to it }
             }.toMap()
             MapArt(GroundTextures.load(appContext.assets),
@@ -427,7 +428,7 @@ fun RealmMapScreen(
         is MapTarget.PlayerCastle -> EntityKind.CITY
         is MapTarget.StrongholdSite -> EntityKind.FORTRESS
         is MapTarget.CampSite -> EntityKind.CAMP
-        is MapTarget.LandmarkSite -> EntityKind.LANDMARK
+        is MapTarget.LandmarkSite -> if (t.landmark.kind == "CITADEL") EntityKind.CITADEL else EntityKind.LANDMARK
         is MapTarget.DragonSite -> EntityKind.DRAGON
         is MapTarget.NpcSite -> if (t.node.targetType == "BASTION") EntityKind.BASTION else EntityKind.RESOURCE
         is MapTarget.SpawnSite -> when (t.spawn.kind) { "BOSS" -> EntityKind.BOSS; "TILE" -> EntityKind.RESOURCE; else -> EntityKind.MONSTER }
@@ -475,11 +476,17 @@ fun RealmMapScreen(
                 "CITADEL" -> CrownGold; else -> Color(0xFFB48CFF)
             }
             EntityVisual(Color(0xFF8C8270), if (lm.isHeld) allianceColor(lm.holderAllianceId) else accent,
-                label = if (lm.isHeld) "${lm.name} [${lm.holderTag}]" else lm.name, pin = PinGlyph.LANDMARK,
+                label = if (lm.isHeld) "${lm.name} [${lm.holderTag}]" else lm.name,
+                pin = if (lm.kind == "CITADEL") PinGlyph.THRONE else PinGlyph.LANDMARK,
                 n1 = if (lm.kind == "CITADEL") 90 else 46,
                 flags = EntityVisual.MAJOR or (if (lm.isHeld) EntityVisual.ALLY else 0),
-                sprite = when (lm.kind) { "MINE" -> "lm_mine"; "QUARRY" -> "lm_quarry"; "LUMBER" -> "lm_lumber"; "FARM" -> "lm_farm"; else -> "lm_shrine" },
-                spriteW = if (lm.kind == "CITADEL") 440f else 400f, anchorY = 0.62f)
+                // part 103: the Citadel is 9x9; its own art when there is some, the ruined temple until then
+                sprite = when (lm.kind) { "MINE" -> "lm_mine"; "QUARRY" -> "lm_quarry"; "LUMBER" -> "lm_lumber"; "FARM" -> "lm_farm"
+                    "CITADEL" -> if (mapArt?.sprites?.containsKey("citadel") == true) "citadel" else "lm_shrine"
+                    "TURRET" -> if (mapArt?.sprites?.containsKey("turret") == true) "turret" else "bastion"; else -> "lm_shrine" },
+                // the base diamond of the citadel art spans its 9x9 footprint; the turret stands on its round base
+                spriteW = when (lm.kind) { "CITADEL" -> 1200f; "TURRET" -> 400f; else -> 400f },
+                anchorY = when (lm.kind) { "CITADEL" -> 0.64f; "TURRET" -> if (mapArt?.sprites?.containsKey("turret") == true) 0.83f else 0.70f; else -> 0.62f })
         }
         is MapTarget.DragonSite -> EntityVisual(Color(0xFF7A1E1E), Color(0xFFFF8A3D), "${t.dragon.name} • Lv ${t.dragon.level}",
             level = t.dragon.level, hp = t.dragon.hpFraction, pin = PinGlyph.DRAGON, flags = EntityVisual.MAJOR,
@@ -509,7 +516,7 @@ fun RealmMapScreen(
         }
     }
 
-    val sceneData = remember(allTargets, demo, empire.userId, empire.allianceId, pactAllianceIds, nowEpochMs / 30_000L) {
+    val sceneData = remember(allTargets, demo, empire.userId, empire.allianceId, pactAllianceIds, nowEpochMs / 30_000L, mapArt) {
         if (demo != null) {
             val tagColors = arrayOf(ownColor, pactColor, Color(ISO_MAP_CONFIG.RIVAL_COLORS[0]))
             val items = demo.entities.map { Triple(it.kind, it.x, it.y) }
@@ -523,6 +530,8 @@ fun RealmMapScreen(
                         sprite = "boss${(e.level / 10).coerceIn(1, 5)}", spriteW = 420f, anchorY = 0.70f, tag = com.example.data.Bosses.of(e.level).name, tagColor = Color(0xFFFF6B5A))
                     EntityKind.DRAGON -> EntityVisual(Color(0xFF7A1E1E), Color(0xFFFF8A3D), e.name, hp = 0.9f, pin = PinGlyph.DRAGON, flags = EntityVisual.MAJOR, sprite = "dragon", spriteW = 470f, anchorY = 0.70f)
                     EntityKind.LANDMARK -> EntityVisual(Color(0xFF8C8270), CrownGold, e.name, pin = PinGlyph.LANDMARK, n1 = 80, flags = EntityVisual.MAJOR, sprite = "lm_shrine", spriteW = 420f, anchorY = 0.62f)
+                    EntityKind.CITADEL -> EntityVisual(Color(0xFF8C8270), CrownGold, e.name, pin = PinGlyph.THRONE, n1 = 160, flags = EntityVisual.MAJOR,
+                        sprite = if (mapArt?.sprites?.containsKey("citadel") == true) "citadel" else "lm_shrine", spriteW = 1200f, anchorY = 0.64f)
                     EntityKind.BASTION -> EntityVisual(Color(0xFF2B2630), EmberCrimson, e.name, pin = PinGlyph.LANDMARK, n1 = 70, flags = EntityVisual.MAJOR, sprite = "bastion", spriteW = 420f)
                     EntityKind.RESOURCE -> { val rt = listOf(ResourceType.FOOD, ResourceType.TIMBER, ResourceType.STONE, ResourceType.GOLD)[e.level % 4]
                         EntityVisual(resColor(rt), level = e.level, sprite = resSprite(rt), spriteW = 175f, anchorY = 0.62f, tag = fieldName(rt), tagColor = Color(0xFFE8D9A8)) }
@@ -561,7 +570,8 @@ fun RealmMapScreen(
             g.claim(slot(it.allianceId), it.coordX.toInt(), it.coordY.toInt(), ISO_MAP_CONFIG.FORTRESS_TERRITORY_RADIUS)
         }
         landmarksHere.filter { it.isHeld }.forEach {
-            g.claim(slot(it.holderAllianceId), it.coordX.toInt(), it.coordY.toInt(), ISO_MAP_CONFIG.LANDMARK_TERRITORY_RADIUS)
+            g.claim(slot(it.holderAllianceId), it.coordX.toInt(), it.coordY.toInt(),
+                if (it.kind == "CITADEL") ISO_MAP_CONFIG.CITADEL_TERRITORY_RADIUS else ISO_MAP_CONFIG.LANDMARK_TERRITORY_RADIUS)
         }
         banners.filter { (it.realmId.isBlank() || it.realmId == shownRealmId) && it.allianceId.isNotBlank() }.forEach { b ->
             val sx0 = Math.floorDiv(b.gx - 4 - 3 + 5, 6); val sx1 = Math.floorDiv(b.gx + 4 - 3, 6)

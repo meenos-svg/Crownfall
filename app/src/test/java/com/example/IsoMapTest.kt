@@ -4,6 +4,7 @@ import com.example.data.ISO_MAP_CONFIG
 import com.example.data.IsoCamera
 import com.example.data.IsoMath
 import com.example.data.LodTier
+import com.example.data.BlackSoil
 import com.example.data.EntityKind
 import com.example.data.RealmDecals
 import com.example.data.RealmDemoSeeder
@@ -195,5 +196,31 @@ class IsoMapTest {
         assertEquals(d.count, RealmDecals.place(g).count)
         // back to front
         for (k in 1 until d.count) assertTrue(d.depth(d.drawOrder[k - 1]) <= d.depth(d.drawOrder[k]))
+    }
+
+    @Test fun `the citadel is a 9x9 centrepiece and taps anywhere on it pick it`() {
+        assertEquals(9, EntityKind.CITADEL.size)
+        val scene = RealmScene.of(listOf(Triple(EntityKind.CITADEL, 151, 151), Triple(EntityKind.LANDMARK, 145, 145)))
+        assertEquals(147, scene.gx[0]); assertEquals(147, scene.gy[0])
+        val g = RealmTiles.fromTerrain(null); scene.register(g)
+        assertEquals(0, scene.pick(g, 147, 147)); assertEquals(0, scene.pick(g, 155, 155)); assertEquals(0, scene.pick(g, 151, 148))
+        assertEquals(1, scene.pick(g, 145, 145))   // the turret just outside keeps its own tiles
+        assertEquals(-1, g.entityAt(156, 156))
+        // drawn after (in front of) the turret north-west of it
+        assertTrue(scene.drawOrder.indexOf(0) > scene.drawOrder.indexOf(1))
+    }
+
+    @Test fun `the black soil marsh rings the citadel and its turrets`() {
+        val g = RealmTiles.withBlackSoil(RealmTiles.fromTerrain(null))
+        assertEquals(ISO_MAP_CONFIG.T_MARSH, g.terrainAt(151, 151))
+        assertEquals(ISO_MAP_CONFIG.T_MARSH, g.terrainAt(137, 165))
+        assertEquals(ISO_MAP_CONFIG.T_GRASS, g.terrainAt(136, 151)); assertEquals(ISO_MAP_CONFIG.T_GRASS, g.terrainAt(151, 166))
+        assertFalse(g.isBlocked(151, 151))                               // a marsh, not a wall: armies cross it
+        for ((x, y) in listOf(145 to 145, 157 to 157, 145 to 157, 157 to 145)) assertTrue(BlackSoil.containsSquare(x, y))   // turrets inside
+        assertTrue(BlackSoil.contains(137 * 14.0, 165 * 14.0 + 13)); assertFalse(BlackSoil.contains(136 * 14.0 + 13, 151 * 14.0))
+        // only rocks and logs grow there
+        val d = RealmDecals.place(g)
+        (0 until d.count).filter { BlackSoil.containsSquare(d.gx[it].toInt(), d.gy[it].toInt()) }
+            .forEach { assertTrue(d.sprite[it] == 17 || d.sprite[it] == 19) }
     }
 }

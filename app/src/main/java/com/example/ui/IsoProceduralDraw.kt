@@ -324,7 +324,7 @@ private fun darken(c: Int, k: Float): Int {
 
 // ---------------------------------------------------------------- strategic pins (screen space)
 
-enum class PinGlyph { CITY, FORTRESS, BOSS, LANDMARK, DRAGON }
+enum class PinGlyph { CITY, FORTRESS, BOSS, LANDMARK, DRAGON, THRONE }
 
 /** A fixed-size map pin (screen px): a teardrop in [color] with a white glyph; its point sits on [at]. */
 fun DrawScope.drawStrategicPin(p: Path, at: Offset, sizePx: Float, color: Color, glyph: PinGlyph, highlight: Boolean = false) {
@@ -348,6 +348,11 @@ fun DrawScope.drawStrategicPin(p: Path, at: Offset, sizePx: Float, color: Color,
         PinGlyph.BOSS, PinGlyph.DRAGON -> {   // crossed blades
             drawLine(g, Offset(c.x - k * 0.75f, c.y - k * 0.75f), Offset(c.x + k * 0.75f, c.y + k * 0.75f), k * 0.32f, StrokeCap.Round)
             drawLine(g, Offset(c.x + k * 0.75f, c.y - k * 0.75f), Offset(c.x - k * 0.75f, c.y + k * 0.75f), k * 0.32f, StrokeCap.Round)
+        }
+        PinGlyph.THRONE -> {   // a crown
+            p.reset(); p.moveTo(c.x - k * 0.9f, c.y + k * 0.6f); p.lineTo(c.x - k * 0.9f, c.y - k * 0.5f); p.lineTo(c.x - k * 0.45f, c.y)
+            p.lineTo(c.x, c.y - k * 0.85f); p.lineTo(c.x + k * 0.45f, c.y); p.lineTo(c.x + k * 0.9f, c.y - k * 0.5f); p.lineTo(c.x + k * 0.9f, c.y + k * 0.6f); p.close()
+            drawPath(p, g)
         }
         PinGlyph.LANDMARK -> {   // a star-diamond
             p.reset(); p.moveTo(c.x, c.y - k); p.lineTo(c.x + k * 0.45f, c.y); p.lineTo(c.x, c.y + k); p.lineTo(c.x - k * 0.45f, c.y); p.close()

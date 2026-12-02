@@ -3,7 +3,7 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `100` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `103` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -100,3 +100,4 @@ throwaway project, never on the live game.
 | 96 | Bigger realm: every realm is 3x wider (4,200 units, 300 × 300 map squares, 1,800 × 1,800 tiles); every stored position is scaled once (castles, strongholds, camps, marches, rallies, spawns, banners, sites, landmarks, dragon), zones scale with it, marches cover 2.4 tiles a second (was 1.2, so the same share of the map takes 1.5x as long), 3x monsters and resource tiles and 2x rally bosses; the land mask is read at a third of the scale (parts 85–95 were app-only art) |
 | 97 | Realm 1's new painted map: a full-detail land map (one bit per square, `land_mask_hi`) traced from the new painting's water, lava and mountains; castles, strongholds, camps, landmarks and the dragon on blocked ground move to the nearest open spot; monsters and tiles never spawn on water, lava or mountains (all realms); Bastion 3 moves out of a lava rift |
 | 100 | Isometric map footprints: castles and strongholds 2x2 with a 1-square ring, camps 2x2, landmarks / bastions / the dragon / rally bosses 3x3, monsters and tiles 1x1; footprints never overlap or sit on blocked land; spawns stand in the middle of their square and bosses get a 3x3 spot; idle monsters and tiles under a castle, stronghold, camp or the dragon make way (busy ones block the spot); existing overlaps are cleared once |
+| 103 | The Sovereign Citadel is the realm's centrepiece: 9x9 squares (was 3x3); the Black Soil no-man's-land marsh round it grows to squares 137-165 (29x29, turrets inside), no monsters or tiles spawn on it; castles and strongholds on it and camps on the Citadel move to the nearest open spot, idle spawns on it are cleared |

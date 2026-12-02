@@ -26,7 +26,7 @@ class ShieldTest {
         assertEquals("Need 500 Gems", Shield.blocker(PlayerEmpire(gems = 50, coordX = 10), Shield.OPTIONS[0], now))
         assertEquals("Need 3,000 Gems", Shield.blocker(PlayerEmpire(gems = 2_000, coordX = 10), Shield.OPTIONS[2], now))
         assertEquals("War Frenzy: wait 10:00", Shield.blocker(PlayerEmpire(gems = 10_000, frenzyUntilMs = now + 600_000), Shield.OPTIONS[0], now))
-        assertEquals("No shields on the Black Soil", Shield.blocker(PlayerEmpire(gems = 10_000, coordX = 50, coordY = 50), Shield.OPTIONS[0], now))
+        assertEquals("No shields on the Black Soil", Shield.blocker(PlayerEmpire(gems = 10_000, coordX = 151, coordY = 151), Shield.OPTIONS[0], now))
     }
 
     @Test

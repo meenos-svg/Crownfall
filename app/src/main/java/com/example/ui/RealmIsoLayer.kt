@@ -212,7 +212,7 @@ fun DrawScope.drawRealmIso(painter: IsoPainter, frame: RealmFrame, camera: IsoCa
                     EntityKind.FORTRESS -> drawIsoFortress(p, gx, gy, v.main, if (v.hp < 0f) 1f else v.hp, v.has(EntityVisual.BESIEGED), pulse)
                     EntityKind.CAMP -> drawIsoCamp(p, gx, gy, v.main, v.has(EntityVisual.ARRIVING))
                     EntityKind.BOSS, EntityKind.DRAGON -> drawIsoBoss(painter, gx, gy, v.main, v.accent, pulse, aggro = true)
-                    EntityKind.LANDMARK, EntityKind.BASTION ->
+                    EntityKind.LANDMARK, EntityKind.BASTION, EntityKind.CITADEL ->
                         drawIsoLandmark(p, gx, gy, v.main, v.accent, v.n1.toFloat(), if (v.has(EntityVisual.ALLY) || v.has(EntityVisual.MINE)) v.accent else null)
                 }
             }
@@ -229,7 +229,7 @@ fun DrawScope.drawRealmIso(painter: IsoPainter, frame: RealmFrame, camera: IsoCa
             val n = scene.size[i]
             val sx = footCx(scene.gx[i], scene.gy[i], n) * s + ox; val sy = footCy(scene.gx[i], scene.gy[i], n) * s + oy
             if (sx < -60f || sy < -60f || sx > w + 60f || sy > h + 90f) continue
-            val dp = when { v.has(EntityVisual.MINE) -> ISO_MAP_CONFIG.PIN_BIG_DP; glyph == PinGlyph.CITY -> ISO_MAP_CONFIG.PIN_SMALL_DP; else -> ISO_MAP_CONFIG.PIN_DP }
+            val dp = when { glyph == PinGlyph.THRONE -> ISO_MAP_CONFIG.PIN_THRONE_DP; v.has(EntityVisual.MINE) -> ISO_MAP_CONFIG.PIN_BIG_DP; glyph == PinGlyph.CITY -> ISO_MAP_CONFIG.PIN_SMALL_DP; else -> ISO_MAP_CONFIG.PIN_DP }
             drawStrategicPin(p, Offset(sx, sy), dp * density, v.main, glyph, highlight = i == frame.selected || v.has(EntityVisual.MINE))
         }
         frame.marches.forEach { m ->
@@ -358,7 +358,7 @@ fun DrawScope.drawEntitySprite(painter: IsoPainter, art: ImageBitmap, kind: Enti
     when (kind) {
         EntityKind.CITY, EntityKind.FORTRESS, EntityKind.CAMP ->
             drawPennant(Offset(cx + dw * 0.08f, top + dh * 0.16f), dw * 0.16f, if (kind == EntityKind.CITY && !v.has(EntityVisual.MINE)) v.main else v.main)
-        EntityKind.LANDMARK -> if (v.has(EntityVisual.ALLY)) drawPennant(Offset(cx + dw * 0.3f, top + dh * 0.3f), dw * 0.14f, v.accent)
+        EntityKind.LANDMARK, EntityKind.CITADEL -> if (v.has(EntityVisual.ALLY)) drawPennant(Offset(cx + dw * 0.3f, top + dh * 0.3f), dw * 0.14f, v.accent)
         else -> {}
     }
     if (v.has(EntityVisual.SHIELD)) {

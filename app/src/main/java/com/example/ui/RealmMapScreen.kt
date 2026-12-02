@@ -317,7 +317,6 @@ fun RealmMapScreen(
     var canvasSize by remember { mutableStateOf(IntSize.Zero) }
     var selectedTarget by remember { mutableStateOf<MapTarget?>(null) }
     val textMeasurer = rememberTextMeasurer()
-    var targetsOpen by remember { mutableStateOf(false) }
     var ringTarget by remember { mutableStateOf<MapTarget?>(null) }
     val scoutRuns = remember { mutableStateListOf<ScoutRun>() }
     // Smooth movement: the game clock ticks once a second, so armies would hop. While anything is on the
@@ -796,7 +795,6 @@ fun RealmMapScreen(
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 MapToolButton("🗺", "World", "map_overview") { overviewOpen = true }
                 MapToolButton("🔎", "Search", "map_search") { searchOpen = true }
-                MapToolButton("🎯", "Targets", "map_targets") { targetsOpen = true }
                 if (realms.size > 1) MapToolButton("🌍", "Realms", "map_realms") { realmsOpen = true }
                 MapToolButton("👑", "Court", "map_court", onClick = onOpenRoyalCourt)
             }
@@ -983,15 +981,6 @@ fun RealmMapScreen(
         }
     }
 
-    if (targetsOpen) {
-        TargetsDialog(
-            targets = allTargets.filter { it.id != empire.userId && (it !is MapTarget.SpawnSite || it.spawn.isBoss) },   // monsters & tiles are too many to list
-            homeX = empire.coordX, homeY = empire.coordY,
-            onPick = { t -> targetsOpen = false; centerOn(t.coordX, t.coordY)
-                if (t is MapTarget.PlayerCastle || t is MapTarget.CampSite || t is MapTarget.NpcSite) ringTarget = t else selectedTarget = t },
-            onDismiss = { targetsOpen = false }
-        )
-    }
     if (realmsOpen) {
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { realmsOpen = false },
@@ -1471,58 +1460,6 @@ private fun MapToolButton(icon: String, label: String, tag: String, onClick: () 
     }
 }
 
-/** Everything worth tapping on this realm, nearest first, with the map legend on top. */
-@Composable
-private fun TargetsDialog(targets: List<MapTarget>, homeX: Long, homeY: Long, onPick: (MapTarget) -> Unit, onDismiss: () -> Unit) {
-    val sorted = remember(targets) {
-        targets.sortedBy { (it.coordX - homeX) * (it.coordX - homeX) + (it.coordY - homeY) * (it.coordY - homeY) }
-    }
-    androidx.compose.material3.AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = ForgedIron,
-        title = { Text("Targets nearby", color = CrownGold, fontWeight = FontWeight.Bold) },
-        text = {
-            Column {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    MapLegendDot(CrownGold, "You")
-                    MapLegendDot(RoyalAzure, "Ally")
-                    MapLegendDot(WarCrimson, "Rival")
-                    MapLegendDot(TimberMoss, "Nodes")
-                }
-                Spacer(Modifier.height(10.dp))
-                androidx.compose.foundation.lazy.LazyColumn(
-                    modifier = Modifier.height(360.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    items(sorted, key = { it.id }) { t ->
-                        val c = when (t) {
-                            is MapTarget.LandmarkSite -> if (t.landmark.isHeld) CrownGold else WeatheredAsh
-                            is MapTarget.DragonSite -> EmberCrimson
-                            is MapTarget.WyrmSite -> ArcaneEmerald
-                            is MapTarget.CampSite -> EmberCrimson
-                            is MapTarget.StrongholdSite -> if (t.stronghold.callForAid) CrownGold else RoyalAzure
-                            is MapTarget.PlayerCastle -> EmberCrimson
-                            is MapTarget.NpcSite -> if (t.node.targetType == "BASTION") WarCrimson else ArcaneEmerald
-                            is MapTarget.SpawnSite -> EmberCrimson
-                        }
-                        Row(
-                            Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(BasaltSlate)
-                                .clickable { onPick(t) }.padding(horizontal = 10.dp, vertical = 8.dp)
-                                .testTag("map_target_chip_${t.id}"),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Box(Modifier.size(9.dp).background(c, CircleShape))
-                            Spacer(Modifier.width(8.dp))
-                            Text(t.name, color = ParchmentIvory, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                            Text("(${t.coordX}, ${t.coordY})", color = WeatheredAsh, fontSize = 12.sp)
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text("Close", color = CrownGold) } }
-    )
-}
 
 
 /** Jump the map to any spot by its coordinates. */

@@ -899,3 +899,17 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Bag opens Items: My Items grid (rarity colours, counts) with All / Resources / Speed up / War / Others tabs
 - [ ] Tap a crate: Open 1 / Open all; tap a shield or horn: Use; tap a speed-up: says to use it from a timer
 - [ ] Store opens the Gem Shop on top; closing it comes back to Items
+
+## Isometric realm map (part 100: app + SQL 100)
+- [ ] Run SQL part 100 after part 97; the notice says how many spawns moved or were cleared
+- [ ] The realm map is a tilted diamond grid: pinch to zoom stays under your fingers; you can't pan off the realm's edge
+- [ ] Close up: castles, strongholds, monsters, resource tiles, bosses and landmarks are shaded blocks; mountains and forests stand up; boss and stronghold bars show; your marches show a timer
+- [ ] Middle zoom: Lv pills on monsters and name plates on castles; resource labels hide
+- [ ] Far out: monsters and tiles disappear; castles, strongholds, bosses and landmarks become pins; alliance land is filled stronger
+- [ ] Alliance land: coloured fill with an outline only around its edge (no lines inside)
+- [ ] Tap any part of a castle (2x2) or a boss (3x3) and it's selected; far out, tap a pin
+- [ ] Nothing overlaps: no monster or tile on a castle or right next to its walls, no two monsters on one square
+- [ ] Teleport onto an idle monster: allowed, and the monster is gone; onto a tile someone is gathering: refused
+- [ ] Return, World overview, Targets and Go-to still move the map to the right place
+- [ ] Debug build: the toolbar on the right (0.25x / 0.6x / 1.2x, Demo realm, March)
+

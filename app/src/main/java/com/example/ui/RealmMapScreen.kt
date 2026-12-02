@@ -124,6 +124,13 @@ import com.example.ui.theme.StoneSilver
 import com.example.ui.theme.TimberMoss
 import com.example.ui.theme.WarCrimson
 import com.example.ui.theme.WeatheredAsh
+import com.example.data.EntityKind
+import com.example.data.ISO_MAP_CONFIG
+import com.example.data.IsoCamera
+import com.example.data.IsoMath
+import com.example.data.LodTier
+import com.example.data.RealmTiles
+import com.example.data.RealmScene
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
@@ -181,8 +188,9 @@ sealed interface MapTarget {
     data class SpawnSite(val spawn: com.example.data.WorldSpawn) : MapTarget {
         override val id: String = spawn.id
         override val name: String = spawn.name
-        override val coordX: Long = Math.round(spawn.posX / com.example.data.SERVER_MAP_SCALE.toDouble())
-        override val coordY: Long = Math.round(spawn.posY / com.example.data.SERVER_MAP_SCALE.toDouble())
+        // part 100: the square it stands on (floor), the same one its footprint is anchored to
+        override val coordX: Long = spawn.posX / com.example.data.SERVER_MAP_SCALE
+        override val coordY: Long = spawn.posY / com.example.data.SERVER_MAP_SCALE
         override val power: Long = spawn.power
     }
 
@@ -194,6 +202,9 @@ sealed interface MapTarget {
         override val power: Long = node.garrisonPower
     }
 }
+
+/** The scene (footprints, depth order) and each entity's look; rebuilt only when the data changes (part 100). */
+private class SceneData(val scene: RealmScene, val visuals: Array<EntityVisual>, val targets: List<MapTarget?>)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -278,8 +289,11 @@ fun RealmMapScreen(
     val strongholdsHere = strongholds.filter { it.realmId.isBlank() || it.realmId == shownRealmId }
     var expeditionSpot by remember { mutableStateOf<Pair<Long, Long>?>(null) }
 
-    var panOffset by remember { mutableStateOf(Offset.Zero) }
-    var zoomScale by remember { mutableFloatStateOf(1.15f) }
+    // ---- part 100: the realm is a 2:1 isometric map. The camera looks at a world point at a zoom (0.20–1.75).
+    val localDensity = androidx.compose.ui.platform.LocalDensity.current.density
+    var camera by remember(shownRealmId) {
+        mutableStateOf(IsoCamera.lookingAt(empire.coordX + 1f, empire.coordY + 1f).clamped())
+    }
     var canvasSize by remember { mutableStateOf(IntSize.Zero) }
     var selectedTarget by remember { mutableStateOf<MapTarget?>(null) }
     val textMeasurer = rememberTextMeasurer()
@@ -324,74 +338,186 @@ fun RealmMapScreen(
             GameCatalog.worldNpcNodes.map { MapTarget.NpcSite(it) }
     }
 
-    fun worldToScreenF(wx: Float, wy: Float, size: IntSize): Offset {
-        val base = minOf(size.width, size.height).toFloat().coerceAtLeast(1f) * zoomScale
-        val cx = size.width / 2f + panOffset.x
-        val cy = size.height / 2f + panOffset.y
-        val nx = (wx - empire.coordX) / 60f
-        val ny = (wy - empire.coordY) / 60f
-        return Offset(cx + nx * base, cy + ny * base)
-    }
+    /** Grid point (map squares, fractions allowed) → screen px. */
+    fun worldToScreenF(gx: Float, gy: Float, size: IntSize): Offset = Offset(
+        camera.screenX(IsoMath.worldX(gx, gy), size.width.toFloat(), localDensity),
+        camera.screenY(IsoMath.worldY(gx, gy), size.height.toFloat(), localDensity)
+    )
 
-    fun worldToScreen(wx: Long, wy: Long, size: IntSize): Offset =
-        worldToScreenF(wx.toFloat(), wy.toFloat(), size)
+    /** The middle of square (x, y) on screen (marches, flashes). */
+    fun worldToScreen(wx: Long, wy: Long, size: IntSize): Offset = worldToScreenF(wx + 0.5f, wy + 0.5f, size)
 
+    /** Screen px → the square under it, picked by its diamond. */
     fun screenToWorld(p: Offset, size: IntSize): Pair<Long, Long> {
-        val base = minOf(size.width, size.height).toFloat().coerceAtLeast(1f) * zoomScale
-        val cx = size.width / 2f + panOffset.x
-        val cy = size.height / 2f + panOffset.y
-        val wx = empire.coordX + (p.x - cx) / base * 60f
-        val wy = empire.coordY + (p.y - cy) / base * 60f
-        return wx.roundToLong() to wy.roundToLong()
+        val w = camera.screenToWorld(p.x, p.y, size.width.toFloat(), size.height.toFloat(), localDensity)
+        val (gx, gy) = IsoMath.worldToGrid(w.x, w.y)
+        return gx.toLong() to gy.toLong()
     }
 
-    /** Pan so the world spot (x, y) sits in the middle of the screen. */
+    /** Pan so square (x, y) sits in the middle of the screen, keeping the zoom. */
     fun centerOn(wx: Long, wy: Long) {
-        val base = minOf(canvasSize.width, canvasSize.height).toFloat().coerceAtLeast(1f) * zoomScale
-        val limit = base * REALM_SQUARES / 60f * 1.08f   // part 96: room to reach any corner
-        panOffset = Offset(
-            (-(wx - empire.coordX) / 60f * base).coerceIn(-limit, limit),
-            (-(wy - empire.coordY) / 60f * base).coerceIn(-limit, limit)
-        )
+        camera = IsoCamera.lookingAt(wx + 0.5f, wy + 0.5f, camera.zoom).clamped()
     }
 
-    // The realm's hand-painted map (assets/realms/<realm>.jpg); generated landscape if there isn't one.
+    // part 100: the realm's ground, one terrain code per square (assets/realms/<realm>/terrain.bin), plus a baked
+    // bitmap of it for far zoom. Everything on it is drawn procedurally (shaded isometric prisms).
     val realmId = shownRealmId.ifBlank { "realm-1" }
     val appContext = LocalContext.current.applicationContext
-    val terrain by produceState<RealmTerrain?>(initialValue = null, realmId) {
+    var demoMode by remember { mutableStateOf(false) }   // debug builds: the seeded demo realm
+    val realGrid by produceState<RealmTiles?>(initialValue = null, realmId) {
         value = withContext(Dispatchers.IO) {
-            // part 97: a detailed realm comes as 9 tiles (assets/realms/<realm>/0..8.jpg), loaded at half the memory
-            val tiles = runCatching {
-                val opts = BitmapFactory.Options().apply { inPreferredConfig = android.graphics.Bitmap.Config.RGB_565 }
-                (0 until 9).map { i ->
-                    appContext.assets.open("realms/$realmId/$i.jpg").use { BitmapFactory.decodeStream(it, null, opts)!!.asImageBitmap() }
-                }
-            }.getOrNull()
-            if (tiles != null) return@withContext RealmTerrain(tiles[0], emptyList(), emptyList(), painted = true, tiles = tiles)
-            runCatching {
-                appContext.assets.open("realms/$realmId.jpg").use { stream ->
-                    BitmapFactory.decodeStream(stream)?.asImageBitmap()
-                }
-            }.getOrNull()?.let { RealmTerrain(it, emptyList(), emptyList(), painted = true) }
-                ?: RealmTerrainGenerator.generate(realmId)
+            RealmTiles.fromTerrain(runCatching { appContext.assets.open("realms/$realmId/terrain.bin").use { it.readBytes() } }.getOrNull())
+        }
+    }
+    val demo = remember(demoMode, realGrid) {
+        if (demoMode) realGrid?.let { com.example.data.RealmDemoSeeder.seed(RealmTiles(it.terrain.copyOf())) } else null
+    }
+    val grid = demo?.grid ?: realGrid
+    val ground by produceState<ImageBitmap?>(initialValue = null, grid) {
+        val g = grid ?: return@produceState
+        value = withContext(Dispatchers.Default) { bakeGroundBitmap(g) }
+    }
+    val painter = remember { IsoPainter() }
+    var debugPicked by remember { mutableStateOf(-1) }
+
+    val ownColor = RoyalAzure; val pactColor = Color(0xFF6FB7E0)
+    fun allianceColor(allianceId: String): Color = when {
+        allianceId.isBlank() -> WeatheredAsh
+        allianceId == empire.allianceId -> ownColor
+        allianceId in pactAllianceIds -> pactColor
+        else -> Color(ISO_MAP_CONFIG.RIVAL_COLORS[Math.floorMod(allianceId.hashCode(), ISO_MAP_CONFIG.RIVAL_COLORS.size)])
+    }
+    fun cityColor(ownerUid: String, allianceId: String): Color =
+        if (ownerUid == empire.userId) CrownGold else if (allianceId.isNotBlank()) allianceColor(allianceId) else EmberCrimson
+
+    /** Kind and standing square of each target (spawns floor their server position to a square). */
+    fun kindOf(t: MapTarget): EntityKind = when (t) {
+        is MapTarget.PlayerCastle -> EntityKind.CITY
+        is MapTarget.StrongholdSite -> EntityKind.FORTRESS
+        is MapTarget.CampSite -> EntityKind.CAMP
+        is MapTarget.LandmarkSite -> EntityKind.LANDMARK
+        is MapTarget.DragonSite -> EntityKind.DRAGON
+        is MapTarget.NpcSite -> if (t.node.targetType == "BASTION") EntityKind.BASTION else EntityKind.RESOURCE
+        is MapTarget.SpawnSite -> when (t.spawn.kind) { "BOSS" -> EntityKind.BOSS; "TILE" -> EntityKind.RESOURCE; else -> EntityKind.MONSTER }
+    }
+    fun resColor(rt: ResourceType?): Color = when (rt) {
+        ResourceType.FOOD -> FoodAmber; ResourceType.TIMBER -> TimberMoss; ResourceType.STONE -> StoneSilver; ResourceType.GOLD -> GoldCoin; null -> ArcaneEmerald
+    }
+    fun visualOf(t: MapTarget): EntityVisual = when (t) {
+        is MapTarget.PlayerCastle -> {
+            val k = t.kingdom; val mine = k.ownerUid == empire.userId
+            val ally = empire.allianceId.isNotBlank() && k.allianceId == empire.allianceId
+            val c = cityColor(k.ownerUid, k.allianceId)
+            val tag = if (k.allianceTag.isNotBlank()) "[${k.allianceTag}] " else ""
+            EntityVisual(c, if (mine) CrownGold else c.shade(0.85f), tag + k.lordName.ifBlank { "Lord" } + if (k.isBot) " (AI)" else "",
+                level = k.keepLevel.toInt(), pin = PinGlyph.CITY, n1 = when { k.keepLevel >= 13 -> 3; k.keepLevel >= 6 -> 2; else -> 1 },
+                flags = (if (mine) EntityVisual.MINE else 0) or (if (ally) EntityVisual.ALLY else 0) or
+                    (if (k.shieldUntilEpochMs > nowEpochMs) EntityVisual.SHIELD else 0))
+        }
+        is MapTarget.StrongholdSite -> {
+            val sh = t.stronghold; val ours = sh.allianceId == empire.allianceId && empire.allianceId.isNotBlank()
+            EntityVisual(allianceColor(sh.allianceId), label = sh.displayName, level = sh.level,
+                hp = sh.durability.toFloat() / sh.maxDurability.coerceAtLeast(1L), pin = PinGlyph.FORTRESS,
+                flags = EntityVisual.MAJOR or (if (ours) EntityVisual.ALLY else 0) or (if (sh.underSiege) EntityVisual.BESIEGED else 0))
+        }
+        is MapTarget.CampSite -> {
+            val c = t.camp; val mine = c.ownerUid == empire.userId
+            EntityVisual(cityColor(c.ownerUid, c.ownerAllianceId), label = "${c.ownerName}'s camp", pin = PinGlyph.FORTRESS,
+                flags = (if (mine) EntityVisual.MINE else 0) or (if (c.status != "CAMPED") EntityVisual.ARRIVING else 0))
+        }
+        is MapTarget.LandmarkSite -> {
+            val lm = t.landmark
+            val accent = when (lm.kind) {
+                "MINE" -> GoldCoin; "QUARRY" -> StoneSilver; "LUMBER" -> TimberMoss; "FARM" -> FoodAmber
+                "CITADEL" -> CrownGold; else -> Color(0xFFB48CFF)
+            }
+            EntityVisual(Color(0xFF8C8270), if (lm.isHeld) allianceColor(lm.holderAllianceId) else accent,
+                label = if (lm.isHeld) "${lm.name} [${lm.holderTag}]" else lm.name, pin = PinGlyph.LANDMARK,
+                n1 = if (lm.kind == "CITADEL") 90 else 46,
+                flags = EntityVisual.MAJOR or (if (lm.isHeld) EntityVisual.ALLY else 0))
+        }
+        is MapTarget.DragonSite -> EntityVisual(Color(0xFF7A1E1E), Color(0xFFFF8A3D), "${t.dragon.name} • Lv ${t.dragon.level}",
+            level = t.dragon.level, hp = t.dragon.hpFraction, pin = PinGlyph.DRAGON, flags = EntityVisual.MAJOR)
+        is MapTarget.NpcSite -> if (t.node.targetType == "BASTION")
+            EntityVisual(Color(0xFF2B2630), if (t.node.id == "bastion_5") Color(0xFF8A3DFF) else EmberCrimson, t.node.name,
+                level = t.node.level, pin = PinGlyph.LANDMARK, n1 = if (t.node.id == "bastion_5") 110 else 70, flags = EntityVisual.MAJOR)
+            else EntityVisual(resColor(t.node.resourceType), pill = "Lv ${t.node.level}", level = t.node.level)
+        is MapTarget.SpawnSite -> {
+            val sp = t.spawn
+            when (sp.kind) {
+                "BOSS" -> { val b = com.example.data.Bosses.of(sp.level)
+                    EntityVisual(Color(0xFF231D2E), CrownGold, "☠ ${b.name}", level = sp.level, pin = PinGlyph.BOSS, flags = EntityVisual.MAJOR) }
+                "TILE" -> EntityVisual(resColor(sp.resourceType), pill = "Lv ${sp.level}", level = sp.level,
+                    flags = if (sp.reserve > 0 && sp.remaining <= 0) EntityVisual.DEPLETED else 0)
+                else -> { val locked = !com.example.data.Monsters.unlocked(empire, sp.level)
+                    EntityVisual(if (locked) Color(0xFF6B6B6B) else if (sp.level >= 15) Color(0xFF7B3FC4) else Color(0xFFB0302A),
+                        pill = "Lv ${sp.level}", level = sp.level, flags = if (locked) EntityVisual.LOCKED else 0) }
+            }
         }
     }
 
-    // Painted map sprites (assets/mapsprites); the drawn icons stay as a fallback.
-    val sprites by produceState<Map<String, ImageBitmap>>(initialValue = emptyMap()) {
-        value = withContext(Dispatchers.IO) {
-            listOf(
-                "castle1", "castle2", "castle3", "stronghold", "bastion", "obsidian", "camp",
-                "lm_mine", "lm_quarry", "lm_lumber", "lm_farm", "lm_shrine",
-                "res_food", "res_timber", "res_stone", "res_gold",
-                "mon1", "mon2", "mon3", "mon4", "mon5", "boss1", "boss2", "boss3", "boss4", "boss5",   // part 89
-                "dragon"   // part 90
-            ).mapNotNull { name ->
-                runCatching {
-                    appContext.assets.open("mapsprites/$name.webp").use { BitmapFactory.decodeStream(it)?.asImageBitmap() }
-                }.getOrNull()?.let { name to it }
-            }.toMap()
+    val sceneData = remember(allTargets, demo, empire.userId, empire.allianceId, pactAllianceIds, nowEpochMs / 30_000L) {
+        if (demo != null) {
+            val tagColors = arrayOf(ownColor, pactColor, Color(ISO_MAP_CONFIG.RIVAL_COLORS[0]))
+            val items = demo.entities.map { Triple(it.kind, it.x, it.y) }
+            SceneData(RealmScene.of(items), Array(demo.entities.size) { i ->
+                val e = demo.entities[i]; val c = if (e.owner >= 0) tagColors[e.owner] else WeatheredAsh
+                when (e.kind) {
+                    EntityKind.CITY -> EntityVisual(c, c.shade(0.85f), e.name, level = e.level, pin = PinGlyph.CITY, n1 = 1 + e.level / 7)
+                    EntityKind.FORTRESS -> EntityVisual(c, label = e.name, hp = 0.8f, pin = PinGlyph.FORTRESS, flags = EntityVisual.MAJOR)
+                    EntityKind.BOSS -> EntityVisual(Color(0xFF231D2E), CrownGold, "☠ Boss Lv ${e.level}", pin = PinGlyph.BOSS, hp = 0.6f, flags = EntityVisual.MAJOR)
+                    EntityKind.DRAGON -> EntityVisual(Color(0xFF7A1E1E), Color(0xFFFF8A3D), e.name, hp = 0.9f, pin = PinGlyph.DRAGON, flags = EntityVisual.MAJOR)
+                    EntityKind.LANDMARK -> EntityVisual(Color(0xFF8C8270), CrownGold, e.name, pin = PinGlyph.LANDMARK, n1 = 80, flags = EntityVisual.MAJOR)
+                    EntityKind.BASTION -> EntityVisual(Color(0xFF2B2630), EmberCrimson, e.name, pin = PinGlyph.LANDMARK, n1 = 70, flags = EntityVisual.MAJOR)
+                    EntityKind.RESOURCE -> EntityVisual(listOf(FoodAmber, TimberMoss, StoneSilver, GoldCoin)[e.level % 4], pill = "Lv ${e.level}")
+                    EntityKind.MONSTER -> EntityVisual(if (e.level >= 15) Color(0xFF7B3FC4) else Color(0xFFB0302A), pill = "Lv ${e.level}")
+                    EntityKind.CAMP -> EntityVisual(c, label = e.name, pin = PinGlyph.FORTRESS)
+                }
+            }, List(demo.entities.size) { null })
+        } else SceneData(
+            RealmScene.of(allTargets.map { t ->
+                val sq = if (t is MapTarget.SpawnSite) (t.spawn.posX / com.example.data.SERVER_MAP_SCALE).toInt() to (t.spawn.posY / com.example.data.SERVER_MAP_SCALE).toInt()
+                    else t.coordX.toInt() to t.coordY.toInt()
+                Triple(kindOf(t), sq.first, sq.second)
+            }),
+            Array(allTargets.size) { visualOf(allTargets[it]) },
+            allTargets
+        )
+    }
+    // occupancy: every footprint tile points at its entity
+    remember(sceneData, grid) { grid?.let { sceneData.scene.register(it) }; 0 }
+
+    /** Alliance territory: fortresses claim 13 x 13, held landmarks 7 x 7, banners their own squares. */
+    val territoryData = remember(grid, demo, strongholdsHere, landmarksHere, banners, empire.allianceId, pactAllianceIds) {
+        val g = grid ?: return@remember null
+        if (demo != null) {
+            // the seeder already claimed its alliances' land
+            return@remember buildTerritoryPaths(g, demo.allianceTags.size) to arrayOf(ownColor, pactColor, Color(ISO_MAP_CONFIG.RIVAL_COLORS[0]))
         }
+        g.clearTerritory()
+        val slots = LinkedHashMap<String, Int>()
+        fun slot(a: String) = slots.getOrPut(a) { slots.size }
+        strongholdsHere.filter { it.allianceId.isNotBlank() }.forEach {
+            g.claim(slot(it.allianceId), it.coordX.toInt(), it.coordY.toInt(), ISO_MAP_CONFIG.FORTRESS_TERRITORY_RADIUS)
+        }
+        landmarksHere.filter { it.isHeld }.forEach {
+            g.claim(slot(it.holderAllianceId), it.coordX.toInt(), it.coordY.toInt(), ISO_MAP_CONFIG.LANDMARK_TERRITORY_RADIUS)
+        }
+        banners.filter { (it.realmId.isBlank() || it.realmId == shownRealmId) && it.allianceId.isNotBlank() }.forEach { b ->
+            val sx0 = Math.floorDiv(b.gx - 4 - 3 + 5, 6); val sx1 = Math.floorDiv(b.gx + 4 - 3, 6)
+            val sy0 = Math.floorDiv(b.gy - 4 - 3 + 5, 6); val sy1 = Math.floorDiv(b.gy + 4 - 3, 6)
+            for (y in sy0..sy1) for (x in sx0..sx1) g.claim(slot(b.allianceId), x, y, 0)
+        }
+        buildTerritoryPaths(g, slots.size) to Array(slots.size) { i -> allianceColor(slots.keys.elementAt(i)) }
+    }
+
+    /** Marches and scouts as map lines and avatars, ends at their targets' footprint centres. */
+    fun centreOf(x: Long, y: Long): Pair<Float, Float> {
+        val g = grid ?: return (x + 0.5f) to (y + 0.5f)
+        val e = g.entityAt(x.toInt(), y.toInt())
+        if (e < 0 || e >= sceneData.scene.count) return (x + 0.5f) to (y + 0.5f)
+        val n = sceneData.scene.size[e]
+        return (sceneData.scene.gx[e] + n / 2f) to (sceneData.scene.gy[e] + n / 2f)
     }
 
     val myMarches = remember(activeMarches, empire.userId) {
@@ -426,23 +552,45 @@ fun RealmMapScreen(
             .fillMaxSize()
             .background(ObsidianVoid)
     ) {
-        // Interactive 2D Live Tactical Kingdom Map Canvas
+        // part 100: the isometric realm (pinch-zoom centred on your fingers, pan clamped to the realm's diamond)
+        val marchVisuals = remember(activeMarches, scoutRuns.toList(), sceneData, demo, nowEpochMs / 5_000L) {
+            if (demo != null) {
+                val cols = arrayOf(Color(0xFF3FE04A), RoyalAzure, EmberCrimson)
+                demo.marches.mapIndexed { i, m ->
+                    val start = nowEpochMs - (m.progress * 120_000L).toLong()
+                    MarchVisual(m.fromX + 1f, m.fromY + 1f, m.toX + 0.5f, m.toY + 0.5f, cols[m.owner.coerceIn(0, 2)], start, start + 120_000L, timed = i % 2 == 0)
+                }
+            } else activeMarches.map { m ->
+                val (fx, fy) = centreOf(m.fromX, m.fromY); val (tx, ty) = centreOf(m.toX, m.toY)
+                val col = when {
+                    m.ownerUid == empire.userId -> if (m.marchType == "GATHER") Color(0xFFF2B33D) else Color(0xFF3FE04A)
+                    empire.allianceId.isNotBlank() && m.allianceId == empire.allianceId -> RoyalAzure
+                    else -> EmberCrimson
+                }
+                MarchVisual(fx, fy, tx, ty, col, m.departedAtEpochMs, m.arrivesAtEpochMs, timed = m.ownerUid == empire.userId)
+            } + scoutRuns.map { r ->
+                val (fx, fy) = centreOf(r.fromX, r.fromY); val (tx, ty) = centreOf(r.toX, r.toY)
+                MarchVisual(fx, fy, tx, ty, Color(0xFFF2B33D), r.startMs, r.endMs, timed = true)
+            }
+        }
+        val pickedIndex = if (demo != null) debugPicked else (ringTarget ?: selectedTarget)?.let { t -> sceneData.targets.indexOf(t) } ?: -1
+        val frame = grid?.let {
+            RealmFrame(it, ground, sceneData.scene, sceneData.visuals, territoryData?.first, territoryData?.second ?: emptyArray(),
+                marchVisuals, pickedIndex)
+        }
         Canvas(
             modifier = Modifier
                 .fillMaxSize()
                 .onSizeChanged { canvasSize = it }
                 .pointerInput(Unit) {
-                    detectTransformGestures { _, pan, zoom, _ ->
-                        zoomScale = (zoomScale * zoom).coerceIn(0.15f, 3.2f)   // part 96: pinch out to see the whole realm
-                        // Allow panning across the whole realm from wherever your keep is.
-                        val limit = minOf(canvasSize.width, canvasSize.height) * zoomScale * REALM_SQUARES / 60f * 1.08f
-                        panOffset = Offset(
-                            (panOffset.x + pan.x).coerceIn(-limit, limit),
-                            (panOffset.y + pan.y).coerceIn(-limit, limit)
-                        )
+                    detectTransformGestures { centroid, pan, zoom, _ ->
+                        camera = camera
+                            .zoomAround(zoom, centroid.x, centroid.y, size.width.toFloat(), size.height.toFloat(), localDensity)
+                            .panBy(pan.x, pan.y, localDensity)
+                            .clamped()
                     }
                 }
-                .pointerInput(allTargets, panOffset, zoomScale, canvasSize, canFound, canBanner, visiting, myCamp?.id, banners) {
+                .pointerInput(sceneData, grid, canFound, canBanner, visiting, myCamp?.id, banners) {
                     detectTapGestures(
                         onLongPress = { press ->
                             val spot = screenToWorld(press, canvasSize)
@@ -451,453 +599,44 @@ fun RealmMapScreen(
                             else if (!visiting && (canBanner || Territory.rivalsAt(banners, empire.allianceId, spot.first, spot.second).isNotEmpty())) bannerSpot = spot
                         }
                     ) { tap ->
-                        // Painted sprites stand up from their base point, so aim taps at the middle of the art.
-                        fun tapDistance(target: MapTarget): Double {
-                            val pos = worldToScreen(target.coordX, target.coordY, canvasSize)
-                            val lift = when (target) {
-                                is MapTarget.PlayerCastle -> 26f * density
-                                is MapTarget.StrongholdSite -> 22f * density
-                                is MapTarget.DragonSite -> 18f * density
-                                else -> 10f * density
-                            }
-                            return hypot((pos.x - tap.x).toDouble(), (pos.y - lift - tap.y).toDouble())
-                        }
-                        val hit = allTargets.minByOrNull { tapDistance(it) }
-                        if (hit != null && tapDistance(hit) <= 46.0 * density) {
+                        val f = frame ?: return@detectTapGestures
+                        val i = pickEntity(f, camera, size.width.toFloat(), size.height.toFloat(), localDensity, tap.x, tap.y)
+                        val hit = sceneData.targets.getOrNull(i)
+                        if (hit != null) {
                             if (hit is MapTarget.PlayerCastle || hit is MapTarget.CampSite || hit is MapTarget.NpcSite) ringTarget = hit
                             else selectedTarget = hit
-                        } else ringTarget = null
+                        } else {
+                            ringTarget = null
+                            debugPicked = i
+                        }
                     }
                 }
                 .testTag("realm_map_canvas")
         ) {
-            // Atmospheric obsidian radial backdrop
-            drawRect(
-                brush = Brush.radialGradient(
-                    colors = listOf(Color(0xFF1A1622), ObsidianVoid),
-                    center = Offset(size.width / 2f, size.height / 2f),
-                    radius = maxOf(size.width, size.height) * 0.75f
-                )
-            )
+            frame?.let { drawRealmIso(painter, it, camera, localDensity, smoothNow, textMeasurer) }
+        }
 
-            // Realm landscape
-            terrain?.let { t ->
-                val topLeft = worldToScreenF(0f, 0f, canvasSize)
-                // part 96: the painting (and its trees and peaks, made for 100 squares) is stretched over the 300-square realm
-                val stretch = REALM_SQUARES / RealmTerrainGenerator.WORLD_SIZE
-                val bottomRight = worldToScreenF(REALM_SQUARES.toFloat(), REALM_SQUARES.toFloat(), canvasSize)
-                val tiles = t.tiles
-                if (tiles != null) {
-                    // part 97: each tile covers a third of the realm; skip the ones off screen
-                    val tw = (bottomRight.x - topLeft.x) / 3f; val th = (bottomRight.y - topLeft.y) / 3f
-                    tiles.forEachIndexed { i, img ->
-                        val l = topLeft.x + (i % 3) * tw; val tp = topLeft.y + (i / 3) * th
-                        if (l + tw < 0 || tp + th < 0 || l > size.width || tp > size.height) return@forEachIndexed
-                        drawImage(
-                            image = img, srcOffset = IntOffset.Zero, srcSize = IntSize(img.width, img.height),
-                            dstOffset = IntOffset(l.roundToInt(), tp.roundToInt()),
-                            dstSize = IntSize((l + tw).roundToInt() - l.roundToInt() + 1, (tp + th).roundToInt() - tp.roundToInt() + 1),
-                            filterQuality = FilterQuality.Medium
-                        )
+        // Debug builds: zoom presets, the demo realm, and a send-march shortcut (the spec's toolbar)
+        if (com.example.BuildConfig.DEBUG) {
+            Row(
+                Modifier.align(Alignment.CenterEnd).padding(end = 6.dp)
+                    .clip(RoundedCornerShape(10.dp)).background(Color(0xCC0B0B0F)).padding(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    listOf(0.25f, 0.6f, 1.2f).forEach { z ->
+                        Text("${z}x", color = ParchmentIvory, fontSize = 11.sp, modifier = Modifier
+                            .clip(RoundedCornerShape(6.dp)).background(Color(0xFF2A211A))
+                            .clickable { camera = camera.copy(zoom = z).clamped() }.padding(horizontal = 6.dp, vertical = 3.dp))
                     }
-                } else drawImage(
-                    image = t.image,
-                    srcOffset = IntOffset.Zero,
-                    srcSize = IntSize(t.image.width, t.image.height),
-                    dstOffset = IntOffset(topLeft.x.roundToInt(), topLeft.y.roundToInt()),
-                    dstSize = IntSize(
-                        (bottomRight.x - topLeft.x).roundToInt().coerceAtLeast(1),
-                        (bottomRight.y - topLeft.y).roundToInt().coerceAtLeast(1)
-                    ),
-                    filterQuality = if (t.painted) FilterQuality.Medium else FilterQuality.Low
-                )
-
-                // Trees and mountain peaks appear once you zoom in far enough to see them.
-                val unitPx = minOf(canvasSize.width, canvasSize.height) * zoomScale / 60f
-                if (unitPx >= 9f) {
-                    val margin = unitPx * 2
-                    fun visible(p: Offset) =
-                        p.x > -margin && p.y > -margin && p.x < size.width + margin && p.y < size.height + margin
-
-                    val treePath = Path()
-                    val treeH = unitPx * 0.9f
-                    val treeW = unitPx * 0.42f
-                    t.trees.forEach { w ->
-                        val p = worldToScreenF(w.x * stretch, w.y * stretch, canvasSize)
-                        if (visible(p)) {
-                            treePath.moveTo(p.x, p.y - treeH * 0.6f)
-                            treePath.lineTo(p.x + treeW, p.y + treeH * 0.4f)
-                            treePath.lineTo(p.x - treeW, p.y + treeH * 0.4f)
-                            treePath.close()
-                        }
-                    }
-                    drawPath(treePath, Color(0xFF13281A))
-
-                    val peakPath = Path()
-                    val snowPath = Path()
-                    val peakH = unitPx * 1.3f
-                    val peakW = unitPx * 0.9f
-                    t.peaks.forEach { w ->
-                        val p = worldToScreenF(w.x * stretch, w.y * stretch, canvasSize)
-                        if (visible(p)) {
-                            peakPath.moveTo(p.x, p.y - peakH * 0.6f)
-                            peakPath.lineTo(p.x + peakW, p.y + peakH * 0.4f)
-                            peakPath.lineTo(p.x - peakW, p.y + peakH * 0.4f)
-                            peakPath.close()
-                            snowPath.moveTo(p.x, p.y - peakH * 0.6f)
-                            snowPath.lineTo(p.x + peakW * 0.32f, p.y - peakH * 0.28f)
-                            snowPath.lineTo(p.x - peakW * 0.32f, p.y - peakH * 0.28f)
-                            snowPath.close()
-                        }
-                    }
-                    drawPath(peakPath, Color(0xFF3E3B37))
-                    drawPath(snowPath, Color(0xFFD9D6CF))
-                }
-            }
-
-            // Alliance turf (part 67): each banner claims 9 x 9 tiles
-            val bannerPx = (worldToScreenF(com.example.data.Territory.SIDE_SQUARES, 0f, canvasSize).x - worldToScreenF(0f, 0f, canvasSize).x)
-            banners.forEach { b ->
-                val c = worldToScreenF(b.squareX, b.squareY, canvasSize)
-                val own = b.allianceId == empire.allianceId
-                val col = if (own) CrownGold else EmberCrimson
-                val tl = Offset(c.x - bannerPx / 2, c.y - bannerPx / 2)
-                drawRect(col.copy(alpha = 0.16f), tl, androidx.compose.ui.geometry.Size(bannerPx, bannerPx))
-                drawRect(col.copy(alpha = 0.55f), tl, androidx.compose.ui.geometry.Size(bannerPx, bannerPx), style = Stroke(width = 1.5f * density))
-                drawLine(col, Offset(c.x, c.y), Offset(c.x, c.y - 10f * density), strokeWidth = 1.5f * density)
-                drawRect(col, Offset(c.x, c.y - 10f * density), androidx.compose.ui.geometry.Size(6f * density, 4f * density))
-            }
-
-            // Old roads from the realm's heart to each Shadow Bastion (painted maps have their own roads)
-            val roadEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f), 0f)
-            val heart = worldToScreen(REALM_CENTER, REALM_CENTER, canvasSize)
-            if (terrain?.painted != true) GameCatalog.worldNpcNodes.filter { it.targetType == "BASTION" }.forEach { node ->
-                drawLine(
-                    color = Color(0xFF8A7650).copy(alpha = 0.55f),
-                    start = heart,
-                    end = worldToScreen(node.coordX, node.coordY, canvasSize),
-                    strokeWidth = 2.5f,
-                    pathEffect = roadEffect
-                )
-            }
-
-            // Tactical grid lines
-            val step = 30L
-            for (g in 0L..REALM_SQUARES step step) {
-                val pStartV = worldToScreen(g, 0L, canvasSize)
-                val pEndV = worldToScreen(g, REALM_SQUARES, canvasSize)
-                drawLine(EtchedSteel.copy(alpha = 0.10f), pStartV, pEndV, strokeWidth = 1f)
-
-                val pStartH = worldToScreen(0L, g, canvasSize)
-                val pEndH = worldToScreen(REALM_SQUARES, g, canvasSize)
-                drawLine(EtchedSteel.copy(alpha = 0.10f), pStartH, pEndH, strokeWidth = 1f)
-            }
-
-            // Realm Center Citadel Territory Ring around the centre square
-            val centerCrown = worldToScreen(REALM_CENTER, REALM_CENTER, canvasSize)
-            drawCircle(
-                color = WarCrimson.copy(alpha = 0.14f),
-                radius = 360f * zoomScale,
-                center = centerCrown
-            )
-            drawCircle(
-                color = CrownGold.copy(alpha = 0.35f),
-                radius = 360f * zoomScale,
-                center = centerCrown,
-                style = Stroke(width = 2f)
-            )
-
-            // Territory zones: each castle, stronghold and held landmark claims the land around it
-            val tilePx = minOf(canvasSize.width, canvasSize.height) * zoomScale / 60f
-            fun zoneColor(allianceId: String, ownerUid: String? = null): Color = when {
-                ownerUid != null && ownerUid == empire.userId -> CrownGold
-                allianceId.isNotBlank() && allianceId == empire.allianceId -> RoyalAzure
-                allianceId.isNotBlank() && allianceId in pactAllianceIds -> Color(0xFF6FB7E0)
-                allianceId.isNotBlank() -> EmberCrimson
-                else -> WeatheredAsh
-            }
-            fun zone(center: Offset, tiles: Float, color: Color) {
-                val r = tiles * tilePx
-                drawCircle(color.copy(alpha = 0.10f), radius = r, center = center)
-                drawCircle(color.copy(alpha = 0.32f), radius = r, center = center, style = Stroke(width = 2f))
-            }
-            kingdoms.forEach { k ->
-                zone(worldToScreen(k.coordX, k.coordY, canvasSize), 3f + k.keepLevel / 3f, zoneColor(k.allianceId, k.ownerUid))
-            }
-            strongholdsHere.forEach { sh ->
-                zone(worldToScreen(sh.coordX, sh.coordY, canvasSize), 7f, zoneColor(sh.allianceId))
-            }
-            landmarksHere.filter { it.isHeld }.forEach { lm ->
-                zone(worldToScreen(lm.coordX, lm.coordY, canvasSize), 4f, zoneColor(lm.holderAllianceId))
-            }
-
-            // Animated Real-Time Marching Vectors
-            val dashEffect = PathEffect.dashPathEffect(floatArrayOf(14f, 10f), 0f)
-            activeMarches.forEach { march ->
-                val start = worldToScreen(march.fromX, march.fromY, canvasSize)
-                val end = worldToScreen(march.toX, march.toY, canvasSize)
-                val totalMs = (march.arrivesAtEpochMs - march.departedAtEpochMs).coerceAtLeast(1000L)
-                val progress = ((smoothNow - march.departedAtEpochMs).toFloat() / totalMs.toFloat())
-                    .coerceIn(0f, 1f)
-                val currentPos = Offset(
-                    start.x + (end.x - start.x) * progress,
-                    start.y + (end.y - start.y) * progress
-                )
-                val lineColor = when {
-                    march.ownerUid == empire.userId -> Color(0xFF3FE04A)
-                    march.marchType == "GATHER" -> ArcaneEmerald
-                    else -> EmberCrimson
-                }
-                // road still ahead: dashed; road already covered: solid trail behind the army
-                drawLine(color = lineColor.copy(alpha = 0.7f), start = currentPos, end = end, strokeWidth = 3.5f, pathEffect = dashEffect)
-                drawLine(color = lineColor.copy(alpha = 0.35f), start = start, end = currentPos, strokeWidth = 5f)
-                if (march.ownerUid != empire.userId) {
-                    drawCircle(color = lineColor.copy(alpha = 0.35f), radius = 15f, center = currentPos)
-                    drawCircle(color = lineColor, radius = 7f, center = currentPos)
-                }
-            }
-            // scout riders' paths
-            scoutRuns.forEach { r ->
-                val a0 = worldToScreen(r.fromX, r.fromY, canvasSize); val b0 = worldToScreen(r.toX, r.toY, canvasSize)
-                val sp = ((smoothNow - r.startMs).toFloat() / (r.endMs - r.startMs).coerceAtLeast(1)).coerceIn(0f, 1f)
-                val at = Offset(a0.x + (b0.x - a0.x) * sp, a0.y + (b0.y - a0.y) * sp)
-                drawLine(Color(0xFF3FE04A).copy(alpha = 0.7f), at, b0, strokeWidth = 3.5f, pathEffect = dashEffect)
-                drawLine(Color(0xFF3FE04A).copy(alpha = 0.35f), a0, at, strokeWidth = 5f)
-            }
-
-            // Map markers scale with zoom but stay readable
-            val unitPxMarkers = minOf(canvasSize.width, canvasSize.height) * zoomScale / 60f
-            val markerS = (unitPxMarkers * 0.95f).coerceIn(9f, 30f)
-            val showLabels = unitPxMarkers >= 11f
-
-            // NPC resource sites & Shadow Bastions
-            GameCatalog.worldNpcNodes.forEach { node ->
-                val pos = worldToScreen(node.coordX, node.coordY, canvasSize)
-                if (node.targetType == "BASTION") {
-                    val sprite = if (node.id == "bastion_5") sprites["obsidian"] ?: sprites["bastion"] else sprites["bastion"]
-                    if (sprite != null) drawMapSprite(sprite, pos, markerS * (if (node.id == "bastion_5") 5.0f else 4.0f))
-                    else drawBastion(pos, markerS * 0.9f)
-                    if (showLabels) {
-                        drawMapLabel(textMeasurer, node.name, Offset(pos.x, pos.y + markerS * (if (sprites.isEmpty()) 0.75f else 1.35f)), EmberCrimson)
-                    }
-                } else {
-                    val resColor = when (node.resourceType) {
-                        ResourceType.FOOD -> FoodAmber
-                        ResourceType.TIMBER -> TimberMoss
-                        ResourceType.STONE -> StoneSilver
-                        ResourceType.GOLD -> GoldCoin
-                        null -> ArcaneEmerald
-                    }
-                    val resSprite = sprites[when (node.resourceType) {
-                        ResourceType.FOOD -> "res_food"
-                        ResourceType.TIMBER -> "res_timber"
-                        ResourceType.STONE -> "res_stone"
-                        else -> "res_gold"
-                    }]
-                    if (resSprite != null) drawMapSprite(resSprite, pos, markerS * 3.2f, anchorY = 0.62f)
-                    else drawResourceSite(pos, markerS * 0.62f, node.resourceType, resColor)
-                }
-            }
-
-            // Monsters, rally bosses and resource tiles (part 57)
-            spawnsHere.forEach { sp ->
-                val pos = worldToScreenF(sp.posX / com.example.data.SERVER_MAP_SCALE.toFloat(), sp.posY / com.example.data.SERVER_MAP_SCALE.toFloat(), canvasSize)
-                if (pos.x < -80f || pos.y < -80f || pos.x > size.width + 80f || pos.y > size.height + 80f) return@forEach
-                when (sp.kind) {
-                    "TILE" -> {
-                        val rt = sp.resourceType
-                        val resSprite = sprites[when (rt) {
-                            ResourceType.FOOD -> "res_food"; ResourceType.TIMBER -> "res_timber"; ResourceType.STONE -> "res_stone"; else -> "res_gold"
-                        }]
-                        if (resSprite != null) drawMapSprite(resSprite, pos, markerS * 2.4f, anchorY = 0.62f)
-                        else drawResourceSite(pos, markerS * 0.5f, rt, when (rt) {
-                            ResourceType.FOOD -> FoodAmber; ResourceType.TIMBER -> TimberMoss; ResourceType.STONE -> StoneSilver; else -> GoldCoin
-                        })
-                        if (showLabels) drawMapLabel(textMeasurer, "Lv ${sp.level}", Offset(pos.x, pos.y + markerS * 0.9f), ParchmentIvory)
-                    }
-                    "BOSS" -> {
-                        val boss = com.example.data.Bosses.of(sp.level)
-                        val sprite = sprites["boss${boss.tier}"] ?: sprites["bastion"]
-                        if (sprite != null) drawMapSprite(sprite, pos, markerS * 3.6f, anchorY = 0.7f) else drawBastion(pos, markerS * 0.8f)
-                        drawMapLabel(textMeasurer, "☠ ${boss.name}", Offset(pos.x, pos.y + markerS * 1.2f), EmberCrimson)
-                    }
-                    else -> {
-                        val locked = !com.example.data.Monsters.unlocked(empire, sp.level)
-                        val monSprite = sprites["mon${(sp.level.coerceAtLeast(1) - 1) % 5 + 1}"]
-                        if (monSprite != null) {
-                            // part 89: the painted monster, faded while it's above your hunting level
-                            drawMapSprite(monSprite, pos, markerS * 2.6f, anchorY = 0.7f, alpha = if (locked) 0.55f else 1f)
-                            drawMapLabel(textMeasurer, "Lv ${sp.level}", Offset(pos.x, pos.y + markerS * 0.95f), if (locked) WeatheredAsh else ParchmentIvory)
-                            return@forEach
-                        }
-                        drawCircle(Color(0xAA1A1622), radius = markerS * 0.62f, center = pos)
-                        drawCircle(if (locked) Color(0xFF6B6B6B) else EmberCrimson, radius = markerS * 0.62f, center = pos,
-                            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2f))
-                        drawMapLabel(textMeasurer, com.example.data.Monsters.icon(sp.level) + sp.level, Offset(pos.x, pos.y - markerS * 0.25f),
-                            if (locked) WeatheredAsh else ParchmentIvory)
-                    }
-                }
-            }
-
-            // Landmarks
-            landmarksHere.forEach { lm ->
-                val pos = worldToScreen(lm.coordX, lm.coordY, canvasSize)
-                val holder = if (lm.isHeld) zoneColor(lm.holderAllianceId) else null
-                val lmSprite = sprites[when (lm.kind) {
-                    "MINE" -> "lm_mine"
-                    "QUARRY" -> "lm_quarry"
-                    "LUMBER" -> "lm_lumber"
-                    "FARM" -> "lm_farm"
-                    else -> "lm_shrine"
-                }]
-                if (lmSprite != null) {
-                    val box = drawMapSprite(lmSprite, pos, markerS * 3.6f, anchorY = 0.62f)
-                    if (holder != null) drawPennant(Offset(box.right - box.width * 0.18f, box.top + box.height * 0.35f), markerS * 0.65f, holder)
-                } else {
-                    drawLandmark(pos, markerS * (if (lm.kind == "CITADEL") 1.4f else 0.95f), lm.kind, holder, lm.id)
-                }
-                if (showLabels) {
-                    val label = if (lm.isHeld) "${lm.name} [${lm.holderTag}]" else lm.name
-                    drawMapLabel(textMeasurer, label, Offset(pos.x, pos.y + markerS * (if (sprites.isEmpty()) 0.9f else 1.25f)), holder ?: ParchmentIvory)
-                }
-            }
-
-            // The Red Dragon
-            dragonHere?.let { d ->
-                val pos = worldToScreen(d.coordX, d.coordY, canvasSize)
-                val dS = (markerS * 2.1f).coerceAtLeast(34f)
-                val flap = (nowEpochMs % 1400L) / 1400f
-                val dragonSprite = sprites["dragon"]
-                if (dragonSprite != null) drawMapSprite(dragonSprite, pos, dS * 2.6f, anchorY = 0.7f)
-                else drawDragon(Offset(pos.x, pos.y - dS * 0.35f), dS, flap)
-                drawBossHealthBar(Offset(pos.x, pos.y + dS * 0.85f), dS * 1.6f, d.hpFraction)
-                if (showLabels) {
-                    drawMapLabel(textMeasurer, "${d.name} • LV ${d.level}", Offset(pos.x, pos.y + dS * 1.15f), Color(0xFFFF8A80))
-                }
-            }
-
-            // Alliance strongholds
-            val pulse = (nowEpochMs % 1600L) / 1600f
-            strongholdsHere.forEach { sh ->
-                val pos = worldToScreen(sh.coordX, sh.coordY, canvasSize)
-                val isOurs = sh.allianceId == empire.allianceId && empire.allianceId.isNotBlank()
-                val isPact = sh.allianceId in pactAllianceIds
-                val wall = when {
-                    isOurs -> CrownGold
-                    isPact -> RoyalAzure
-                    else -> EmberCrimson
-                }
-                val shS = markerS * 1.35f
-                val shSprite = sprites["stronghold"]
-                if (shSprite != null) {
-                    val box = drawMapSprite(shSprite, pos, shS * 3.8f, anchorY = 0.70f)
-                    drawPennant(Offset(box.center.x, box.top + box.height * 0.12f), shS * 0.75f, wall)
-                }
-                drawStronghold(
-                    body = shSprite == null,
-                    c = pos,
-                    s = shS,
-                    wallColor = wall,
-                    bannerColor = if (isOurs || isPact) ParchmentIvory else ObsidianVoid,
-                    walls = sh.durability.toFloat() / sh.maxDurability.toFloat(),
-                    underSiege = sh.underSiege,
-                    callForAid = sh.callForAid,
-                    pulse = pulse
-                )
-                drawMapLabel(
-                    textMeasurer,
-                    sh.displayName,
-                    Offset(pos.x, pos.y + shS * (if (sprites.isEmpty()) 1.25f else 1.5f)),
-                    if (isOurs) GildedHighlight else if (sh.callForAid) CrownGold else ParchmentIvory
-                )
-            }
-
-            // Visitor camps
-            campsHere.forEach { camp ->
-                val pos = worldToScreen(camp.coordX, camp.coordY, canvasSize)
-                val isMineCamp = camp.ownerUid == empire.userId
-                val isAllyCamp = empire.allianceId.isNotBlank() && camp.ownerAllianceId == empire.allianceId
-                val flag = when {
-                    isMineCamp -> CrownGold
-                    isAllyCamp -> RoyalAzure
-                    else -> EmberCrimson
-                }
-                val campSprite = sprites["camp"]
-                if (campSprite != null) {
-                    val arriving = camp.status != "CAMPED"
-                    if (arriving) {
-                        drawCircle(Color(0xFF9B7BFF).copy(alpha = 0.35f * (1f - pulse)), radius = markerS * (1.4f + pulse),
-                            center = pos, style = Stroke(markerS * 0.1f))
-                    }
-                    val box = drawMapSprite(campSprite, pos, markerS * 2.9f, anchorY = 0.62f, alpha = if (arriving) 0.5f else 1f)
-                    drawPennant(Offset(box.center.x + box.width * 0.12f, box.top + box.height * 0.3f), markerS * 0.6f, flag)
-                } else {
-                    drawCamp(pos, markerS * 0.9f, Color(0xFFD8C9A8), flag, camp.status != "CAMPED", pulse)
-                }
-                if (showLabels || isMineCamp) {
-                    drawMapLabel(textMeasurer, "${camp.ownerName}'s camp", Offset(pos.x, pos.y + markerS * 0.85f),
-                        if (isMineCamp) GildedHighlight else ParchmentIvory)
-                }
-            }
-
-            // Player castles (yours on top)
-            kingdoms.sortedWith(compareBy({ it.ownerUid == empire.userId }, { it.coordY })).forEach { k ->
-                val pos = worldToScreen(k.coordX, k.coordY, canvasSize)
-                val isMine = k.ownerUid == empire.userId
-                val isAlly = !empire.allianceId.isBlank() && k.allianceId == empire.allianceId
-                val wall = when {
-                    isMine -> CrownGold
-                    isAlly -> RoyalAzure
-                    else -> EmberCrimson
-                }
-                val banner = when {
-                    isMine -> ParchmentIvory
-                    isAlly -> ParchmentIvory
-                    else -> ObsidianVoid
-                }
-                val castleS = if (isMine) markerS * 1.2f else markerS
-                val tier = when {
-                    k.keepLevel >= 13 -> "castle3"
-                    k.keepLevel >= 6 -> "castle2"
-                    else -> "castle1"
-                }
-                val castleSprite = sprites[tier]
-                val shielded = k.shieldUntilEpochMs > nowEpochMs
-                var plateY = pos.y + castleS * 0.8f
-                if (castleSprite != null) {
-                    // Castles are the most important thing on the map: big, with a minimum on-screen size.
-                    val tierScale = when (tier) { "castle3" -> 1.25f; "castle2" -> 1.12f; else -> 1.0f }
-                    val w = (castleS * 6.2f).coerceAtLeast((if (isMine) 72f else 60f) * density) * tierScale
-                    val h = w * castleSprite.height / castleSprite.width
-                    val center = Offset(pos.x, pos.y - h * 0.18f)
-                    if (isMine) {
-                        drawCircle(CrownGold.copy(alpha = 0.22f), radius = w * 0.62f, center = center)
-                        drawCircle(CrownGold.copy(alpha = 0.85f), radius = w * 0.62f, center = center, style = Stroke(width = 2.5f * density))
-                    } else if (isAlly) {
-                        drawCircle(RoyalAzure.copy(alpha = 0.6f), radius = w * 0.58f, center = center, style = Stroke(width = 1.5f * density))
-                    }
-                    val box = drawMapSprite(castleSprite, pos, w)
-                    drawPennant(Offset(box.center.x + w * 0.06f, box.top + box.height * 0.18f), (w * 0.17f).coerceAtLeast(10f * density), wall)
-                    if (shielded) drawShieldDome(center, w * 0.6f)
-                    plateY = box.bottom - box.height * 0.04f
-                } else {
-                    drawCastle(
-                        c = pos,
-                        s = castleS,
-                        wallColor = wall,
-                        bannerColor = banner,
-                        shielded = shielded
-                    )
-                }
-                if (showLabels || isMine || isAlly) {
-                    drawCastlePlate(
-                        textMeasurer,
-                        k.lordName.ifBlank { "Lord" } + if (k.isBot) " (AI)" else "",
-                        k.keepLevel,
-                        wall,
-                        Offset(pos.x, plateY),
-                        emphasize = isMine
-                    )
+                    Text(if (demoMode) "Real" else "Demo", color = GildedHighlight, fontSize = 11.sp, modifier = Modifier
+                        .clip(RoundedCornerShape(6.dp)).background(Color(0xFF3A2614))
+                        .clickable { demoMode = !demoMode }.padding(horizontal = 6.dp, vertical = 3.dp).testTag("map_debug_demo"))
+                    Text("March", color = GildedHighlight, fontSize = 11.sp, modifier = Modifier
+                        .clip(RoundedCornerShape(6.dp)).background(Color(0xFF3A2614))
+                        .clickable { (selectedTarget ?: ringTarget)?.let { dispatchTarget = it; ringTarget = null } }
+                        .padding(horizontal = 6.dp, vertical = 3.dp))
+                    Text("z %.2f\n%s".format(camera.zoom, LodTier.of(camera.zoom).name.take(5)), color = WeatheredAsh, fontSize = 9.sp)
                 }
             }
         }
@@ -998,7 +737,7 @@ fun RealmMapScreen(
                         .clip(RoundedCornerShape(24.dp))
                         .background(Brush.verticalGradient(listOf(Color(0xFF6B4A22), Color(0xFF3A2614))))
                         .border(BorderStroke(1.dp, CrownGold), RoundedCornerShape(24.dp))
-                        .clickable { panOffset = Offset.Zero; zoomScale = 1.15f }
+                        .clickable { camera = IsoCamera.lookingAt(empire.coordX + 1f, empire.coordY + 1f).clamped() }
                         .padding(horizontal = 14.dp, vertical = 9.dp)
                         .testTag("map_recenter_button"),
                     verticalAlignment = Alignment.CenterVertically
@@ -1012,21 +751,9 @@ fun RealmMapScreen(
         }
         // ---- armies and scouts on the move, battles, the ring menu
         val density = androidx.compose.ui.platform.LocalDensity.current.density
-        fun along(fx: Long, fy: Long, tx: Long, ty: Long, p: Float): Offset {
-            val a = worldToScreen(fx, fy, canvasSize); val b = worldToScreen(tx, ty, canvasSize)
-            return Offset(a.x + (b.x - a.x) * p, a.y + (b.y - a.y) * p)
-        }
+        fun centreOnScreen(x: Long, y: Long): Offset { val (gx, gy) = centreOf(x, y); return worldToScreenF(gx, gy, canvasSize) }
         if (canvasSize.width > 0) {
-            myMarches.forEach { m ->
-                val total = (m.arrivesAtEpochMs - m.departedAtEpochMs).coerceAtLeast(1000L)
-                val p = ((smoothNow - m.departedAtEpochMs).toFloat() / total).coerceIn(0f, 1f)
-                MarchRider(along(m.fromX, m.fromY, m.toX, m.toY, p), scout = false, faceLeft = m.toX < m.fromX)
-            }
-            scoutRuns.forEach { r ->
-                val p = ((smoothNow - r.startMs).toFloat() / (r.endMs - r.startMs).coerceAtLeast(1)).coerceIn(0f, 1f)
-                MarchRider(along(r.fromX, r.fromY, r.toX, r.toY, p), scout = true, faceLeft = r.toX < r.fromX)
-            }
-            flashes.filter { it.untilMs > nowEpochMs }.forEach { f -> BattleFire(worldToScreen(f.x, f.y, canvasSize)) }
+            flashes.filter { it.untilMs > nowEpochMs }.forEach { f -> BattleFire(centreOnScreen(f.x, f.y)) }
         }
 
         // timer pills, top left
@@ -1070,7 +797,7 @@ fun RealmMapScreen(
                     })
                 if (isOwn) add(RingAction("🏰", "My Castle", "ring_home") { ringTarget = null })
             }
-            val c = worldToScreen(t.coordX, t.coordY, canvasSize)
+            val c = centreOnScreen(t.coordX, t.coordY)
             CastleRing(
                 center = Offset(c.x, c.y - (if (t is MapTarget.PlayerCastle) 22f else 10f) * density),
                 title = t.name + if (shielded) "  🛡 shielded" else if (isAlly) "  (ally)" else "",
@@ -1187,8 +914,10 @@ fun RealmMapScreen(
 
     if (overviewOpen) {
         val view = if (canvasSize.width > 0) {
-            val a = screenToWorld(Offset(0f, 0f), canvasSize); val b = screenToWorld(Offset(canvasSize.width.toFloat(), canvasSize.height.toFloat()), canvasSize)
-            Offset(a.first.toFloat(), a.second.toFloat()) to Offset(b.first.toFloat(), b.second.toFloat())
+            // the screen is a rotated window on the grid: its 4 corners' extent in squares
+            val cs = listOf(Offset(0f, 0f), Offset(canvasSize.width.toFloat(), 0f), Offset(0f, canvasSize.height.toFloat()),
+                Offset(canvasSize.width.toFloat(), canvasSize.height.toFloat())).map { screenToWorld(it, canvasSize) }
+            Offset(cs.minOf { it.first }.toFloat(), cs.minOf { it.second }.toFloat()) to Offset(cs.maxOf { it.first }.toFloat(), cs.maxOf { it.second }.toFloat())
         } else null
         RealmOverview(
             realmId = realmId, realmName = realms.firstOrNull { it.id == realmId }?.name ?: "",

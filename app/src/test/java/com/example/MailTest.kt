@@ -14,7 +14,7 @@ class MailTest {
     @Test fun foldersInOrder() {
         assertEquals(listOf("Message", "Alliance", "Battle Report", "Scout Report", "Events", "System"),
             MailFolder.entries.filter { it.section == 0 }.map { it.label })
-        assertEquals(listOf("Dragon Report", "Harvest Report"), MailFolder.entries.filter { it.section == 1 }.map { it.label })
+        assertEquals(listOf("Dragon & Wyrm", "Harvest Report"), MailFolder.entries.filter { it.section == 1 }.map { it.label })
     }
 
     @Test fun replySubjectDoesNotStack() {

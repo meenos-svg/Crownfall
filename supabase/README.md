@@ -3,7 +3,7 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `116` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `117` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -111,3 +111,4 @@ throwaway project, never on the live game.
 | 114 | The Ancient Wyrm, part 1 (the fight): every Friday 20:00 New York time a Wyrm rises in each realm's Black Soil for 24 hours; marches and rallies strike it for up to 10 rounds; three phases (Scales: ranged x0.5, siege x1.2; Wings: no flank charge, fire breath on your front line; Fury: hits 60% harder, mages x1.5); meat shields work; nobody dies (hospital, then Sanctuary); damage earns Wyrm Scales and fills the realm leaderboard (`my_wyrm()`); slain: next one a level up, escaped: a level down |
 | 115 | The Ancient Wyrm, part 2 (rewards): by mail when it falls or leaves: everyone chest, player ranks (1, 2-3, 4-10, 11-50), the top 3 alliances' members; slain: everything +50%, and the Wyrmslayer title + Wyrmscale frame (kept for good) for the killing blow and the top 3; titles and frames (`set_cosmetics`, shown on lord profiles); the Scales shop (`wyrm_shop`, `buy_wyrm_item`) with weekly limits |
 | 116 | The realm map search remembers your last kind and each kind's level, on any device (`players.map_search`, `save_map_search`) |
+| 117 | Alliance Tech v2: the 36-node tree in 4 tabs, 3-card donations with crits and a 4-hour overheat cooldown, R4/R5 research timers (Grand Council adds a 2nd slot), Alliance Funds stocking the Alliance Store, donation rankings, and every node's buff wired in. **Resets every alliance's tech to 0.** |

@@ -1008,3 +1008,9 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Run SQL part 116
 - [ ] Search Monster level 7, close the panel, reopen it: it opens on Monster at 7; Farm keeps its own level
 - [ ] Sign in on another device: the search opens where you left it
+
+## Alliance Tech v2 (SQL 117, server only; the new screens come in part 118)
+- [ ] Run SQL part 117 (it resets every alliance's tech to 0 and gives each alliance 3 of every store item)
+- [ ] Test DB: run `supabase/tests/alliance_tech.sql` after 107-117; every line prints, nothing errors
+- [ ] Until part 118 ships, the old Alliance Tech screen shows no nodes: that's expected
+

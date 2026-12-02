@@ -181,7 +181,7 @@ data class TacticalReport(
                     val start = inRow.sumOf { it.initialCount }
                     if (start == 0L) -1f
                     else if (inRow.any { it.aliveByRound.isEmpty() }) (if (r == rounds.lastIndex) inRow.sumOf { it.survivingCount }.toFloat() / start else 1f)
-                    else inRow.sumOf { it.aliveByRound.getOrElse(r) { it.survivingCount } }.toFloat() / start
+                    else inRow.sumOf { st -> st.aliveByRound.getOrElse(r) { st.survivingCount } }.toFloat() / start
                 }
             }
             val snaps = rounds.mapIndexed { r, rd ->

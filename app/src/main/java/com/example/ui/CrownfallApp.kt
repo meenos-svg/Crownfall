@@ -698,9 +698,6 @@ fun CrownfallMainShell(
                                         onLoadLeaderboard = viewModel::loadLeaderboard
                                     )
 
-                                        }
-                                    )
-
                                     else -> MailScreen(
                                         myUid = viewModel.currentUserId,
                                         mail = mail,

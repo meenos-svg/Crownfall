@@ -68,8 +68,10 @@ fun GemBadge(e: PlayerEmpire, onClick: () -> Unit, modifier: Modifier = Modifier
 /** The Gem Shop (part 61): shields, war buffs, teleports, speed-ups and more, paid in Gems. */
 @Composable
 fun GemShopScreen(empire: PlayerEmpire, nowMs: Long, onBuy: (GemItem, JsonObject) -> Unit, onDismiss: () -> Unit, honor: Boolean = false,
-                  onUse: (GemItem, JsonObject) -> Unit = { _, _ -> }) {
+                  onUse: (GemItem, JsonObject) -> Unit = { _, _ -> },
+                  store: com.example.data.AllianceStoreState? = null, onStock: (GemItem, Int) -> Unit = { _, _ -> }) {
     var confirm by remember { mutableStateOf<GemItem?>(null) }
+    var stockOf by remember { mutableStateOf<GemItem?>(null) }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF0E1A22), Color(0xFF06090C))))) {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
@@ -77,13 +79,15 @@ fun GemShopScreen(empire: PlayerEmpire, nowMs: Long, onBuy: (GemItem, JsonObject
                     Column(Modifier.weight(1f)) {
                         Text(if (honor) "ALLIANCE SHOP" else "GEM SHOP", color = GemBlue, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 24.sp)
                         Text(if (honor) "🏅 %,d Honor Coins".format(empire.honorCoins) else "💎 %,d Gems".format(empire.gems), color = ParchmentIvory, fontSize = 14.sp)
+                        if (honor && store != null) Text("💰 %,d Alliance Funds".format(store.funds), color = WeatheredAsh, fontSize = 12.sp)
                     }
                     IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, "Close", tint = CrownGold) }
                 }
                 GemShop.activeBuffs(empire, nowMs).takeIf { it.isNotEmpty() }?.let {
                     Text(it.joinToString("   "), color = Color(0xFF7CE36A), fontSize = 12.sp, modifier = Modifier.padding(horizontal = 18.dp))
                 }
-                Text(if (honor) "Honor Coins come from alliance tech donations, helps (30) and joining rallies (500)."
+                Text(if (honor) "Honor Coins come from alliance tech donations, helps (30) and joining rallies (500). " +
+                        "Items come from the alliance's stock: R4/R5 restock with Alliance Funds."
                      else "Gems come from the daily chest (300), alliance chests and VIP. More sources are on the way.",
                     color = WeatheredAsh, fontSize = 11.sp, modifier = Modifier.padding(horizontal = 18.dp, vertical = 4.dp))
                 LazyColumn(Modifier.weight(1f).padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -94,7 +98,9 @@ fun GemShopScreen(empire: PlayerEmpire, nowMs: Long, onBuy: (GemItem, JsonObject
                         }
                         items(GemItem.entries.filter { it.section == sec && (!honor || it.honor != null) }, key = { it.name }) { item ->
                             val owned = if (honor) 0L else (empire.items[item.name] ?: 0L)
+                            val left = if (honor) store?.stock?.get(item.name) else null
                             val why = if (owned > 0 && item.direct) null else GemShop.blocker(empire, item, nowMs, honor)
+                                ?: if (honor && store != null && (left ?: 0) <= 0) "Sold out: R4/R5 can restock it" else null
                             Row(
                                 Modifier.fillMaxWidth().background(Color(0x22FFFFFF), RoundedCornerShape(10.dp))
                                     .border(BorderStroke(1.dp, if (why == null) GemBlue.copy(alpha = 0.5f) else Color(0x22FFFFFF)), RoundedCornerShape(10.dp))
@@ -107,6 +113,11 @@ fun GemShopScreen(empire: PlayerEmpire, nowMs: Long, onBuy: (GemItem, JsonObject
                                     Text(item.blurb, color = WeatheredAsh, fontSize = 11.sp)
                                     if (why != null) Text(why, color = Color(0xFFE08A7A), fontSize = 11.sp)
                                     if (owned > 0) Text("You own $owned: tap to use one free", color = Color(0xFF7CE36A), fontSize = 11.sp)
+                                    if (honor && store != null) Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text("In stock: ${left ?: 0}", color = if ((left ?: 0) > 0) Color(0xFF7CE36A) else Color(0xFFE08A7A), fontSize = 11.sp)
+                                        if (store.canStock) Text("  + Restock", color = CrownGold, fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                                            modifier = Modifier.clickable { stockOf = item }.padding(horizontal = 6.dp, vertical = 2.dp).testTag("stock_${item.name}"))
+                                    }
                                 }
                                 Text(if (honor) "🏅 ${formatCompact(item.honor ?: 0)}" else "💎 ${formatCompact(item.gems)}", color = if (why == null) GemBlue else WeatheredAsh, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                             }
@@ -115,6 +126,22 @@ fun GemShopScreen(empire: PlayerEmpire, nowMs: Long, onBuy: (GemItem, JsonObject
                 }
             }
         }
+    }
+    stockOf?.let { item ->
+        val price = store?.fundPrice?.get(item.name) ?: (item.honor ?: 0L)
+        AlertDialog(
+            onDismissRequest = { stockOf = null },
+            title = { Text("Restock ${item.title}") },
+            text = { Text("Spend Alliance Funds to add stock members can buy with Honor Coins.\n\n💰 ${formatCompact(price)} each • you have 💰 ${formatCompact(store?.funds ?: 0L)}") },
+            confirmButton = {
+                Row {
+                    listOf(1, 5, 10).forEach { q ->
+                        TextButton(enabled = (store?.funds ?: 0L) >= price * q, onClick = { onStock(item, q); stockOf = null }) { Text("+$q") }
+                    }
+                }
+            },
+            dismissButton = { TextButton(onClick = { stockOf = null }) { Text("Cancel") } }
+        )
     }
     confirm?.let { item ->
         var x by remember(item) { mutableStateOf(empire.coordX.toString()) }

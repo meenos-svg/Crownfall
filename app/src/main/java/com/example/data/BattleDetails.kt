@@ -45,6 +45,11 @@ class BattleDetails(private val d: JsonObject) {
             "Royal title" to num(b, "title"), "VIP" to num(b, "vip"), "Alliance tech" to num(b, "alliance"))
     } ?: emptyList()
 
+    /** Each side's live alliance-tech stats (part 117): {"cavalry_atk_pct": 10, ...}. Empty for older reports. */
+    val attAtech: Map<String, Double> get() = sheet("att_atech")
+    val defAtech: Map<String, Double> get() = sheet("def_atech")
+    private fun sheet(k: String): Map<String, Double> = obj(k)?.mapNotNull { (key, v) -> (v as? JsonPrimitive)?.content?.toDoubleOrNull()?.let { key to it } }?.toMap() ?: emptyMap()
+
     /** Defence bonuses in percent, by source. */
     val defBonus: List<Pair<String, Double>> get() = defParts(obj("def_bonus"))
 

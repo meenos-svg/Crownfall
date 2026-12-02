@@ -375,12 +375,6 @@ data class Alliance(
         else -> "NONE"
     }
 
-    fun techLevel(type: AllianceTechType): Long = when (type) {
-        AllianceTechType.MARCH_SPEED -> techMarchLevel
-        AllianceTechType.RESOURCE_YIELD -> techYieldLevel
-        AllianceTechType.RALLY_ATTACK -> techAttackLevel
-        AllianceTechType.CITADEL_DEFENSE -> techDefenseLevel
-    }
 
     fun toCreateMap(): Map<String, Any> = mapOf(
         "realmId" to realmId,

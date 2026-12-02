@@ -442,17 +442,6 @@ class AllianceRepository(
         afterChange()
     }
 
-    suspend fun contributeAllianceTech(
-        empire: PlayerEmpire,
-        alliance: Alliance,
-        techType: AllianceTechType
-    ): Result<String> = supabaseResult {
-        val msg = rpc("contribute_alliance_tech", buildJsonObject { put("p_tech", techType.name) })
-            .decodeAs<String>()
-        afterChange()
-        msg
-    }
-
     // ------------------------------------------------------------------ leadership
 
     suspend fun inviteLord(

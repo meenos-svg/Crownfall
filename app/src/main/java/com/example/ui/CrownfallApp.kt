@@ -232,13 +232,18 @@ fun CrownfallMainShell(
     }
     if (allianceTechOpen && empire != null) {
         val tech by viewModel.allianceTech.collectAsStateWithLifecycle()
-        AllianceTechScreen(empire = empire, state = tech, nowMs = nowEpochMs, onLoad = viewModel::loadAllianceTech,
-            onDonate = viewModel::donateAllianceTech, onResearch = viewModel::researchAllianceTech,
-            onOpenShop = { honorShopOpen = true }, onDismiss = { allianceTechOpen = false })
+        val lastDonation by viewModel.lastDonation.collectAsStateWithLifecycle()
+        val techRanks by viewModel.techRankings.collectAsStateWithLifecycle()
+        AllianceTechScreen(empire = empire, state = tech, nowMs = nowEpochMs, lastDonation = lastDonation, rankings = techRanks,
+            onLoad = viewModel::loadAllianceTech, onDonate = viewModel::donateAllianceTech, onResearch = viewModel::startAllianceTechResearch,
+            onRecommend = viewModel::setAllianceTechRecommended, onClearCooldown = viewModel::clearDonationCooldown,
+            onLoadRankings = viewModel::loadTechRankings, onOpenShop = { honorShopOpen = true }, onDismiss = { allianceTechOpen = false })
     }
     if (honorShopOpen && empire != null) {
+        val store by viewModel.allianceStore.collectAsStateWithLifecycle()
+        LaunchedEffect(Unit) { viewModel.loadAllianceStore() }
         GemShopScreen(empire = empire, nowMs = nowEpochMs, onBuy = { item, arg -> viewModel.buyGemItem(item, arg, honor = true) },
-            onDismiss = { honorShopOpen = false }, honor = true)
+            onDismiss = { honorShopOpen = false }, honor = true, store = store, onStock = viewModel::stockAllianceStore)
     }
     if (gemShopOpen && empire != null) {
         GemShopScreen(empire = empire, nowMs = nowEpochMs, onBuy = { item, arg -> viewModel.buyGemItem(item, arg) }, onDismiss = { gemShopOpen = false },

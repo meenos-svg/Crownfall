@@ -91,7 +91,9 @@ data class TacticalReport(
     val trapsLeftByRound: List<Long>,
     val buffs: List<BuffLine>,
     val marchSize: Pair<Long, Long>,
-    val trapAtk: Double
+    val trapAtk: Double,
+    /** Part 117: each alliance-tech percent either side fought with. */
+    val allianceTech: List<BuffLine> = emptyList()
 ) {
     fun stacks(side: Side) = stackReports.filter { it.side == side }
     fun summary(side: Side) = if (side == Side.ATTACKER) attackerSummary else defenderSummary
@@ -254,7 +256,14 @@ data class TacticalReport(
             return TacticalReport(winner, n, battleTypeOf(d.target, log.battleType), side(Side.ATTACKER), side(Side.DEFENDER), high, ordered, snaps,
                 th, sim.trapsStart, trapsLeft, buffs,
                 reports.filter { it.side == Side.ATTACKER }.sumOf { it.initialCount } to reports.filter { it.side == Side.DEFENDER }.sumOf { it.initialCount },
-                sim.trapBuff)
+                sim.trapBuff, allianceTechLines(d.attAtech, d.defAtech))
+        }
+
+        /** Alliance-tech percent stats, both sides, in tree order. */
+        fun allianceTechLines(a: Map<String, Double>, d: Map<String, Double>): List<BuffLine> {
+            val order = AllianceTechConfig.NODES.flatMap { it.stats.keys }.distinct()
+            return (a.keys + d.keys).distinct().filter { AllianceStats.isPercent(it) }.sortedBy { order.indexOf(it).let { i -> if (i < 0) 999 else i } }
+                .map { BuffLine(AllianceStats.label(it), a[it] ?: 0.0, d[it] ?: 0.0) }
         }
 
         fun battleTypeOf(target: String, type: String): String = when {

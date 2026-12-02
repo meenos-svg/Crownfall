@@ -261,6 +261,7 @@ fun CitadelScreen(
     var healOpen by remember { mutableStateOf(false) }
     var forgeOpen by remember { mutableStateOf(false) }
     var embassyOpen by remember { mutableStateOf(false) }
+    var allianceHelpOpen by remember { mutableStateOf(false) }
     var hallTroop by remember { mutableStateOf<TroopType?>(null) }
     var quickOpen by remember { mutableStateOf(false) }
     var dioramaReady by remember { mutableStateOf(false) }
@@ -292,7 +293,7 @@ fun CitadelScreen(
             "FORGE" -> { forgeOpen = true }   // the Blacksmith Forge's own bubble opens the Armory
             "HEROES" -> onOpenHeroes()
             "EMBASSY" -> { onLoadEmbassy(); help.onLoad(); embassyOpen = true }
-            "HELP" -> help.onHelpAll()
+            "HELP" -> { help.onLoad(); allianceHelpOpen = true }
             "CHESTS" -> help.onOpenChests()
             "TRAPS" -> { selectedBuilding = BuildingType.WALL }   // the Wall's panel builds and repairs traps
             "REPORTS" -> onOpenScoutReports()
@@ -678,6 +679,7 @@ fun CitadelScreen(
             onDismiss = { embassyOpen = false }
         )
     }
+    if (allianceHelpOpen) AllianceHelpScreen(help, nowEpochMs, onDismiss = { allianceHelpOpen = false })
     if (forgeOpen) ArmoryScreen(empire, armory, onDismiss = { forgeOpen = false })
     if (healOpen) {
         HospitalHealScreen(
@@ -761,6 +763,10 @@ private fun buildDioramaStateJson(
             put("forges", bType == BuildingType.FORGE)
             put("heroes", bType == BuildingType.KEEP)
             put("embassy", bType == BuildingType.EMBASSY)
+            if (bType == BuildingType.EMBASSY && empire.allianceId.isNotBlank()) {
+                put("embassyHelp", true)
+                put("helps", helps)
+            }
             if (bType == BuildingType.ALLIANCE_HALL && empire.allianceId.isNotBlank()) {
                 put("allianceHall", true)
                 put("helps", helps)

@@ -398,8 +398,10 @@ fun RealmMapScreen(
         val art = mapArt ?: return@produceState
         value = withContext(Dispatchers.Default) {
             val tex = art.tex
+            // never crash the map over its ground: fall back to the plain baked ground
             if (tex == null) bakeGroundBitmap(g)
-            else GroundBaker.bakeFar(g, tex.scaled(64), com.example.data.RealmDecals.place(RealmTiles(g.terrain)), art.decalBitmaps)
+            else runCatching { GroundBaker.bakeFar(g, tex.scaled(64), com.example.data.RealmDecals.place(RealmTiles(g.terrain)), art.decalBitmaps) }
+                .getOrElse { bakeGroundBitmap(g) }
         }
     }
     val groundScope = androidx.compose.runtime.rememberCoroutineScope()

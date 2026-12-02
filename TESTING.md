@@ -892,3 +892,17 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Toggles: Alliance Territory, Show Resource Zones (the four zone rings with tile levels), Alliance Mark
 - [ ] The white box shows what the main map was looking at; pinch to zoom, drag to pan
 - [ ] Tap an empty spot: the main map jumps straight there. Tap a castle, boss or landmark: its details with Go
+
+## Isometric realm map (part 100: app + SQL 100)
+- [ ] Run SQL part 100 after part 97 (or after 99 if you have it); the notice says how many spawns moved or were cleared
+- [ ] The realm map is a tilted diamond grid: pinch to zoom stays under your fingers; you can't pan off the realm's edge
+- [ ] Close up: castles, strongholds, monsters, resource tiles, bosses and landmarks are shaded blocks; mountains and forests stand up; boss and stronghold bars show; your marches show a timer
+- [ ] Middle zoom: Lv pills on monsters and name plates on castles; resource labels hide
+- [ ] Far out: monsters and tiles disappear; castles, strongholds, bosses and landmarks become pins; alliance land is filled stronger
+- [ ] Alliance land: coloured fill with an outline only around its edge (no lines inside)
+- [ ] Tap any part of a castle (2x2) or a boss (3x3) and it's selected; far out, tap a pin
+- [ ] Nothing overlaps: no monster or tile on a castle or right next to its walls, no two monsters on one square
+- [ ] Teleport onto an idle monster: allowed, and the monster is gone; onto a tile someone is gathering: refused
+- [ ] Return, World overview, Targets and Go-to still move the map to the right place
+- [ ] Debug build: the toolbar on the right (0.25x / 0.6x / 1.2x, Demo realm, March)
+

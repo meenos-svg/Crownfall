@@ -6,6 +6,7 @@ What's still to build, and what to keep an eye on. Update this with every part.
 
 | Item | Where it came from | Notes |
 | :--- | :--- | :--- |
+| Isometric map: what's ours and what's next | Part 100 | Built from the isometric 4X spec with procedural block art everywhere (the painted sprites are off the map for now). Ours: tile sizes in dp (a tile ~45 dp at zoom 1), territory sizes (strongholds 13x13, held landmarks 7x7, banners their squares), idle monsters and tiles making way for castles. Still to do: **fog of war** (15x15 chunks, saved per player) and **A\* marches** around mountains with server-timed paths; new RoK-style realm paintings if wanted. |
 | Sanctuary revive rules | Part 59 | Ours: once a day after 3 daily quests, a quarter of the pool, 30 Food + 30 Wood a troop, pool kept 7 days. |
 | Bigger realm rules that are ours | Part 96 | 3x size (300 × 300 squares), march speed doubled per tile so trips are 1.5x, 3x monsters / tiles and 2x bosses. Realm 1 has a new 4,500 px painted map (part 97, made from `tools/realm/layout.py` and painted by Gemini in 9 pieces, stitched with `tools/realm/stitch.py`); realms 2 and 3 still use their old paintings stretched 3x, and need their own layouts and paintings (misty lakes, volcanic). A realm minimap (Gemini's overview painting) is not built yet. |
 | Mages at higher tiers | Part 52 | More troop tiers were promised; the roster stops at T4. |

@@ -120,11 +120,13 @@ object TierPicks {
 
     /**
      * Picked tier stacks too small to shield (part 111): they fight behind the full-size layers of their row.
-     * Only for marches picked by tier. Each entry: type, tier, count.
+     * Only for types picked at more than one tier. Each entry: type, tier, count.
      */
     fun smallLayers(army: Army): List<Triple<TroopType, Int, Long>> {
         val th = layerThreshold(army.units)
-        return army.tiers.flatMap { (t, m) -> m.filter { it.value in 1 until th }.map { Triple(t, it.key, it.value) } }
+        // only within a type picked at more than one tier: a lone small group isn't a layer in front of anything
+        return army.tiers.filterValues { m -> m.count { it.value > 0 } > 1 }
+            .flatMap { (t, m) -> m.filter { it.value in 1 until th }.map { Triple(t, it.key, it.value) } }
             .sortedWith(compareBy({ ORDER.indexOf(it.first) }, { it.second }))
     }
 

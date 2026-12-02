@@ -293,8 +293,15 @@ private fun ProfileBody(
                     Text("[${profile.allianceTag}] ", color = if (ally || isMe) RoyalAzure else EmberCrimson,
                         fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 18.sp)
                 }
-                Text(profile.username, color = nameColor, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold,
-                    fontSize = 21.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(profile.username, color = nameColor, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold,
+                        fontSize = 21.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    // part 115: an earned title, e.g. Wyrmslayer
+                    com.example.data.Cosmetics.titleName(profile.cosmeticTitle)?.let { t ->
+                        Text("🐲 $t", color = Color(0xFF3FBF7F), fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                            modifier = Modifier.testTag("profile_title"))
+                    }
+                }
             }
             if (isMe) IconButton(onClick = onRename) { Icon(Icons.Filled.Edit, "Rename", tint = WeatheredAsh) }
             else Spacer(Modifier.width(48.dp))

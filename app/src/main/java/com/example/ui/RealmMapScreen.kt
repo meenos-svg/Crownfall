@@ -176,6 +176,15 @@ sealed interface MapTarget {
         override val power: Long = dragon.hp
     }
 
+    /** The Ancient Wyrm (part 116). */
+    data class WyrmSite(val wyrm: com.example.data.WyrmInfo) : MapTarget {
+        override val id: String = wyrm.id
+        override val name: String = wyrm.name
+        override val coordX: Long = wyrm.coordX
+        override val coordY: Long = wyrm.coordY
+        override val power: Long = wyrm.hp
+    }
+
     data class CampSite(val camp: VisitorCamp) : MapTarget {
         override val id: String = camp.id
         override val name: String = "${camp.ownerName}'s camp"
@@ -278,7 +287,15 @@ fun RealmMapScreen(
     banners: List<com.example.data.TurfBanner> = emptyList(),
     onPlantBanner: (Long, Long) -> Unit = { _, _ -> },
     onBuildMine: (Long, Long, String) -> Unit = { _, _, _ -> },
-    onRallyBoss: (com.example.data.WorldSpawn, Boolean) -> Unit = { _, _ -> }
+    onRallyBoss: (com.example.data.WorldSpawn, Boolean) -> Unit = { _, _ -> },
+    // part 116: the Ancient Wyrm
+    wyrm: com.example.data.WyrmState? = null,
+    wyrmShop: com.example.data.WyrmShop? = null,
+    onStrikeWyrm: (com.example.data.WyrmInfo, Army) -> Unit = { _, _ -> },
+    onRallyWyrm: (com.example.data.WyrmInfo) -> Unit = {},
+    onLoadWyrmShop: () -> Unit = {},
+    onBuyWyrm: (String) -> Unit = {},
+    onSetCosmetics: (String?, String?) -> Unit = { _, _ -> }
 ) {
     val homeRealmId = homeEmpire.homeRealmId
     val shownRealmId = viewedRealmId.ifBlank { homeRealmId }
@@ -332,8 +349,10 @@ fun RealmMapScreen(
         (!visiting || campHere?.status == "CAMPED")
 
     val spawnsHere = spawns.filter { it.realmId == shownRealmId }
-    val allTargets = remember(kingdoms, strongholdsHere, campsHere, landmarksHere, dragonHere?.id, spawnsHere) {
-        listOfNotNull(dragonHere?.let { MapTarget.DragonSite(it) }) +
+    val wyrmHere = wyrm?.alive?.takeIf { !visiting }
+    var wyrmOpen by remember { mutableStateOf(false) }
+    val allTargets = remember(kingdoms, strongholdsHere, campsHere, landmarksHere, dragonHere?.id, spawnsHere, wyrmHere?.id) {
+        listOfNotNull(dragonHere?.let { MapTarget.DragonSite(it) }, wyrmHere?.let { MapTarget.WyrmSite(it) }) +
         spawnsHere.map { MapTarget.SpawnSite(it) } +
         strongholdsHere.map { MapTarget.StrongholdSite(it) } +
             landmarksHere.map { MapTarget.LandmarkSite(it) } +
@@ -430,6 +449,7 @@ fun RealmMapScreen(
         is MapTarget.CampSite -> EntityKind.CAMP
         is MapTarget.LandmarkSite -> if (t.landmark.kind == "CITADEL") EntityKind.CITADEL else EntityKind.LANDMARK
         is MapTarget.DragonSite -> EntityKind.DRAGON
+        is MapTarget.WyrmSite -> EntityKind.DRAGON
         is MapTarget.NpcSite -> if (t.node.targetType == "BASTION") EntityKind.BASTION else EntityKind.RESOURCE
         is MapTarget.SpawnSite -> when (t.spawn.kind) { "BOSS" -> EntityKind.BOSS; "TILE" -> EntityKind.RESOURCE; else -> EntityKind.MONSTER }
     }
@@ -491,6 +511,8 @@ fun RealmMapScreen(
         is MapTarget.DragonSite -> EntityVisual(Color(0xFF7A1E1E), Color(0xFFFF8A3D), "${t.dragon.name} • Lv ${t.dragon.level}",
             level = t.dragon.level, hp = t.dragon.hpFraction, pin = PinGlyph.DRAGON, flags = EntityVisual.MAJOR,
             sprite = "dragon", spriteW = 470f, anchorY = 0.70f)
+        is MapTarget.WyrmSite -> EntityVisual(Color(0xFF1E5A3C), Color(0xFF9B6BFF), "🐲 ${t.wyrm.name} • Lv ${t.wyrm.level}",
+            level = t.wyrm.level, hp = t.wyrm.hpFraction, pin = PinGlyph.DRAGON, flags = EntityVisual.MAJOR)
         is MapTarget.NpcSite -> if (t.node.targetType == "BASTION")
             EntityVisual(Color(0xFF2B2630), if (t.node.id == "bastion_5") Color(0xFF8A3DFF) else EmberCrimson, t.node.name,
                 level = t.node.level, pin = PinGlyph.LANDMARK, n1 = if (t.node.id == "bastion_5") 110 else 70, flags = EntityVisual.MAJOR,
@@ -734,6 +756,7 @@ fun RealmMapScreen(
             if (dragonRealm != null && !dragonRealm.isAlive && dragonRealm.respawnAtMs > 0L) {
                 DragonAwayBanner(dragonRealm, nowEpochMs)
             }
+            if (!visiting) WyrmBanner(wyrm, nowEpochMs, onOpen = { wyrmOpen = true })
             if (canFound && empire.allianceId.isNotBlank()) {
                 Surface(
                     color = BasaltSlate.copy(alpha = 0.9f),
@@ -1119,7 +1142,15 @@ fun RealmMapScreen(
     }
 
     // Tactical Target Command Bottom Sheet
-    selectedTarget?.takeIf { it !is MapTarget.StrongholdSite && it !is MapTarget.LandmarkSite && it !is MapTarget.DragonSite && it !is MapTarget.SpawnSite }?.let { target ->
+    // part 116: tapping the Wyrm opens its event screen
+    LaunchedEffect(selectedTarget) { if (selectedTarget is MapTarget.WyrmSite) { selectedTarget = null; wyrmOpen = true } }
+    if (wyrmOpen) WyrmEventScreen(
+        state = wyrm, shop = wyrmShop, empire = empire, alliance = alliance, nowEpochMs = nowEpochMs,
+        onStrike = onStrikeWyrm, onRally = onRallyWyrm, onLoadShop = onLoadWyrmShop, onBuy = onBuyWyrm,
+        onSetCosmetics = onSetCosmetics, onDismiss = { wyrmOpen = false }
+    )
+
+    selectedTarget?.takeIf { it !is MapTarget.StrongholdSite && it !is MapTarget.LandmarkSite && it !is MapTarget.DragonSite && it !is MapTarget.SpawnSite && it !is MapTarget.WyrmSite }?.let { target ->
         val isOwnCastle = target.id == empire.userId ||
             (target is MapTarget.CampSite && target.camp.ownerUid == empire.userId)
         val isResource = target is MapTarget.NpcSite && target.node.targetType == "RESOURCE"
@@ -1467,6 +1498,7 @@ private fun TargetsDialog(targets: List<MapTarget>, homeX: Long, homeY: Long, on
                         val c = when (t) {
                             is MapTarget.LandmarkSite -> if (t.landmark.isHeld) CrownGold else WeatheredAsh
                             is MapTarget.DragonSite -> EmberCrimson
+                            is MapTarget.WyrmSite -> ArcaneEmerald
                             is MapTarget.CampSite -> EmberCrimson
                             is MapTarget.StrongholdSite -> if (t.stronghold.callForAid) CrownGold else RoyalAzure
                             is MapTarget.PlayerCastle -> EmberCrimson

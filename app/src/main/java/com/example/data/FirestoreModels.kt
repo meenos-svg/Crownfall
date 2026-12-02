@@ -125,6 +125,10 @@ data class PlayerEmpire(
     val troopStacks: Map<String, Map<String, Long>> = emptyMap(),
     /** Wounded per type per tier (part 109); healing takes the highest tiers first. */
     val woundedStacks: Map<String, Map<String, Long>> = emptyMap(),
+    /** The Ancient Wyrm (parts 114-115): Scales to spend, and the title / avatar frame shown. */
+    val wyrmScales: Long = 0L,
+    val cosmeticTitle: String = "",
+    val frame: String = "",
     /** Research levels by key, e.g. FOOD_YIELD -> 3. */
     val research: Map<String, Long> = emptyMap(),
     val activeResearchKey: String = "",

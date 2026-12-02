@@ -114,7 +114,7 @@ fun CrownfallTopResourceHud(
                 Box(Modifier.size(66.dp).clip(CircleShape).clickable(onClick = onAvatarClick).testTag("hud_avatar")) {
                     Box(
                         Modifier.fillMaxSize().clip(CircleShape)
-                            .border(BorderStroke(2.5.dp, Brush.linearGradient(listOf(GildedHighlight, CrownGold, Color(0xFF7A5A20)))), CircleShape)
+                            .border(BorderStroke(2.5.dp, frameBrush(empire?.frame) ?: Brush.linearGradient(listOf(GildedHighlight, CrownGold, Color(0xFF7A5A20)))), CircleShape)
                             .padding(3.dp),
                         contentAlignment = Alignment.Center
                     ) {

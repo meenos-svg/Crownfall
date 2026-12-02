@@ -15,6 +15,9 @@ data class LordProfile(
     @SerialName("avatar_url") val avatarUrl: String? = null,
     val motto: String = "",
     @SerialName("lord_skin") val lordSkin: String = "IRON_LORD",
+    /** Part 115: an earned title (e.g. WYRMSLAYER) and avatar frame, or none. */
+    @SerialName("title") val cosmeticTitle: String? = null,
+    val frame: String? = null,
     @SerialName("keep_level") val keepLevel: Int = 1,
     val power: Long = 0,
     val honor: Long = 0,

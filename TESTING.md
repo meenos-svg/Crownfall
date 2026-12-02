@@ -996,3 +996,10 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Slain: rewards are 50% bigger; the killing blow and the top 3 get the Wyrmslayer title and Wyrmscale frame
 - [ ] Scales shop limits reset when the next Wyrm rises
 
+## The Ancient Wyrm, part 3: the app (part 116, app only)
+- [ ] Realm map: a "🐲 Ancient Wyrm rises in …" pill at the top; on Friday night it reads "… is awake • … left" and the Wyrm stands north of the Citadel
+- [ ] Tap the pill or the Wyrm: the event screen shows its health with the phase marks, the three phases (current one lit), your damage / hits / rank / Scales, Lords and Alliances boards and the rewards
+- [ ] Strike: pick troops (tiers, meat shields) and march; Rally sends an alliance rally
+- [ ] The strike's report (Mail → Dragon & Wyrm) shows damage, its health before → after, phases crossed, your layers and a round-by-round feed; "nobody died"
+- [ ] Scales Shop: buy items until the weekly limit; Titles & Frames: once earned, pick Wyrmslayer and the Wyrmscale frame; the HUD portrait ring turns emerald-violet and your profile shows "🐲 Wyrmslayer"
+

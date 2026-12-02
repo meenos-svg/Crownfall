@@ -84,7 +84,7 @@ fun EventsScreen(status: EventStatus?, nowEpochMs: Long, onRefresh: () -> Unit, 
                     val banner = namedArt("event_banner_${k.name.lowercase()}")   // part 93
                     if (banner != 0) androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(banner), k.title,
                         contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-                        modifier = Modifier.fillMaxWidth().aspectRatio(1.8f).clip(RoundedCornerShape(12.dp))
+                        modifier = Modifier.fillMaxWidth().aspectRatio(2.4f).clip(RoundedCornerShape(12.dp))
                             .border(BorderStroke(2.dp, CrownGold), RoundedCornerShape(12.dp)).testTag("event_banner"))
                     Surface(color = EPanel, border = BorderStroke(2.dp, CrownGold), shape = RoundedCornerShape(12.dp)) {
                         Column(Modifier.padding(14.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {

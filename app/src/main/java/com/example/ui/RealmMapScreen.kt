@@ -501,7 +501,7 @@ fun RealmMapScreen(
                 else -> { val locked = !com.example.data.Monsters.unlocked(empire, sp.level)
                     EntityVisual(if (locked) Color(0xFF6B6B6B) else if (sp.level >= 15) Color(0xFF7B3FC4) else Color(0xFFB0302A),
                         level = sp.level, flags = if (locked) EntityVisual.LOCKED else 0,
-                        sprite = "mon${(sp.level.coerceAtLeast(1) - 1) % 5 + 1}", spriteW = 150f, anchorY = 0.70f,
+                        sprite = "mon${(sp.level.coerceAtLeast(1) - 1) % 5 + 1}", spriteW = 170f, anchorY = 0.84f,
                         tag = com.example.data.Monsters.family(sp.level)) }
             }
         }
@@ -525,7 +525,7 @@ fun RealmMapScreen(
                     EntityKind.RESOURCE -> { val rt = listOf(ResourceType.FOOD, ResourceType.TIMBER, ResourceType.STONE, ResourceType.GOLD)[e.level % 4]
                         EntityVisual(resColor(rt), level = e.level, sprite = resSprite(rt), spriteW = 175f, anchorY = 0.62f, tag = fieldName(rt), tagColor = Color(0xFFE8D9A8)) }
                     EntityKind.MONSTER -> EntityVisual(if (e.level >= 15) Color(0xFF7B3FC4) else Color(0xFFB0302A), level = e.level,
-                        sprite = "mon${(e.level - 1) % 5 + 1}", spriteW = 150f, anchorY = 0.70f, tag = com.example.data.Monsters.family(e.level))
+                        sprite = "mon${(e.level - 1) % 5 + 1}", spriteW = 170f, anchorY = 0.84f, tag = com.example.data.Monsters.family(e.level))
                     EntityKind.CAMP -> EntityVisual(c, label = e.name, pin = PinGlyph.FORTRESS, sprite = "camp", spriteW = 260f, anchorY = 0.62f)
                 }
             }, List(demo.entities.size) { null })

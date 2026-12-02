@@ -56,7 +56,15 @@ fun itemArtRes(key: String): Int = when {
     key.startsWith("BUILD_SPEEDUP") -> R.drawable.item_build_speedup
     key.startsWith("RESEARCH_SPEEDUP") -> R.drawable.item_research_speedup
     key.startsWith("TRAIN_SPEEDUP") -> R.drawable.item_train_speedup
-    key.startsWith("HEAL_SPEEDUP") || key == "FIELD_SURGEON" -> R.drawable.item_heal_speedup
+    key.startsWith("HEAL_SPEEDUP") -> R.drawable.item_heal_speedup
+    key == "FIELD_SURGEON" -> R.drawable.item_field_surgeon
+    key == "RALLY_RECALL" -> R.drawable.item_rally_recall
+    key == "RECRUITS" -> R.drawable.item_recruits
+    key == "ELITE_RIDERS" -> R.drawable.item_elite_riders
+    key.startsWith("FOOD_") -> R.drawable.item_crate_food
+    key.startsWith("TIMBER_") -> R.drawable.item_crate_wood
+    key.startsWith("STONE_") -> R.drawable.item_crate_stone
+    key.startsWith("GOLD_") -> R.drawable.item_crate_gold
     key == "EXTINGUISH" -> R.drawable.item_extinguish
     key.startsWith("VIP_") -> R.drawable.item_vip
     key == "RATION_SEAL" -> R.drawable.item_ration_seal
@@ -71,4 +79,12 @@ fun ItemIcon(key: String, emoji: String, size: androidx.compose.ui.unit.Dp, modi
     val res = itemArtRes(key)
     if (res != 0) Image(painterResource(res), null, modifier = modifier.then(Modifier.size(size)))
     else androidx.compose.material3.Text(emoji, fontSize = (size.value * 0.68f).sp, modifier = modifier)
+}
+
+/** Painted research branch icon (part 91): research_<branch>.webp. */
+fun researchBranchRes(name: String): Int = when (name) {
+    "DEVELOPMENT" -> R.drawable.research_development; "ECONOMY" -> R.drawable.research_economy
+    "COMBAT" -> R.drawable.research_combat; "ARCANE" -> R.drawable.research_arcane
+    "TRAPS" -> R.drawable.research_traps; "MASTERY" -> R.drawable.research_mastery
+    else -> 0
 }

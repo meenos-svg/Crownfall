@@ -45,6 +45,12 @@ class PaintedArtTest {
     fun `item icons are shipped`() {
         for (n in listOf("shield", "cloak", "war_horn", "iron_ward", "teleport_random", "teleport_territory", "teleport_precise", "march_recall",
                 "speedup", "build_speedup", "research_speedup", "train_speedup", "heal_speedup", "extinguish", "vip", "ration_seal",
-                "builder_hammer", "talent_reset")) assertTrue("item_$n", drawable("item_$n").exists())
+                "builder_hammer", "talent_reset", "crate_food", "crate_wood", "crate_stone", "crate_gold",
+                "rally_recall", "field_surgeon", "recruits", "elite_riders")) assertTrue("item_$n", drawable("item_$n").exists())
+    }
+
+    @Test
+    fun `research branches have icons`() {
+        for (b in com.example.data.ResearchBranch.entries) assertTrue("research_${b.name.lowercase()}", drawable("research_${b.name.lowercase()}").exists())
     }
 }

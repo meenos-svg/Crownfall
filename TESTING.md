@@ -829,3 +829,8 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Training Hall: each troop shows its squad; tapping tiers I–IV on the strip swaps the picture (locked tiers grey)
 - [ ] Heroes: every hero card shows a portrait (grey until summoned); opening a hero shows it large
 - [ ] Realm: tapping a Beast Pack / Bandit / Harpy / Iron Golem or a rally boss shows its picture above the name
+
+## Painted monster markers (part 89, app only)
+- [ ] Realm map: monsters show as their painted picture (wolves, bandit camp, harpies, golem, outpost) with "Lv N" under them; ones above your hunting level are faded
+- [ ] Rally bosses show their own picture (Dreadfang … Sovereign Behemoth) with the ☠ name
+- [ ] Tapping a Fortified Outpost or the Sovereign Behemoth shows its picture in the panel

@@ -26,9 +26,11 @@ class PaintedArtTest {
 
     @Test
     fun `monsters and bosses have art`() {
-        for (n in 1..4) {
+        for (n in 1..5) {
             assertTrue("monster_$n", drawable("monster_$n").exists())
             assertTrue("boss_$n", drawable("boss_$n").exists())
+            // realm map markers (part 89)
+            for (k in listOf("mon$n", "boss$n")) assertTrue(k, listOf(File("src/main/assets/mapsprites/$k.webp"), File("app/src/main/assets/mapsprites/$k.webp")).any { it.exists() })
         }
     }
 }

@@ -372,7 +372,8 @@ fun RealmMapScreen(
             listOf(
                 "castle1", "castle2", "castle3", "stronghold", "bastion", "obsidian", "camp",
                 "lm_mine", "lm_quarry", "lm_lumber", "lm_farm", "lm_shrine",
-                "res_food", "res_timber", "res_stone", "res_gold"
+                "res_food", "res_timber", "res_stone", "res_gold",
+                "mon1", "mon2", "mon3", "mon4", "mon5", "boss1", "boss2", "boss3", "boss4", "boss5"   // part 89
             ).mapNotNull { name ->
                 runCatching {
                     appContext.assets.open("mapsprites/$name.webp").use { BitmapFactory.decodeStream(it)?.asImageBitmap() }
@@ -689,12 +690,20 @@ fun RealmMapScreen(
                         if (showLabels) drawMapLabel(textMeasurer, "Lv ${sp.level}", Offset(pos.x, pos.y + markerS * 0.9f), ParchmentIvory)
                     }
                     "BOSS" -> {
-                        val sprite = sprites["bastion"]
-                        if (sprite != null) drawMapSprite(sprite, pos, markerS * 3.2f) else drawBastion(pos, markerS * 0.8f)
-                        drawMapLabel(textMeasurer, "☠ ${com.example.data.Bosses.of(sp.level).name}", Offset(pos.x, pos.y + markerS * 1.1f), EmberCrimson)
+                        val boss = com.example.data.Bosses.of(sp.level)
+                        val sprite = sprites["boss${boss.tier}"] ?: sprites["bastion"]
+                        if (sprite != null) drawMapSprite(sprite, pos, markerS * 3.6f, anchorY = 0.7f) else drawBastion(pos, markerS * 0.8f)
+                        drawMapLabel(textMeasurer, "☠ ${boss.name}", Offset(pos.x, pos.y + markerS * 1.2f), EmberCrimson)
                     }
                     else -> {
                         val locked = !com.example.data.Monsters.unlocked(empire, sp.level)
+                        val monSprite = sprites["mon${(sp.level.coerceAtLeast(1) - 1) % 5 + 1}"]
+                        if (monSprite != null) {
+                            // part 89: the painted monster, faded while it's above your hunting level
+                            drawMapSprite(monSprite, pos, markerS * 2.6f, anchorY = 0.7f, alpha = if (locked) 0.55f else 1f)
+                            drawMapLabel(textMeasurer, "Lv ${sp.level}", Offset(pos.x, pos.y + markerS * 0.95f), if (locked) WeatheredAsh else ParchmentIvory)
+                            return@forEach
+                        }
                         drawCircle(Color(0xAA1A1622), radius = markerS * 0.62f, center = pos)
                         drawCircle(if (locked) Color(0xFF6B6B6B) else EmberCrimson, radius = markerS * 0.62f, center = pos,
                             style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2f))

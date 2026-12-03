@@ -362,6 +362,7 @@ data class Alliance(
     val memberCount: Long = 1L,
     val totalPower: Long = 0L,
     val openJoin: Boolean = true,
+    val minPower: Long = 0L,   // power needed to join or ask (part 122); invites skip it
     val techMarchLevel: Long = 0L,
     val techYieldLevel: Long = 0L,
     val techAttackLevel: Long = 0L,

@@ -198,8 +198,8 @@ class CrownfallViewModel(
         allianceHub.leaderboard(realmId).onFailure { postMessage(it.localizedMessage ?: "Couldn't load rankings.") }
             .getOrDefault(emptyList())
 
-    fun updateAllianceSettings(name: String, motto: String, crest: String, openJoin: Boolean) = runAction {
-        allianceHub.updateAlliance(name, motto, crest, openJoin)
+    fun updateAllianceSettings(name: String, tag: String, motto: String, crest: String, openJoin: Boolean, minPower: Long) = runAction {
+        allianceHub.updateAlliance(name, tag, motto, crest, openJoin, minPower)
             .onSuccess { postMessage("Alliance settings saved.") }
             .onFailure { postMessage(it.localizedMessage ?: "Couldn't save settings.") }
     }

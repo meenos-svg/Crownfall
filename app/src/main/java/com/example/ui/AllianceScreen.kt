@@ -122,7 +122,7 @@ fun AllianceScreen(
     members: List<AllianceMemberInfo> = emptyList(),
     applications: List<AllianceApplication> = emptyList(),
     myApplications: List<AllianceApplication> = emptyList(),
-    onUpdateSettings: (String, String, String, Boolean) -> Unit = { _, _, _, _ -> },
+    onUpdateSettings: (name: String, tag: String, motto: String, crest: String, openJoin: Boolean, minPower: Long) -> Unit = { _, _, _, _, _, _ -> },
     onSetAnnouncement: (String) -> Unit = {},
     onSetRank: (String, Int) -> Unit = { _, _ -> },
     onApply: (Alliance, String) -> Unit = { _, _ -> },
@@ -132,6 +132,7 @@ fun AllianceScreen(
 ) {
     if (currentAlliance == null) {
         AllianceDirectoryView(
+            myPower = empire.power,
             allAlliances = allAlliances,
             myInvites = myInvites,
             onCreateAlliance = onCreateAlliance,
@@ -149,7 +150,7 @@ fun AllianceScreen(
         if (showSettings && overview != null) {
             AllianceSettingsDialog(
                 overview = overview,
-                onSave = { n, m, c, o -> onUpdateSettings(n, m, c, o); showSettings = false },
+                onSave = { n, t, m, c, o, mp -> onUpdateSettings(n, t, m, c, o, mp); showSettings = false },
                 onDismiss = { showSettings = false }
             )
         }
@@ -267,6 +268,7 @@ private fun AllianceSubTabChip(
 
 @Composable
 private fun AllianceDirectoryView(
+    myPower: Long,
     myApplications: List<AllianceApplication>,
     onApply: (Alliance, String) -> Unit,
     onCancelApplication: (AllianceApplication) -> Unit,
@@ -411,9 +413,20 @@ private fun AllianceDirectoryView(
                                 style = MonoStatStyle,
                                 color = CrownGold
                             )
+                            if (alliance.minPower > 0) {
+                                Text(
+                                    text = "Needs ${formatCompact(alliance.minPower)} power to join",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = if (myPower >= alliance.minPower) WeatheredAsh else EmberCrimson
+                                )
+                            }
                         }
                         Spacer(Modifier.width(8.dp))
-                        if (alliance.openJoin) {
+                        if (alliance.minPower > 0 && myPower < alliance.minPower) {
+                            OutlinedButton(onClick = {}, enabled = false, border = BorderStroke(1.dp, EtchedSteel)) {
+                                Text("Too weak", style = MaterialTheme.typography.labelSmall, color = WeatheredAsh)
+                            }
+                        } else if (alliance.openJoin) {
                             CrimsonButton(
                                 text = "Join",
                                 onClick = { onJoinAlliance(alliance, null) },

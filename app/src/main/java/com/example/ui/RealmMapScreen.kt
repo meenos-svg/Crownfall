@@ -948,7 +948,7 @@ fun RealmMapScreen(
         if (live == null) speedMarch = null else {
             val total = (live.arrivesAtEpochMs - live.departedAtEpochMs).coerceAtLeast(1000L)
             val left = live.arrivesAtEpochMs - nowEpochMs
-            MarchSpeedupDialog(left, 1f - left.toFloat() / total, empire.speedups,
+            MarchSpeedupDialog(left, 1f - left.toFloat() / total, empire,
                 onPace = { faster -> onSpeedupMarch(live, faster); speedMarch = null },
                 onRecall = { onRecallMarch(live); speedMarch = null },
                 onDismiss = { speedMarch = null },

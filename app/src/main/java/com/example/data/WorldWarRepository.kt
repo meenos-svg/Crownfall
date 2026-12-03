@@ -218,7 +218,7 @@ class WorldWarRepository(
         GameSignals.poke()
     }
 
-    /** Hurry a marching army: FAST cuts 25% of the time left (1 hourglass), FASTER 50% (2 hourglasses). */
+    /** Hurry a marching army: FAST cuts 25% of the time left, FASTER 50%. Paid with a Pace item, 60m speed-ups or Gems (part 119). */
     suspend fun speedupMarch(march: WorldMarch, pace: String): Result<Unit> = supabaseResult {
         client.postgrest.rpc("speedup_march", buildJsonObject { put("p_march", march.id); put("p_pace", pace) })
         GameSignals.poke()

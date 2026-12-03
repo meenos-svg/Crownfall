@@ -202,7 +202,7 @@ fun MarchPill(title: String, leftMs: Long, progress: Float, scout: Boolean, onSp
 
 /** Speed up / recall a marching army. */
 @Composable
-fun MarchSpeedupDialog(leftMs: Long, progress: Float, hourglasses: Long, onPace: (faster: Boolean) -> Unit, onRecall: () -> Unit, onDismiss: () -> Unit,
+fun MarchSpeedupDialog(leftMs: Long, progress: Float, empire: com.example.data.PlayerEmpire, onPace: (faster: Boolean) -> Unit, onRecall: () -> Unit, onDismiss: () -> Unit,
                        onInstantReturn: (() -> Unit)? = null) {
     Dialog(onDismissRequest = onDismiss) {
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp)).background(Color(0xFF1E2126)).border(BorderStroke(1.dp, Color(0xFF4A4A50)), RoundedCornerShape(6.dp)).padding(14.dp),
@@ -212,8 +212,8 @@ fun MarchSpeedupDialog(leftMs: Long, progress: Float, hourglasses: Long, onPace:
             Box(Modifier.fillMaxWidth().height(8.dp).background(Color(0xFF0E1014))) {
                 Box(Modifier.fillMaxHeight().fillMaxWidth(progress.coerceIn(0f, 1f)).background(Color(0xFF3B9AD8)))
             }
-            PaceRow("🐎", "Faster Pace", "Cut the march time left by 50%.", 2, hourglasses) { onPace(true) }
-            PaceRow("🐴", "Fast Pace", "Cut the march time left by 25%.", 1, hourglasses) { onPace(false) }
+            PaceRow("🐎", "Faster Pace", "Cut the march time left by 50%.", empire, faster = true) { onPace(true) }
+            PaceRow("🐴", "Fast Pace", "Cut the march time left by 25%.", empire, faster = false) { onPace(false) }
             onInstantReturn?.let { go ->   // VIP 2 (part 74)
                 Text("⚡ Return now with ${(progress.coerceIn(0f, 1f) * 100).toInt()}% of the load • VIP 2, once a day", color = RingGold, fontSize = 14.sp,
                     modifier = Modifier.fillMaxWidth().background(Color(0xFF15181C), RoundedCornerShape(4.dp)).clickable(onClick = go).padding(12.dp).testTag("march_instant_return"))
@@ -227,13 +227,16 @@ fun MarchSpeedupDialog(leftMs: Long, progress: Float, hourglasses: Long, onPace:
 }
 
 @Composable
-private fun PaceRow(icon: String, title: String, text: String, cost: Int, have: Long, onUse: () -> Unit) {
-    val can = have >= cost
+private fun PaceRow(icon: String, title: String, text: String, empire: com.example.data.PlayerEmpire, faster: Boolean, onUse: () -> Unit) {
+    // part 119: a Pace item, else 60m speed-ups, else Gems
+    val pay = com.example.data.MarchPace.pay(empire, faster)
+    val can = pay != null
+    val cost = if (faster) 2 else 1
     Row(Modifier.fillMaxWidth().background(Color(0xFF15181C), RoundedCornerShape(4.dp)).padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.size(54.dp).background(Brush.radialGradient(listOf(Color(0xFFE08A2B), Color(0xFF7A2A10))), RoundedCornerShape(4.dp)),
                 contentAlignment = Alignment.Center) { Text(icon, fontSize = 28.sp) }
-            Text("⌛ $cost", color = RingGold, fontSize = 13.sp)
+            Text(com.example.data.MarchPace.owned(empire, faster), color = RingGold, fontSize = 13.sp)
         }
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
@@ -244,7 +247,8 @@ private fun PaceRow(icon: String, title: String, text: String, cost: Int, have: 
             Modifier.clip(RoundedCornerShape(4.dp)).background(if (can) Brush.verticalGradient(listOf(Color(0xFF4A6FB5), Color(0xFF2B4478))) else Brush.verticalGradient(listOf(Color(0xFF3A3530), Color(0xFF26221E))))
                 .clickable(enabled = can, onClick = onUse).padding(horizontal = 22.dp, vertical = 10.dp).testTag("pace_$cost"),
             contentAlignment = Alignment.Center
-        ) { Text("Use", color = if (can) Color.White else Color(0xFF8A8A8A), fontSize = 15.sp) }
+        ) { Text(pay?.label ?: "💎 ${if (faster) com.example.data.MarchPace.FASTER_GEMS else com.example.data.MarchPace.FAST_GEMS}",
+                color = if (can) Color.White else Color(0xFF8A8A8A), fontSize = 15.sp) }
     }
 }
 

@@ -1022,3 +1022,8 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Tap Duel / Wyrm / Arena / Campaign / Rise: each opens its screen; Throne War and Red Dragon show their rules
 - [ ] The Campaign button is gone from the right-hand HUD (it's a row in the Event Center now)
 
+## March pace fix (part 119: app + SQL 119)
+- [ ] Run SQL part 119
+- [ ] Send a march, tap Speed up: with no 60m speed-ups the buttons read 💎 150 / 💎 300 and work
+- [ ] With a 25% March Recall in the bag, Fast Pace reads "Owned: n" and uses it first
+

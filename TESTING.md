@@ -1014,3 +1014,8 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Test DB: run `supabase/tests/alliance_tech.sql` after 107-117; every line prints, nothing errors
 - [ ] Until part 118 ships, the old Alliance Tech screen shows no nodes: that's expected
 
+## March pace fix (part 119: app + SQL 119)
+- [ ] Run SQL part 119
+- [ ] Send a march, tap Speed up: with no 60m speed-ups the buttons read 💎 150 / 💎 300 and work
+- [ ] With a 25% March Recall in the bag, Fast Pace reads "Owned: n" and uses it first
+

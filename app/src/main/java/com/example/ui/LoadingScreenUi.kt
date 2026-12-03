@@ -16,6 +16,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -83,7 +84,12 @@ val LOADING_TIPS = listOf(
  * how far start-up has really got, and a rotating tip. [stage] drives the bar; it never goes backwards.
  */
 @Composable
-fun GameLoadingScreen(stage: BootStage, modifier: Modifier = Modifier) {
+fun GameLoadingScreen(
+    stage: BootStage, modifier: Modifier = Modifier,
+    /** Part 123: a newer build to offer, download and install; null = none. */
+    update: com.example.update.UpdateState? = null,
+    onDownload: () -> Unit = {}, onInstall: () -> Unit = {}, onLater: () -> Unit = {}
+) {
     val progress = remember { Animatable(0f) }
     LaunchedEffect(stage) {
         // ease toward this stage's mark; the last stretch fills quickly
@@ -122,6 +128,9 @@ fun GameLoadingScreen(stage: BootStage, modifier: Modifier = Modifier) {
 
             Spacer(Modifier.weight(1f))
 
+            if (update != null) {
+                UpdatePanel(update, onDownload, onInstall, onLater)
+            } else {
             // the tip, cross-fading
             AnimatedContent(targetState = tip, transitionSpec = { fadeIn(tween(600)) togetherWith fadeOut(tween(600)) }, label = "tip") { i ->
                 Text("Tip: " + LOADING_TIPS[i], color = Color(0xFFE6DCC6), fontSize = 13.sp, textAlign = TextAlign.Center, lineHeight = 18.sp,
@@ -143,7 +152,64 @@ fun GameLoadingScreen(stage: BootStage, modifier: Modifier = Modifier) {
                 Text(stage.line, color = Color(0xFFE8C25A), fontSize = 13.sp, fontFamily = FontFamily.Serif, modifier = Modifier.weight(1f))
                 Text("${(progress.value * 100).toInt()}%", color = Color(0xFFE6DCC6), fontSize = 13.sp, fontWeight = FontWeight.Bold)
             }
+            }
             Text("v${BuildConfig.VERSION_NAME}", color = Color(0x80E6DCC6), fontSize = 10.sp, modifier = Modifier.align(Alignment.End).padding(bottom = 6.dp))
         }
+    }
+}
+
+/** Part 123: the update offer, the download bar and the install step, in the loading screen's own look. */
+@Composable
+private fun UpdatePanel(u: com.example.update.UpdateState, onDownload: () -> Unit, onInstall: () -> Unit, onLater: () -> Unit) {
+    val goldText = Color(0xFFE8C25A); val ink = Color(0xFFE6DCC6)
+    fun mb(b: Long) = "%.1f MB".format(b / 1_048_576.0)
+    Column(Modifier.fillMaxWidth().padding(bottom = 18.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xD9140E0A))
+        .border(BorderStroke(1.dp, Color(0xFF8A6A2A)), RoundedCornerShape(12.dp)).padding(16.dp).testTag("update_panel"),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(when (u) {
+            is com.example.update.UpdateState.Offer -> "A new version is ready"
+            is com.example.update.UpdateState.Downloading -> "Downloading update…"
+            is com.example.update.UpdateState.Ready -> "Update downloaded"
+            is com.example.update.UpdateState.Failed -> "The update didn't download"
+        }, color = goldText, fontSize = 18.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold)
+        Text("v${BuildConfig.VERSION_NAME}  →  v${u.info.versionName}" + if (u.info.sizeBytes > 0) "  ·  ${mb(u.info.sizeBytes)}" else "",
+            color = ink, fontSize = 13.sp)
+        when (u) {
+            is com.example.update.UpdateState.Downloading -> {
+                Box(Modifier.fillMaxWidth().height(18.dp).clip(RoundedCornerShape(9.dp)).background(Color(0xCC140E0A))
+                    .border(BorderStroke(1.5.dp, Brush.horizontalGradient(listOf(Color(0xFF6B4A1A), Color(0xFFE8C25A), Color(0xFF6B4A1A)))), RoundedCornerShape(9.dp))
+                    .padding(3.dp)) {
+                    Box(Modifier.fillMaxHeight().fillMaxWidth(u.fraction.coerceAtLeast(0.02f)).clip(RoundedCornerShape(6.dp))
+                        .background(Brush.verticalGradient(listOf(Color(0xFFFFD36B), Color(0xFFD9822B), Color(0xFF9A3E12)))))
+                }
+                Row(Modifier.fillMaxWidth()) {
+                    Text("${mb(u.done)} / ${if (u.total > 0) mb(u.total) else "…"}", color = ink, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                    Text("${(u.fraction * 100).toInt()}%", color = ink, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+            is com.example.update.UpdateState.Ready -> {
+                Text("Tap Install, then Update in the box Android shows. Your progress is kept on the server.", color = ink, fontSize = 12.sp, textAlign = TextAlign.Center)
+                UpdateButton("Install", Modifier.fillMaxWidth().testTag("update_install"), onInstall)
+            }
+            is com.example.update.UpdateState.Failed -> {
+                Text(u.message, color = Color(0xFFE0786A), fontSize = 12.sp, textAlign = TextAlign.Center)
+                UpdateButton("Try again", Modifier.fillMaxWidth().testTag("update_retry"), onDownload)
+            }
+            is com.example.update.UpdateState.Offer -> {
+                Text("New features and fixes. Your progress is kept on the server.", color = ink, fontSize = 12.sp, textAlign = TextAlign.Center)
+                UpdateButton("Download update", Modifier.fillMaxWidth().testTag("update_download"), onDownload)
+            }
+        }
+        if (u !is com.example.update.UpdateState.Downloading) Text("Later", color = Color(0xFFB59B74), fontSize = 14.sp,
+            modifier = Modifier.clip(RoundedCornerShape(6.dp)).clickable(onClick = onLater).padding(horizontal = 16.dp, vertical = 6.dp).testTag("update_later"))
+    }
+}
+
+@Composable
+private fun UpdateButton(text: String, modifier: Modifier, onClick: () -> Unit) {
+    Box(modifier.height(46.dp).clip(RoundedCornerShape(8.dp))
+        .background(Brush.verticalGradient(listOf(Color(0xFFFFD36B), Color(0xFFC9882A))))
+        .clickable(onClick = onClick), contentAlignment = Alignment.Center) {
+        Text(text, color = Color(0xFF2A1A08), fontSize = 16.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif)
     }
 }

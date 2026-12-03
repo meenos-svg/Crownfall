@@ -1051,3 +1051,9 @@ Most need a second Google account (a friend or a second phone).
 - [ ] The app's name under its icon reads "The Final Oath"; the sign-in screen title too
 - [ ] System mail and room notices come from "The Final Oath"; new lords get "Welcome to The Final Oath"
 
+## Updates from the loading screen (part 123, app + CI)
+- [ ] After this merges, the next build publishes `version.json` next to the APK on the "latest" release
+- [ ] Install that build, then merge anything else: on the next launch the loading screen shows "A new version is ready" with the versions and size
+- [ ] Download update: the gold bar shows MB and %; then Android's installer opens (first time: allow installs from The Final Oath, come back, tap Install)
+- [ ] Later skips it for this launch; with no network the game starts as normal
+

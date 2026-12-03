@@ -1081,3 +1081,12 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Aether Reach: the Sovereign Citadel and its turrets stand on the dark marsh, not in water
 - [ ] Emberfall: the Ancient Shrine and the bastions stand on open ground
 - [ ] Realm 1 looks the same as before
+
+## Teleports and Realm Passage (part 125: app + SQL 125)
+- [ ] Run SQL part 125
+- [ ] Gem Shop → Territory Teleport: lands a few squares from one of your alliance's strongholds; with no stronghold, near your leader or another member
+- [ ] Random Teleport: lands on open ground in the outer zones every time (no "No open ground found")
+- [ ] Precise Teleport still lands on the square you type
+- [ ] Map → Realms: "Move to <realm>" buttons for the other realms; the confirm shows the cost (free at Castle ≤ 6, once) and that you leave your alliance
+- [ ] Moving: castle appears in the new realm with an 8-hour shield and a welcome mail; you're out of your old alliance (a leader's alliance passes to an officer, or disbands if alone)
+- [ ] Moving again within 7 days is refused with the time left; moving with troops out is refused

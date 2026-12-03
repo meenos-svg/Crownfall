@@ -851,6 +851,17 @@ class CrownfallViewModel(
         }
     }
 
+    fun migrateRealm(realmId: String, realmName: String) {
+        runAction {
+            empireRepository.migrateRealm(realmId)
+                .onSuccess {
+                    _viewedRealmId.value = null; empireRepository.setViewedRealm(null)
+                    postMessage("Your castle now stands in $realmName. An 8-hour shield guards your arrival.")
+                }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't move realms.") }
+        }
+    }
+
     fun buyGemItem(item: com.example.data.GemItem, arg: kotlinx.serialization.json.JsonObject = kotlinx.serialization.json.JsonObject(emptyMap()), honor: Boolean = false, useItem: Boolean = false) {
         runAction {
             empireRepository.gemShopBuy(item, arg, honor, useItem)

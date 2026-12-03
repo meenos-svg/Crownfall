@@ -1041,3 +1041,8 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Profile → Settings: "Red screen edge when attacked" turns it off and on at once
 - [ ] With the phone's "Remove animations" on, the glow holds still
 
+## Loading screen (part 122, app only)
+- [ ] Cold-start the app: the citadel art slowly pushes in under the gold CROWNFALL crest; the bar fills through "Opening the gates…", "Raising your Obsidian Citadel…", "Entering the realm…"
+- [ ] It stays at least ~2 s, fades out into the city, and never longer than 20 s even on a bad connection
+- [ ] Tips change every 4 s; the version shows bottom-right
+

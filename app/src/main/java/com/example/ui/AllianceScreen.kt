@@ -195,6 +195,7 @@ fun AllianceScreen(
                             myAllianceId = currentAlliance.id, myRealmId = currentAlliance.realmId, onLoad = onLoadLeaderboard
                         )
                         AlliancePage.ACTIVITY -> AllianceLogPage(overview, nowEpochMs)
+                        AlliancePage.ALLIANCE_TECH -> Unit   // opened as its own screen, never as a page
                         AlliancePage.TERRITORY -> AllianceTerritoryPage(overview)
                         AlliancePage.ROSTER -> if (members.isEmpty()) {
                             AllianceRosterPanel(
@@ -222,7 +223,7 @@ fun AllianceScreen(
                             alliance = currentAlliance, overview = overview, myRank = myRank, nowEpochMs = nowEpochMs,
                             aidOpen = aidRequests.count { it.requesterUid != empire.userId },
                             activeRallies = rallies.size,
-                            onOpen = { page = it }, onEditAnnouncement = { showAnnouncement = true }
+                            onOpen = { if (it == AlliancePage.ALLIANCE_TECH) onContributeTech() else page = it }, onEditAnnouncement = { showAnnouncement = true }
                         )
                         1 -> AllianceRanksTab(
                             members = members, applications = applications.size, myRank = myRank, nowEpochMs = nowEpochMs,
@@ -230,7 +231,7 @@ fun AllianceScreen(
                         )
                         else -> AllianceManageTab(
                             alliance = currentAlliance, myRank = myRank, applications = applications.size,
-                            onOpen = { page = it }, onSettings = { showSettings = true }, onQuit = onLeaveOrDisband
+                            onOpen = { if (it == AlliancePage.ALLIANCE_TECH) onContributeTech() else page = it }, onSettings = { showSettings = true }, onQuit = onLeaveOrDisband
                         )
                     }
                 }

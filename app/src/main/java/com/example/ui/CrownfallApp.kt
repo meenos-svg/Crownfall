@@ -581,6 +581,7 @@ fun CrownfallMainShell(
                                 when (selectedTab) {
                                     0 -> CitadelScreen(
                                         empire = emp,
+                                        onOpenAllianceTech = { allianceTechOpen = true },
                                         alliance = currentAlliance,
                                         nowEpochMs = nowEpochMs,
                                         perResourceLastHarvestMs = perResourceLastHarvestMs,

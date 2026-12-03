@@ -73,8 +73,10 @@ private val HallGoldText = Color(0xFFF1D58A)
 
 /** Pages that open full screen from the hall, members list or manage plaza. */
 enum class AlliancePage(val title: String) {
-    HOME("View Alliance"), CHAT("Alliance Messages"), WAR("Rallies & War"), TECH("Technology & Aid"),
-    PACTS("Pacts"), RANKINGS("Other Alliances"), ACTIVITY("Alliance Log"), TERRITORY("Territory"), ROSTER("Members & Permissions")
+    HOME("View Alliance"), CHAT("Alliance Messages"), WAR("Rallies & War"), TECH("Alliance Help"),
+    PACTS("Pacts"), RANKINGS("Other Alliances"), ACTIVITY("Alliance Log"), TERRITORY("Territory"), ROSTER("Members & Permissions"),
+    /** Not a page: the Technology tile opens the Alliance Tech screen directly. */
+    ALLIANCE_TECH("Alliance Tech")
 }
 
 /** Alliance level: every alliance tech level counts as one (4 techs x 10 levels = 40). */
@@ -242,7 +244,7 @@ fun AllianceHallTab(
         // ---- picture tiles
         Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             PictureTile("Alliance Chat", R.drawable.img_auth_throne_1795493494572, Modifier.weight(1f), "hall_chat") { onOpen(AlliancePage.CHAT) }
-            PictureTile("Technology", R.drawable.armory_bg, Modifier.weight(1f), "hall_tech") { onOpen(AlliancePage.TECH) }
+            PictureTile("Technology", R.drawable.armory_bg, Modifier.weight(1f), "hall_tech") { onOpen(AlliancePage.ALLIANCE_TECH) }
             PictureTile("Alliance Help", R.drawable.banner_harvest, Modifier.weight(1f), "hall_help", badge = aidOpen) { onOpen(AlliancePage.TECH) }
         }
         PictureTile("Rallies & War", R.drawable.banner_battle, Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp).height(64.dp),

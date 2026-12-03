@@ -69,7 +69,8 @@ fun GemBadge(e: PlayerEmpire, onClick: () -> Unit, modifier: Modifier = Modifier
 @Composable
 fun GemShopScreen(empire: PlayerEmpire, nowMs: Long, onBuy: (GemItem, JsonObject) -> Unit, onDismiss: () -> Unit, honor: Boolean = false,
                   onUse: (GemItem, JsonObject) -> Unit = { _, _ -> },
-                  store: com.example.data.AllianceStoreState? = null, onStock: (GemItem, Int) -> Unit = { _, _ -> }) {
+                  store: com.example.data.AllianceStoreState? = null, onStock: (GemItem, Int) -> Unit = { _, _ -> },
+                  onBuyToBag: ((GemItem, Int) -> Unit)? = null) {
     var confirm by remember { mutableStateOf<GemItem?>(null) }
     var stockOf by remember { mutableStateOf<GemItem?>(null) }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
@@ -99,8 +100,11 @@ fun GemShopScreen(empire: PlayerEmpire, nowMs: Long, onBuy: (GemItem, JsonObject
                         items(GemItem.entries.filter { it.section == sec && (!honor || it.honor != null) }, key = { it.name }) { item ->
                             val owned = if (honor) 0L else (empire.items[item.name] ?: 0L)
                             val left = if (honor) store?.stock?.get(item.name) else null
-                            val why = if (owned > 0 && item.direct) null else GemShop.blocker(empire, item, nowMs, honor)
+                            val why0 = if (owned > 0 && item.direct) null else GemShop.blocker(empire, item, nowMs, honor)
                                 ?: if (honor && store != null && (left ?: 0) <= 0) "Sold out: R4/R5 can restock it" else null
+                            // part 128: something you can't use right now can still go into the bag
+                            val bagOk = !honor && onBuyToBag != null && item.stockable && empire.gems >= item.gems
+                            val why = if (why0 != null && bagOk) null else why0
                             Row(
                                 Modifier.fillMaxWidth().background(Color(0x22FFFFFF), RoundedCornerShape(10.dp))
                                     .border(BorderStroke(1.dp, if (why == null) GemBlue.copy(alpha = 0.5f) else Color(0x22FFFFFF)), RoundedCornerShape(10.dp))
@@ -112,6 +116,7 @@ fun GemShopScreen(empire: PlayerEmpire, nowMs: Long, onBuy: (GemItem, JsonObject
                                     Text(item.title, color = ParchmentIvory, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                                     Text(item.blurb, color = WeatheredAsh, fontSize = 11.sp)
                                     if (why != null) Text(why, color = Color(0xFFE08A7A), fontSize = 11.sp)
+                                    else if (why0 != null) Text("$why0 (you can still buy it for your bag)", color = Color(0xFFE0B87A), fontSize = 11.sp)
                                     if (owned > 0) Text("You own $owned: tap to use one free", color = Color(0xFF7CE36A), fontSize = 11.sp)
                                     if (honor && store != null) Row(verticalAlignment = Alignment.CenterVertically) {
                                         Text("In stock: ${left ?: 0}", color = if ((left ?: 0) > 0) Color(0xFF7CE36A) else Color(0xFFE08A7A), fontSize = 11.sp)
@@ -162,12 +167,23 @@ fun GemShopScreen(empire: PlayerEmpire, nowMs: Long, onBuy: (GemItem, JsonObject
                 }
             },
             confirmButton = {
-                TextButton(enabled = spotOk, onClick = {
-                    val arg = if (precise) buildJsonObject {
-                        put("x", (sx!! * SERVER_MAP_SCALE + SERVER_MAP_SCALE / 2).toInt()); put("y", (sy!! * SERVER_MAP_SCALE + SERVER_MAP_SCALE / 2).toInt())
-                    } else JsonObject(emptyMap())
-                    if ((empire.items[item.name] ?: 0L) > 0 && !honor) onUse(item, arg) else onBuy(item, arg); confirm = null
-                }) { Text(if ((empire.items[item.name] ?: 0L) > 0 && !honor) "Use one" else "Buy & use") }
+                val have = (empire.items[item.name] ?: 0L) > 0 && !honor
+                val useBlock = if (have && item.direct) null else GemShop.blocker(empire, item, nowMs, honor)
+                Column(horizontalAlignment = Alignment.End) {
+                    TextButton(enabled = spotOk && useBlock == null, onClick = {
+                        val arg = if (precise) buildJsonObject {
+                            put("x", (sx!! * SERVER_MAP_SCALE + SERVER_MAP_SCALE / 2).toInt()); put("y", (sy!! * SERVER_MAP_SCALE + SERVER_MAP_SCALE / 2).toInt())
+                        } else JsonObject(emptyMap())
+                        if (have) onUse(item, arg) else onBuy(item, arg); confirm = null
+                    }, modifier = Modifier.testTag("gem_buy_use")) {
+                        Text(if (have) "Use one" else if (!honor && !item.stockable) "Buy" else "Buy & use now")
+                    }
+                    if (!honor && onBuyToBag != null && item.stockable) {
+                        TextButton(enabled = empire.gems >= item.gems, onClick = { onBuyToBag(item, 1); confirm = null },
+                            modifier = Modifier.testTag("gem_buy_bag")) { Text("Buy 1 for my bag") }
+                        if (empire.gems >= item.gems * 5) TextButton(onClick = { onBuyToBag(item, 5); confirm = null }) { Text("Buy 5 for my bag") }
+                    }
+                }
             },
             dismissButton = { TextButton(onClick = { confirm = null }) { Text("Cancel") } }
         )

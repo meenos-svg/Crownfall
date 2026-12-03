@@ -887,6 +887,14 @@ class CrownfallViewModel(
         }
     }
 
+    fun buyGemItemToBag(item: com.example.data.GemItem, count: Int) {
+        runAction {
+            empireRepository.gemShopStock(item, count)
+                .onSuccess { postMessage("${if (count > 1) "$count × " else ""}${item.title} added to your bag.") }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't buy that.") }
+        }
+    }
+
     fun buyGemItem(item: com.example.data.GemItem, arg: kotlinx.serialization.json.JsonObject = kotlinx.serialization.json.JsonObject(emptyMap()), honor: Boolean = false, useItem: Boolean = false) {
         runAction {
             empireRepository.gemShopBuy(item, arg, honor, useItem)

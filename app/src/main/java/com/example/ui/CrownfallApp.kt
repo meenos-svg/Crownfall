@@ -251,7 +251,8 @@ fun CrownfallMainShell(
     }
     if (gemShopOpen && empire != null) {
         GemShopScreen(empire = empire, nowMs = nowEpochMs, onBuy = { item, arg -> viewModel.buyGemItem(item, arg) }, onDismiss = { gemShopOpen = false },
-            onUse = { item, arg -> viewModel.buyGemItem(item, arg, useItem = true) })
+            onUse = { item, arg -> viewModel.buyGemItem(item, arg, useItem = true) },
+            onBuyToBag = viewModel::buyGemItemToBag)
     }
     if (vipOpen && empire != null) {
         val storeBuys by viewModel.vipStoreBuys.collectAsStateWithLifecycle()

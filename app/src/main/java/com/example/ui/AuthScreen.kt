@@ -144,7 +144,7 @@ fun AuthScreen(
                     modifier = Modifier.size(84.dp)
                 ) {
                     Image(
-                        painter = painterResource(id = R.drawable.ic_crownfall_icon_fg),
+                        painter = painterResource(id = R.drawable.emblem_final_oath),
                         contentDescription = stringResource(R.string.cd_crownfall_emblem),
                         contentScale = ContentScale.Crop,
                         modifier = Modifier

@@ -37,6 +37,7 @@ data class AllianceOverview(
     val crest: String = "CRIMSON",
     @SerialName("realm_name") val realmName: String? = null,
     @SerialName("open_join") val openJoin: Boolean = true,
+    @SerialName("min_power") val minPower: Long = 0,
     @SerialName("created_at") val createdAt: String? = null,
     val announcement: String = "",
     @SerialName("announcement_by") val announcementBy: String? = null,
@@ -152,9 +153,11 @@ class AllianceHubRepository {
             .decodeAs<List<LeaderboardAlliance>>()
     }
 
-    suspend fun updateAlliance(name: String, motto: String, crest: String, openJoin: Boolean): Result<Unit> = supabaseResult {
-        rpc("update_alliance", buildJsonObject {
-            put("p_name", name); put("p_motto", motto); put("p_crest", crest); put("p_open", openJoin)
+    /** Name, tag, motto, crest, Open to all / Ask to join and the power needed to join (part 122). */
+    suspend fun updateAlliance(name: String, tag: String, motto: String, crest: String, openJoin: Boolean, minPower: Long): Result<Unit> = supabaseResult {
+        rpc("update_alliance_settings", buildJsonObject {
+            put("p_name", name); put("p_tag", tag); put("p_motto", motto); put("p_crest", crest)
+            put("p_open", openJoin); put("p_min_power", minPower)
         })
         GameSignals.poke()
     }

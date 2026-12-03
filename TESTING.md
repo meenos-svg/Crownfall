@@ -1057,3 +1057,11 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Download update: the gold bar shows MB and %; then Android's installer opens (first time: allow installs from The Final Oath, come back, tap Install)
 - [ ] Later skips it for this launch; with no network the game starts as normal
 
+
+## Alliance settings: tag, open/closed, power to join (part 122: app + SQL 122)
+- [ ] Run SQL part 122
+- [ ] As the leader, Alliance → Manage → Settings: the Tag field is editable (2–5 letters/numbers, typed in capitals); saving changes it everywhere and posts "changed the tag from [OLD] to [NEW]" in alliance chat
+- [ ] A tag another alliance in the realm already uses is refused with a clear message
+- [ ] "Open to all" / "Ask to join" are two buttons; switching posts the gates open/closed message and the header chip follows
+- [ ] Set "Power required to join" above a test lord's power: in the alliance list they see "Needs X power to join" in red and a greyed "Too weak" button; joining or asking is refused by the server too
+- [ ] An invite still works for that lord (invites skip the requirement); set it back to 0 and anyone can join again

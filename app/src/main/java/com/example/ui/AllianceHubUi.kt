@@ -1,6 +1,10 @@
 package com.example.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -30,8 +34,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -278,21 +280,34 @@ fun AnnouncementDialog(current: String, onSave: (String) -> Unit, onDismiss: () 
 @Composable
 fun AllianceSettingsDialog(
     overview: AllianceOverview,
-    onSave: (name: String, motto: String, crest: String, openJoin: Boolean) -> Unit,
+    onSave: (name: String, tag: String, motto: String, crest: String, openJoin: Boolean, minPower: Long) -> Unit,
     onDismiss: () -> Unit
 ) {
     var name by remember { mutableStateOf(overview.name) }
+    var tag by remember { mutableStateOf(overview.tag) }
     var motto by remember { mutableStateOf(overview.motto) }
     var crest by remember { mutableStateOf(overview.crest) }
     var open by remember { mutableStateOf(overview.openJoin) }
+    var minPowerText by remember { mutableStateOf(if (overview.minPower > 0) overview.minPower.toString() else "") }
+    val tagOk = tag.matches(Regex("[A-Z0-9]{2,5}"))
+    val minPower = minPowerText.toLongOrNull() ?: 0L
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = ForgedIron,
         title = { Text("[${overview.tag}] settings", color = CrownGold) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.verticalScroll(rememberScrollState())
+            ) {
                 OutlinedTextField(value = name, onValueChange = { if (it.length <= 32) name = it },
                     label = { Text("Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                OutlinedTextField(
+                    value = tag,
+                    onValueChange = { t -> tag = t.uppercase().filter { it in 'A'..'Z' || it in '0'..'9' }.take(5) },
+                    label = { Text("Tag (2-5 letters or numbers)") }, singleLine = true, isError = !tagOk,
+                    modifier = Modifier.fillMaxWidth().testTag("alliance_settings_tag")
+                )
                 OutlinedTextField(value = motto, onValueChange = { if (it.length <= 120) motto = it },
                     label = { Text("Motto") }, modifier = Modifier.fillMaxWidth())
                 Text("Crest colour", style = MaterialTheme.typography.labelMedium, color = WeatheredAsh)
@@ -312,25 +327,57 @@ fun AllianceSettingsDialog(
                         }
                     }
                 }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Open to all", color = ParchmentIvory)
-                        Text(if (open) "Anyone can join straight away" else "Lords must ask; R4/R5 approve",
-                            style = MaterialTheme.typography.bodySmall, color = WeatheredAsh)
-                    }
-                    Switch(checked = open, onCheckedChange = { open = it },
-                        colors = SwitchDefaults.colors(checkedThumbColor = CrownGold, checkedTrackColor = WarCrimson))
+                Text("Who can join", style = MaterialTheme.typography.labelMedium, color = WeatheredAsh)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    JoinModeChoice("Open to all", open, Modifier.weight(1f).testTag("alliance_open")) { open = true }
+                    JoinModeChoice("Ask to join", !open, Modifier.weight(1f).testTag("alliance_closed")) { open = false }
                 }
-                Text("The tag [${overview.tag}] can't be changed.", style = MaterialTheme.typography.bodySmall, color = WeatheredAsh)
+                Text(if (open) "Anyone strong enough can join straight away." else "Lords send a request; R4/R5 approve it.",
+                    style = MaterialTheme.typography.bodySmall, color = WeatheredAsh)
+                OutlinedTextField(
+                    value = minPowerText,
+                    onValueChange = { t -> minPowerText = t.filter { it.isDigit() }.take(13) },
+                    label = { Text("Power required to join") },
+                    placeholder = { Text("0 = anyone") },
+                    singleLine = true,
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                        keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
+                    supportingText = {
+                        Text(if (minPower > 0) "Lords under ${formatCompact(minPower)} power can't join or ask. Invites skip this."
+                             else "No requirement.")
+                    },
+                    modifier = Modifier.fillMaxWidth().testTag("alliance_min_power")
+                )
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSave(name.trim(), motto.trim(), crest, open) }, enabled = name.trim().length >= 3) {
+            TextButton(
+                onClick = { onSave(name.trim(), tag, motto.trim(), crest, open, minPower) },
+                enabled = name.trim().length >= 3 && tagOk
+            ) {
                 Text("Save", color = CrownGold)
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel", color = WeatheredAsh) } }
     )
+}
+
+@Composable
+private fun JoinModeChoice(label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    Surface(
+        color = if (selected) WarCrimson else BurnishedCharcoal,
+        border = BorderStroke(1.dp, if (selected) CrownGold else EtchedSteel),
+        shape = RoundedCornerShape(8.dp),
+        modifier = modifier.clickable(onClick = onClick)
+    ) {
+        Text(
+            (if (selected) "✓ " else "") + label,
+            color = if (selected) CrownGold else ParchmentIvory,
+            style = MaterialTheme.typography.labelLarge,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(vertical = 10.dp)
+        )
+    }
 }
 
 // ------------------------------------------------------------------ Members

@@ -49,11 +49,32 @@ jobs:
             keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           fi
 
-      - name: Build Debug APK
-        run: gradle assembleDebug
+      # Release signing (the "upload" key). Until the UPLOAD_KEYSTORE_B64 secret exists, builds stay debug-signed as before.
+      - name: Restore release keystore
+        env:
+          UPLOAD_KEYSTORE_B64: ${{ secrets.UPLOAD_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$UPLOAD_KEYSTORE_B64" ]; then
+            echo "$UPLOAD_KEYSTORE_B64" | base64 -d > my-upload-key.jks
+            echo "SIGNED=release" >> "$GITHUB_ENV"
+            echo "Building a release APK signed with the upload key."
+          else
+            echo "SIGNED=debug" >> "$GITHUB_ENV"
+            echo "::warning::UPLOAD_KEYSTORE_B64 secret not set - building a debug APK as before."
+          fi
+
+      - name: Build APK
+        env:
+          STORE_PASSWORD: ${{ secrets.UPLOAD_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
+        run: |
+          if [ "$SIGNED" = "release" ]; then gradle assembleRelease; else gradle assembleDebug; fi
 
       - name: Rename APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk Crownfall-latest.apk
+        run: |
+          if [ "$SIGNED" = "release" ]; then cp app/build/outputs/apk/release/app-release.apk Crownfall-latest.apk
+          else cp app/build/outputs/apk/debug/app-debug.apk Crownfall-latest.apk; fi
+          rm -f my-upload-key.jks
 
       # Part 123: the app's loading screen reads this to offer the update
       - name: Write version.json

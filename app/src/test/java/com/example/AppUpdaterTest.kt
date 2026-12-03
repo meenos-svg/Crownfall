@@ -10,9 +10,9 @@ import org.junit.Test
 
 class AppUpdaterTest {
     @Test fun readsVersionJson() {
-        val i = AppUpdater.parse("""{"versionCode": 252, "versionName": "4.0.152", "apk": "Crownfall-latest.apk", "size": 28000000}""")!!
+        val i = AppUpdater.parse("""{"versionCode": 252, "versionName": "4.0.152", "apk": "TheFinalOath-latest.apk", "size": 28000000}""")!!
         assertEquals(252, i.versionCode); assertEquals("4.0.152", i.versionName); assertEquals(28_000_000L, i.sizeBytes)
-        assertEquals("https://github.com/meenos-svg/Crownfall/releases/download/latest/Crownfall-latest.apk", i.apkUrl)
+        assertEquals("https://github.com/meenos-svg/the-final-oath/releases/download/latest/TheFinalOath-latest.apk", i.apkUrl)
         assertNull(AppUpdater.parse("not json")); assertNull(AppUpdater.parse("""{"versionName": "x"}"""))
     }
 

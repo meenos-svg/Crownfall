@@ -1046,3 +1046,8 @@ Most need a second Google account (a friend or a second phone).
 - [ ] It stays at least ~2 s, fades out into the city, and never longer than 20 s even on a bad connection
 - [ ] Tips change every 4 s; the version shows bottom-right
 
+## The Final Oath (part 121: app + SQL 121)
+- [ ] Run SQL part 121
+- [ ] The app's name under its icon reads "The Final Oath"; the sign-in screen title too
+- [ ] System mail and room notices come from "The Final Oath"; new lords get "Welcome to The Final Oath"
+

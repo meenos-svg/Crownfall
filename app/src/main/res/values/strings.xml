@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Crownfall</string>
+    <string name="app_name">The Final Oath</string>
     <string name="tagline_obsidian_dominion">Forge Your Obsidian Dominion</string>
     <string name="auth_subtitle">Build an impregnable citadel, march across a live realm, and conquer alongside your alliance.</string>
     <string name="sign_in_with_google">Sign in with Google</string>
@@ -29,7 +29,7 @@
     <string name="cd_auth_throne">Obsidian throne chamber illuminated by golden braziers</string>
     <string name="cd_alliance_banner">Alliance war council banner with crossed golden swords</string>
     <string name="cd_battle_crest">Medieval siege warfare battlefield at twilight</string>
-    <string name="cd_crownfall_emblem">Crownfall golden crown and crimson shield emblem</string>
+    <string name="cd_crownfall_emblem">The Final Oath golden crown and crimson shield emblem</string>
     <string name="error_load_failed">Unable to reach the realm chronicles.</string>
     <string name="collect_all">Collect All</string>
     <string name="zoom_in">Zoom in on courtyard</string>

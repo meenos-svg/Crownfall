@@ -147,7 +147,7 @@ private fun CrashReportDialog() {
     val close = { CrashLog.clear(context); report = null }
     AlertDialog(
         onDismissRequest = close,
-        title = { Text("Crownfall crashed last time") },
+        title = { Text("The Final Oath crashed last time") },
         text = {
             SelectionContainer {
                 Text(

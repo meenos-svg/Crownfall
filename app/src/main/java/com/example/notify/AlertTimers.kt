@@ -60,7 +60,7 @@ fun AlertTimers(empire: PlayerEmpire?, marches: List<WorldMarch>, myUid: String)
             AlertScheduler.scheduleTimer(
                 ctx, "march-${m.id}", m.arrivesAtEpochMs + 40_000L, AlertKind.MARCHES,
                 "Your army reached ${m.targetName.ifBlank { "its target" }}",
-                "Open Crownfall for the battle report.",
+                "Open The Final Oath for the battle report.",
                 marchId = m.id
             )
         }

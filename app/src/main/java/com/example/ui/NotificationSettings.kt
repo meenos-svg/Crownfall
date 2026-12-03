@@ -70,10 +70,10 @@ fun NotificationSettings(modifier: Modifier = Modifier) {
     }
     androidx.compose.foundation.layout.Spacer(Modifier.height(10.dp))
     ObsidianCard(modifier = modifier.fillMaxWidth(), highlightBorder = CrownGold.copy(alpha = 0.5f)) {
-        SettingRow("Notifications", "Alerts while Crownfall is closed", master, ::setMaster, bold = true)
+        SettingRow("Notifications", "Alerts while The Final Oath is closed", master, ::setMaster, bold = true)
         if (master && !permitted) {
             Text(
-                "Notifications are blocked for Crownfall on this phone. Tap to allow them.",
+                "Notifications are blocked for The Final Oath on this phone. Tap to allow them.",
                 style = MaterialTheme.typography.bodySmall,
                 color = EmberCrimson,
                 modifier = Modifier.fillMaxWidth()

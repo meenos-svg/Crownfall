@@ -14,7 +14,7 @@ import androidx.core.content.ContextCompat
 import com.example.MainActivity
 import com.example.R
 
-/** Puts Crownfall alerts in the phone's notification shade. */
+/** Puts The Final Oath alerts in the phone's notification shade. */
 object Notifier {
     /** Set by MainActivity: while the game is on screen we don't pop alerts the player can already see. */
     @Volatile

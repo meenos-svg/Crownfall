@@ -16,7 +16,7 @@ object CrashLog {
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
             runCatching {
                 File(appContext.filesDir, FILE).writeText(
-                    "Crownfall crash on ${java.util.Date()}\nThread: ${thread.name}\n\n${error.stackTraceToString()}"
+                    "The Final Oath crash on ${java.util.Date()}\nThread: ${thread.name}\n\n${error.stackTraceToString()}"
                 )
             }
             previous?.uncaughtException(thread, error)

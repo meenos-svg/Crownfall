@@ -257,6 +257,7 @@ fun CitadelScreen(
     val scope = rememberCoroutineScope()
     var selectedBuilding by remember { mutableStateOf<BuildingType?>(null) }
     var infoBuilding by remember { mutableStateOf<BuildingType?>(null) }
+    var upgradeOf by remember { mutableStateOf<Pair<BuildingType, Int>?>(null) }   // the Upgrade bubble's page
     var researchOpen by remember { mutableStateOf(false) }
     var healOpen by remember { mutableStateOf(false) }
     var forgeOpen by remember { mutableStateOf(false) }
@@ -276,9 +277,7 @@ fun CitadelScreen(
         val trainingHere = TroopType.entries.firstOrNull { it.name == empire.activeTrainKey }?.building == bType &&
             empire.activeTrainEndsAtMs > now
         when (action) {
-            "UPGRADE" -> {
-                if (GameCatalog.canUpgradeBuilding(empire, bType)) onUpgradeBuilding(bType) else { selectedBuilding = bType }
-            }
+            "UPGRADE" -> { upgradeOf = bType to 1 }
             "SPEEDUP" -> {
                 if (upgradingThis) onSpeedupBuilding()
                 else if (empire.build2Key == bType.name && empire.build2EndsAtMs > now) onSpeedupBuild2()
@@ -312,9 +311,7 @@ fun CitadelScreen(
         val now = System.currentTimeMillis()
         val key = com.example.data.Plots.key(bType, n)
         when (action) {
-            "UPGRADE" -> {
-                if (com.example.data.Plots.blocker(empire, bType, n, now) == null) onUpgradePlot(bType, n) else selectedBuilding = bType
-            }
+            "UPGRADE" -> { upgradeOf = bType to n }
             "SPEEDUP" -> when {
                 empire.activeBuildKey == key && empire.activeBuildEndsAtMs > now -> onSpeedupBuilding()
                 empire.build2Key == key && empire.build2EndsAtMs > now -> onSpeedupBuild2()
@@ -620,6 +617,16 @@ fun CitadelScreen(
     }
 
     infoBuilding?.let { b -> BuildingInfoScreen(building = b, empire = empire, onDismiss = { infoBuilding = null }) }
+    upgradeOf?.let { (b, n) ->
+        val key = com.example.data.Plots.key(b, n)
+        BuildingUpgradeScreen(
+            building = b, empire = empire, nowEpochMs = nowEpochMs, plot = n,
+            onUpgrade = { if (n > 1) onUpgradePlot(b, n) else onUpgradeBuilding(b) },
+            onUnpackUpgrade = { if (n > 1) onUpgradePlot(b, n) else onUnpackUpgrade(b) },
+            onSpeedup = { if (empire.build2Key == key && empire.build2EndsAtMs > System.currentTimeMillis()) onSpeedupBuild2() else onSpeedupBuilding() },
+            onDismiss = { upgradeOf = null }
+        )
+    }
     if (researchOpen) {
         ResearchScreen(
             empire = empire,

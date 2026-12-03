@@ -1134,6 +1134,15 @@ class CrownfallViewModel(
 
     private val _duel = MutableStateFlow<com.example.data.DuelState?>(null)
     val duel: StateFlow<com.example.data.DuelState?> = _duel
+    /** Part 120: save (or with null, clear) march formation I-V. */
+    fun saveMarchFormation(slot: Int, name: String, army: com.example.data.Army?) {
+        runAction {
+            empireRepository.saveMarchFormation(slot, name, army)
+                .onSuccess { postMessage(if (army == null) "Formation ${com.example.data.MarchFormation.label(slot)} cleared." else "Formation ${com.example.data.MarchFormation.label(slot)} saved.") }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't save the formation.") }
+        }
+    }
+
     private val _eventCalendar = MutableStateFlow<com.example.data.EventCalendar?>(null)
     val eventCalendar: StateFlow<com.example.data.EventCalendar?> = _eventCalendar
     fun loadEventCalendar() { viewModelScope.launch { empireRepository.eventCalendar().onSuccess { _eventCalendar.value = it } } }

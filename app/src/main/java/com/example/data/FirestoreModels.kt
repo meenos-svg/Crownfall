@@ -129,6 +129,8 @@ data class PlayerEmpire(
     val wyrmScales: Long = 0L,
     /** Part 116: the map search's last kind and each kind's level. */
     val mapSearch: MapSearchPrefs = MapSearchPrefs(),
+    /** March formations I-V (part 120), by slot. */
+    val marchFormations: Map<Int, MarchFormation> = emptyMap(),
     val cosmeticTitle: String = "",
     val frame: String = "",
     /** Research levels by key, e.g. FOOD_YIELD -> 3. */

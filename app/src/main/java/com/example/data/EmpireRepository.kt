@@ -431,6 +431,14 @@ class EmpireRepository(
         runCatching { refreshOwnEmpire() }; s
     }
 
+    /** Save march formation [slot] 1-5 (part 120); a null or empty [army] clears it. */
+    suspend fun saveMarchFormation(slot: Int, name: String, army: Army?): Result<Unit> = supabaseResult {
+        client.postgrest.rpc("save_march_formation", buildJsonObject {
+            put("p_slot", slot); put("p_name", name); put("p_army", army?.toJson() ?: kotlinx.serialization.json.JsonNull)
+        })
+        runCatching { refreshOwnEmpire() }; Unit
+    }
+
     /** The Event Center calendar (part 118). */
     suspend fun eventCalendar(days: Int = 14): Result<EventCalendar> = supabaseResult {
         EventCalendar.parse(client.postgrest.rpc("event_calendar", buildJsonObject { put("p_days", days) }).decodeAs<JsonObject>())

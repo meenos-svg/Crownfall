@@ -171,6 +171,10 @@
   ICONS.EMBASSY = '<svg viewBox="0 0 40 40"><path d="M5 16l8-5 7 4 7-4 8 5-6 9-9 6-9-6z" fill="#e7b98f" stroke="#5a3a1a" stroke-width="1.3" stroke-linejoin="round"/>' +
     '<path d="M13 11l7 8 7-8" fill="none" stroke="#5a3a1a" stroke-width="1.2"/><path d="M4 15l4 9M36 15l-4 9" stroke="#2f5aa8" stroke-width="3.5" stroke-linecap="round"/></svg>';
   ICONS.HELP = ICONS.EMBASSY;
+  // a war banner (Drill Grounds: Troop Details)
+  ICONS.TROOPS = '<svg viewBox="0 0 40 40"><rect x="9" y="4" width="3" height="33" rx="1" fill="#7a5a34" stroke="#2a1c10"/>' +
+    '<path d="M12 6c7-2 12 2 22 0v15c-10 2-15-2-22 0z" fill="#b42222" stroke="#3a0808" stroke-width="1.2"/>' +
+    '<path d="M18 9l9 9M27 9l-9 9" stroke="#f0cf6a" stroke-width="2.4" stroke-linecap="round"/><circle cx="10.5" cy="4" r="2.2" fill="#e8c25a"/></svg>';
   // two helmeted soldiers and a green plus (Embassy: reinforcements)
   ICONS.EMBASSY = '<svg viewBox="0 0 40 40">' +
     '<g transform="translate(-3 3)"><path d="M10 28c0-6 3-9 7-9s7 3 7 9z" fill="#2f5aa8" stroke="#16264a" stroke-width="1.1"/>' +
@@ -210,6 +214,7 @@
     if (d.allianceHall) list.push({ action: "HELP", label: d.helps > 0 ? "Help (" + d.helps + ")" : "Help", cls: d.helps > 0 ? "green" : "" });
     if (d.chests > 0) list.push({ action: "CHESTS", label: "Chests (" + d.chests + ")", cls: "green" });
     if (d.traps) list.push({ action: "TRAPS", label: "Traps", cls: "red" });
+    if (/^DRILL\d?$/.test(key)) list.push({ action: "TROOPS", label: "Troops", cls: "" });
     return list;
   }
 
@@ -367,6 +372,40 @@
     }
     nodes[key] = node;
   });
+
+  // ------------------------------------------------------------------ the Drill Yard flag
+  // A war banner on the parade ground between the Drill Grounds: tap it for Troop Details.
+  (function () {
+    var FX = 1675 * SC, FY = 1592 * SC, FW = 120, FH = 300;   // world px: base of the pole, size
+    var svg = '<svg viewBox="0 0 92 230" xmlns="http://www.w3.org/2000/svg">' +
+      '<defs><linearGradient id="fpole" x1="0" x2="1"><stop offset="0" stop-color="#3a2a1a"/><stop offset=".5" stop-color="#7a5a34"/><stop offset="1" stop-color="#2a1c10"/></linearGradient>' +
+      '<linearGradient id="fcloth" x1="0" x2="1"><stop offset="0" stop-color="#7a1414"/><stop offset=".55" stop-color="#b42222"/><stop offset="1" stop-color="#6a1010"/></linearGradient></defs>' +
+      '<ellipse cx="22" cy="224" rx="20" ry="5" fill="rgba(0,0,0,.45)"/>' +
+      '<path d="M10 226h24l-4-10H14z" fill="#4a4a50" stroke="#1c1c20" stroke-width="1.5"/>' +
+      '<rect x="19" y="18" width="6" height="200" rx="2" fill="url(#fpole)" stroke="#1a120a" stroke-width="1"/>' +
+      '<path d="M22 2l6 10-6 6-6-6z" fill="#e8c25a" stroke="#6b4a12" stroke-width="1.2"/>' +
+      '<rect x="16" y="20" width="12" height="4" rx="1.5" fill="#c9a24a"/>' +
+      '<path class="flag-cloth" d="M25 26 C45 20 62 32 86 26 L86 104 C64 110 46 98 25 104 Z" fill="url(#fcloth)" stroke="#3a0808" stroke-width="1.5"/>' +
+      '<path d="M25 104 L36 122 L46 101 L56 121 L66 100 L76 118 L86 104" fill="#8e1818" stroke="#3a0808" stroke-width="1.2"/>' +
+      '<g transform="translate(55 64)" stroke="#5a3a08" stroke-width="1"><path d="M-14 -14 L12 12 M14 -14 L-12 12" stroke="#f0cf6a" stroke-width="4" stroke-linecap="round"/>' +
+      '<circle r="6" fill="#f0cf6a"/><path d="M-6 -26 l6 -6 6 6z" fill="#f0cf6a"/></g></svg>';
+    var el = document.createElement("div");
+    el.className = "sprite drill-flag";
+    el.style.left = (FX - 29) + "px";
+    el.style.top = (FY - FH) + "px";
+    el.style.width = FW + "px";
+    el.style.height = FH + "px";
+    el.innerHTML = svg;
+    el.addEventListener("click", function (ev) { ev.stopPropagation(); if (!dragged) { hideMenu(); sendAction("DRILL", "TROOPS"); } });
+    spriteLayer.appendChild(el);
+    var fa = anchorAt(FX, FY + 6);
+    var pill = document.createElement("div");
+    pill.className = "building-pill";
+    pill.innerHTML = '<span class="pill-name">Troop Details</span>';
+    pill.addEventListener("click", function (ev) { ev.stopPropagation(); if (!dragged) { hideMenu(); sendAction("DRILL", "TROOPS"); } });
+    fa.appendChild(pill);
+    scaledEls.push({ el: pill, base: "translate(-50%, 0)", origin: "50% 0" });
+  })();
 
   // ------------------------------------------------------------------ estate plots
 

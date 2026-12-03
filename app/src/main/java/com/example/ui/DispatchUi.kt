@@ -88,8 +88,11 @@ fun DispatchScreen(
     onHits: (Int) -> Unit = {},
     /** Heroes to lead this march (part 78); null hides the picker. [onHeroes] hears the pick before [onDispatch]. */
     heroes: com.example.data.HeroState? = null,
-    onHeroes: (List<String>) -> Unit = {}
+    onHeroes: (List<String>) -> Unit = {},
+    /** Part 120: save the current pick as formation I-V. */
+    onSaveFormation: (Int, String, Army) -> Unit = { _, _, _ -> }
 ) {
+    var saving by remember { mutableStateOf(false) }
     var hits by remember { mutableStateOf(1) }
     var picked by remember(heroes) { mutableStateOf(heroes?.defaultMarch.orEmpty()) }
     val home = Army.of(empire)
@@ -138,6 +141,27 @@ fun DispatchScreen(
                 val cap = com.example.data.Research.marchCap(empire)
                 SmallPick("Highest first", Modifier.weight(1f).testTag("dispatch_highest")) { army = TierPicks.highestFirst(home, cap) }
                 SmallPick("With meat shields", Modifier.weight(1f).testTag("dispatch_shields")) { army = TierPicks.withMeatShields(home, cap) }
+            }
+            // ---- formations I-V (part 120): tap to fill the march; 💾 then a slot saves this pick there
+            Row(Modifier.fillMaxWidth().background(Color(0xFF1C1A18)).padding(horizontal = 14.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(if (saving) "Save to:" else "Formation", color = DGold, fontSize = 13.sp, modifier = Modifier.width(66.dp))
+                val cap = com.example.data.Research.marchCap(empire)
+                for (slot in 1..5) {
+                    val f = empire.marchFormations[slot]
+                    val on = f != null
+                    Text(com.example.data.MarchFormation.label(slot), color = if (saving) Color.White else if (on) Color(0xFF2A1F0A) else Color(0xFF6A6258),
+                        fontSize = 14.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+                        modifier = Modifier.weight(1f).clip(RoundedCornerShape(6.dp))
+                            .background(if (saving) Color(0xFF6B4A1A) else if (on) DGold else Color(0xFF2A2420))
+                            .clickable(enabled = saving && !army.isEmpty || on) {
+                                if (saving) { onSaveFormation(slot, f?.name ?: "", army); saving = false }
+                                else if (f != null) army = f.fit(home, cap)
+                            }.padding(vertical = 6.dp).testTag("dispatch_formation_$slot"))
+                }
+                Text(if (saving) "✕" else "💾", fontSize = 16.sp, color = Color.White,
+                    modifier = Modifier.clip(RoundedCornerShape(6.dp)).background(Color(0xFF2A2420))
+                        .clickable(enabled = saving || !army.isEmpty) { saving = !saving }.padding(horizontal = 8.dp, vertical = 4.dp).testTag("dispatch_formation_save"))
             }
             TierPicks.smallLayerWarning(army)?.let {
                 Text(it, color = Color(0xFFFFD9A0), fontSize = 13.sp, modifier = Modifier.fillMaxWidth().background(Color(0xFF3A2410))

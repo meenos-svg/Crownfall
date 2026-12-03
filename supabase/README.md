@@ -3,7 +3,7 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `119` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `120` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -114,3 +114,4 @@ throwaway project, never on the live game.
 | 117 | Alliance Tech v2: the 36-node tree in 4 tabs, 3-card donations with crits and a 4-hour overheat cooldown, R4/R5 research timers (Grand Council adds a 2nd slot), Alliance Funds stocking the Alliance Store, donation rankings, and every node's buff wired in. **Resets every alliance's tech to 0.** |
 | 118 | The Event Center calendar: `event_calendar()` lists every scheduled event's windows for the next 2 weeks (Rise, Duel, Wyrm, Throne War, Arena week, plus always-on Dragon and Campaign) |
 | 119 | Fast / Faster Pace pay with a Pace item (or a 25% March Recall), then 60m speed-ups, then Gems (150 / 300), so they work without speed-ups |
+| 120 | March formations I-V: `players.march_formations` and `save_march_formation` (Troop Details edits them, Dispatch fills a march from one) |

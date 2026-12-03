@@ -674,6 +674,7 @@ fun CrownfallMainShell(
                                         homeEmpire = emp,
                                         camps = camps,
                                         onSelectRealm = viewModel::selectRealm,
+                                        onMigrateRealm = viewModel::migrateRealm,
                                         onSendExpedition = viewModel::sendExpedition,
                                         onRecallCamp = viewModel::recallCamp,
                                         landmarks = landmarks,

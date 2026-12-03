@@ -248,6 +248,11 @@ class EmpireRepository(
 
     // ---------------------------------------------------------------- Gems (part 61)
 
+    /** Realm Passage (part 125): move the castle to another realm. */
+    suspend fun migrateRealm(realmId: String, useItem: Boolean = false): Result<PlayerEmpire> = supabaseResult {
+        act("migrate_realm", buildJsonObject { put("p_realm", realmId); put("p_pay", if (useItem) "ITEM" else "GEMS") })
+    }
+
     /** Buy and use a Gem Shop item. [arg]: {"march_id": ...}, {"rally_id": ...} or {"x": .., "y": ..}. */
     suspend fun gemShopBuy(item: GemItem, arg: JsonObject = JsonObject(emptyMap()), honor: Boolean = false, useItem: Boolean = false): Result<Unit> = supabaseResult {
         act("gem_shop_buy", buildJsonObject { put("p_item", item.name); put("p_arg", arg); put("p_pay", if (useItem) "ITEM" else if (honor) "HONOR" else "GEMS") })

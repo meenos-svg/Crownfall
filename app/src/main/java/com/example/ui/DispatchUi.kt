@@ -90,13 +90,37 @@ fun DispatchScreen(
     heroes: com.example.data.HeroState? = null,
     onHeroes: (List<String>) -> Unit = {},
     /** Part 120: save the current pick as formation I-V. */
-    onSaveFormation: (Int, String, Army) -> Unit = { _, _, _ -> }
+    onSaveFormation: (Int, String, Army) -> Unit = { _, _, _ -> },
+    /** Gathering: what's left on the tile, so Fast Pick sends just enough troops to carry it all (null = unknown). */
+    gatherNeed: Long? = null
 ) {
     var saving by remember { mutableStateOf(false) }
     var hits by remember { mutableStateOf(1) }
     var picked by remember(heroes) { mutableStateOf(heroes?.defaultMarch.orEmpty()) }
     val home = Army.of(empire)
-    var army by remember { mutableStateOf(home.scaled(if (gather) 0.3f else 0.65f)) }
+    // Part 128: every pick stays within the march cap (the server refuses bigger marches), and gathering
+    // sends just enough load for what's left on the tile.
+    val cap = com.example.data.Research.marchCap(empire).coerceAtLeast(1L)
+    val loadPct = com.example.data.Research.stat(empire, "load")
+    fun loadOf(a: Army): Long = Math.round(com.example.data.TroopRoster.armyLoad(empire, a) * (1 + loadPct / 100.0))
+    fun fitCap(a: Army): Army = if (a.units <= cap) a else a.scaled(((cap - 6).coerceAtLeast(1L).toDouble() / a.units).toFloat())
+    fun gatherPick(): Army {
+        val full = fitCap(home)
+        val need = gatherNeed?.takeIf { it > 0 } ?: return full
+        val fullLoad = loadOf(full)
+        if (fullLoad <= need) return full
+        var a = full.scaled((need.toDouble() / fullLoad * 1.02).toFloat().coerceAtMost(1f))
+        // rounding: top up until it carries everything
+        var guard = 0
+        while (loadOf(a) < need && a.units < full.units && guard++ < 20) a = full.scaled((a.units + maxOf(1L, full.units / 100)).toFloat() / full.units)
+        return a
+    }
+    fun fastPick(): Army = when {
+        gather -> gatherPick()
+        home.tiers.isNotEmpty() -> TierPicks.highestFirst(home, cap)
+        else -> fitCap(home)
+    }
+    var army by remember { mutableStateOf(if (gather) gatherPick() else fitCap(home.scaled(0.65f))) }
     var frontOpen by remember { mutableStateOf(true) }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Column(Modifier.fillMaxSize().background(Color(0xFF14110F)).statusBarsPadding().navigationBarsPadding()) {
@@ -124,9 +148,13 @@ fun DispatchScreen(
                         val picked = if (army.tiers.containsKey(t)) army.tier(t, tr) else 0L
                         TroopRow(t, tr, home.tier(t, tr), picked, bg, tag = "${t.name.lowercase()}_t$tr") {
                             val base = if (army.tiers.containsKey(t)) army else army.with(t, 0L)
-                            army = base.withTier(t, tr, it)
+                            val room = (cap - (base.units - base.tier(t, tr))).coerceAtLeast(0L)
+                            army = base.withTier(t, tr, it.coerceAtMost(room))
                         }
-                    } else TroopRow(t, tiers.firstOrNull() ?: TroopTiers.tier(empire, t), home[t], army[t], bg) { army = army.with(t, it) }
+                    } else TroopRow(t, tiers.firstOrNull() ?: TroopTiers.tier(empire, t), home[t], army[t], bg) {
+                        val room = (cap - (army.units - army[t])).coerceAtLeast(0L)
+                        army = army.with(t, it.coerceAtMost(room))
+                    }
                 }
                 if (frontOpen) FrontLine.forEach { t -> rows(t, Color(0xFF1C2E3A)) }
                 GroupBar("Damage Dealing Troops (${formatCompact(Strikers.sumOf { army[it] })})", Color(0xFF5A2A1E), open = true, onClick = null)
@@ -171,12 +199,16 @@ fun DispatchScreen(
             Row(Modifier.fillMaxWidth().background(Color(0xFF1C1A18)).padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("🐎", fontSize = 26.sp)
                 Spacer(Modifier.width(6.dp))
-                Text("%,d/%,d".format(army.units, home.units), color = DGold, fontSize = 17.sp, modifier = Modifier.weight(1f))
+                Text("%,d/%,d".format(army.units, cap), color = if (army.units > cap) Color(0xFFFF6B5A) else DGold, fontSize = 17.sp,
+                    modifier = Modifier.weight(1f).testTag("dispatch_count"))
                 SquareBtn("✕") { army = Army() }
                 Spacer(Modifier.width(16.dp))
                 Text("🛒", fontSize = 24.sp)
                 Spacer(Modifier.width(6.dp))
-                Text("%,d".format(army.carry), color = DGold, fontSize = 17.sp)
+                val load = loadOf(army)
+                val need = gatherNeed?.takeIf { gather && it > 0 }
+                Text(if (need != null) "%,d/%,d".format(minOf(load, need), need) else "%,d".format(load),
+                    color = if (need != null && load < need) Color(0xFFFFD9A0) else DGold, fontSize = 17.sp, modifier = Modifier.testTag("dispatch_load"))
             }
             if (heroes != null && heroes.owned.values.any { it.summoned }) Column(Modifier.fillMaxWidth().background(Color(0xFF1C1A18)).padding(horizontal = 14.dp, vertical = 6.dp)) {
                 Text("🦸 Heroes leading this march (${picked.size}/${heroes.slots})", color = DGold, fontSize = 14.sp)
@@ -201,8 +233,8 @@ fun DispatchScreen(
                 SquareBtn("+") { hits = (hits + 1).coerceAtMost(maxHits) }
             }
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                BigBtn("Fast Pick", gold = true, enabled = true, modifier = Modifier.weight(1f).testTag("dispatch_fast_pick")) { army = home }
-                BigBtn("Dispatch\n⏱ ${formatCountdown(travelMs)}", gold = false, enabled = !army.isEmpty, modifier = Modifier.weight(1f).testTag("dispatch_go")) { onHits(hits); if (heroes != null) onHeroes(picked); onDispatch(army) }
+                BigBtn("Fast Pick", gold = true, enabled = true, modifier = Modifier.weight(1f).testTag("dispatch_fast_pick")) { army = fastPick() }
+                BigBtn("Dispatch\n⏱ ${formatCountdown(travelMs)}", gold = false, enabled = !army.isEmpty && army.units <= cap, modifier = Modifier.weight(1f).testTag("dispatch_go")) { onHits(hits); if (heroes != null) onHeroes(picked); onDispatch(army) }
             }
         }
     }

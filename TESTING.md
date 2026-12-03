@@ -1113,3 +1113,12 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Run SQL part 127; add `SUPABASE_URL` and `SUPABASE_ANON_KEY` (anon key only) in Render
 - [ ] `!player <your name>` shows power, castle, realm rank and alliance; `!alliance <tag>` shows power, members, leader
 - [ ] `!top` lists the strongest lords (no bots) and alliances
+
+## Tester fixes: dispatch cap, gathering, Gem Shop to bag (part 128: app + SQL 128)
+- [ ] Run SQL part 128
+- [ ] Dispatch: the count shows picked / march cap; the first pick and Fast Pick never go over the cap; typing a bigger number stops at the cap
+- [ ] Gather on a resource tile: the 🛒 shows load / what's left; Fast Pick sends just enough troops to carry it all (fewer if the tile is small)
+- [ ] Gem Shop: tapping a shield (or teleport, horn…) offers "Buy & use now", "Buy 1 for my bag" and "Buy 5 for my bag"; bag buys show up in Items → War
+- [ ] With a shield already up, the shield row still lets you buy it for the bag; "Buy & use" stays greyed
+- [ ] Items: using a bagged shield applies it; Precise Teleport says to use it from the map
+- [ ] The shield item picture no longer has the stray white streak

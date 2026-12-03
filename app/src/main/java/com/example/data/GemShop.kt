@@ -49,6 +49,9 @@ enum class GemItem(
 
     val direct get() = usedFrom == null
 
+    /** Part 128: can be bought into the bag (speed-ups and VIP points always are / never need to be). */
+    val stockable get() = section != "Speed-ups" && section != "Typed speed-ups" && !name.startsWith("VIP_")
+
     companion object {
         val SECTIONS = listOf("Protection", "War buffs", "Teleports", "Marches", "Speed-ups", "Typed speed-ups", "Other")
     }

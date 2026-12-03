@@ -988,6 +988,7 @@ fun RealmMapScreen(
             },
             targetAvatar = (t as? MapTarget.PlayerCastle)?.kingdom?.avatar,
             gather = gather, travelMs = travel, onSaveFormation = onSaveFormation,
+            gatherNeed = (t as? MapTarget.SpawnSite)?.spawn?.takeIf { it.isTile && it.allianceId == null }?.remaining,
             maxHits = if (t is MapTarget.SpawnSite && t.spawn.isMonster && com.example.data.Vip.level(empire.vipPoints) >= 3) 5 else 1,
             onHits = onMonsterHits,
             heroes = heroState.takeIf { !gather }, onHeroes = onMarchHeroes,

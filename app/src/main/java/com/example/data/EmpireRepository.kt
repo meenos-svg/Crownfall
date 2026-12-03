@@ -264,6 +264,11 @@ class EmpireRepository(
         Unit
     }
 
+    /** Buy Gem Shop items into the bag to use later (part 128). */
+    suspend fun gemShopStock(item: GemItem, count: Int): Result<Unit> = supabaseResult {
+        act("gem_shop_stock", buildJsonObject { put("p_item", item.name); put("p_count", count) }); Unit
+    }
+
     /** The daily VIP chest (VIP 7+). Returns what was inside. */
     suspend fun claimVipChest(): Result<JsonObject> = supabaseResult {
         val r = client.postgrest.rpc("claim_vip_chest").decodeAs<JsonObject>()

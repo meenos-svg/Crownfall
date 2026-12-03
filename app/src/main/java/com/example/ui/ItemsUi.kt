@@ -191,7 +191,8 @@ fun ItemsScreen(
                             if (s.count > 1) ItemButton("Open all", "item_open_all") { onOpenCrate(res, size, null); picked = null }
                         }
                         s.gem?.let { g ->
-                            if (g.direct) ItemButton("Use", "item_use") { onUseItem(g, JsonObject(emptyMap())); picked = null }
+                            if (g == GemItem.TELEPORT_PRECISE) Text("Use it from the map: tap open ground, then Teleport.", color = WeatheredAsh, fontSize = 12.sp, textAlign = TextAlign.Center)
+                            else if (g.direct) ItemButton("Use", "item_use") { onUseItem(g, JsonObject(emptyMap())); picked = null }
                             else Text(g.usedFrom ?: "", color = WeatheredAsh, fontSize = 12.sp, textAlign = TextAlign.Center)
                         }
                         ItemButton("Close", "item_close", gold = false) { picked = null }

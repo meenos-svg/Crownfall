@@ -815,6 +815,7 @@ private fun buildDioramaStateJson(
     return JSONObject().apply {
         put("selectedBuilding", selectedBuilding?.name ?: "")
         put("buildings", buildingsObj)
+        put("burning", com.example.data.City.burning(empire, nowEpochMs))   // flames and smoke over the Keep
     }.toString()
 }
 

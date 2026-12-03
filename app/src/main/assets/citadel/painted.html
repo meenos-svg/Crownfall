@@ -42,9 +42,13 @@
     .sprite { position: absolute; pointer-events: auto; cursor: pointer; transition: filter 0.2s ease; }
     .sprite img { display: block; width: 100%; height: auto; pointer-events: none; filter: brightness(0.9) saturate(0.92);
       animation: spriteIn 0.45s ease-out; }
-    .drill-flag svg { display: block; width: 100%; height: 100%; }
-    .drill-flag .flag-cloth { transform-origin: 25px 65px; animation: flagwave 3.2s ease-in-out infinite; }
-    @keyframes flagwave { 0%,100% { transform: skewY(0deg) scaleX(1); } 50% { transform: skewY(-3deg) scaleX(.96); } }
+    .drill-flag img { display: block; width: 100%; height: auto; pointer-events: none; filter: brightness(0.95); }
+    .city-fire { position: absolute; pointer-events: none; }
+    .city-fire .flames { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; mix-blend-mode: screen; }
+    .city-fire .cf-smoke { position: absolute; left: 14%; bottom: 40%; width: 70%; opacity: 0; animation: citysmoke 6s linear infinite; }
+    .city-fire .cf-smoke.s2 { animation-delay: -3s; left: 18%; }
+    @keyframes citysmoke { 0% { transform: translateY(10%) scale(.9); opacity: 0; } 20% { opacity: .85; }
+                           80% { opacity: .6; } 100% { transform: translate(6%, -28%) scale(1.15); opacity: 0; } }
     .sprite.selected { filter: drop-shadow(0 0 6px rgba(242, 210, 114, 0.95)) drop-shadow(0 0 14px rgba(242, 210, 114, 0.5)); }
     .sprite.upgrading img { animation: building 1.4s ease-in-out infinite; }
     @keyframes spriteIn { from { opacity: 0; transform: translateY(8px) scale(0.96); } to { opacity: 1; transform: none; } }

@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -261,6 +262,12 @@ fun RealmMapScreen(
     camps: List<VisitorCamp> = emptyList(),
     onSelectRealm: (String) -> Unit = {},
     onMigrateRealm: (realmId: String, realmName: String) -> Unit = { _, _ -> },
+    allianceMembers: List<com.example.data.AllianceMemberInfo> = emptyList(),
+    teleportInvites: List<com.example.data.TeleportInvite> = emptyList(),
+    onLoadTeleportInvites: () -> Unit = {},
+    onSendTeleportInvite: (com.example.data.AllianceMemberInfo, Long, Long) -> Unit = { _, _, _ -> },
+    onAnswerTeleportInvite: (com.example.data.TeleportInvite, Boolean) -> Unit = { _, _ -> },
+    onTeleportHere: (Long, Long) -> Unit = { _, _ -> },
     onSendExpedition: (Long, Long, Army) -> Unit = { _, _, _ -> },
     onRecallCamp: () -> Unit = {},
     landmarks: List<Landmark> = emptyList(),
@@ -345,6 +352,14 @@ fun RealmMapScreen(
 
     var foundSpot by remember { mutableStateOf<Pair<Long, Long>?>(null) }
     var bannerSpot by remember { mutableStateOf<Pair<Long, Long>?>(null) }
+    // Tapping open ground (part 126): ring menu, then build / teleport / invite
+    var spotRing by remember { mutableStateOf<Pair<Long, Long>?>(null) }
+    var buildSpot by remember { mutableStateOf<Pair<Long, Long>?>(null) }
+    var teleportSpot by remember { mutableStateOf<Pair<Long, Long>?>(null) }
+    var inviteSpot by remember { mutableStateOf<Pair<Long, Long>?>(null) }
+    LaunchedEffect(empire.allianceId) {
+        while (empire.allianceId.isNotBlank()) { onLoadTeleportInvites(); kotlinx.coroutines.delay(60_000L) }
+    }
     var burnBanner by remember { mutableStateOf<TurfBanner?>(null) }
     val canBanner = empire.allianceId.isNotBlank() && empire.allianceRole in setOf("LEADER", "OFFICER")
     val ownStronghold = strongholds.firstOrNull { it.allianceId == empire.allianceId && empire.allianceId.isNotBlank() }
@@ -701,6 +716,10 @@ fun RealmMapScreen(
                             if (hit is MapTarget.PlayerCastle || hit is MapTarget.CampSite || hit is MapTarget.NpcSite) ringTarget = hit
                             else selectedTarget = hit
                         } else {
+                            if (ringTarget == null && spotRing == null && !visiting) {
+                                val spot = screenToWorld(tap, canvasSize)
+                                if (spot.first in 0 until REALM_SQUARES && spot.second in 0 until REALM_SQUARES) spotRing = spot
+                            } else spotRing = null
                             ringTarget = null
                             debugPicked = i
                         }
@@ -735,6 +754,25 @@ fun RealmMapScreen(
                 DragonAwayBanner(dragonRealm, nowEpochMs)
             }
             if (!visiting) WyrmBanner(wyrm, nowEpochMs, onOpen = { wyrmOpen = true })
+            teleportInvites.firstOrNull()?.let { inv ->
+                Surface(
+                    color = BasaltSlate.copy(alpha = 0.94f),
+                    border = BorderStroke(1.dp, CrownGold.copy(alpha = 0.7f)),
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier.testTag("teleport_invite_banner")
+                ) {
+                    Column(Modifier.padding(10.dp)) {
+                        Text("📨 ${inv.inviter} invites you to X:${inv.x} Y:${inv.y}", color = ParchmentIvory, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text("Free alliance teleport. All armies must be home.", color = WeatheredAsh, fontSize = 11.sp)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            androidx.compose.material3.TextButton(onClick = { centerOn(inv.x.toLong(), inv.y.toLong()) }) { Text("View", color = WeatheredAsh) }
+                            androidx.compose.material3.TextButton(onClick = { onAnswerTeleportInvite(inv, false) }) { Text("Decline", color = EmberCrimson) }
+                            androidx.compose.material3.TextButton(onClick = { onAnswerTeleportInvite(inv, true) },
+                                modifier = Modifier.testTag("teleport_invite_accept")) { Text("Teleport", color = CrownGold) }
+                        }
+                    }
+                }
+            }
             if (canFound && empire.allianceId.isNotBlank()) {
                 Surface(
                     color = BasaltSlate.copy(alpha = 0.9f),
@@ -875,6 +913,22 @@ fun RealmMapScreen(
                 },
                 onDismiss = { searchOpen = false },
                 modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = hudPadding.calculateBottomPadding())
+            )
+        }
+
+        spotRing?.let { spot ->
+            val (sx, sy) = spot
+            val actions = buildList {
+                if (canBanner || canFound) add(RingAction("🏗", "Build", "ring_build") { spotRing = null; buildSpot = spot })
+                if (canBanner) add(RingAction("📨", "Teleport Invite", "ring_invite") { spotRing = null; inviteSpot = spot })
+                add(RingAction("🌀", "Teleport", "ring_teleport") { spotRing = null; teleportSpot = spot })
+            }
+            CastleRing(
+                center = centreOnScreen(sx, sy),
+                title = "Open ground",
+                coords = "X: $sx, Y: $sy",
+                actions = actions,
+                onDismiss = { spotRing = null }
             )
         }
 
@@ -1135,6 +1189,83 @@ fun RealmMapScreen(
             travelMs = GameCatalog.marchDurationMs(empire.coordX, empire.coordY, bx, by, alliance, Research.bonusPct(empire, ResearchType.CARTOGRAPHY)),
             onDispatch = { army -> burnBanner = null; onDispatchMarch("RAID", "BANNER", b.id, "Rival banner", bx, by, army) },
             onDismiss = { burnBanner = null })
+    }
+
+    buildSpot?.let { (bx, by) ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { buildSpot = null },
+            containerColor = ForgedIron,
+            title = { Text("Alliance Territory", color = CrownGold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Build at X:$bx Y:$by", color = WeatheredAsh, fontSize = 13.sp)
+                    if (canFound) BuildChoice("🏰", "Alliance Stronghold", "Your alliance's centre. Claims the land around it.", "build_stronghold") {
+                        buildSpot = null; foundSpot = bx to by
+                    }
+                    if (canBanner) BuildChoice("🚩", "Banner", "Extends alliance territory. Must touch your land.", "build_banner") {
+                        buildSpot = null; bannerSpot = bx to by
+                    }
+                    if (canBanner) BuildChoice("⛏", "Alliance Mine", "A resource mine inside your territory.", "build_mine") {
+                        buildSpot = null; bannerSpot = bx to by
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = { androidx.compose.material3.TextButton(onClick = { buildSpot = null }) { Text("Close", color = WeatheredAsh) } }
+        )
+    }
+    teleportSpot?.let { (tx, ty) ->
+        val have = homeEmpire.items[com.example.data.GemItem.TELEPORT_PRECISE.name] ?: 0L
+        val price = com.example.data.GemItem.TELEPORT_PRECISE.gems
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { teleportSpot = null },
+            containerColor = ForgedIron,
+            title = { Text("Teleport here?", color = CrownGold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("Move your castle to X:$tx Y:$ty.", color = ParchmentIvory)
+                    Text(if (have > 0) "📍 Uses 1 Precise Teleport (you have $have)." else "💎 ${formatCompact(price)} Gems (you have ${formatCompact(homeEmpire.gems)}).", color = ParchmentIvory)
+                    Text("All armies must be home. Inner zones need a higher Castle.", color = WeatheredAsh, fontSize = 12.sp)
+                }
+            },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = { onTeleportHere(tx, ty); teleportSpot = null },
+                    modifier = Modifier.testTag("teleport_confirm")) { Text(if (have > 0) "Teleport (1)" else "Teleport", color = CrownGold) }
+            },
+            dismissButton = { androidx.compose.material3.TextButton(onClick = { teleportSpot = null }) { Text("Cancel", color = WeatheredAsh) } }
+        )
+    }
+    inviteSpot?.let { (ix, iy) ->
+        val picks = allianceMembers.filter { it.id != empire.userId && !it.isBot }
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { inviteSpot = null },
+            containerColor = ForgedIron,
+            title = { Text("Teleport Invite", color = CrownGold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("Invite a member to X:$ix Y:$iy. They teleport free if they accept (24h).", color = WeatheredAsh, fontSize = 12.sp)
+                    if (picks.isEmpty()) Text("No other members yet.", color = ParchmentIvory)
+                    androidx.compose.foundation.lazy.LazyColumn(Modifier.heightIn(max = 360.dp)) {
+                        items(picks.size) { i ->
+                            val m = picks[i]
+                            Row(
+                                Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(m.name, color = ParchmentIvory, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                    Text(m.role.lowercase().replaceFirstChar { it.uppercase() } + " • Castle ${m.keepLevel} • ⚔ ${formatCompact(m.power)}", color = WeatheredAsh, fontSize = 11.sp)
+                                }
+                                androidx.compose.material3.TextButton(onClick = { onSendTeleportInvite(m, ix, iy) },
+                                    modifier = Modifier.testTag("invite_${m.id}")) { Text("Invite", color = CrownGold) }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = { androidx.compose.material3.TextButton(onClick = { inviteSpot = null }) { Text("Done", color = WeatheredAsh) } }
+        )
     }
 
     foundSpot?.let { (fx, fy) ->
@@ -1507,4 +1638,23 @@ private fun GoToDialog(onGo: (Long, Long) -> Unit, onDismiss: () -> Unit) {
         },
         dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text("Cancel", color = WeatheredAsh) } }
     )
+}
+
+@Composable
+private fun BuildChoice(icon: String, title: String, blurb: String, tag: String, onClick: () -> Unit) {
+    Surface(
+        color = BasaltSlate,
+        border = BorderStroke(1.dp, CrownGold.copy(alpha = 0.5f)),
+        shape = RoundedCornerShape(10.dp),
+        modifier = Modifier.fillMaxWidth().testTag(tag).clickable(onClick = onClick)
+    ) {
+        Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(icon, fontSize = 26.sp)
+            Spacer(Modifier.width(10.dp))
+            Column {
+                Text(title, color = CrownGold, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Text(blurb, color = WeatheredAsh, fontSize = 12.sp)
+            }
+        }
+    }
 }

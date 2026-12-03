@@ -120,4 +120,5 @@ throwaway project, never on the live game.
 | 123 | Daily Quests v2: 22 tasks (10–30 points each), daily chests at 20/60/120/170/220/300, Exquisite Bronze/Silver/Gold chests at 100/200/300 for active VIP 1+, and a weekly bar (600/1200/1800) |
 | 124 | Realms 2 and 3 get full-detail land maps (the Citadel and every site on land), and anything on water, lava or rock in any realm moves or respawns on land |
 | 125 | Teleports fixed (Territory lands 2–8 squares from a stronghold or your leader; Random searches the whole outer ring) and **Realm Passage**: move your castle to another realm (free once at Castle ≤ 6, then 2,000 Gems; leaves your alliance; 7-day cooldown; 8-hour shield) |
+| 126 | **Alliance teleport invites**: leaders/officers tap open ground on the map → Teleport Invite → pick a member; the member gets a mail and a map banner and teleports there free if they accept (24 h) |
 | 127 | **Discord bot lookups**: read-only `bot_player`, `bot_alliance`, `bot_leaderboard` (public info only: name, power, castle, realm, alliance) for `!player`, `!alliance`, `!top` |

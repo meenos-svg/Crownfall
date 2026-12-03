@@ -248,6 +248,11 @@ class EmpireRepository(
 
     // ---------------------------------------------------------------- Gems (part 61)
 
+    /** Accept (free teleport) or decline an alliance teleport invite (part 126). */
+    suspend fun answerTeleportInvite(inviteId: String, accept: Boolean): Result<PlayerEmpire> = supabaseResult {
+        act("answer_teleport_invite", buildJsonObject { put("p_invite", inviteId); put("p_accept", accept) })
+    }
+
     /** Realm Passage (part 125): move the castle to another realm. */
     suspend fun migrateRealm(realmId: String, useItem: Boolean = false): Result<PlayerEmpire> = supabaseResult {
         act("migrate_realm", buildJsonObject { put("p_realm", realmId); put("p_pay", if (useItem) "ITEM" else "GEMS") })

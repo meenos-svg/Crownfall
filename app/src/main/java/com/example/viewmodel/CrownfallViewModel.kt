@@ -851,6 +851,31 @@ class CrownfallViewModel(
         }
     }
 
+    // ---- alliance teleport invites (part 126)
+    private val _teleportInvites = MutableStateFlow<List<com.example.data.TeleportInvite>>(emptyList())
+    val teleportInvites: StateFlow<List<com.example.data.TeleportInvite>> = _teleportInvites
+
+    fun loadTeleportInvites() {
+        viewModelScope.launch { allianceHub.myTeleportInvites().onSuccess { _teleportInvites.value = it } }
+    }
+
+    fun sendTeleportInvite(member: com.example.data.AllianceMemberInfo, x: Long, y: Long) {
+        runAction {
+            allianceHub.sendTeleportInvite(member.id, x, y)
+                .onSuccess { postMessage("Teleport invite sent to ${member.name} for X:$x Y:$y.") }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't send the invite.") }
+        }
+    }
+
+    fun answerTeleportInvite(invite: com.example.data.TeleportInvite, accept: Boolean) {
+        runAction {
+            empireRepository.answerTeleportInvite(invite.id, accept)
+                .onSuccess { postMessage(if (accept) "Teleported to X:${invite.x} Y:${invite.y}." else "Invite declined.") }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't answer the invite.") }
+            loadTeleportInvites()
+        }
+    }
+
     fun migrateRealm(realmId: String, realmName: String) {
         runAction {
             empireRepository.migrateRealm(realmId)

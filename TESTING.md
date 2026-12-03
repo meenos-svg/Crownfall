@@ -1091,6 +1091,16 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Moving: castle appears in the new realm with an 8-hour shield and a welcome mail; you're out of your old alliance (a leader's alliance passes to an officer, or disbands if alone)
 - [ ] Moving again within 7 days is refused with the time left; moving with troops out is refused
 
+## Tap open ground on the map (part 127: app + SQL 126)
+- [ ] Run SQL part 126
+- [ ] Tap an empty square on the map: a ring opens with "Open ground" and X/Y, plus Teleport (everyone), Build and Teleport Invite (leaders/officers)
+- [ ] Tap empty ground again (or the ring's ✕): it closes; tapping a castle still opens the castle ring
+- [ ] Teleport: shows "Uses 1 Precise Teleport" if you have one, else 💎1,500; confirming moves your castle to that square
+- [ ] Build: Alliance Territory card with Stronghold (leader, none yet), Banner and Mine; each opens the usual dialog
+- [ ] Teleport Invite: member list (no bots, not you) with Invite; the member gets a mail
+- [ ] As the member: a banner on the map "📨 X invites you…"; View centres there; Teleport moves you free; Decline removes it
+- [ ] A plain member can't invite (no Build/Invite buttons); water/blocked squares are refused
+
 ## Guided tutorial (part 126, app only)
 - [ ] New lord (or clear the app's data): the card says "follow the golden finger"; Let's begin
 - [ ] The city glides to the Farm with a pulsing ring and a bobbing 👇; tapping it opens the bubbles and the finger moves to Upgrade

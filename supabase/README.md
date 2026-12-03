@@ -3,7 +3,7 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `123` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `124` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -118,3 +118,4 @@ throwaway project, never on the live game.
 | 121 | The game is now **The Final Oath**: the system mail / chat sender and welcome mail, plus two names from the old title (Oathsworn Aureate Pit, Oathsworn Supremacy) |
 | 122 | Alliance settings: the leader can change the **tag**, choose **Open to all / Ask to join**, and set a **power required to join** (joining and asking both check it; invites skip it) |
 | 123 | Daily Quests v2: 22 tasks (10–30 points each), daily chests at 20/60/120/170/220/300, Exquisite Bronze/Silver/Gold chests at 100/200/300 for active VIP 1+, and a weekly bar (600/1200/1800) |
+| 124 | Realms 2 and 3 get full-detail land maps (the Citadel and every site on land), and anything on water, lava or rock in any realm moves or respawns on land |

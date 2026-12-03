@@ -1122,3 +1122,10 @@ Most need a second Google account (a friend or a second phone).
 - [ ] With a shield already up, the shield row still lets you buy it for the bag; "Buy & use" stays greyed
 - [ ] Items: using a bagged shield applies it; Precise Teleport says to use it from the map
 - [ ] The shield item picture no longer has the stray white streak
+
+## Teleport placement on the map (part 129, app only)
+- [ ] Tap open ground → Teleport: the map centres there and a see-through copy of your castle appears with 4 squares under it
+- [ ] Squares are green on open ground, red on water/mountains/lava, next to castles, sites or the realm edge, and all red in the Black Soil or a zone your Castle level can't enter
+- [ ] Drag the castle to move it (grab it or just above it); dragging elsewhere still pans; tapping the map moves the castle there
+- [ ] The panel shows X/Y, why it's red, Cancel and Teleport (📍 count, or 💎 1,500); Teleport is greyed while anything is red
+- [ ] Teleport lands the castle on the shown squares

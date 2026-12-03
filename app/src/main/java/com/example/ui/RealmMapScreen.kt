@@ -754,7 +754,6 @@ fun RealmMapScreen(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             QuestsButton(badge = questsBadge, onClick = onOpenQuests, label = "Quests")
-            QuestsButton(badge = 0, onClick = onOpenCampaign, icon = "🗺", label = "Campaign")
             QuestsButton(badge = 0, onClick = onOpenEvents, icon = "🏆", label = "Events")
         }
 

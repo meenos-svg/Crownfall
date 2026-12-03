@@ -1,13 +1,13 @@
 package com.example.ui
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -43,8 +43,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -119,43 +117,41 @@ fun AlliancePageBar(title: String, onBack: () -> Unit) {
     }
 }
 
-/** A hanging alliance banner in the crest colour, with a gold bar, swallowtail and a sun emblem bearing the tag. */
+/** The painted alliance banner in the crest colour, with the tag in its medallion. */
 @Composable
 fun AllianceCrestBanner(crest: String, tag: String, width: Dp, modifier: Modifier = Modifier) {
-    val cloth = crestColor(crest)
-    Box(modifier.size(width = width, height = width * 1.45f), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.fillMaxSize()) {
-            val w = size.width; val h = size.height
-            val gold = Brush.verticalGradient(listOf(Color(0xFFFFE08A), Color(0xFFB8862E), Color(0xFF7A5414)))
-            // cloth with a swallowtail
-            val clothPath = Path().apply {
-                moveTo(w * 0.14f, h * 0.10f); lineTo(w * 0.86f, h * 0.10f); lineTo(w * 0.86f, h * 0.92f)
-                lineTo(w * 0.5f, h * 0.78f); lineTo(w * 0.14f, h * 0.92f); close()
-            }
-            drawPath(clothPath, Brush.verticalGradient(listOf(cloth.copy(alpha = 0.95f), Color(0xFF0E0B09))))
-            drawPath(clothPath, gold, style = Stroke(width = w * 0.035f))
-            // gold bar with horns
-            drawRoundRect(gold, topLeft = Offset(0f, h * 0.04f), size = androidx.compose.ui.geometry.Size(w, h * 0.08f),
-                cornerRadius = androidx.compose.ui.geometry.CornerRadius(h * 0.04f))
-            drawCircle(gold, radius = w * 0.09f, center = Offset(w / 2, h * 0.06f))
-            // sun emblem
-            val c = Offset(w / 2, h * 0.43f); val r = w * 0.27f
-            val star = Path()
-            for (i in 0 until 16) {
-                val ang = Math.toRadians(i * 22.5 - 90.0)
-                val rr = if (i % 2 == 0) r else r * 0.55f
-                val x = c.x + (rr * Math.cos(ang)).toFloat(); val y = c.y + (rr * Math.sin(ang)).toFloat()
-                if (i == 0) star.moveTo(x, y) else star.lineTo(x, y)
-            }
-            star.close()
-            drawPath(star, gold)
-            drawCircle(Brush.radialGradient(listOf(Color(0xFFFFB04A), Color(0xFFB8300E)), center = c, radius = r * 0.5f), radius = r * 0.48f, center = c)
-            drawCircle(Color(0xFF7A5414), radius = r * 0.48f, center = c, style = Stroke(width = w * 0.02f))
+    val art = when (crest) {
+        "GOLD" -> R.drawable.alliance_banner_gold
+        "OBSIDIAN" -> R.drawable.alliance_banner_obsidian
+        "EMERALD" -> R.drawable.alliance_banner_emerald
+        "ROYAL" -> R.drawable.alliance_banner_royal
+        else -> R.drawable.alliance_banner_crimson
+    }
+    val height = width * BANNER_ASPECT
+    val disc = width * 0.36f                       // the medallion's inside
+    val shown = tag.take(5)
+    Box(modifier.size(width = width, height = height)) {
+        Image(painterResource(art), contentDescription = "[$tag] banner", contentScale = ContentScale.Fit,
+            modifier = Modifier.fillMaxSize())
+        Box(
+            Modifier
+                .offset(x = width * 0.505f - disc / 2, y = height * 0.415f - disc / 2)
+                .size(disc),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                shown, color = Color(0xFFFFE9B0), fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif,
+                fontSize = (width.value * if (shown.length <= 3) 0.15f else if (shown.length == 4) 0.12f else 0.10f).sp,
+                maxLines = 1, softWrap = false,
+                style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(
+                    Color.Black, Offset(0f, 2f), 6f))
+            )
         }
-        Text(tag.take(4), color = Color.White, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif,
-            fontSize = (width.value * 0.15f).sp, modifier = Modifier.padding(bottom = width * 0.15f))
     }
 }
+
+/** Height / width of the banner paintings (480 x 761). */
+private const val BANNER_ASPECT = 761f / 480f
 
 // ------------------------------------------------------------------ Alliance tab (the hall)
 

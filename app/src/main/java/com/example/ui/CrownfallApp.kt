@@ -173,6 +173,7 @@ fun CrownfallMainShell(
     val banners by viewModel.banners.collectAsStateWithLifecycle()
     val allianceOverview by viewModel.allianceOverview.collectAsStateWithLifecycle()
     val allianceMembers by viewModel.allianceMembers.collectAsStateWithLifecycle()
+    val teleportInvites by viewModel.teleportInvites.collectAsStateWithLifecycle()
     val allianceApplications by viewModel.allianceApplications.collectAsStateWithLifecycle()
     val myApplications by viewModel.myApplications.collectAsStateWithLifecycle()
     val nowEpochMs by viewModel.nowEpochMs.collectAsStateWithLifecycle()
@@ -675,6 +676,16 @@ fun CrownfallMainShell(
                                         camps = camps,
                                         onSelectRealm = viewModel::selectRealm,
                                         onMigrateRealm = viewModel::migrateRealm,
+                                        allianceMembers = allianceMembers,
+                                        teleportInvites = teleportInvites,
+                                        onLoadTeleportInvites = viewModel::loadTeleportInvites,
+                                        onSendTeleportInvite = viewModel::sendTeleportInvite,
+                                        onAnswerTeleportInvite = viewModel::answerTeleportInvite,
+                                        onTeleportHere = { x, y -> viewModel.buyGemItem(com.example.data.GemItem.TELEPORT_PRECISE,
+                                            kotlinx.serialization.json.buildJsonObject {
+                                                put("x", kotlinx.serialization.json.JsonPrimitive(x * com.example.data.SERVER_MAP_SCALE + com.example.data.SERVER_MAP_SCALE / 2))
+                                                put("y", kotlinx.serialization.json.JsonPrimitive(y * com.example.data.SERVER_MAP_SCALE + com.example.data.SERVER_MAP_SCALE / 2))
+                                            }, useItem = (emp.items[com.example.data.GemItem.TELEPORT_PRECISE.name] ?: 0L) > 0) },
                                         onSendExpedition = viewModel::sendExpedition,
                                         onRecallCamp = viewModel::recallCamp,
                                         landmarks = landmarks,

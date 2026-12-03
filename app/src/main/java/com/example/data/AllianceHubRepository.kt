@@ -57,6 +57,16 @@ data class AllianceOverview(
     val activity: List<AllianceActivity> = emptyList()
 )
 
+/** An alliance teleport invite waiting for me (part 126). x, y are map squares. */
+@Serializable
+data class TeleportInvite(
+    val id: String = "",
+    val inviter: String = "",
+    val x: Int = 0,
+    val y: Int = 0,
+    @SerialName("expires_at") val expiresAt: String? = null
+)
+
 @Serializable
 data class AllianceMemberInfo(
     val id: String = "",
@@ -160,6 +170,16 @@ class AllianceHubRepository {
             put("p_open", openJoin); put("p_min_power", minPower)
         })
         GameSignals.poke()
+    }
+
+    /** R4/R5: invite a member to the open square (x, y) (part 126). */
+    suspend fun sendTeleportInvite(playerId: String, x: Long, y: Long): Result<Unit> = supabaseResult {
+        rpc("send_teleport_invite", buildJsonObject { put("p_target", playerId); put("p_x", x); put("p_y", y) })
+        Unit
+    }
+
+    suspend fun myTeleportInvites(): Result<List<TeleportInvite>> = supabaseResult {
+        rpc("my_teleport_invites", buildJsonObject { }).decodeAs<List<TeleportInvite>>()
     }
 
     suspend fun setAnnouncement(text: String): Result<Unit> = supabaseResult {

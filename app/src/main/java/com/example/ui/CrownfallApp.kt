@@ -420,6 +420,8 @@ fun CrownfallMainShell(
             activity = activityState,
             onLoadActivity = viewModel::loadActivity,
             onClaimActivity = viewModel::claimActivityChest,
+            onClaimExquisite = viewModel::claimActivityExquisite,
+            onClaimWeekly = viewModel::claimActivityWeekly,
             chapter = chapterState,
             onLoadChapter = viewModel::loadChapter,
             onClaimChapter = viewModel::claimChapter,

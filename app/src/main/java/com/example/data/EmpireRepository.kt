@@ -497,6 +497,20 @@ class EmpireRepository(
         ActivityState.parse(o)
     }
 
+    /** Bronze / Silver / Gold at 100 / 200 / 300 points, for active VIP 1+ (part 123). */
+    suspend fun claimActivityExquisite(pts: Int): Result<ActivityState> = supabaseResult {
+        val o = client.postgrest.rpc("claim_activity_exquisite", buildJsonObject { put("p_tier", pts) }).decodeAs<JsonObject>()
+        runCatching { refreshOwnEmpire() }
+        ActivityState.parse(o)
+    }
+
+    /** The weekly chest, levels 1-3 (part 123). */
+    suspend fun claimActivityWeekly(level: Int): Result<ActivityState> = supabaseResult {
+        val o = client.postgrest.rpc("claim_activity_weekly", buildJsonObject { put("p_level", level) }).decodeAs<JsonObject>()
+        runCatching { refreshOwnEmpire() }
+        ActivityState.parse(o)
+    }
+
     suspend fun claimLoginReward(): Result<Unit> = supabaseResult { act("claim_login_reward"); Unit }
 
     // ---------------------------------------------------------------- hospital & wall

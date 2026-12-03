@@ -26,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.launch
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -87,13 +88,37 @@ private fun CrownfallRoot() {
         status is SessionStatus.Authenticated && !citadelReady -> com.example.ui.BootStage.LOADING_CITADEL
         else -> com.example.ui.BootStage.READY
     }
-    androidx.compose.runtime.LaunchedEffect(stage) {
-        if (stage == com.example.ui.BootStage.READY && !bootDone) {
+    // part 123: is there a newer build? (GitHub installs only; Play handles its own)
+    val ctx = LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var update by remember { mutableStateOf<com.example.update.UpdateState?>(null) }
+    var updateChecked by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    var updateLater by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        if (!updateChecked) {
+            com.example.update.AppUpdater.check(ctx)?.let { update = com.example.update.UpdateState.Offer(it) }
+            updateChecked = true
+        }
+    }
+    fun startDownload(info: com.example.update.UpdateInfo) {
+        update = com.example.update.UpdateState.Downloading(info, 0, info.sizeBytes)
+        scope.launch {
+            update = runCatching {
+                val f = com.example.update.AppUpdater.download(ctx, info) { done, total ->
+                    update = com.example.update.UpdateState.Downloading(info, done, total)
+                }
+                com.example.update.UpdateState.Ready(info, f).also { com.example.update.AppUpdater.install(ctx, f) }
+            }.getOrElse { com.example.update.UpdateState.Failed(info, it.message ?: "Check your connection and try again.") }
+        }
+    }
+    val updateShown = !updateLater && update != null
+    androidx.compose.runtime.LaunchedEffect(stage, updateChecked, updateShown) {
+        if (stage == com.example.ui.BootStage.READY && !bootDone && updateChecked && !updateShown) {
             kotlinx.coroutines.delay(maxOf(700L, 2_200L - (android.os.SystemClock.elapsedRealtime() - startedAt)))
             bootDone = true
         }
     }
-    androidx.compose.runtime.LaunchedEffect(Unit) { kotlinx.coroutines.delay(20_000); bootDone = true }
+    androidx.compose.runtime.LaunchedEffect(updateShown) { if (!updateShown) { kotlinx.coroutines.delay(20_000); bootDone = true } }
 
     Box(Modifier.fillMaxSize()) {
     when (val s = status) {
@@ -120,7 +145,10 @@ private fun CrownfallRoot() {
     }
     androidx.compose.animation.AnimatedVisibility(visible = !bootDone,
         enter = androidx.compose.animation.EnterTransition.None, exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(500))) {
-        com.example.ui.GameLoadingScreen(stage)
+        com.example.ui.GameLoadingScreen(stage, update = if (updateShown) update else null,
+            onDownload = { update?.info?.let(::startDownload) },
+            onInstall = { (update as? com.example.update.UpdateState.Ready)?.let { com.example.update.AppUpdater.install(ctx, it.file) } },
+            onLater = { updateLater = true })
     }
     }
 }

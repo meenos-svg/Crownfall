@@ -55,12 +55,21 @@ jobs:
       - name: Rename APK
         run: cp app/build/outputs/apk/debug/app-debug.apk Crownfall-latest.apk
 
+      # Part 123: the app's loading screen reads this to offer the update
+      - name: Write version.json
+        run: |
+          SIZE=$(stat -c %s Crownfall-latest.apk)
+          echo "{\"versionCode\": $((100 + GITHUB_RUN_NUMBER)), \"versionName\": \"4.0.$GITHUB_RUN_NUMBER\", \"apk\": \"Crownfall-latest.apk\", \"size\": $SIZE}" > version.json
+          cat version.json
+
       - name: Publish APK Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: Crownfall Latest Build
-          files: Crownfall-latest.apk
+          name: The Final Oath — Latest Build
+          files: |
+            Crownfall-latest.apk
+            version.json
           prerelease: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

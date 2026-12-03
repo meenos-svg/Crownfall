@@ -69,11 +69,33 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+/** Start-up progress the loading screen waits on: set once the signed-in lord's citadel has loaded (or failed). */
+object AppBoot {
+    val citadelReady = kotlinx.coroutines.flow.MutableStateFlow(false)
+}
+
 @Composable
 private fun CrownfallRoot() {
     val auth = SupabaseProvider.client.auth
     val status by auth.sessionStatus.collectAsState()
+    val citadelReady by AppBoot.citadelReady.collectAsState()
+    // the loading screen (part 122): stays at least ~2 s so start-up feels deliberate, never more than 20 s
+    val startedAt = remember { android.os.SystemClock.elapsedRealtime() }
+    var bootDone by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    val stage = when {
+        status is SessionStatus.Initializing -> com.example.ui.BootStage.CONNECTING
+        status is SessionStatus.Authenticated && !citadelReady -> com.example.ui.BootStage.LOADING_CITADEL
+        else -> com.example.ui.BootStage.READY
+    }
+    androidx.compose.runtime.LaunchedEffect(stage) {
+        if (stage == com.example.ui.BootStage.READY && !bootDone) {
+            kotlinx.coroutines.delay(maxOf(700L, 2_200L - (android.os.SystemClock.elapsedRealtime() - startedAt)))
+            bootDone = true
+        }
+    }
+    androidx.compose.runtime.LaunchedEffect(Unit) { kotlinx.coroutines.delay(20_000); bootDone = true }
 
+    Box(Modifier.fillMaxSize()) {
     when (val s = status) {
         is SessionStatus.Authenticated -> {
             val user = s.session.user
@@ -95,6 +117,11 @@ private fun CrownfallRoot() {
         else -> AuthScreen(
             onAuthSuccess = { /* sessionStatus switches to Authenticated by itself */ }
         )
+    }
+    androidx.compose.animation.AnimatedVisibility(visible = !bootDone,
+        enter = androidx.compose.animation.EnterTransition.None, exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(500))) {
+        com.example.ui.GameLoadingScreen(stage)
+    }
     }
 }
 

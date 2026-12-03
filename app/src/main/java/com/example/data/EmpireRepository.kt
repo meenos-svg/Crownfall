@@ -431,6 +431,11 @@ class EmpireRepository(
         runCatching { refreshOwnEmpire() }; s
     }
 
+    /** The Event Center calendar (part 118). */
+    suspend fun eventCalendar(days: Int = 14): Result<EventCalendar> = supabaseResult {
+        EventCalendar.parse(client.postgrest.rpc("event_calendar", buildJsonObject { put("p_days", days) }).decodeAs<JsonObject>())
+    }
+
     suspend fun myDuel(): Result<DuelState> = supabaseResult { DuelState.parse(client.postgrest.rpc("my_duel").decodeAs<JsonObject>()) }
     suspend fun claimDuelChest(day: Int, chest: Int): Result<DuelState> = supabaseResult {
         val s = DuelState.parse(client.postgrest.rpc("claim_duel_chest", buildJsonObject { put("p_day", day); put("p_chest", chest) }).decodeAs<JsonObject>())

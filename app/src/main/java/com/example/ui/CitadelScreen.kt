@@ -522,21 +522,13 @@ fun CitadelScreen(
             label = "Quests",
             modifier = Modifier.align(Alignment.TopEnd).padding(top = hudPadding.calculateTopPadding()).padding(top = 12.dp, end = 12.dp)
         )
-        // Campaign (single-player stages from Iron Crown)
-        QuestsButton(
-            badge = 0,
-            onClick = onOpenCampaign,
-            icon = "🗺",
-            label = "Campaign",
-            modifier = Modifier.align(Alignment.TopEnd).padding(top = hudPadding.calculateTopPadding()).padding(top = 98.dp, end = 12.dp)
-        )
-        // Weekly event (from Iron Crown)
+        // The Event Center (part 118): every scheduled event on one calendar; Campaign lives there too
         QuestsButton(
             badge = 0,
             onClick = onOpenEvents,
             icon = "🏆",
             label = "Events",
-            modifier = Modifier.align(Alignment.TopEnd).padding(top = hudPadding.calculateTopPadding()).padding(top = 184.dp, end = 12.dp)
+            modifier = Modifier.align(Alignment.TopEnd).padding(top = hudPadding.calculateTopPadding()).padding(top = 98.dp, end = 12.dp)
         )
 
         // Quick Find: the overview tab on the left edge

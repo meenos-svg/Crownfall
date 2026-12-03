@@ -311,8 +311,11 @@ fun TrainingHallScreen(
                     Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         HallButton("Train + Speed Up ⏱", gold = true, enabled = canTrain,
                             modifier = Modifier.weight(1f).testTag("hall_quick_train")) { onQuickTrain(troop, qty, viewTier) }
-                        HallButton("Train T$viewTier  ⏱ ${formatCountdown(duration)}", gold = false, enabled = canTrain,
-                            modifier = Modifier.weight(1f).testTag("hall_train")) { onTrain(troop, qty, viewTier) }
+                        TutorialSpot(active = com.example.data.Tutorial.focus.value == com.example.data.TutorialStep.TRAIN && canTrain,
+                            modifier = Modifier.weight(1f)) {
+                            HallButton("Train T$viewTier  ⏱ ${formatCountdown(duration)}", gold = false, enabled = canTrain,
+                                modifier = Modifier.fillMaxWidth().testTag("hall_train")) { onTrain(troop, qty, viewTier) }
+                        }
                     }
                     if (unlocked && viewTier < tier && ownedHere > 0) {
                         Text("⇧ Upgrade your ${"%,d".format(ownedHere)} T$viewTier troops", color = HallGold, fontSize = 14.sp, fontWeight = FontWeight.Bold,

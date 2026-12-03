@@ -273,6 +273,17 @@ fun CitadelScreen(
     var quickOpen by remember { mutableStateOf(false) }
     var dioramaReady by remember { mutableStateOf(false) }
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
+    // First-time tutorial (part 126): the finger in the city, and marking steps done when the player acts
+    val tutorialCtx = androidx.compose.ui.platform.LocalContext.current
+    fun tutorialDid(step: com.example.data.TutorialStep) = com.example.data.Tutorial.mark(tutorialCtx, step)
+    val tutorialFocus = com.example.data.Tutorial.focus.value
+    LaunchedEffect(tutorialFocus, dioramaReady, webViewRef) {
+        val wv = webViewRef ?: return@LaunchedEffect
+        if (!dioramaReady) return@LaunchedEffect
+        val t = com.example.data.Tutorial.cityTarget(tutorialFocus)
+        val js = if (t == null) "null, null" else "${JSONObject.quote(t.first)}, ${JSONObject.quote(t.second)}"
+        wv.evaluateJavascript("window.CrownfallDiorama && window.CrownfallDiorama.tutorialPoint && window.CrownfallDiorama.tutorialPoint($js);", null)
+    }
 
     val latestCollectSingle by rememberUpdatedState(onCollectSingleResource)
 
@@ -524,12 +535,16 @@ fun CitadelScreen(
         // Resources now bank themselves (part 36): no Collect All button.
 
         // Daily quests button (top-right), with a red dot for anything ready to collect
-        QuestsButton(
-            badge = com.example.data.Daily.badge(empire, nowEpochMs),
-            onClick = onOpenQuests,
-            label = "Quests",
+        TutorialSpot(
+            active = com.example.data.Tutorial.focus.value == com.example.data.TutorialStep.QUESTS, from = FingerFrom.LEFT,
             modifier = Modifier.align(Alignment.TopEnd).padding(top = hudPadding.calculateTopPadding()).padding(top = 12.dp, end = 12.dp)
-        )
+        ) {
+            QuestsButton(
+                badge = com.example.data.Daily.badge(empire, nowEpochMs),
+                onClick = onOpenQuests,
+                label = "Quests"
+            )
+        }
         // The Event Center (part 118): every scheduled event on one calendar; Campaign lives there too
         QuestsButton(
             badge = 0,
@@ -623,8 +638,8 @@ fun CitadelScreen(
         val key = com.example.data.Plots.key(b, n)
         BuildingUpgradeScreen(
             building = b, empire = empire, nowEpochMs = nowEpochMs, plot = n,
-            onUpgrade = { if (n > 1) onUpgradePlot(b, n) else onUpgradeBuilding(b) },
-            onUnpackUpgrade = { if (n > 1) onUpgradePlot(b, n) else onUnpackUpgrade(b) },
+            onUpgrade = { tutorialDid(com.example.data.TutorialStep.BUILD); if (n > 1) onUpgradePlot(b, n) else onUpgradeBuilding(b) },
+            onUnpackUpgrade = { tutorialDid(com.example.data.TutorialStep.BUILD); if (n > 1) onUpgradePlot(b, n) else onUnpackUpgrade(b) },
             onSpeedup = { if (empire.build2Key == key && empire.build2EndsAtMs > System.currentTimeMillis()) onSpeedupBuild2() else onSpeedupBuilding() },
             onDismiss = { upgradeOf = null }
         )
@@ -704,7 +719,9 @@ fun CitadelScreen(
     hallTroop?.let { t ->
         TrainingHallScreen(
             empire = empire, nowEpochMs = nowEpochMs, start = t,
-            onTrain = onTrainTier, onQuickTrain = onQuickTrainTier, onSpeedup = onSpeedupTraining,
+            onTrain = { tr, q, tier -> tutorialDid(com.example.data.TutorialStep.TRAIN); onTrainTier(tr, q, tier) },
+            onQuickTrain = { tr, q, tier -> tutorialDid(com.example.data.TutorialStep.TRAIN); onQuickTrainTier(tr, q, tier) },
+            onSpeedup = onSpeedupTraining,
             onPromote = onPromoteTroops, onDismiss = { hallTroop = null }, onUpgrade = onUpgradeTroops
         )
     }

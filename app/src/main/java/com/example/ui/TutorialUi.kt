@@ -1,6 +1,16 @@
 package com.example.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.zIndex
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.border
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,7 +32,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -50,9 +59,12 @@ fun TutorialCard(
     modifier: Modifier = Modifier
 ) {
     val ctx = LocalContext.current
-    var bump by remember { mutableIntStateOf(0) }       // re-read the step after a manual "Next"
-    if (onRealmTab) LaunchedEffect(Unit) { Tutorial.mark(ctx, TutorialStep.REALM); bump++ }
-    val step = remember(empire, nowEpochMs / 2000, bump) { Tutorial.current(ctx, empire, nowEpochMs) }
+    if (onRealmTab) LaunchedEffect(Unit) { Tutorial.mark(ctx, TutorialStep.REALM) }
+    val version = Tutorial.version.intValue
+    val step = remember(empire, nowEpochMs / 2000, version) { Tutorial.current(ctx, empire) }
+    // let the glowing targets around the app know which step is on
+    SideEffect { Tutorial.focus.value = step }
+    DisposableEffect(Unit) { onDispose { Tutorial.focus.value = null } }
     if (onRealmTab && step != TutorialStep.DONE) return     // the rest of the tour happens in the Citadel
 
     Surface(
@@ -68,7 +80,7 @@ fun TutorialCard(
                 }
             }
             Text(step.title, color = Color(0xFFF1DFAE), fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-            Text(step.text, color = ParchmentIvory, fontSize = 14.sp)
+            Text(step.text, color = ParchmentIvory, fontSize = 15.sp)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (step != TutorialStep.DONE) {
                     TextButton(onClick = { onFinish(true) }) { Text("Skip tour", color = Color(0xFFBDB3A0), fontSize = 12.sp) }
@@ -76,7 +88,7 @@ fun TutorialCard(
                 Spacer(Modifier.weight(1f))
                 when (step) {
                     TutorialStep.WELCOME -> Button(
-                        onClick = { Tutorial.mark(ctx, TutorialStep.WELCOME); bump++ },
+                        onClick = { Tutorial.mark(ctx, TutorialStep.WELCOME) },
                         colors = ButtonDefaults.buttonColors(containerColor = CrownGold, contentColor = Color(0xFF2A1A08))
                     ) { Text("Let's begin", fontWeight = FontWeight.Bold) }
                     TutorialStep.DONE -> Button(
@@ -86,6 +98,35 @@ fun TutorialCard(
                     else -> Text("Step ${step.ordinal} of ${TutorialStep.entries.size - 2}", color = Color(0xFFBDB3A0), fontSize = 12.sp,
                         modifier = Modifier.width(110.dp))
                 }
+            }
+        }
+    }
+}
+
+/** Which side the tutorial finger points from. */
+enum class FingerFrom { ABOVE, LEFT }
+
+/**
+ * Wraps a button the tutorial wants tapped: while [active], a gold ring pulses round it and a finger bobs beside it.
+ * Nothing changes when inactive.
+ */
+@Composable
+fun TutorialSpot(active: Boolean, modifier: Modifier = Modifier, from: FingerFrom = FingerFrom.ABOVE, content: @Composable () -> Unit) {
+    Box(modifier) {
+        content()
+        if (active) {
+            val t = rememberInfiniteTransition(label = "tut")
+            val pulse by t.animateFloat(0.35f, 1f, infiniteRepeatable(tween(650), RepeatMode.Reverse), label = "pulse")
+            val bob by t.animateFloat(0f, 10f, infiniteRepeatable(tween(420), RepeatMode.Reverse), label = "bob")
+            Box(
+                Modifier.matchParentSize()
+                    .border(BorderStroke(3.dp, Color(0xFFFFD76A).copy(alpha = pulse)), RoundedCornerShape(12.dp))
+            )
+            when (from) {
+                FingerFrom.ABOVE -> Text("👇", fontSize = 34.sp,
+                    modifier = Modifier.align(Alignment.TopCenter).offset(y = (-44).dp + bob.dp).zIndex(10f))
+                FingerFrom.LEFT -> Text("👉", fontSize = 34.sp,
+                    modifier = Modifier.align(Alignment.CenterStart).offset(x = (-46).dp + bob.dp).zIndex(10f))
             }
         }
     }

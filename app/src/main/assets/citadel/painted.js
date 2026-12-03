@@ -376,26 +376,14 @@
   // ------------------------------------------------------------------ the Drill Yard flag
   // A war banner on the parade ground between the Drill Grounds: tap it for Troop Details.
   (function () {
-    var FX = 1675 * SC, FY = 1592 * SC, FW = 120, FH = 300;   // world px: base of the pole, size
-    var svg = '<svg viewBox="0 0 92 230" xmlns="http://www.w3.org/2000/svg">' +
-      '<defs><linearGradient id="fpole" x1="0" x2="1"><stop offset="0" stop-color="#3a2a1a"/><stop offset=".5" stop-color="#7a5a34"/><stop offset="1" stop-color="#2a1c10"/></linearGradient>' +
-      '<linearGradient id="fcloth" x1="0" x2="1"><stop offset="0" stop-color="#7a1414"/><stop offset=".55" stop-color="#b42222"/><stop offset="1" stop-color="#6a1010"/></linearGradient></defs>' +
-      '<ellipse cx="22" cy="224" rx="20" ry="5" fill="rgba(0,0,0,.45)"/>' +
-      '<path d="M10 226h24l-4-10H14z" fill="#4a4a50" stroke="#1c1c20" stroke-width="1.5"/>' +
-      '<rect x="19" y="18" width="6" height="200" rx="2" fill="url(#fpole)" stroke="#1a120a" stroke-width="1"/>' +
-      '<path d="M22 2l6 10-6 6-6-6z" fill="#e8c25a" stroke="#6b4a12" stroke-width="1.2"/>' +
-      '<rect x="16" y="20" width="12" height="4" rx="1.5" fill="#c9a24a"/>' +
-      '<path class="flag-cloth" d="M25 26 C45 20 62 32 86 26 L86 104 C64 110 46 98 25 104 Z" fill="url(#fcloth)" stroke="#3a0808" stroke-width="1.5"/>' +
-      '<path d="M25 104 L36 122 L46 101 L56 121 L66 100 L76 118 L86 104" fill="#8e1818" stroke="#3a0808" stroke-width="1.2"/>' +
-      '<g transform="translate(55 64)" stroke="#5a3a08" stroke-width="1"><path d="M-14 -14 L12 12 M14 -14 L-12 12" stroke="#f0cf6a" stroke-width="4" stroke-linecap="round"/>' +
-      '<circle r="6" fill="#f0cf6a"/><path d="M-6 -26 l6 -6 6 6z" fill="#f0cf6a"/></g></svg>';
+    var FX = 1675 * SC, FY = 1592 * SC, FW = 140, FH = 291;   // world px: centre of the stone base, size (art 300x624)
     var el = document.createElement("div");
     el.className = "sprite drill-flag";
-    el.style.left = (FX - 29) + "px";
+    el.style.left = (FX - FW / 2) + "px";
     el.style.top = (FY - FH) + "px";
     el.style.width = FW + "px";
     el.style.height = FH + "px";
-    el.innerHTML = svg;
+    el.innerHTML = '<img alt="" draggable="false" src="' + ASSET + 'drill_flag.webp">';
     el.addEventListener("click", function (ev) { ev.stopPropagation(); if (!dragged) { hideMenu(); sendAction("DRILL", "TROOPS"); } });
     spriteLayer.appendChild(el);
     var fa = anchorAt(FX, FY + 6);
@@ -406,6 +394,30 @@
     fa.appendChild(pill);
     scaledEls.push({ el: pill, base: "translate(-50%, 0)", origin: "50% 0" });
   })();
+
+  // ------------------------------------------------------------------ the city on fire
+  // After a lost castle battle the city burns (fire_until, part 59): flames and smoke over the Keep.
+  var fireEl = null, lastBurning = false;
+  function setBurning(on) {
+    lastBurning = on;
+    if (!on) { if (fireEl) { fireEl.parentNode.removeChild(fireEl); fireEl = null; } return; }
+    if (fireEl) return;
+    // over the whole fortress (the Keep's picture plus the painted citadel around it), map-anchored
+    var k = BUILDINGS.KEEP;
+    var w = 830, h = w * 9 / 16 * 1.5;              // world px: the clip plus room above it for the smoke
+    fireEl = document.createElement("div");
+    fireEl.className = "city-fire";
+    fireEl.style.left = (k.x + 20 - w / 2) + "px";
+    fireEl.style.top = (k.y - 30 - h) + "px";       // flames stand on the front terraces
+    fireEl.style.width = w + "px";
+    fireEl.style.height = h + "px";
+    // smoke first, then the flames (screen-blended so the clip's black drops out) on top of it
+    fireEl.innerHTML = '<img class="cf-smoke s1" alt="" src="' + ASSET + 'castle_smoke.webp"><img class="cf-smoke s2" alt="" src="' + ASSET + 'castle_smoke.webp">' +
+      '<video class="flames" src="' + ASSET + 'castle_fire.mp4" autoplay loop muted playsinline></video>';
+    fxLayer.appendChild(fireEl);
+    var v = fireEl.querySelector("video");
+    if (v && v.play) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+  }
 
   // ------------------------------------------------------------------ estate plots
 
@@ -779,6 +791,7 @@
       if (!state || typeof state !== "object") return;
       var selected = typeof state.selectedBuilding === "string" ? state.selectedBuilding : "";
       var bmap = state.buildings || {};
+      setBurning(Boolean(state.burning));
       KEYS.forEach(function (key) {
         var n = nodes[key], data = bmap[key];
         if (!n || !data) return;

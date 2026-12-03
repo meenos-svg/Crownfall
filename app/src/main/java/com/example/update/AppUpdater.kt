@@ -38,7 +38,7 @@ sealed interface UpdateState {
  * Play Store installs skip all of this: Play's own updates apply there.
  */
 object AppUpdater {
-    private const val BASE = "https://github.com/meenos-svg/Crownfall/releases/download/latest/"
+    private const val BASE = "https://github.com/meenos-svg/the-final-oath/releases/download/latest/"
     const val VERSION_URL = BASE + "version.json"
 
     /** Installed from the Play Store (or another store): leave updates to the store. */
@@ -49,12 +49,12 @@ object AppUpdater {
         installer == "com.android.vending" || installer == "com.amazon.venezia"
     }.getOrDefault(false)
 
-    /** Reads version.json: {"versionCode": 152, "versionName": "4.0.152", "apk": "Crownfall-latest.apk", "size": 28000000}. */
+    /** Reads version.json: {"versionCode": 152, "versionName": "4.0.152", "apk": "TheFinalOath-latest.apk", "size": 28000000}. */
     fun parse(json: String): UpdateInfo? = runCatching {
         val o = Json.parseToJsonElement(json) as JsonObject
         fun s(k: String) = (o[k] as? JsonPrimitive)?.content
         val code = s("versionCode")?.toIntOrNull() ?: return null
-        val apk = s("apk")?.takeIf { it.isNotBlank() } ?: "Crownfall-latest.apk"
+        val apk = s("apk")?.takeIf { it.isNotBlank() } ?: "TheFinalOath-latest.apk"
         UpdateInfo(code, s("versionName") ?: code.toString(), if (apk.startsWith("https://")) apk else BASE + apk, s("size")?.toLongOrNull() ?: 0L)
     }.getOrNull()
 

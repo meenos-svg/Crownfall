@@ -1014,6 +1014,14 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Test DB: run `supabase/tests/alliance_tech.sql` after 107-117; every line prints, nothing errors
 - [ ] Until part 118 ships, the old Alliance Tech screen shows no nodes: that's expected
 
+## Event Center (part 118: app + SQL 118)
+- [ ] Run SQL part 118
+- [ ] Tap Events (city or realm map): the Event Center opens with today's date in orange and two weeks across; weekends in red
+- [ ] Duel shows Monday-Saturday bars, Wyrm a Friday-evening bar, Throne War its Saturday (when one falls in the 2 weeks)
+- [ ] Live events count down "Event ends in", upcoming ones "Starts in"
+- [ ] Tap Duel / Wyrm / Arena / Campaign / Rise: each opens its screen; Throne War and Red Dragon show their rules
+- [ ] The Campaign button is gone from the right-hand HUD (it's a row in the Event Center now)
+
 ## March pace fix (part 119: app + SQL 119)
 - [ ] Run SQL part 119
 - [ ] Send a march, tap Speed up: with no 60m speed-ups the buttons read 💎 150 / 💎 300 and work

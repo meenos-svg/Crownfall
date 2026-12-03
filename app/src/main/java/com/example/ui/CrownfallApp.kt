@@ -265,6 +265,9 @@ fun CrownfallMainShell(
         onTomes = viewModel::useHeroTomes, onSkill = viewModel::upgradeHeroSkill, onSetMarch = viewModel::setMarchHeroes, onOpenTavern = { tavernOpen = true }, onOpenArena = { arenaOpen = true }, onOpenExpedition = { expeditionOpen = true })
     var campaignOpen by rememberSaveable { mutableStateOf(false) }
     var eventsOpen by rememberSaveable { mutableStateOf(false) }
+    var eventCenterOpen by rememberSaveable { mutableStateOf(false) }
+    var riseOpen by rememberSaveable { mutableStateOf(false) }
+    var wyrmOpen by rememberSaveable { mutableStateOf(false) }
     var courtOpen by rememberSaveable { mutableStateOf(false) }
     profileUid?.let { uid ->
         val myRole = currentAlliance?.roleOf(viewModel.currentUserId) ?: "NONE"
@@ -360,6 +363,28 @@ fun CrownfallMainShell(
             onDismiss = { courtOpen = false }
         )
     }
+    // part 118: the Events button opens the Event Center; each row opens its event
+    if (eventCenterOpen) {
+        val cal by viewModel.eventCalendar.collectAsStateWithLifecycle()
+        EventCenterScreen(cal = cal, nowMs = nowEpochMs, onLoad = viewModel::loadEventCalendar, onDismiss = { eventCenterOpen = false },
+            onOpen = { ev ->
+                when (ev) {
+                    com.example.data.CalendarEvent.DUEL -> eventsOpen = true
+                    com.example.data.CalendarEvent.RISE -> riseOpen = true
+                    com.example.data.CalendarEvent.WYRM -> wyrmOpen = true
+                    com.example.data.CalendarEvent.ARENA -> arenaOpen = true
+                    com.example.data.CalendarEvent.CAMPAIGN -> campaignOpen = true
+                    else -> Unit
+                }
+            })
+    }
+    if (wyrmOpen && empire != null) {
+        WyrmEventScreen(
+            state = wyrm, shop = wyrmShop, empire = empire, alliance = currentAlliance, nowEpochMs = nowEpochMs,
+            onStrike = viewModel::strikeWyrm, onRally = viewModel::rallyWyrm, onLoadShop = viewModel::loadWyrmShop,
+            onBuy = { viewModel.buyWyrmItem(it) }, onSetCosmetics = viewModel::setCosmetics, onDismiss = { wyrmOpen = false }
+        )
+    }
     if (eventsOpen) {
         val duel by viewModel.duel.collectAsStateWithLifecycle()   // part 70: the weekly Duel replaces the old weekly event
         DuelScreen(st = duel, nowMs = nowEpochMs, onLoad = viewModel::loadDuel, onClaim = viewModel::claimDuelChest, onDismiss = { eventsOpen = false })
@@ -381,7 +406,6 @@ fun CrownfallMainShell(
     if (questsOpen) LaunchedEffect(Unit) { com.example.data.Tutorial.mark(tutorialCtx, com.example.data.TutorialStep.QUESTS) }
     val activityState by viewModel.activity.collectAsStateWithLifecycle()
     val chapterState by viewModel.chapter.collectAsStateWithLifecycle()
-    var riseOpen by rememberSaveable { mutableStateOf(false) }
     if (questsOpen && empire != null) {
         DailyQuestsScreen(
             empire = empire,
@@ -571,7 +595,7 @@ fun CrownfallMainShell(
                                         onOpenScoutReports = { scoutReportsOpen = true },
                                         onOpenQuests = { questsOpen = true },
                                         onOpenCampaign = { campaignOpen = true },
-                                        onOpenEvents = { eventsOpen = true },
+                                        onOpenEvents = { eventCenterOpen = true },
                                         onHealWounded = viewModel::healWounded,
                                         onStartHeal = viewModel::startHeal,
                                         onQuickHealAll = viewModel::vipQuickHeal,
@@ -666,7 +690,7 @@ fun CrownfallMainShell(
                                         questsBadge = com.example.data.Daily.badge(emp, nowEpochMs),
                                         onOpenQuests = { questsOpen = true },
                                         onOpenCampaign = { campaignOpen = true },
-                                        onOpenEvents = { eventsOpen = true }
+                                        onOpenEvents = { eventCenterOpen = true }
                                     )
                                     }
 

@@ -1134,6 +1134,10 @@ class CrownfallViewModel(
 
     private val _duel = MutableStateFlow<com.example.data.DuelState?>(null)
     val duel: StateFlow<com.example.data.DuelState?> = _duel
+    private val _eventCalendar = MutableStateFlow<com.example.data.EventCalendar?>(null)
+    val eventCalendar: StateFlow<com.example.data.EventCalendar?> = _eventCalendar
+    fun loadEventCalendar() { viewModelScope.launch { empireRepository.eventCalendar().onSuccess { _eventCalendar.value = it } } }
+
     fun loadDuel() { viewModelScope.launch { empireRepository.myDuel().onSuccess { _duel.value = it } } }
     fun claimDuelChest(day: Int, chest: Int) {
         runAction {

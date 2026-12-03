@@ -171,6 +171,16 @@
   ICONS.EMBASSY = '<svg viewBox="0 0 40 40"><path d="M5 16l8-5 7 4 7-4 8 5-6 9-9 6-9-6z" fill="#e7b98f" stroke="#5a3a1a" stroke-width="1.3" stroke-linejoin="round"/>' +
     '<path d="M13 11l7 8 7-8" fill="none" stroke="#5a3a1a" stroke-width="1.2"/><path d="M4 15l4 9M36 15l-4 9" stroke="#2f5aa8" stroke-width="3.5" stroke-linecap="round"/></svg>';
   ICONS.HELP = ICONS.EMBASSY;
+  // two helmeted soldiers and a green plus (Embassy: reinforcements)
+  ICONS.EMBASSY = '<svg viewBox="0 0 40 40">' +
+    '<g transform="translate(-3 3)"><path d="M10 28c0-6 3-9 7-9s7 3 7 9z" fill="#2f5aa8" stroke="#16264a" stroke-width="1.1"/>' +
+    '<path d="M10 17c0-5 3-8 7-8s7 3 7 8v3H10z" fill="#c9d1da" stroke="#2b3036" stroke-width="1.2" stroke-linejoin="round"/>' +
+    '<path d="M12 17h10v2H12z" fill="#2b3036"/><path d="M17 9c0-3 3-5 6-4-2 1-3 2-4 5z" fill="#3a74d0" stroke="#16264a" stroke-width=".8"/></g>' +
+    '<g transform="translate(9 0)"><path d="M10 28c0-6 3-9 7-9s7 3 7 9z" fill="#3a6cc4" stroke="#16264a" stroke-width="1.1"/>' +
+    '<path d="M10 17c0-5 3-8 7-8s7 3 7 8v3H10z" fill="#dde3ea" stroke="#2b3036" stroke-width="1.2" stroke-linejoin="round"/>' +
+    '<path d="M12 17h10v2H12z" fill="#2b3036"/><path d="M17 9c0-3 3-5 6-4-2 1-3 2-4 5z" fill="#4f8ae6" stroke="#16264a" stroke-width=".8"/></g>' +
+    '<path d="M29 24v12M23 30h12" stroke="#1f6b2a" stroke-width="6" stroke-linecap="round"/>' +
+    '<path d="M29 24v12M23 30h12" stroke="#43c95a" stroke-width="3.6" stroke-linecap="round"/></svg>';
   // a treasure chest (alliance chests)
   ICONS.CHESTS = '<svg viewBox="0 0 40 40"><path d="M6 17c0-6 6-9 14-9s14 3 14 9z" fill="#a0612b" stroke="#3a210c" stroke-width="1.3"/>' +
     '<rect x="6" y="17" width="28" height="15" rx="2" fill="#8a5a2b" stroke="#3a210c" stroke-width="1.3"/>' +
@@ -188,14 +198,14 @@
     var list = [{ action: "INFO", label: "Info", cls: "blue" }];
     list.push({ action: "UPGRADE", label: d.isUpgrading ? "Upgrading" : "Upgrade", cls: d.canUpgrade && !d.isUpgrading ? "green" : "", off: !!d.isUpgrading });
     var busy = d.isUpgrading || d.isTraining || d.isResearching || d.isHealing;
-    list.push({ action: "SPEEDUP", label: "Speed Up", cls: busy ? "" : "", off: !busy });
+    if (busy) list.push({ action: "SPEEDUP", label: "Speed Up", cls: "" });   // only while a timer runs here
     if (d.trains) list.push({ action: "RECRUIT", label: d.isTraining ? "Training" : "Recruit", cls: "red" });
     if (d.scouts) list.push({ action: "REPORTS", label: "Reports", cls: "" });
     if (d.heals) list.push({ action: "HEAL", label: d.isHealing ? "Healing" : "Heal", cls: "red" });
     if (d.researches) list.push({ action: "RESEARCH", label: d.isResearching ? "Researching" : "Research", cls: "" });
     if (d.forges) list.push({ action: "FORGE", label: "Forge", cls: "red" });
     if (d.heroes) list.push({ action: "HEROES", label: "Heroes", cls: "" });
-    if (d.embassy) list.push({ action: "EMBASSY", label: "Embassy", cls: "" });
+    if (d.embassy) list.push({ action: "EMBASSY", label: "Reinforce", cls: "" });
     if (d.embassyHelp) list.push({ action: "HELP", label: d.helps > 0 ? "Help (" + d.helps + ")" : "Help", cls: d.helps > 0 ? "green" : "" });
     if (d.allianceHall) list.push({ action: "HELP", label: d.helps > 0 ? "Help (" + d.helps + ")" : "Help", cls: d.helps > 0 ? "green" : "" });
     if (d.chests > 0) list.push({ action: "CHESTS", label: "Chests (" + d.chests + ")", cls: "green" });

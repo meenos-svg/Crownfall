@@ -98,12 +98,12 @@ fun GameLoadingScreen(stage: BootStage, modifier: Modifier = Modifier) {
     val gold = listOf(Color(0xFFFFF1B8), Color(0xFFE8C25A), Color(0xFFB07A1E), Color(0xFFE8C25A))
 
     Box(modifier.fillMaxSize().background(Color(0xFF0A0706)).testTag("game_loading")) {
-        // the citadel, slowly pushing in
+        // the key art (a warlord over the burning citadel, a dragon above), slowly pushing in
         Image(painterResource(R.drawable.loading_art), null, contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize().scale(drift))
         // dusk: dark at the top for the crest, dark at the bottom for the bar
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
-            0f to Color(0xEE0A0706), 0.28f to Color(0x660A0706), 0.55f to Color(0x220A0706), 0.78f to Color(0x990A0706), 1f to Color(0xF50A0706))))
+            0f to Color(0xC00A0706), 0.2f to Color(0x550A0706), 0.34f to Color(0x100A0706), 0.7f to Color(0x200A0706), 0.84f to Color(0xA00A0706), 1f to Color(0xF50A0706))))
 
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 28.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {

@@ -4,8 +4,8 @@ One byte per map square, row by row (index = y * 300 + x), 90,000 bytes:
   0 grass  1 meadow  2 forest  3 dirt/sand  4 snow
   8 rock   9 water   10 lava          (8 and up are blocked: no castles, camps or spawns)
 
-Blocked squares come from the server's own land masks (supabase/97 land_mask_hi for realm 1, the old 100 x 100
-land_mask in supabase/11 for the others, plus the 6-square edge the server never builds on), so the phone and the
+Blocked squares come from the server's own land masks (land_mask_hi: supabase/97 for realm 1, supabase/124 for
+realms 2 and 3; else the old 100 x 100 land_mask in supabase/11, plus the 6-square edge the server never builds on), so the phone and the
 server always agree. Only the *look* of a square (grass vs forest, rock vs water) is sampled from the painting.
 
     python3 tools/realm/terrain_bin.py
@@ -31,8 +31,12 @@ def hex_bits(h: str, count: int) -> np.ndarray:
 
 
 def blocked_mask(realm: str) -> np.ndarray:
-    s97 = open(os.path.join(ROOT, "supabase", "97_realm1_map.sql")).read()
-    hi = re.search(r"land_mask_hi = '([0-9a-f]+)' WHERE id = '" + realm + "'", s97)
+    hi = None
+    for f in ("124_realm_land.sql", "97_realm1_map.sql"):   # newest full-detail land map first
+        src = open(os.path.join(ROOT, "supabase", f)).read()
+        hi = re.search(r"land_mask_hi = '([0-9a-f]+)' WHERE id = '" + realm + "'", src)
+        if hi:
+            break
     if hi:
         b = hex_bits(hi.group(1), N * N).reshape(N, N)
     else:

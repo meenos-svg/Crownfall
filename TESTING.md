@@ -1074,3 +1074,10 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Tap a chest: the Rewards list shows; Claim works once you have the points, then it greys with a tick
 - [ ] Exquisite Bronze/Silver/Gold: locked without active VIP 1+; with VIP they open at 100/200/300
 - [ ] Daily points also fill the weekly bar; Lv 1 opens at 600, Lv 2 at 1200 (after Lv 1), Lv 3 at 1800
+
+## Realms 2 and 3 land (part 124: app + SQL 124)
+- [ ] Run SQL part 124 (it moves things and refills monsters/tiles, so give it a few seconds)
+- [ ] Aether Reach and Emberfall Wastes: no monsters, resource tiles, bosses or castles on water, lava or rock
+- [ ] Aether Reach: the Sovereign Citadel and its turrets stand on the dark marsh, not in water
+- [ ] Emberfall: the Ancient Shrine and the bastions stand on open ground
+- [ ] Realm 1 looks the same as before

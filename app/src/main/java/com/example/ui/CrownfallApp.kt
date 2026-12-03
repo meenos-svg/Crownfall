@@ -130,6 +130,8 @@ fun CrownfallMainShell(
     )
 
     val empireState by viewModel.empireState.collectAsStateWithLifecycle()
+    // part 122: tell the loading screen once the citadel has loaded (or failed, so the error shows)
+    LaunchedEffect(empireState is UiState.Loading) { if (empireState !is UiState.Loading) com.example.AppBoot.citadelReady.value = true }
     val kingdoms by viewModel.realmKingdoms.collectAsStateWithLifecycle()
     val marches by viewModel.activeMarches.collectAsStateWithLifecycle()
     val battleLogs by viewModel.battleLogs.collectAsStateWithLifecycle()

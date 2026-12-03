@@ -95,8 +95,10 @@ fun CrownfallBottomBar(
         ) {
             // ---- map tile: citadel <-> realm
             val toRealm = selectedTab == 0
+            TutorialSpot(active = toRealm && com.example.data.Tutorial.focus.value == com.example.data.TutorialStep.REALM,
+                modifier = Modifier.offset(y = (-6).dp)) {
             Box(
-                Modifier.offset(y = (-6).dp).size(width = 84.dp, height = 62.dp).clip(RoundedCornerShape(10.dp))
+                Modifier.size(width = 84.dp, height = 62.dp).clip(RoundedCornerShape(10.dp))
                     .border(BorderStroke(2.dp, Brush.linearGradient(listOf(GildedHighlight, CrownGold, Color(0xFF7A5A20)))), RoundedCornerShape(10.dp))
                     .clickable { onSelect(if (toRealm) 1 else 0) }
                     .testTag(if (toRealm) "nav_realm" else "nav_citadel")
@@ -109,6 +111,7 @@ fun CrownfallBottomBar(
                     modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Color(0xAA000000)).padding(vertical = 1.dp),
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center
                 )
+            }
             }
             BarItems.forEach { item ->
                 val selected = item.index == selectedTab

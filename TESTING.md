@@ -1090,3 +1090,11 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Map → Realms: "Move to <realm>" buttons for the other realms; the confirm shows the cost (free at Castle ≤ 6, once) and that you leave your alliance
 - [ ] Moving: castle appears in the new realm with an 8-hour shield and a welcome mail; you're out of your old alliance (a leader's alliance passes to an officer, or disbands if alone)
 - [ ] Moving again within 7 days is refused with the time left; moving with troops out is refused
+
+## Guided tutorial (part 126, app only)
+- [ ] New lord (or clear the app's data): the card says "follow the golden finger"; Let's begin
+- [ ] The city glides to the Farm with a pulsing ring and a bobbing 👇; tapping it opens the bubbles and the finger moves to Upgrade
+- [ ] In the upgrade screen the Upgrade button glows with a finger; tapping it moves the tour on even if the build finishes at once
+- [ ] Same for the Barracks → Recruit → Train
+- [ ] Then 👉 on Quests (top right), then 👇 on the Realm picture (bottom left); then Claim reward
+- [ ] Skip tour still works; nothing glows once the tour is done

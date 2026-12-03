@@ -227,6 +227,7 @@
     list.forEach(function (bt) {
       var el = document.createElement("div");
       el.className = "action-btn " + (bt.cls || "") + (bt.off ? " off" : "");
+      el.dataset.action = bt.action;
       var badge = bt.action === "UPGRADE" && !bt.off ? '<div class="badge up">&#8679;</div>'
                 : bt.action === "RECRUIT" ? '<div class="badge plus">+</div>' : '';
       el.innerHTML = '<div class="orb">' + ICONS[bt.action] + badge + '</div><div class="cap">' + bt.label + '</div>';
@@ -239,6 +240,7 @@
       });
       menuEl.appendChild(el);
     });
+    placeTutorial();
   }
 
   function showMenu(key) {
@@ -271,6 +273,7 @@
     menuKey = null;
     KEYS.forEach(function (k) { if (nodes[k] && nodes[k].pill) nodes[k].pill.classList.remove("menu-open"); });
     if (menuAnchor) menuAnchor.style.display = "none";
+    placeTutorial();
   }
   function tapHarvest(res) {
     if (dragged) return;
@@ -784,6 +787,70 @@
 
   window.addEventListener("resize", function () { resetLimits(); applyCam(); });
 
+
+  // ------------------------------------------------------------------ first-time tutorial (part 126)
+  // A bouncing finger and a pulsing ring on the building to tap; once its menu is open, on the bubble to press.
+  var tut = null, tutAnchor = null, tutBubbleFinger = null;
+  (function () {
+    var css = document.createElement("style");
+    css.textContent =
+      ".tut-wrap{position:absolute;left:0;top:0;pointer-events:none;z-index:50}" +
+      ".tut-ring{position:absolute;left:-70px;top:-70px;width:140px;height:140px;border-radius:50%;border:5px solid #ffd76a;" +
+      "box-shadow:0 0 22px 6px rgba(255,215,106,.7);animation:tutPulse 1.1s ease-in-out infinite}" +
+      ".tut-finger{position:absolute;left:-22px;top:-150px;font-size:46px;line-height:1;filter:drop-shadow(0 3px 4px rgba(0,0,0,.8));" +
+      "animation:tutBob .8s ease-in-out infinite}" +
+      ".action-btn .tut-finger{left:50%;top:-58px;margin-left:-22px;font-size:40px}" +
+      ".action-btn.tut-target .orb{box-shadow:0 0 0 4px #ffd76a,0 0 18px 6px rgba(255,215,106,.8)}" +
+      "@keyframes tutPulse{0%,100%{transform:scale(.85);opacity:.95}50%{transform:scale(1.08);opacity:.55}}" +
+      "@keyframes tutBob{0%,100%{transform:translateY(0)}50%{transform:translateY(14px)}}";
+    document.head.appendChild(css);
+  })();
+
+  function clearTutorialMarks() {
+    if (tutAnchor) tutAnchor.style.display = "none";
+    if (tutBubbleFinger && tutBubbleFinger.parentNode) tutBubbleFinger.parentNode.removeChild(tutBubbleFinger);
+    tutBubbleFinger = null;
+    if (menuEl) Array.prototype.forEach.call(menuEl.querySelectorAll(".tut-target"), function (e) { e.classList.remove("tut-target"); });
+  }
+
+  function placeTutorial() {
+    clearTutorialMarks();
+    if (!tut || !BUILDINGS[tut.key]) return;
+    if (menuKey === tut.key && menuEl) {   // menu open: point at the bubble
+      var btn = menuEl.querySelector('.action-btn[data-action="' + tut.action + '"]');
+      if (btn) {
+        btn.classList.add("tut-target");
+        tutBubbleFinger = document.createElement("div");
+        tutBubbleFinger.className = "tut-finger";
+        tutBubbleFinger.textContent = "\uD83D\uDC47";
+        btn.appendChild(tutBubbleFinger);
+        return;
+      }
+    }
+    if (menuKey) return;   // another building's menu is open: wait
+    var b = BUILDINGS[tut.key];
+    if (!tutAnchor) {
+      tutAnchor = document.createElement("div");
+      tutAnchor.className = "anchor tut-wrap";
+      tutAnchor.innerHTML = '<div class="tut-ring"></div><div class="tut-finger">\uD83D\uDC47</div>';
+      labelLayer.appendChild(tutAnchor);
+      scaledEls.push({ el: tutAnchor, base: "translate(0, 0)", origin: "0 0" });
+    }
+    tutAnchor.style.left = b.x + "px";
+    tutAnchor.style.top = (b.y - 60) + "px";
+    tutAnchor.style.display = "block";
+    applyCam();
+  }
+
+  function tutorialPoint(key, action) {
+    tut = key ? { key: String(key), action: String(action || "UPGRADE") } : null;
+    placeTutorial();
+    if (tut && BUILDINGS[tut.key]) {   // glide the camera so the building sits mid-screen
+      var b = BUILDINGS[tut.key], sz = screenSize();
+      pan = { tx: sz.w / 2 - b.x * cam.z, ty: sz.h * 0.42 - b.y * cam.z };
+    }
+  }
+
   // ------------------------------------------------------------------ Kotlin API
 
   window.CrownfallDiorama = {
@@ -858,6 +925,7 @@
       stateSeen = true;
     },
     hideMenu: function () { hideMenu(); },
+    tutorialPoint: function (key, action) { tutorialPoint(key, action); },
     zoomIn: function () { target = { z: Math.min(maxZ, cam.z * 1.25) }; },
     zoomOut: function () { target = { z: Math.max(minZ, cam.z * 0.8) }; },
     recenter: function () { vel.x = vel.y = 0; target = null; recenter(); },

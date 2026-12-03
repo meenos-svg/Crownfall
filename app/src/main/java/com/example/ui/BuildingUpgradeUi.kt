@@ -137,9 +137,11 @@ fun BuildingUpgradeScreen(
                 when {
                     maxed -> GildedButton(text = "Maximum level reached", onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth())
                     upgrading -> GildedButton(text = "Upgrading… Speed Up", onClick = onSpeedup, modifier = Modifier.fillMaxWidth().testTag("upgrade_screen_speedup"))
-                    else -> GildedButton(text = if (unpack) "🎒 Open crates & Upgrade" else "Upgrade", icon = Icons.Filled.ArrowUpward, enabled = canGo,
-                        onClick = { if (unpack) onUnpackUpgrade() else onUpgrade(); onDismiss() },
-                        modifier = Modifier.fillMaxWidth().testTag("upgrade_screen_go"))
+                    else -> TutorialSpot(active = com.example.data.Tutorial.focus.value == com.example.data.TutorialStep.BUILD && canGo) {
+                        GildedButton(text = if (unpack) "🎒 Open crates & Upgrade" else "Upgrade", icon = Icons.Filled.ArrowUpward, enabled = canGo,
+                            onClick = { if (unpack) onUnpackUpgrade() else onUpgrade(); onDismiss() },
+                            modifier = Modifier.fillMaxWidth().testTag("upgrade_screen_go"))
+                    }
                 }
             }
         }

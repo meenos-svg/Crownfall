@@ -157,7 +157,7 @@ fun AuthScreen(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
-                    text = "CROWNFALL",
+                    text = "THE FINAL OATH",
                     style = MaterialTheme.typography.displayLarge,
                     color = CrownGold,
                     textAlign = TextAlign.Center

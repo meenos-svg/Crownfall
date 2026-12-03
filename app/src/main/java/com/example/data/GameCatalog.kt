@@ -455,7 +455,7 @@ object GameCatalog {
         WorldNpcNode("res_stone_3", "Granite Chasm", "RESOURCE", 1, 103, 235, 0, ResourceType.STONE, rewardStone = 600),
         WorldNpcNode("res_gold_1", "Sovereign Gold Seam", "RESOURCE", 3, 121, 142, 0, ResourceType.GOLD, rewardGold = 750),
         WorldNpcNode("res_gold_2", "Ember Vault Mine", "RESOURCE", 2, 121, 61, 0, ResourceType.GOLD, rewardGold = 520),
-        WorldNpcNode("res_gold_3", "Crownfall Aureate Pit", "RESOURCE", 4, 247, 151, 0, ResourceType.GOLD, rewardGold = 1100)
+        WorldNpcNode("res_gold_3", "Oathsworn Aureate Pit", "RESOURCE", 4, 247, 151, 0, ResourceType.GOLD, rewardGold = 1100)
     )
 }
 

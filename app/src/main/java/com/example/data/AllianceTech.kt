@@ -64,7 +64,7 @@ object AllianceTechConfig {
         n("all_monster_slayers", W, "Beast Slayers", "🐉", 10, 4_000, 3_600, listOf("all_forced_march" to 2), mapOf("monster_march_speed_pct" to 2.5, "pve_monster_dmg_pct" to 1.5)),
         n("all_war_drums", W, "War Drums", "🥁", 10, 8_000, 10_800, listOf("all_vanguard_vitality" to 5, "all_backline_vitality" to 5), mapOf("march_cap_flat" to 1_000.0)),
         n("all_grand_coalition", W, "Grand Coalition", "📯", 10, 10_000, 14_400, listOf("all_war_drums" to 3), mapOf("rally_cap_pct" to 2.0), "tech_coalition_phalanx"),
-        n("all_total_war", W, "Crownfall Supremacy", "⚔", 10, 15_000, 21_600, listOf("all_war_drums" to 5, "all_grand_coalition" to 5),
+        n("all_total_war", W, "Oathsworn Supremacy", "⚔", 10, 15_000, 21_600, listOf("all_war_drums" to 5, "all_grand_coalition" to 5),
             mapOf("all_troop_atk_pct" to 1.0, "all_troop_def_pct" to 1.0, "all_troop_hp_pct" to 1.0), "tech_turf_supremacy"),
         // Tab 4: Territory, Garrison & Traps
         n("all_stone_bastions", T, "Stone Bastions", "🏯", 10, 3_500, 3_600, emptyList(), mapOf("alliance_building_durability_pct" to 5.0)),

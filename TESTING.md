@@ -1041,3 +1041,8 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Profile → Settings: "Red screen edge when attacked" turns it off and on at once
 - [ ] With the phone's "Remove animations" on, the glow holds still
 
+## The Final Oath (part 121: app + SQL 121)
+- [ ] Run SQL part 121
+- [ ] The app's name under its icon reads "The Final Oath"; the sign-in screen title too
+- [ ] System mail and room notices come from "The Final Oath"; new lords get "Welcome to The Final Oath"
+

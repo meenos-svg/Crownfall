@@ -3,7 +3,7 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `120` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `121` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -115,3 +115,4 @@ throwaway project, never on the live game.
 | 118 | The Event Center calendar: `event_calendar()` lists every scheduled event's windows for the next 2 weeks (Rise, Duel, Wyrm, Throne War, Arena week, plus always-on Dragon and Campaign) |
 | 119 | Fast / Faster Pace pay with a Pace item (or a 25% March Recall), then 60m speed-ups, then Gems (150 / 300), so they work without speed-ups |
 | 120 | March formations I-V: `players.march_formations` and `save_march_formation` (Troop Details edits them, Dispatch fills a march from one) |
+| 121 | The game is now **The Final Oath**: the system mail / chat sender and welcome mail, plus two names from the old title (Oathsworn Aureate Pit, Oathsworn Supremacy) |

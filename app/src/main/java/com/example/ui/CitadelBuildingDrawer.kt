@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.Castle
 import androidx.compose.material.icons.filled.Construction
 import androidx.compose.material.icons.filled.FitnessCenter
 import androidx.compose.material.icons.filled.School
+import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.LocalHospital
 import androidx.compose.material.icons.filled.Shield
@@ -129,6 +130,7 @@ fun CitadelBuildingDrawer(
     onHealWounded: () -> Unit = {},
     onOpenHospital: () -> Unit = {},
     onOpenEmbassy: () -> Unit = {},
+    onOpenAllianceTech: () -> Unit = {},
     help: com.example.data.AllianceHelpActions = com.example.data.AllianceHelpActions(),
     onOpenHeroes: () -> Unit = {},
     onRepairWall: () -> Unit = {},
@@ -367,7 +369,7 @@ fun CitadelBuildingDrawer(
                 }
 
                 building == BuildingType.ALLIANCE_HALL -> {
-                    AllianceHallOverviewSection(empire = empire, alliance = alliance)
+                    AllianceHallOverviewSection(empire = empire, alliance = alliance, onOpenAllianceTech = onOpenAllianceTech)
                 }
             }
 
@@ -717,7 +719,7 @@ private fun GarrisonMiniChip(label: String, count: Long, modifier: Modifier = Mo
 }
 
 @Composable
-private fun AllianceHallOverviewSection(empire: PlayerEmpire, alliance: Alliance?) {
+private fun AllianceHallOverviewSection(empire: PlayerEmpire, alliance: Alliance?, onOpenAllianceTech: () -> Unit = {}) {
     ObsidianCard(highlightBorder = CrownGold.copy(alpha = 0.55f)) {
         if (alliance != null) {
             Text(
@@ -736,7 +738,12 @@ private fun AllianceHallOverviewSection(empire: PlayerEmpire, alliance: Alliance
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                TechMiniBadge("Alliance Tech: open the Alliance screen", Modifier.weight(1f))
+                GildedButton(
+                    text = "Open Alliance Tech",
+                    icon = Icons.Filled.Science,
+                    onClick = onOpenAllianceTech,
+                    modifier = Modifier.weight(1f).testTag("hall_open_alliance_tech")
+                )
             }
         } else {
             Text(
@@ -754,22 +761,6 @@ private fun AllianceHallOverviewSection(empire: PlayerEmpire, alliance: Alliance
     }
 }
 
-@Composable
-private fun TechMiniBadge(text: String, modifier: Modifier = Modifier) {
-    Surface(
-        color = BurnishedCharcoal,
-        border = BorderStroke(1.dp, EtchedSteel),
-        shape = RoundedCornerShape(6.dp),
-        modifier = modifier
-    ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelSmall,
-            color = GildedHighlight,
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp)
-        )
-    }
-}
 
 @Composable
 fun ResourceCostRow(cost: ResourceCost, empire: PlayerEmpire) {

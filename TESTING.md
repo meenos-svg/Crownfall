@@ -1098,3 +1098,8 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Same for the Barracks → Recruit → Train
 - [ ] Then 👉 on Quests (top right), then 👇 on the Realm picture (bottom left); then Claim reward
 - [ ] Skip tour still works; nothing glows once the tour is done
+
+## Discord bot lookups (SQL 127, bot only)
+- [ ] Run SQL part 127; add `SUPABASE_URL` and `SUPABASE_ANON_KEY` (anon key only) in Render
+- [ ] `!player <your name>` shows power, castle, realm rank and alliance; `!alliance <tag>` shows power, members, leader
+- [ ] `!top` lists the strongest lords (no bots) and alliances

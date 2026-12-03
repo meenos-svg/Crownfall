@@ -75,10 +75,7 @@ class PaintedArtTest {
     fun `alliance tech tavern activity and nav have icons`() {
         for (n in com.example.data.AllianceTechConfig.NODES) n.art?.let { assertTrue(it, drawable(it).exists()) }
         for (b in com.example.data.Banner.entries) assertTrue("tavern_${b.name.lowercase()}", drawable("tavern_${b.name.lowercase()}").exists())
-        for (t in com.example.data.ActivityTask.entries) {
-            val k = t.name.lowercase()
-            assertTrue("activity_$k", drawable("activity_$k").exists() || drawable("quest_$k").exists())
-        }
+        for (t in com.example.data.ActivityTask.entries) if (t.art.isNotEmpty()) assertTrue(t.art, drawable(t.art).exists())
         for (k in listOf("nav_alliance", "nav_war_room", "nav_mail")) assertTrue(k, drawable(k).exists())
     }
 

@@ -1111,6 +1111,22 @@ class CrownfallViewModel(
         }
     }
 
+    fun claimActivityExquisite(pts: Int) {
+        runAction {
+            empireRepository.claimActivityExquisite(pts)
+                .onSuccess { _activity.value = it; postMessage("Exquisite chest opened: rewards added.") }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't open the chest.") }
+        }
+    }
+
+    fun claimActivityWeekly(level: Int) {
+        runAction {
+            empireRepository.claimActivityWeekly(level)
+                .onSuccess { _activity.value = it; postMessage("Weekly chest Lv. $level opened: rewards added.") }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't open the chest.") }
+        }
+    }
+
     private val _chapter = MutableStateFlow<com.example.data.ChapterState?>(null)
     val chapter: StateFlow<com.example.data.ChapterState?> = _chapter
     private val _rise = MutableStateFlow<com.example.data.RiseState?>(null)

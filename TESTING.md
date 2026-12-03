@@ -1065,3 +1065,12 @@ Most need a second Google account (a friend or a second phone).
 - [ ] "Open to all" / "Ask to join" are two buttons; switching posts the gates open/closed message and the header chip follows
 - [ ] Set "Power required to join" above a test lord's power: in the alliance list they see "Needs X power to join" in red and a greyed "Too weak" button; joining or asking is refused by the server too
 - [ ] An invite still works for that lord (invites skip the requirement); set it back to 0 and anyone can join again
+
+## Daily Quests v2 (part 123: app + SQL 123)
+- [ ] Run SQL part 123
+- [ ] Quests opens on the weekly chest (countdown to Monday, Lv and x/600 bar), then Daily Tasks: current points, time left, six chests at 20/60/120/170/220/300
+- [ ] Task cards come two per row with art, "Points +N" and a % bar; tap a card for what to do; finished ones drop to the end in teal
+- [ ] Train infantry/pikemen, archers/mages, cavalry and siege: each fills its own card; healing, gem spending, speed-ups and a Wyrm hit fill theirs
+- [ ] Tap a chest: the Rewards list shows; Claim works once you have the points, then it greys with a tick
+- [ ] Exquisite Bronze/Silver/Gold: locked without active VIP 1+; with VIP they open at 100/200/300
+- [ ] Daily points also fill the weekly bar; Lv 1 opens at 600, Lv 2 at 1200 (after Lv 1), Lv 3 at 1800

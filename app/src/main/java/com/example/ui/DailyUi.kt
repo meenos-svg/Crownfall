@@ -66,6 +66,8 @@ fun DailyQuestsScreen(
     activity: com.example.data.ActivityState? = null,
     onLoadActivity: () -> Unit = {},
     onClaimActivity: (Int) -> Unit = {},
+    onClaimExquisite: (Int) -> Unit = {},
+    onClaimWeekly: (Int) -> Unit = {},
     chapter: com.example.data.ChapterState? = null,
     onLoadChapter: () -> Unit = {},
     onClaimChapter: () -> Unit = {},
@@ -83,7 +85,7 @@ fun DailyQuestsScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(Modifier.weight(1f)) {
-                        Text("DAILY ACTIVITY", color = QGold, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 24.sp)
+                        Text("QUESTS", color = QGold, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 24.sp)
                         Text("Resets in ${formatCountdown(Daily.msUntilReset(nowEpochMs))}", color = QDim, fontSize = 12.sp)
                     }
                     IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, "Close", tint = CrownGold, modifier = Modifier.size(30.dp)) }
@@ -92,11 +94,12 @@ fun DailyQuestsScreen(
                     Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
+                    val st = activity ?: com.example.data.ActivityState()
+                    DailyQuestBoard(st, nowEpochMs, onClaimActivity, onClaimExquisite, onClaimWeekly)
                     LoginCalendar(empire, nowEpochMs, onClaimLogin)
                     ChapterCard(chapter, onClaimChapter, onOpenRise)
-                    ActivityPanel(empire, activity ?: com.example.data.ActivityState(), onClaimActivity)
                     Text(
-                        "Reach 100 of the 145 points a day. Crate sizes grow with your Castle (×1 / ×3 / ×8 / ×18). Resets at midnight UTC.",
+                        "Points reset at midnight UTC; the weekly bar on Monday. Crates grow with your Castle (×1 / ×3 / ×8 / ×18).",
                         color = QDim, fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -251,41 +254,6 @@ fun QuestsButton(badge: Int, onClick: () -> Unit, modifier: Modifier = Modifier,
             Text(label, color = Color(0xFFF7EBD0), fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1,
                 style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Color.Black, blurRadius = 6f)),
                 modifier = Modifier.padding(top = 2.dp).background(Color(0x99000000), RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 1.dp))
-        }
-    }
-}
-
-@Composable
-private fun ActivityPanel(empire: PlayerEmpire, st: com.example.data.ActivityState, onClaim: (Int) -> Unit) {
-    Column(Modifier.fillMaxWidth().background(QPanel, RoundedCornerShape(12.dp)).border(BorderStroke(1.dp, CrownGold.copy(alpha = 0.6f)), RoundedCornerShape(12.dp)).padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text("${st.pts} / 100 points", color = QGold, fontWeight = FontWeight.Bold, fontSize = 18.sp, fontFamily = FontFamily.Serif)
-        androidx.compose.material3.LinearProgressIndicator(progress = { (st.pts / 100f).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth(), color = CrownGold)
-        val m = com.example.data.Activity.bracket(empire.keepLevel)
-        com.example.data.Activity.CHESTS.forEach { c ->
-            val ready = st.pts >= c.pts && c.pts !in st.claimed
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("🎁 ${c.pts} pts • 💎 ${c.gems} • ♛ ${c.vip} VIP • ${c.speedups}", color = ParchmentIvory, fontSize = 13.sp)
-                    Text("${c.drop} • crates: ${c.crates}" + if (m > 1) " ×$m" else "", color = QDim, fontSize = 11.sp)
-                }
-                ClaimButton(ready = ready, claimed = c.pts in st.claimed, label = "Open") { onClaim(c.pts) }
-            }
-        }
-    }
-    com.example.data.ActivityTask.entries.sortedBy { if (st.progress[it]?.second == true) 1 else 0 }.forEach { t ->
-        val (prog, done) = st.progress[t] ?: (0.0 to false)
-        Row(Modifier.fillMaxWidth().background(QPanel, RoundedCornerShape(10.dp)).padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            val aArt = namedArt("activity_${t.name.lowercase()}").takeIf { it != 0 } ?: namedArt("quest_${t.name.lowercase()}")
-            if (aArt != 0) androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(aArt), null, modifier = Modifier.size(34.dp))
-            else Text(t.icon, fontSize = 22.sp, modifier = Modifier.width(34.dp))
-            Column(Modifier.weight(1f)) {
-                Text(t.title + (t.alt?.let { " ($it)" } ?: ""), color = if (done) QDim else ParchmentIvory, fontSize = 13.sp)
-                Text(if (done) "Done" else "${com.example.data.formatCompact(prog.toLong().coerceAtMost(t.target))} / ${com.example.data.formatCompact(t.target)}" +
-                    (if (t == com.example.data.ActivityTask.TRAIN && st.traps > 0) " • traps ${st.traps.toLong()}/100" else ""),
-                    color = if (done) QGreen else QDim, fontSize = 11.sp)
-            }
-            Text("+${t.pts}", color = if (done) QGreen else QGold, fontWeight = FontWeight.Bold)
         }
     }
 }

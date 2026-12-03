@@ -1035,3 +1035,9 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Formation I-V at the bottom: set a name and troops, Save; Clear empties it
 - [ ] Dispatch: the Formation row fills the march from a saved one (capped by what's home and the march size); 💾 then a slot saves the current pick
 
+## Red screen edge when attacked (part 121, app only)
+- [ ] Have someone send an attack (or scout-attack) at your castle: a soft red glow breathes round the screen edges while it marches
+- [ ] It breathes slowly (about one pulse every 2.4 s), then settles to a steady glow after ~12 s; reinforcements don't trigger it
+- [ ] Profile → Settings: "Red screen edge when attacked" turns it off and on at once
+- [ ] With the phone's "Remove animations" on, the glow holds still
+

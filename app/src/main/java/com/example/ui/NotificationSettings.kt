@@ -9,12 +9,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -60,6 +62,13 @@ fun NotificationSettings(modifier: Modifier = Modifier) {
         }
     }
 
+    // part 121: on-screen alerts while the game is open
+    val edge by com.example.notify.DisplayPrefs.attackEdge(ctx).collectAsState()
+    ObsidianCard(modifier = modifier.fillMaxWidth(), highlightBorder = CrownGold.copy(alpha = 0.5f)) {
+        SettingRow("Red screen edge when attacked", "A slow red glow round the screen while an enemy march is on its way. Gentle, no flashing.",
+            edge != false, { on -> com.example.notify.DisplayPrefs.setAttackEdge(ctx, on) }, bold = true)
+    }
+    androidx.compose.foundation.layout.Spacer(Modifier.height(10.dp))
     ObsidianCard(modifier = modifier.fillMaxWidth(), highlightBorder = CrownGold.copy(alpha = 0.5f)) {
         SettingRow("Notifications", "Alerts while Crownfall is closed", master, ::setMaster, bold = true)
         if (master && !permitted) {

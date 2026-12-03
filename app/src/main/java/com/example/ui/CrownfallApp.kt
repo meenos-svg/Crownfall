@@ -778,6 +778,9 @@ fun CrownfallMainShell(
                 }
             }
         }
+            // part 121: a slow red glow round the screen while an enemy march is coming (Settings → Display)
+        val edgeOn by com.example.notify.DisplayPrefs.attackEdge(androidx.compose.ui.platform.LocalContext.current).collectAsStateWithLifecycle()
+        AttackEdgeGlow(active = edgeOn != false && AttackEdge.active(incoming, nowEpochMs))
     }
 }
 

@@ -1122,3 +1122,7 @@ Most need a second Google account (a friend or a second phone).
 - [ ] With a shield already up, the shield row still lets you buy it for the bag; "Buy & use" stays greyed
 - [ ] Items: using a bagged shield applies it; Precise Teleport says to use it from the map
 - [ ] The shield item picture no longer has the stray white streak
+
+## Locked internal functions (SQL 129)
+- [ ] Run SQL part 129; it ends with anon_still_open = 0
+- [ ] Play normally for a few minutes: marches resolve, the Wyrm and chat rooms still work, rallies show their cap

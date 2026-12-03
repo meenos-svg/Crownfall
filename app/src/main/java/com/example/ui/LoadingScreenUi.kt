@@ -109,9 +109,12 @@ fun GameLoadingScreen(stage: BootStage, modifier: Modifier = Modifier) {
             horizontalAlignment = Alignment.CenterHorizontally) {
             Spacer(Modifier.height(64.dp))
             Text("♛", fontSize = 40.sp, color = Color(0xFFE8C25A).copy(alpha = glow))
-            Text("CROWNFALL", textAlign = TextAlign.Center,
-                style = TextStyle(brush = Brush.verticalGradient(gold), fontSize = 46.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Black,
-                    letterSpacing = 4.sp, shadow = Shadow(Color(0xCC000000), Offset(0f, 6f), 14f)))
+            Text("THE", textAlign = TextAlign.Center,
+                style = TextStyle(brush = Brush.verticalGradient(gold), fontSize = 18.sp, fontFamily = com.example.ui.theme.CinzelFontFamily,
+                    fontWeight = FontWeight.Bold, letterSpacing = 10.sp, shadow = Shadow(Color(0xCC000000), Offset(0f, 4f), 10f)))
+            Text("FINAL OATH", textAlign = TextAlign.Center, maxLines = 1,
+                style = TextStyle(brush = Brush.verticalGradient(gold), fontSize = 40.sp, fontFamily = com.example.ui.theme.CinzelFontFamily,
+                    fontWeight = FontWeight.Black, letterSpacing = 3.sp, shadow = Shadow(Color(0xCC000000), Offset(0f, 6f), 14f)))
             Box(Modifier.padding(top = 6.dp).widthIn(max = 240.dp).fillMaxWidth().height(1.dp)
                 .background(Brush.horizontalGradient(listOf(Color.Transparent, Color(0xFFE8C25A), Color.Transparent))))
             Text("FORGE AN EMPIRE · TAKE THE CROWN", color = Color(0xFFD8C8A8), fontSize = 12.sp, letterSpacing = 3.sp,

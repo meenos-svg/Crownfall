@@ -290,6 +290,7 @@ fun RealmMapScreen(
     onRallyBoss: (com.example.data.WorldSpawn, Boolean) -> Unit = { _, _ -> },
     // part 116: the Ancient Wyrm
     onRememberSearch: (String, Int) -> Unit = { _, _ -> },
+    onSaveFormation: (Int, String, com.example.data.Army) -> Unit = { _, _, _ -> },   // part 120
     wyrm: com.example.data.WyrmState? = null,
     wyrmShop: com.example.data.WyrmShop? = null,
     onStrikeWyrm: (com.example.data.WyrmInfo, Army) -> Unit = { _, _ -> },
@@ -930,7 +931,7 @@ fun RealmMapScreen(
                 else -> "X:${t.coordX} Y:${t.coordY}"
             },
             targetAvatar = (t as? MapTarget.PlayerCastle)?.kingdom?.avatar,
-            gather = gather, travelMs = travel,
+            gather = gather, travelMs = travel, onSaveFormation = onSaveFormation,
             maxHits = if (t is MapTarget.SpawnSite && t.spawn.isMonster && com.example.data.Vip.level(empire.vipPoints) >= 3) 5 else 1,
             onHits = onMonsterHits,
             heroes = heroState.takeIf { !gather }, onHeroes = onMarchHeroes,

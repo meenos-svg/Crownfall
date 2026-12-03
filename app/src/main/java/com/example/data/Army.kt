@@ -92,6 +92,21 @@ data class Army(
     }
 
     companion object {
+        /** Reads [toJson]'s shape back ({"infantry": n, ..., "_t": {"infantry": {"4": n}}}). */
+        fun fromJson(o: JsonObject): Army {
+            fun n(k: String) = (o[k] as? kotlinx.serialization.json.JsonPrimitive)?.content?.toDoubleOrNull()?.toLong()?.coerceAtLeast(0L) ?: 0L
+            val t = o["_t"] as? JsonObject
+            val tiers = TroopType.entries.mapNotNull { type ->
+                val m = (t?.get(type.firestoreField) as? JsonObject)?.mapNotNull { (k, v) ->
+                    val tier = k.toIntOrNull()?.takeIf { it in 1..TroopTiers.MAX_TIER } ?: return@mapNotNull null
+                    val c = (v as? kotlinx.serialization.json.JsonPrimitive)?.content?.toDoubleOrNull()?.toLong() ?: 0L
+                    if (c > 0) tier to c else null
+                }?.toMap().orEmpty()
+                if (m.isEmpty()) null else type to m
+            }.toMap()
+            return Army(n("infantry"), n("cavalry"), n("archers"), n("siege"), n("pikemen"), n("mages"), tiers)
+        }
+
         fun of(empire: PlayerEmpire): Army = Army(
             empire.infantry, empire.cavalry, empire.archers, empire.siege, empire.pikemen, empire.mages,
             TroopType.entries.associateWith { TroopTiers.stacks(empire, it) }.filterValues { it.isNotEmpty() }

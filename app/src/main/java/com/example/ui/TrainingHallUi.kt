@@ -544,7 +544,7 @@ private fun TierPreview(t: TroopType, view: Int, current: Int, e: PlayerEmpire, 
 
 /** Part 109: pay the cost difference to lift some troops to a higher tier you've unlocked. */
 @Composable
-private fun UpgradeDialog(t: TroopType, e: PlayerEmpire, from: Int, top: Int, owned: Long, onUpgrade: (Int, Long) -> Unit, onDismiss: () -> Unit) {
+internal fun UpgradeDialog(t: TroopType, e: PlayerEmpire, from: Int, top: Int, owned: Long, onUpgrade: (Int, Long) -> Unit, onDismiss: () -> Unit) {
     var to by remember { mutableIntStateOf(top) }
     val unit = TroopTiers.upgradeCost(t, from, to, 1)
     val most = maxAffordable(e, unit).coerceIn(0L, owned)

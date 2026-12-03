@@ -166,6 +166,7 @@ fun CrownfallMainShell(
     val dragons by viewModel.dragons.collectAsStateWithLifecycle()
     val wyrm by viewModel.wyrm.collectAsStateWithLifecycle()
     val wyrmShop by viewModel.wyrmShop.collectAsStateWithLifecycle()
+    val upkeepCity by viewModel.upkeep.collectAsStateWithLifecycle()
     val spawns by viewModel.spawns.collectAsStateWithLifecycle()
     val banners by viewModel.banners.collectAsStateWithLifecycle()
     val allianceOverview by viewModel.allianceOverview.collectAsStateWithLifecycle()
@@ -609,6 +610,9 @@ fun CrownfallMainShell(
                                         onSpeedupHeal = viewModel::speedUpHeal,
                                         onPromoteTroops = viewModel::promoteTroops,
                                         onUpgradeTroops = viewModel::upgradeTroops,
+                                        onSaveFormation = viewModel::saveMarchFormation,
+                                        upkeepPerHour = upkeepCity,
+                                        onLoadUpkeep = viewModel::loadUpkeep,
                                         onTrainTier = { t, n, tier -> viewModel.trainTroops(t, n, tier) },
                                         onQuickTrainTier = { t, n, tier -> viewModel.quickTrain(t, n, tier) },
                                         armory = armoryActions,
@@ -679,6 +683,7 @@ fun CrownfallMainShell(
                                         onLoadDragonBoard = viewModel::loadDragonBoard,
                                         wyrm = wyrm,
                                         onRememberSearch = viewModel::rememberMapSearch,
+                                        onSaveFormation = { slot, name, army -> viewModel.saveMarchFormation(slot, name, army) },
                                         wyrmShop = wyrmShop,
                                         onStrikeWyrm = viewModel::strikeWyrm,
                                         onRallyWyrm = viewModel::rallyWyrm,

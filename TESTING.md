@@ -1027,3 +1027,11 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Send a march, tap Speed up: with no 60m speed-ups the buttons read 💎 150 / 💎 300 and work
 - [ ] With a 25% March Recall in the bag, Fast Pace reads "Owned: n" and uses it first
 
+## Troop Details and march formations (part 120: app + SQL 120)
+- [ ] Run SQL part 120
+- [ ] The Drill Yard has a red war banner between the Drill Grounds; tap it (or the Drill Grounds' Troops bubble): Troop Details opens
+- [ ] Totals: troops, food upkeep / h, dispatches, wounded / beds; Inside shows each class by tier with art; Outside lists armies on the march
+- [ ] Lower tiers show a gold arrow: tap one, pick the tier and how many, Upgrade
+- [ ] Formation I-V at the bottom: set a name and troops, Save; Clear empties it
+- [ ] Dispatch: the Formation row fills the march from a saved one (capped by what's home and the march size); 💾 then a slot saves the current pick
+

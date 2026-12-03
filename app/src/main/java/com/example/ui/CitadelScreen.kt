@@ -135,7 +135,7 @@ private class CitadelDioramaBridge(
     @JavascriptInterface
     fun onBuildingAction(rawKey: String?, action: String?) {
         val (building, n) = rawKey?.let { com.example.data.Plots.parse(it) } ?: return
-        val act = action?.takeIf { it in setOf("INFO", "UPGRADE", "SPEEDUP", "RECRUIT", "RESEARCH", "REPORTS", "HEAL", "FORGE", "HEROES", "EMBASSY", "HELP", "CHESTS", "TRAPS") } ?: return
+        val act = action?.takeIf { it in setOf("INFO", "UPGRADE", "SPEEDUP", "RECRUIT", "RESEARCH", "REPORTS", "HEAL", "FORGE", "HEROES", "EMBASSY", "HELP", "CHESTS", "TRAPS", "TROOPS") } ?: return
         // Extra plots on the estate ring (part 85): "FARM3" etc.
         if (n > 1) { mainHandler.post { onPlotActionCallback(building, n, act) }; return }
         mainHandler.post { onBuildingActionCallback(building, act) }
@@ -239,6 +239,10 @@ fun CitadelScreen(
     onSpeedupHeal: () -> Unit = {},
     onPromoteTroops: (TroopType) -> Unit = {},
     onUpgradeTroops: (TroopType, Int, Int, Long) -> Unit = { _, _, _, _ -> },
+    /** Part 120: Troop Details (the Drill Yard flag) and march formations. */
+    onSaveFormation: (Int, String, com.example.data.Army?) -> Unit = { _, _, _ -> },
+    upkeepPerHour: Double? = null,
+    onLoadUpkeep: () -> Unit = {},
     armory: ArmoryActions = ArmoryActions(),
     help: com.example.data.AllianceHelpActions = com.example.data.AllianceHelpActions(),
     onBuildTraps: (com.example.data.TrapType, Long) -> Unit = { _, _ -> },
@@ -257,6 +261,7 @@ fun CitadelScreen(
     val scope = rememberCoroutineScope()
     var selectedBuilding by remember { mutableStateOf<BuildingType?>(null) }
     var infoBuilding by remember { mutableStateOf<BuildingType?>(null) }
+    var troopsOpen by remember { mutableStateOf(false) }   // part 120: Troop Details
     var upgradeOf by remember { mutableStateOf<Pair<BuildingType, Int>?>(null) }   // the Upgrade bubble's page
     var researchOpen by remember { mutableStateOf(false) }
     var healOpen by remember { mutableStateOf(false) }
@@ -295,6 +300,7 @@ fun CitadelScreen(
             "HELP" -> { help.onLoad(); allianceHelpOpen = true }
             "CHESTS" -> help.onOpenChests()
             "TRAPS" -> { selectedBuilding = BuildingType.WALL }   // the Wall's panel builds and repairs traps
+            "TROOPS" -> { troopsOpen = true }   // the Drill Yard flag / Troops bubble (part 120)
             "REPORTS" -> onOpenScoutReports()
             "RECRUIT" -> {
                 val troops = GameCatalog.troopTypesFor(bType)
@@ -312,6 +318,7 @@ fun CitadelScreen(
         val key = com.example.data.Plots.key(bType, n)
         when (action) {
             "UPGRADE" -> { upgradeOf = bType to n }
+            "TROOPS" -> { troopsOpen = true }
             "SPEEDUP" -> when {
                 empire.activeBuildKey == key && empire.activeBuildEndsAtMs > now -> onSpeedupBuilding()
                 empire.build2Key == key && empire.build2EndsAtMs > now -> onSpeedupBuild2()
@@ -609,6 +616,8 @@ fun CitadelScreen(
     }
 
     infoBuilding?.let { b -> BuildingInfoScreen(building = b, empire = empire, onDismiss = { infoBuilding = null }) }
+    if (troopsOpen) TroopDetailsScreen(empire = empire, marches = myMarches, upkeepPerHour = upkeepPerHour, onLoadUpkeep = onLoadUpkeep,
+        onUpgrade = onUpgradeTroops, onSaveFormation = onSaveFormation, onDismiss = { troopsOpen = false })
     upgradeOf?.let { (b, n) ->
         val key = com.example.data.Plots.key(b, n)
         BuildingUpgradeScreen(

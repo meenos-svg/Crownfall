@@ -391,14 +391,15 @@ class EmpireRepository(
         Unit
     }
 
-    suspend fun completeTroopTraining(empire: PlayerEmpire, useSpeedup: Boolean): Result<String> = supabaseResult {
+    /** Finish (or speed up) one building's training (part 130); null = the queue that ends first. */
+    suspend fun completeTroopTraining(empire: PlayerEmpire, useSpeedup: Boolean, troop: TroopType? = null): Result<String> = supabaseResult {
         val current = empireFlow.value ?: empire
-        val type = TroopType.fromRaw(current.activeTrainKey)
+        val q = (troop?.let { current.trainQueue(it) } ?: current.trainQueues.firstOrNull())
             ?: throw IllegalStateException("No active training queue.")
-        val qty = current.activeTrainQty
-        val after = act("complete_troop_training", buildJsonObject { put("p_use_speedup", useSpeedup) })
-        if (after.activeTrainKey.isNotBlank()) "Speed-ups used: ${formatCountdown(after.activeTrainEndsAtMs - System.currentTimeMillis())} left."
-        else "+$qty ${type.displayName} joined your garrison!"
+        val after = act("complete_troop_training", buildJsonObject { put("p_use_speedup", useSpeedup); put("p_troop", q.troop.name) })
+        val left = after.trainQueue(q.troop)
+        if (left != null) "Speed-ups used: ${formatCountdown(left.endsAtMs - System.currentTimeMillis())} left."
+        else "+${q.qty} ${q.troop.displayName} joined your garrison!"
     }
 
     /** Train and finish at once with an hourglass (or gold). */
@@ -408,8 +409,9 @@ class EmpireRepository(
             put("p_qty", qty.coerceIn(1L, GameCatalog.trainBatchCap(empire, type)).toInt())
             if (tier != null) put("p_tier", tier)
         })
-        val after = act("complete_troop_training", buildJsonObject { put("p_use_speedup", true) })
-        if (after.activeTrainKey.isNotBlank()) "Training started; speed-ups used, ${formatCountdown(after.activeTrainEndsAtMs - System.currentTimeMillis())} left."
+        val after = act("complete_troop_training", buildJsonObject { put("p_use_speedup", true); put("p_troop", type.name) })
+        val left = after.trainQueue(type)
+        if (left != null) "Training started; speed-ups used, ${formatCountdown(left.endsAtMs - System.currentTimeMillis())} left."
         else "+$qty ${type.displayName} joined your garrison!"
     }
 

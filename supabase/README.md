@@ -3,7 +3,7 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `129` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `130` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -124,3 +124,4 @@ throwaway project, never on the live game.
 | 127 | **Discord bot lookups**: read-only `bot_player`, `bot_alliance`, `bot_leaderboard` (public info only: name, power, castle, realm, alliance) for `!player`, `!alliance`, `!top` |
 | 128 | **Gem Shop → bag**: `gem_shop_stock` buys shields, teleports, horns and other items into your bag to use later (speed-ups already went there) |
 | 129 | **Security**: internal `cf_` helpers can no longer be called straight from the API (anyone with the app's public key could call e.g. `cf_spawn_wyrm`) |
+| 130 | **Training queues**: every troop building (Barracks, Stables, Archery, Siege Workshop, Mage Spire) trains at the same time (`players.train_queues`) |

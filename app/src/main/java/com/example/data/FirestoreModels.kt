@@ -159,6 +159,8 @@ data class PlayerEmpire(
     val activeTrainKey: String = "",
     val activeTrainQty: Long = 0L,
     val activeTrainEndsAtMs: Long = 0L,
+    /** Part 130: one queue per troop building, soonest first (activeTrain* = the first of them). */
+    val trainQueues: List<TrainQueue> = emptyList(),
     val allianceId: String = "",
     val allianceTag: String = "",
     val allianceRole: String = "NONE",

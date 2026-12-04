@@ -68,6 +68,9 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.R
+import com.example.data.trainQueue
+import com.example.data.trainingIn
+import com.example.data.liveTrainQueues
 import com.example.data.GameCatalog
 import com.example.data.PlayerEmpire
 import com.example.data.Research
@@ -124,7 +127,7 @@ fun TrainingHallScreen(
     start: TroopType,
     onTrain: (TroopType, Long, Int) -> Unit,
     onQuickTrain: (TroopType, Long, Int) -> Unit,
-    onSpeedup: () -> Unit,
+    onSpeedup: (TroopType) -> Unit,
     onPromote: (TroopType) -> Unit,
     onDismiss: () -> Unit,
     /** Part 109: lift some troops from one tier to a higher unlocked one (type, from, to, how many). */
@@ -144,8 +147,9 @@ fun TrainingHallScreen(
     val qty = qtyF.roundToLong().coerceIn(1L, cap)
     val cost = GameCatalog.trainingCost(troop, qty, viewTier)
     val duration = GameCatalog.trainingDurationMs(troop, qty, empire.buildingLevel(troop.building), Research.bonusPct(empire, ResearchType.DRILL_DOCTRINE), viewTier)
-    val trainingThis = empire.activeTrainKey == troop.name && empire.activeTrainEndsAtMs > nowEpochMs
-    val busyOther = empire.activeTrainKey.isNotBlank() && empire.activeTrainEndsAtMs > nowEpochMs && !trainingThis
+    val queue = empire.trainQueue(troop)?.takeIf { it.endsAtMs > nowEpochMs }   // part 130: every building trains at once
+    val trainingThis = queue != null
+    val busyOther = false
     val unpack = com.example.data.Bag.canUnpackFor(empire, cost)   // auto-unpack the missing crates (part 73)
     val canTrain = unlocked && !trainingThis && !busyOther && (cost.canAfford(empire) || unpack)
     var promoteOpen by remember { mutableStateOf(false) }
@@ -280,10 +284,10 @@ fun TrainingHallScreen(
                     // ---- in training: timer + speed up
                     Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text("Training ${empire.activeTrainQty}", color = ParchmentIvory, fontSize = 14.sp)
-                            Text(formatCountdown(empire.activeTrainEndsAtMs - nowEpochMs), color = HallGold, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                            Text("Training ${queue?.qty ?: 0}", color = ParchmentIvory, fontSize = 14.sp)
+                            Text(formatCountdown((queue?.endsAtMs ?: nowEpochMs) - nowEpochMs), color = HallGold, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                         }
-                        HallButton(if (com.example.data.Speedups.any(empire)) "Speed Up ⏱" else "No speed-ups", gold = true, modifier = Modifier.weight(1f).testTag("hall_speedup")) { onSpeedup() }
+                        HallButton(if (com.example.data.Speedups.any(empire)) "Speed Up ⏱" else "No speed-ups", gold = true, modifier = Modifier.weight(1f).testTag("hall_speedup")) { onSpeedup(troop) }
                     }
                 } else {
                     // ---- batch slider

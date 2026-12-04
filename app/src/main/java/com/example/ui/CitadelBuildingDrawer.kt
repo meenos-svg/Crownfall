@@ -72,6 +72,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.data.trainQueue
+import com.example.data.trainingIn
+import com.example.data.liveTrainQueues
 import com.example.data.Research
 import com.example.data.ResearchType
 import com.example.data.Alliance
@@ -120,7 +123,7 @@ fun CitadelBuildingDrawer(
     onUnpackUpgrade: (BuildingType) -> Unit = {},
     onUpgradePlot: (BuildingType, Int) -> Unit = { _, _ -> },
     onTrainTroops: (TroopType, Long) -> Unit,
-    onSpeedupTraining: () -> Unit,
+    onSpeedupTraining: (TroopType?) -> Unit,
     onCollectSingleResource: (ResourceType) -> Unit,
     onOpenResearch: () -> Unit = {},
     onOpenScoutReports: () -> Unit = {},
@@ -271,7 +274,7 @@ fun CitadelBuildingDrawer(
             if (troopTypes.isNotEmpty()) {
                 var picked by remember(building) {
                     // Open on whatever is training here, else the first unit.
-                    mutableStateOf(troopTypes.firstOrNull { it.name == empire.activeTrainKey } ?: troopTypes.first())
+                    mutableStateOf(troopTypes.firstOrNull { empire.trainQueue(it) != null } ?: troopTypes.first())
                 }
                 if (troopTypes.size > 1) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -498,9 +501,10 @@ private fun TrainingHallEntry(
     empire: PlayerEmpire,
     nowEpochMs: Long,
     onOpen: () -> Unit,
-    onSpeedupTraining: () -> Unit
+    onSpeedupTraining: (TroopType?) -> Unit
 ) {
-    val trainingThis = empire.activeTrainKey == troop.name && empire.activeTrainEndsAtMs > nowEpochMs
+    val queue = empire.trainQueue(troop)?.takeIf { it.endsAtMs > nowEpochMs }
+    val trainingThis = queue != null
     ObsidianCard(highlightBorder = WarCrimson.copy(alpha = 0.65f)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(troopEmblem(troop), fontSize = 30.sp)
@@ -515,12 +519,12 @@ private fun TrainingHallEntry(
         Spacer(Modifier.height(10.dp))
         if (trainingThis) {
             ActiveTimerRibbon(
-                title = "Training ${empire.activeTrainQty} ${troop.displayName}",
+                title = "Training ${queue?.qty ?: 0} ${troop.displayName}",
                 subtitle = "Ready in",
-                remainingMs = empire.activeTrainEndsAtMs - nowEpochMs,
+                remainingMs = (queue?.endsAtMs ?: nowEpochMs) - nowEpochMs,
                 accentColor = EmberCrimson,
                 speedupLabel = if (com.example.data.Speedups.any(empire)) "Speed Up ⏱" else "No speed-ups",
-                onSpeedup = onSpeedupTraining,
+                onSpeedup = { onSpeedupTraining(troop) },
                 modifier = Modifier.testTag("drawer_speedup_train")
             )
             Spacer(Modifier.height(8.dp))

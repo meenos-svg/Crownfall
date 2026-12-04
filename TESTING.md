@@ -1132,3 +1132,9 @@ Most need a second Google account (a friend or a second phone).
 ## Locked internal functions (SQL 129)
 - [ ] Run SQL part 129; it ends with anon_still_open = 0
 - [ ] Play normally for a few minutes: marches resolve, the Wyrm and chat rooms still work, rallies show their cap
+
+## Train every troop type at once (SQL 130, app + SQL)
+- [ ] Start training in the Barracks, then the Stables and the Archery Range: all three run together; a 2nd batch in the same building is refused
+- [ ] A timer pill per building top-left; each building shows its own Training… bubble and countdown
+- [ ] Speed Up on one building only shortens that one; finished batches join the garrison by themselves
+- [ ] A phone alert for each building when it finishes; daily quests / Duel still count training

@@ -470,7 +470,7 @@ fun CitadelScreen(
         )
 
         // 2. Top-Left Floating Queue Timer Pills (Construction, Training, Research).
-        // Issue #178: folded by default to the one finishing soonest, so they don't cover the city.
+        // Issue #178: folded by default into one small chip (count + soonest timer), so they don't cover the city.
         val pills = buildList {
             if (empire.activeBuildKey.isNotBlank() && empire.activeBuildEndsAtMs > nowEpochMs) {
                 val bType = BuildingType.fromRaw(empire.activeBuildKey)
@@ -501,7 +501,7 @@ fun CitadelScreen(
                     .padding(start = 12.dp, top = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                (if (pillsOpen) pills else pills.take(1)).forEach { q ->
+                if (pillsOpen) pills.forEach { q ->
                     FloatingQueuePill(
                         icon = q.icon,
                         title = q.title,
@@ -512,19 +512,19 @@ fun CitadelScreen(
                         speedupTag = q.tag
                     )
                 }
-                if (pills.size > 1) {
-                    Surface(
-                        color = BasaltSlate.copy(alpha = 0.92f),
-                        border = BorderStroke(1.dp, CrownGold.copy(alpha = 0.5f)),
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier.clickable { pillsOpen = !pillsOpen }.testTag("courtyard_queue_toggle")
-                    ) {
-                        Text(
-                            if (pillsOpen) "▴ Hide" else "▾ ${pills.size - 1} more",
-                            color = CrownGold, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                        )
-                    }
+                // Folded: one small chip with how many timers run and the soonest one; tap to unfold.
+                Surface(
+                    color = BasaltSlate.copy(alpha = 0.92f),
+                    border = BorderStroke(1.dp, pills.first().color.copy(alpha = 0.7f)),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.clickable { pillsOpen = !pillsOpen }.testTag("courtyard_queue_toggle")
+                ) {
+                    Text(
+                        if (pillsOpen) "▴ Hide timers"
+                        else "⏳ ${pills.size} · ${formatCountdown(pills.first().endsAtMs - nowEpochMs)} ▾",
+                        color = CrownGold, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                    )
                 }
             }
         }

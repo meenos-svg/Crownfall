@@ -438,7 +438,8 @@ private fun NodeInspector(empire: PlayerEmpire, n: TalentNodeDef, onLearn: (Stri
                 val cd = n.cooldownSeconds?.let { "Cooldown ${formatHours(it)}" }
                 val dur = n.durationSeconds?.let { "lasts ${formatHours(it)}" }
                 Text(listOfNotNull(cd, dur).joinToString(" • "), color = Muted, fontSize = 12.sp)
-                Text("Casting arrives with the Lord skill drawer in the next update.", color = Color(0xFFFFB74D), fontSize = 12.sp)
+                Text(if (rank > 0) "Cast it from the ✦ Lord Skills button on the city or realm screen." else "Learn it, then cast it from the ✦ Lord Skills button.",
+                    color = Color(0xFFFFB74D), fontSize = 12.sp)
             } else {
                 Text("Now: " + if (rank > 0) TalentTree.effectText(n, rank) else "—", color = Silver, fontSize = 13.sp)
                 if (rank < n.maxRank) Text("Next: " + TalentTree.effectText(n, rank + 1), color = NextGreen, fontSize = 13.sp)

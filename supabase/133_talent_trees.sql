@@ -232,6 +232,7 @@ BEGIN
                                            WHERE k IN ('WARLORD','SHIELDWALL','VITALITY','MARSHAL','MASONS','SCHOLARS','DRILLMASTERS','STEWARDS'));
     UPDATE players SET presets = (SELECT jsonb_object_agg(k, CASE WHEN jsonb_typeof(v) = 'object' THEN v || '{"talents": {}}'::jsonb ELSE v END)
                                     FROM jsonb_each(presets) e(k, v))
-     WHERE presets IS NOT NULL AND presets <> '{}'::jsonb;
+     WHERE presets IS NOT NULL AND EXISTS (SELECT 1 FROM jsonb_each(presets) e(k, v), jsonb_object_keys(coalesce(v->'talents', '{}'::jsonb)) tk
+                                          WHERE jsonb_typeof(v) = 'object' AND tk IN ('WARLORD','SHIELDWALL','VITALITY','MARSHAL','MASONS','SCHOLARS','DRILLMASTERS','STEWARDS'));
   END IF;
 END $$;

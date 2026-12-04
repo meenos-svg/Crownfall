@@ -1138,3 +1138,10 @@ Most need a second Google account (a friend or a second phone).
 - [ ] A timer pill per building top-left; each building shows its own Training… bubble and countdown
 - [ ] Speed Up on one building only shortens that one; finished batches join the garrison by themselves
 - [ ] A phone alert for each building when it finishes; daily quests / Duel still count training
+
+## Daily tasks, help bubbles (SQL 131, app + SQL)
+
+1. Donate to alliance tech 10 times. **Quests → Daily**: "Alliance Donation" goes up by 1 each time and completes at 10 (#184).
+2. "Collect Resources" is no longer in the daily task list (#187).
+3. In an alliance, start a building upgrade. A **"Ask for help"** bubble shows over the building (estate plots too, and the Academy while researching). Tap it: "Your alliance has been asked for help." and the bubble goes away (#186).
+4. With the 2nd builder busy, its building gets its own bubble.

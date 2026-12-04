@@ -139,7 +139,7 @@ private class CitadelDioramaBridge(
     @JavascriptInterface
     fun onBuildingAction(rawKey: String?, action: String?) {
         val (building, n) = rawKey?.let { com.example.data.Plots.parse(it) } ?: return
-        val act = action?.takeIf { it in setOf("INFO", "UPGRADE", "SPEEDUP", "RECRUIT", "RESEARCH", "REPORTS", "HEAL", "FORGE", "HEROES", "EMBASSY", "HELP", "CHESTS", "TRAPS", "TROOPS") } ?: return
+        val act = action?.takeIf { it in setOf("INFO", "UPGRADE", "SPEEDUP", "RECRUIT", "RESEARCH", "REPORTS", "HEAL", "FORGE", "HEROES", "EMBASSY", "HELP", "CHESTS", "TRAPS", "TROOPS", "ASKHELP_BUILD", "ASKHELP_BUILD2", "ASKHELP_RESEARCH") } ?: return
         // Extra plots on the estate ring (part 85): "FARM3" etc.
         if (n > 1) { mainHandler.post { onPlotActionCallback(building, n, act) }; return }
         mainHandler.post { onBuildingActionCallback(building, act) }
@@ -315,6 +315,7 @@ fun CitadelScreen(
             "HEROES" -> onOpenHeroes()
             "EMBASSY" -> { onLoadEmbassy(); help.onLoad(); embassyOpen = true }
             "HELP" -> { help.onLoad(); allianceHelpOpen = true }
+            "ASKHELP_BUILD", "ASKHELP_BUILD2", "ASKHELP_RESEARCH" -> help.onRequest(action.removePrefix("ASKHELP_"))   // issue #186
             "CHESTS" -> help.onOpenChests()
             "TRAPS" -> { selectedBuilding = BuildingType.WALL }   // the Wall's panel builds and repairs traps
             "TROOPS" -> { troopsOpen = true }   // the Drill Yard flag / Troops bubble (part 120)
@@ -336,6 +337,7 @@ fun CitadelScreen(
         when (action) {
             "UPGRADE" -> { upgradeOf = bType to n }
             "TROOPS" -> { troopsOpen = true }
+            "ASKHELP_BUILD", "ASKHELP_BUILD2" -> help.onRequest(action.removePrefix("ASKHELP_"))   // issue #186
             "SPEEDUP" -> when {
                 empire.activeBuildKey == key && empire.activeBuildEndsAtMs > now -> onSpeedupBuilding()
                 empire.build2Key == key && empire.build2EndsAtMs > now -> onSpeedupBuild2()
@@ -395,7 +397,8 @@ fun CitadelScreen(
         alliance,
         nowEpochMs,
         perResourceLastHarvestMs,
-        selectedBuilding
+        selectedBuilding,
+        help.requests
     ) {
         val wv = webViewRef
         if (!dioramaReady || wv == null) return@LaunchedEffect
@@ -405,12 +408,18 @@ fun CitadelScreen(
             nowEpochMs = nowEpochMs,
             selectedBuilding = selectedBuilding,
             helps = help.canHelp.size,
-            chests = help.chests
+            chests = help.chests,
+            help = help
         )
         wv.evaluateJavascript(
             "window.CrownfallDiorama && window.CrownfallDiorama.updateState($stateJson);",
             null
         )
+    }
+
+    // Issue #186: know whether you've already asked for help, so the Help bubble hides once you have.
+    LaunchedEffect(empire.allianceId, empire.activeBuildKey, empire.build2Key, empire.activeResearchKey) {
+        if (empire.allianceId.isNotBlank()) help.onLoad()
     }
 
     DisposableEffect(Unit) {
@@ -743,13 +752,32 @@ internal fun dioramaTask(empire: PlayerEmpire, b: BuildingType, nowMs: Long): Di
     }
 }
 
+/**
+ * Issue #186: while a building upgrades (either builder) or the Academy researches, a "Help" bubble over it asks the
+ * alliance for help, until you've asked. Only in an alliance.
+ */
+internal fun askHelpTask(empire: PlayerEmpire, key: String, help: com.example.data.AllianceHelpActions, nowMs: Long): DioramaTask? {
+    if (empire.allianceId.isBlank()) return null
+    fun asked(kind: String) = help.requests.any { it.playerId == help.myId && it.kind == kind }
+    return when {
+        empire.activeBuildKey == key && empire.activeBuildEndsAtMs > nowMs && !asked("BUILD") ->
+            DioramaTask("Ask for help", "HELP", formatCountdown(empire.activeBuildEndsAtMs - nowMs), "ASKHELP_BUILD")
+        empire.build2Key == key && empire.build2EndsAtMs > nowMs && !asked("BUILD2") ->
+            DioramaTask("Ask for help", "HELP", formatCountdown(empire.build2EndsAtMs - nowMs), "ASKHELP_BUILD2")
+        key == BuildingType.ACADEMY.name && empire.activeResearchKey.isNotBlank() && empire.activeResearchEndsAtMs > nowMs && !asked("RESEARCH") ->
+            DioramaTask("Ask for help", "HELP", formatCountdown(empire.activeResearchEndsAtMs - nowMs), "ASKHELP_RESEARCH")
+        else -> null
+    }
+}
+
 private fun buildDioramaStateJson(
     empire: PlayerEmpire,
     pendingAll: ResourceCost,
     nowEpochMs: Long,
     selectedBuilding: BuildingType?,
     helps: Int = 0,
-    chests: Long = 0L
+    chests: Long = 0L,
+    help: com.example.data.AllianceHelpActions = com.example.data.AllianceHelpActions()
 ): String {
     val activeBuild = BuildingType.fromRaw(empire.activeBuildKey)
     val buildingsObj = JSONObject()
@@ -798,7 +826,7 @@ private fun buildDioramaStateJson(
             }
             put("traps", bType == BuildingType.WALL)
             put("isHealing", bType == BuildingType.HOSPITAL && com.example.data.Fortifications.isHealing(empire, nowEpochMs))
-            val task = dioramaTask(empire, bType, nowEpochMs)
+            val task = askHelpTask(empire, bType.name, help, nowEpochMs) ?: dioramaTask(empire, bType, nowEpochMs)
             put("task", task?.text ?: "")
             put("taskIcon", task?.icon ?: "")
             put("taskCountdown", task?.countdown ?: "")
@@ -824,6 +852,11 @@ private fun buildDioramaStateJson(
                 put("blocker", blocker ?: "")
                 put("locked", empire.keepLevel < unlockAt)
                 put("unlockAt", unlockAt)
+                val task = askHelpTask(empire, key, help, nowEpochMs)   // issue #186: estate plots ask too
+                put("task", task?.text ?: "")
+                put("taskIcon", task?.icon ?: "")
+                put("taskCountdown", task?.countdown ?: "")
+                put("taskAction", task?.action ?: "")
             })
         }
     }

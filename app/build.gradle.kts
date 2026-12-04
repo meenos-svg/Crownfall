@@ -58,6 +58,23 @@ android {
       signingConfig = signingConfigs.getByName("debugConfig")
     }
   }
+  // Part 131: two builds of the same game.
+  //  - sideload: the APK on GitHub (keeps the old app ID and debug key so testers' installs keep updating,
+  //    with the in-app updater)
+  //  - play: the Google Play bundle, permanent app ID com.thefinaloath.game, signed with the upload key,
+  //    no self-updater (Play updates it) and no install-packages permission
+  flavorDimensions += "store"
+  productFlavors {
+    create("sideload") {
+      dimension = "store"
+      buildConfigField("boolean", "SELF_UPDATE", "true")
+    }
+    create("play") {
+      dimension = "store"
+      applicationId = "com.thefinaloath.game"
+      buildConfigField("boolean", "SELF_UPDATE", "false")
+    }
+  }
   compileOptions {
     sourceCompatibility = JavaVersion.VERSION_11
     targetCompatibility = JavaVersion.VERSION_11

@@ -35,4 +35,4 @@ jobs:
           } > .env
 
       - name: Run unit tests
-        run: gradle testDebugUnitTest --no-configuration-cache --stacktrace
+        run: gradle testSideloadDebugUnitTest --no-configuration-cache --stacktrace

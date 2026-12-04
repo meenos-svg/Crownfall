@@ -62,7 +62,7 @@ object AppUpdater {
 
     /** A newer build, or null (none, store install, local dev build, or no network within a few seconds). */
     suspend fun check(ctx: Context): UpdateInfo? {
-        if (storeInstalled(ctx) || BuildConfig.VERSION_CODE < 100) return null   // dev builds (versionCode 4) never nag
+        if (!BuildConfig.SELF_UPDATE || storeInstalled(ctx) || BuildConfig.VERSION_CODE < 100) return null   // dev builds (versionCode 4) never nag
         return withTimeoutOrNull(5_000) {
             withContext(Dispatchers.IO) {
                 runCatching {

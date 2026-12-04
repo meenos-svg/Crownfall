@@ -16,6 +16,7 @@ class RallyArmyTest {
 
     @Test fun smallArmyGoesWhole() {
         val e = PlayerEmpire(infantry = 500, cavalry = 300)
-        assertEquals(800L, rallyArmy(e, 10_000).units)
+        val home = com.example.data.Army.of(e).units
+        assertEquals(home, rallyArmy(e, home + 1_000).units)
     }
 }

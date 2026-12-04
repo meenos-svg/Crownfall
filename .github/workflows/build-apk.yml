@@ -68,12 +68,16 @@ jobs:
           STORE_PASSWORD: ${{ secrets.UPLOAD_STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
         run: |
-          if [ "$SIGNED" = "release" ]; then gradle assembleRelease; else gradle assembleDebug; fi
+          # part 131: the GitHub APK is the "sideload" build (same app ID and key as before, so installs keep
+          # updating); with the upload key we also build the Google Play bundle (app ID com.thefinaloath.game)
+          if [ "$SIGNED" = "release" ]; then gradle assembleSideloadRelease bundlePlayRelease; else gradle assembleSideloadDebug; fi
 
       - name: Rename APK
         run: |
-          if [ "$SIGNED" = "release" ]; then cp app/build/outputs/apk/release/app-release.apk TheFinalOath-latest.apk
-          else cp app/build/outputs/apk/debug/app-debug.apk TheFinalOath-latest.apk; fi
+          if [ "$SIGNED" = "release" ]; then
+            cp app/build/outputs/apk/sideload/release/app-sideload-release.apk TheFinalOath-latest.apk
+            cp app/build/outputs/bundle/playRelease/app-play-release.aab TheFinalOath-play.aab
+          else cp app/build/outputs/apk/sideload/debug/app-sideload-debug.apk TheFinalOath-latest.apk; fi
           # the old name too, so links shared before the rename still get the newest build
           cp TheFinalOath-latest.apk Crownfall-latest.apk
           rm -f my-upload-key.jks
@@ -94,6 +98,8 @@ jobs:
             TheFinalOath-latest.apk
             Crownfall-latest.apk
             version.json
+            TheFinalOath-play.aab
+          fail_on_unmatched_files: false
           prerelease: false
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

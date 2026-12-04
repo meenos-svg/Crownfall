@@ -24,7 +24,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import kotlinx.coroutines.launch
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -95,7 +98,7 @@ fun CrownfallBottomBar(
                 modifier = Modifier.matchParentSize())
             androidx.compose.foundation.layout.BoxWithConstraints(Modifier.matchParentSize()) {
                 val w = maxWidth; val h = maxHeight
-                val slotW = w * 0.15f
+                val slotW = w * 0.18f
                 @Composable
                 fun Slot(i: Int, tag: String, onClick: () -> Unit, content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit) {
                     Box(
@@ -112,8 +115,19 @@ fun CrownfallBottomBar(
                 }
                 val iconSize = minOf(w * 0.085f, h * 0.36f)
 
+                // A painted shield button (navshield_<name>.webp) takes the whole slot when it exists; it has its own name.
+                val shieldH = h * 0.92f
+                val shieldW = minOf(shieldH * SHIELD_ART_RATIO, slotW)
+
                 // shield 1: the map tile, citadel <-> realm (shows where you'll go)
                 val toRealm = selectedTab == 0
+                val mapShield = namedArt(if (toRealm) "navshield_realm" else "navshield_citadel")
+                if (mapShield != 0) Box(Modifier.offset(x = w * SHIELD_X[0] - shieldW / 2)) {
+                    TutorialSpot(active = toRealm && com.example.data.Tutorial.focus.value == com.example.data.TutorialStep.REALM) {
+                        ShieldButton(mapShield, if (toRealm) "Realm" else "Citadel", shieldW, shieldH, false, 0,
+                            Modifier.testTag(if (toRealm) "nav_realm" else "nav_citadel")) { onSelect(if (toRealm) 1 else 0) }
+                    }
+                } else
                 Slot(0, if (toRealm) "nav_realm" else "nav_citadel", { onSelect(if (toRealm) 1 else 0) }) {
                     TutorialSpot(active = toRealm && com.example.data.Tutorial.focus.value == com.example.data.TutorialStep.REALM,
                         modifier = Modifier.align(Alignment.TopCenter).offset(y = h * SHIELD_Y - iconSize * 0.6f)) {
@@ -126,6 +140,13 @@ fun CrownfallBottomBar(
 
                 BarItems.forEachIndexed { n, item ->
                     val selected = item.index == selectedTab
+                    val onTap = { when (item.index) { -2 -> onHeroes(); -3 -> onBag(); -1 -> onLord(); else -> onSelect(item.index) } }
+                    val shield = namedArt("navshield_" + item.tag.removePrefix("nav_"))
+                    if (shield != 0) {
+                        ShieldButton(shield, item.label, shieldW, shieldH, selected, if (item.index == 4) mailBadge else 0,
+                            Modifier.offset(x = w * SHIELD_X[n + 1] - shieldW / 2).testTag(item.tag), onTap)
+                        return@forEachIndexed
+                    }
                     Slot(n + 1, item.tag, { when (item.index) { -2 -> onHeroes(); -3 -> onBag(); -1 -> onLord(); else -> onSelect(item.index) } }) {
                         Box(Modifier.align(Alignment.TopCenter).offset(y = h * SHIELD_Y - iconSize / 2)) {
                             if (selected) Box(Modifier.size(iconSize).clip(CircleShape)
@@ -149,6 +170,58 @@ fun CrownfallBottomBar(
         }
     }
 }
+
+/**
+ * A painted shield tab. Tapping it presses it in and flashes a gold glow around its edge (the look of the
+ * reference clip); the selected tab keeps a faint glow.
+ */
+@Composable
+private fun ShieldButton(
+    art: Int, label: String, width: androidx.compose.ui.unit.Dp, height: androidx.compose.ui.unit.Dp,
+    selected: Boolean, badge: Int, modifier: Modifier = Modifier, onClick: () -> Unit
+) {
+    val rest = if (selected) 0.35f else 0f
+    val glow = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(rest) }
+    val press = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(1f) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    androidx.compose.runtime.LaunchedEffect(selected) { glow.animateTo(rest, androidx.compose.animation.core.tween(300)) }
+    Box(
+        modifier.size(width, height)
+            .graphicsLayer { scaleX = press.value; scaleY = press.value }
+            .clickable(
+                interactionSource = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() },
+                indication = null
+            ) {
+                scope.launch {
+                    press.animateTo(0.92f, androidx.compose.animation.core.tween(90))
+                    press.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.45f))
+                }
+                scope.launch {
+                    glow.animateTo(1f, androidx.compose.animation.core.tween(120))
+                    glow.animateTo(rest, androidx.compose.animation.core.tween(650))
+                }
+                onClick()
+            }
+    ) {
+        if (glow.value > 0.01f) Image(
+            painterResource(art), null,
+            colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(Color(0xFFFFC94A)),
+            modifier = Modifier.matchParentSize()
+                .graphicsLayer { scaleX = 1.08f; scaleY = 1.05f; alpha = glow.value }
+                .blur(7.dp, androidx.compose.ui.draw.BlurredEdgeTreatment.Unbounded)
+        )
+        Image(painterResource(art), label, modifier = Modifier.matchParentSize())
+        if (badge > 0) {
+            Box(
+                Modifier.align(Alignment.TopEnd).offset(x = (-2).dp, y = 10.dp).size(19.dp).clip(CircleShape)
+                    .background(Color(0xFFD7263D)).border(1.dp, Color.White, CircleShape),
+                contentAlignment = Alignment.Center
+            ) { Text(if (badge > 99) "99" else "$badge", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold) }
+        }
+    }
+}
+
+private const val SHIELD_ART_RATIO = 975f / 1340f   // navshield_*.webp width / height
 
 // The painted plate (hud_bottom_plate.webp, 1200 x 339): where the shields sit, as fractions of its size.
 private const val PLATE_RATIO = 1719f / 486f

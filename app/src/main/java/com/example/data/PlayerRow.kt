@@ -144,6 +144,7 @@ data class PlayerRow(
     @SerialName("train_qty") val trainQty: Int? = null,
     @SerialName("train_ends_at") val trainEndsAt: String? = null,
     @SerialName("train_queues") val trainQueues: Map<String, TrainQueueRow> = emptyMap(),
+    @SerialName("skill_state") val skillState: Map<String, SkillStateRow> = emptyMap(),
     val power: Long = 0,
     val honor: Long = 0,
     @SerialName("shield_until") val shieldUntil: String? = null,
@@ -273,6 +274,7 @@ fun PlayerRow.toEmpire(): PlayerEmpire = PlayerEmpire(
     activeTrainQty = queues().firstOrNull()?.qty ?: 0L,
     activeTrainEndsAtMs = queues().firstOrNull()?.endsAtMs ?: 0L,
     trainQueues = queues(),
+    skillState = skillState.mapValues { (_, v) -> LordSkillState(v.cd.toEpochMs(), v.until.toEpochMs(), v.armed == true) },
     allianceId = allianceId.orEmpty(),
     allianceTag = "",
     allianceRole = allianceRole,
@@ -306,6 +308,10 @@ fun PlayerRow.toKingdom(): RealmKingdom = RealmKingdom(
     avatar = avatar,
     avatarUrl = avatarUrl.orEmpty()
 )
+
+/** One Lord skill's timers as stored in players.skill_state (part 134). */
+@Serializable
+data class SkillStateRow(val cd: String? = null, val until: String? = null, val armed: Boolean? = null)
 
 /** A training queue as stored in players.train_queues (part 130). */
 @Serializable

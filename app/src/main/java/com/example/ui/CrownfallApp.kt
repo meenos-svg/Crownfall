@@ -262,6 +262,8 @@ fun CrownfallMainShell(
             storeBuys = storeBuys, onOpenStore = viewModel::loadVipStore, onBuy = viewModel::buyVipItem)
     }
     var talentsOpen by rememberSaveable { mutableStateOf(false) }
+    var talentFocus by rememberSaveable { mutableStateOf<String?>(null) }   // a node to open the tree on (part 134)
+    var skillDrawerOpen by rememberSaveable { mutableStateOf(false) }
     var heroesOpen by rememberSaveable { mutableStateOf(false) }
     var tavernOpen by rememberSaveable { mutableStateOf(false) }
     var arenaOpen by rememberSaveable { mutableStateOf(false) }
@@ -355,7 +357,8 @@ fun CrownfallMainShell(
             empire = empire,
             onLearn = viewModel::learnTalentNode,
             onReset = viewModel::resetTalents,
-            onDismiss = { talentsOpen = false },
+            onDismiss = { talentsOpen = false; talentFocus = null },
+            focusNodeId = talentFocus,
             savedPresets = gearState.presets,
             activePreset = empire.activePreset,
             onLoadPresets = viewModel::loadGear,
@@ -787,6 +790,22 @@ fun CrownfallMainShell(
                                         onSend = viewModel::sendMail,
                                         composeTo = mailComposeTo,
                                         onComposeConsumed = { mailComposeTo = null }
+                                    )
+                                }
+                                // Part 134: Lord skill quick-cast on the city and realm screens
+                                if (selectedTab == 0 || selectedTab == 1) {
+                                    LordSkillHudButton(
+                                        empire = emp, onClick = { skillDrawerOpen = true },
+                                        modifier = Modifier.align(Alignment.BottomEnd)
+                                            .padding(bottom = if (fullBleed) innerPadding.calculateBottomPadding() else 0.dp)
+                                            .padding(end = 8.dp, bottom = 196.dp)
+                                    )
+                                    LordSkillDrawer(
+                                        visible = skillDrawerOpen, empire = emp,
+                                        onCast = viewModel::castLordSkill,
+                                        onOpenTalents = { focus -> skillDrawerOpen = false; talentFocus = focus; talentsOpen = true },
+                                        onDismiss = { skillDrawerOpen = false },
+                                        modifier = Modifier.padding(bottom = if (fullBleed) innerPadding.calculateBottomPadding() else 0.dp)
                                     )
                                 }
                                 // First-time tutorial card (Citadel and Realm tabs)

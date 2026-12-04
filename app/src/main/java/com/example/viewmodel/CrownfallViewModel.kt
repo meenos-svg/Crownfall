@@ -995,6 +995,28 @@ class CrownfallViewModel(
         }
     }
 
+    /** Cast a Lord skill (part 134) and say what happened. */
+    fun castLordSkill(id: String) {
+        val name = com.example.data.TalentTree.byId[id]?.name ?: "Skill"
+        runAction {
+            empireRepository.castLordSkill(id)
+                .onSuccess { o ->
+                    fun n(k: String) = (o[k] as? kotlinx.serialization.json.JsonPrimitive)?.content?.toDoubleOrNull()?.toLong() ?: 0L
+                    postMessage(when (id) {
+                        "ACT_W01" -> "$name: ${n("marches")} march(es) called home."
+                        "ACT_E03" -> "$name: ${n("marches")} gatherer(s) finished."
+                        "ACT_E01" -> "$name: +${com.example.data.formatCompact(n("food"))} Food, +${com.example.data.formatCompact(n("timber"))} Wood, " +
+                            "+${com.example.data.formatCompact(n("stone"))} Stone, +${com.example.data.formatCompact(n("gold"))} Gold."
+                        "ACT_B01" -> "$name: stamina ${n("stamina")}."
+                        "ACT_B02" -> "$name: +${n("traps")} traps, training +20% for 1h."
+                        "ACT_W03A", "ACT_W03B" -> "$name is ready for your next battle."
+                        else -> "$name is active."
+                    })
+                }
+                .onFailure { postMessage(it.localizedMessage ?: "Couldn't cast $name.") }
+        }
+    }
+
     fun resetTalents() {
         runAction {
             empireRepository.resetTalents()

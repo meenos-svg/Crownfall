@@ -621,6 +621,13 @@ class EmpireRepository(
 
     suspend fun resetTalents(): Result<Unit> = supabaseResult { act("reset_talents"); Unit }
 
+    /** Cast a Lord active skill (part 134); returns what it did (e.g. food/timber for Bumper Harvest, marches recalled). */
+    suspend fun castLordSkill(id: String): Result<JsonObject> = supabaseResult {
+        val o = client.postgrest.rpc("cast_lord_skill", buildJsonObject { put("p_skill", id) }).decodeAs<JsonObject>()
+        runCatching { refreshOwnEmpire() }
+        o
+    }
+
     /** Fights the next Campaign stage. Returns true on a win. */
     suspend fun campaignAttack(): Result<Boolean> = supabaseResult {
         val before = empireFlow.value?.campaignStage ?: 0L

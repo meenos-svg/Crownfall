@@ -161,6 +161,8 @@ data class PlayerEmpire(
     val activeTrainEndsAtMs: Long = 0L,
     /** Part 130: one queue per troop building, soonest first (activeTrain* = the first of them). */
     val trainQueues: List<TrainQueue> = emptyList(),
+    /** Part 134: Lord skill cooldowns, timed buffs and armed skills, by skill id. */
+    val skillState: Map<String, LordSkillState> = emptyMap(),
     val allianceId: String = "",
     val allianceTag: String = "",
     val allianceRole: String = "NONE",

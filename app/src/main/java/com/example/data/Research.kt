@@ -387,7 +387,8 @@ object Research {
     /** Troops one march can hold: the Castle's row (part 56) + Banner Command + Marshal, then VIP 11's +10% (part 72). Same as cf_march_cap. */
     fun marchCap(empire: PlayerEmpire): Long =
         minOf(Math.round((BuildingCurves.marchBase(empire.keepLevel) + stat(empire, "march_cap").toLong() +
-            Math.round(Lord.pct(empire, "MARSHAL"))) * (1 + VipPerk.MARCH_CAP.at(Vip.level(empire.vipPoints)) / 100.0)), StatCaps.MARCH_CAP)
+            Math.round(Lord.pct(empire, "MARSHAL"))) * (1 + VipPerk.MARCH_CAP.at(Vip.level(empire.vipPoints)) / 100.0 +
+            if (LordSkills.live(empire, "ACT_W02", System.currentTimeMillis())) 0.10 else 0.0)), StatCaps.MARCH_CAP)   // Total Mobilization (part 134)
 
     /** Troops a rally led by this lord can hold: the Hall of War's row + War Standards (part 56). Same as cf_rally_cap. */
     fun rallyCap(empire: PlayerEmpire): Long =

@@ -1163,3 +1163,16 @@ Most need a second Google account (a friend or a second phone).
 8. Active skills (SKILL banner) can be learned; casting arrives in the next stage.
 9. Stats: Cavalry Charge 10/10 → Cavalry ATK +15% on the stat sheet; Expanded Infirmary adds beds; Timber & Harvest raises Food and Wood output only.
 10. Page 1/2/3: tap → save current / activate. Page 3 shows 🔒 under VIP 9. **Reset** asks first (Tome or 1,000 gems).
+
+## Lord active skills (SQL 134, app + SQL)
+
+1. City or realm screen: a 👑 button above the zoom buttons. Gold badge = skills ready to cast; green pulsing ring while a buff runs.
+2. Tap it: "Lord Active Skills" drawer slides up. Filters All / Combat / Economy / Support. Unlearned skills sit under "Locked in Talent Tree"; tapping one opens the tree on that node. **Talents** opens the tree.
+3. **Bumper Harvest**: CAST → message with Food/Wood/Stone/Gold gained; card shows a dark sweep and a live countdown (12h).
+4. **Total Mobilization**: green border, "ACTIVE: 59m 59s" ticking; march capacity +10% in Dispatch.
+5. **Immediate Return** (asks first): every march out (not rallies) is home at once; gatherers bring what they had.
+6. **Instant Gather** (asks first): gatherers finish with a full load.
+7. **Rescue** / **Arcane Cataclysm**: card says "READY FOR YOUR NEXT BATTLE"; after the battle it goes to cooldown. Rescue: the dead of that battle show up as wounded (beds allowing).
+8. **Energetic Surge**: +50 stamina (can pass 100, up to 200). **Trap & Mana Surge**: +500 traps (room allowing), training +20% for 1h.
+9. **Sovereign's Sanctuary**: storehouse protection doubles for 2h.
+10. Casting a skill on cooldown or not learned shows the reason.

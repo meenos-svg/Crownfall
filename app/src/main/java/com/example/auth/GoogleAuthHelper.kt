@@ -121,13 +121,18 @@ fun onGoogleSignInClicked(
         } catch (e: CancellationException) {
             throw e
         } catch (e: GetCredentialCancellationException) {
-            onAuthCancelled()
+            // A real "back"/close is silent. Google also reports a rejected app signature (the Play-signed
+            // build's SHA-1 not on the OAuth client) as a cancel ("[16] Account reauth failed"): say so.
+            val msg = e.message.orEmpty()
+            Log.w(TAG, "Google sign-in cancelled: $msg")
+            if (msg.contains("cancelled by the user", ignoreCase = true) || msg.isBlank()) onAuthCancelled()
+            else onAuthError("Google sign-in was refused ($msg). Build ${BuildConfig.APPLICATION_ID} ${BuildConfig.VERSION_NAME}.")
         } catch (e: RestException) {
             Log.e(TAG, "Supabase rejected Google sign-in", e)
             onAuthError("Server sign-in failed: ${e.error}")
         } catch (e: Exception) {
             Log.e(TAG, "Google sign-in failed", e)
-            onAuthError(e.message ?: "Google sign-in failed.")
+            onAuthError("${e.message ?: "Google sign-in failed."} (${e.javaClass.simpleName}, ${BuildConfig.APPLICATION_ID} ${BuildConfig.VERSION_NAME})")
         }
     }
 }

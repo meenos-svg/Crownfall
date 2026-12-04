@@ -24,19 +24,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Bolt
-import androidx.compose.material.icons.filled.CenterFocusStrong
 import androidx.compose.material.icons.filled.Construction
 import androidx.compose.material.icons.filled.School
-import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.SportsMartialArts
 import androidx.compose.material.icons.filled.TrendingUp
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -81,8 +76,6 @@ import com.example.ui.theme.BasaltSlate
 import com.example.ui.theme.CrownGold
 import com.example.ui.theme.DarkInkOnGold
 import com.example.ui.theme.EmberCrimson
-import com.example.ui.theme.EtchedSteel
-import com.example.ui.theme.ForgedIron
 import com.example.ui.theme.GildedHighlight
 import com.example.ui.theme.IvoryOnCrimson
 import com.example.ui.theme.MonoStatStyle
@@ -569,49 +562,7 @@ fun CitadelScreen(
         if (!quickOpen) QuickFindHandle(todoCount, open = false, onClick = { quickOpen = true },
             modifier = Modifier.align(Alignment.CenterStart).padding(top = 120.dp))
 
-        // 4. Bottom-Right Camera Controls (Zoom +, Zoom -, Recenter)
-        Column(
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(bottom = hudPadding.calculateBottomPadding())
-                .padding(end = 14.dp, bottom = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            CourtyardCameraButton(
-                icon = Icons.Filled.Add,
-                contentDesc = stringResource(R.string.zoom_in),
-                tag = "courtyard_zoom_in",
-                onClick = {
-                    webViewRef?.evaluateJavascript(
-                        "window.CrownfallDiorama && window.CrownfallDiorama.zoomIn();",
-                        null
-                    )
-                }
-            )
-            CourtyardCameraButton(
-                icon = Icons.Filled.Remove,
-                contentDesc = stringResource(R.string.zoom_out),
-                tag = "courtyard_zoom_out",
-                onClick = {
-                    webViewRef?.evaluateJavascript(
-                        "window.CrownfallDiorama && window.CrownfallDiorama.zoomOut();",
-                        null
-                    )
-                }
-            )
-            CourtyardCameraButton(
-                icon = Icons.Filled.CenterFocusStrong,
-                contentDesc = stringResource(R.string.recenter_keep),
-                tag = "courtyard_recenter",
-                accentGold = true,
-                onClick = {
-                    webViewRef?.evaluateJavascript(
-                        "window.CrownfallDiorama && window.CrownfallDiorama.recenter();",
-                        null
-                    )
-                }
-            )
-        }
+        // (Part 137: the zoom +/- and recenter buttons are gone; pinch to zoom, drag to move.)
 
         // Quick Find panel, over everything in the citadel
         QuickFindPanel(
@@ -951,37 +902,6 @@ private fun FloatingQueuePill(
                     )
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun CourtyardCameraButton(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    contentDesc: String,
-    tag: String,
-    accentGold: Boolean = false,
-    onClick: () -> Unit
-) {
-    Surface(
-        color = ForgedIron.copy(alpha = 0.92f),
-        border = BorderStroke(1.dp, if (accentGold) CrownGold else EtchedSteel),
-        shape = CircleShape,
-        shadowElevation = 4.dp,
-        modifier = Modifier.size(48.dp)
-    ) {
-        IconButton(
-            onClick = onClick,
-            modifier = Modifier
-                .fillMaxSize()
-                .testTag(tag)
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = contentDesc,
-                tint = if (accentGold) GildedHighlight else ParchmentIvory,
-                modifier = Modifier.size(22.dp)
-            )
         }
     }
 }

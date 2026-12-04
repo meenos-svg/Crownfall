@@ -475,18 +475,21 @@ fun CitadelScreen(
 
         // 2. Top-Left Floating Queue Timer Pills (Construction, Training, Research).
         // Issue #178: folded by default into one small chip (count + soonest timer), so they don't cover the city.
+        // Issue #198: in an alliance and not asked yet for this timer -> the pill shows a Help button.
+        fun helpFor(kind: String, target: String): (() -> Unit)? =
+            if (empire.allianceId.isBlank() || help.mine(kind, target) != null) null else ({ help.onRequest(kind) })
         val pills = buildList {
             if (empire.activeBuildKey.isNotBlank() && empire.activeBuildEndsAtMs > nowEpochMs) {
                 val bType = BuildingType.fromRaw(empire.activeBuildKey)
                 add(QueuePill("build", Icons.Filled.Construction, com.example.data.Plots.name(empire.activeBuildKey), empire.activeBuildEndsAtMs, CrownGold,
                     { (bType ?: com.example.data.Plots.parse(empire.activeBuildKey)?.first)?.let { selectedBuilding = it } }, onSpeedupBuilding,
-                    "courtyard_queue_build_speedup"))
+                    "courtyard_queue_build_speedup", helpFor("BUILD", empire.activeBuildKey)))
             }
             if (empire.build2Key.isNotBlank() && empire.build2EndsAtMs > nowEpochMs) {   // the 2nd builder (part 61)
                 val b2 = BuildingType.fromRaw(empire.build2Key)
                 add(QueuePill("build2", Icons.Filled.Construction, "2nd: " + com.example.data.Plots.name(empire.build2Key), empire.build2EndsAtMs, CrownGold,
                     { (b2 ?: com.example.data.Plots.parse(empire.build2Key)?.first)?.let { selectedBuilding = it } }, onSpeedupBuild2,
-                    "courtyard_queue_build2_speedup"))
+                    "courtyard_queue_build2_speedup", helpFor("BUILD2", empire.build2Key)))
             }
             empire.liveTrainQueues(nowEpochMs).forEach { q ->   // part 130: a pill per training building
                 add(QueuePill("train_${q.troop.name}", Icons.Filled.SportsMartialArts, "${q.qty} ${q.troop.displayName.substringBefore(" ")}", q.endsAtMs, EmberCrimson,
@@ -494,7 +497,8 @@ fun CitadelScreen(
             }
             if (empire.activeResearchKey.isNotBlank() && empire.activeResearchEndsAtMs > nowEpochMs) {
                 add(QueuePill("research", Icons.Filled.School, ResearchType.fromRaw(empire.activeResearchKey)?.title ?: "Research", empire.activeResearchEndsAtMs,
-                    Color(0xFF3FA0E8), { researchOpen = true }, onSpeedupResearch, "courtyard_queue_research_speedup"))
+                    Color(0xFF3FA0E8), { researchOpen = true }, onSpeedupResearch, "courtyard_queue_research_speedup",
+                    helpFor("RESEARCH", empire.activeResearchKey)))
             }
         }.sortedBy { it.endsAtMs }
         if (pills.isNotEmpty()) {
@@ -513,7 +517,8 @@ fun CitadelScreen(
                         accentColor = q.color,
                         onBodyClick = q.onBody,
                         onSpeedupClick = q.onSpeedup,
-                        speedupTag = q.tag
+                        speedupTag = q.tag,
+                        onHelpClick = q.onHelp
                     )
                 }
                 // Folded: one small chip with how many timers run and the soonest one; tap to unfold.
@@ -711,13 +716,13 @@ internal fun dioramaTask(empire: PlayerEmpire, b: BuildingType, nowMs: Long): Di
  */
 internal fun askHelpTask(empire: PlayerEmpire, key: String, help: com.example.data.AllianceHelpActions, nowMs: Long): DioramaTask? {
     if (empire.allianceId.isBlank()) return null
-    fun asked(kind: String) = help.requests.any { it.playerId == help.myId && it.kind == kind }
+    fun asked(kind: String, target: String) = help.mine(kind, target) != null
     return when {
-        empire.activeBuildKey == key && empire.activeBuildEndsAtMs > nowMs && !asked("BUILD") ->
+        empire.activeBuildKey == key && empire.activeBuildEndsAtMs > nowMs && !asked("BUILD", key) ->
             DioramaTask("Ask for help", "HELP", formatCountdown(empire.activeBuildEndsAtMs - nowMs), "ASKHELP_BUILD")
-        empire.build2Key == key && empire.build2EndsAtMs > nowMs && !asked("BUILD2") ->
+        empire.build2Key == key && empire.build2EndsAtMs > nowMs && !asked("BUILD2", key) ->
             DioramaTask("Ask for help", "HELP", formatCountdown(empire.build2EndsAtMs - nowMs), "ASKHELP_BUILD2")
-        key == BuildingType.ACADEMY.name && empire.activeResearchKey.isNotBlank() && empire.activeResearchEndsAtMs > nowMs && !asked("RESEARCH") ->
+        key == BuildingType.ACADEMY.name && empire.activeResearchKey.isNotBlank() && empire.activeResearchEndsAtMs > nowMs && !asked("RESEARCH", empire.activeResearchKey) ->
             DioramaTask("Ask for help", "HELP", formatCountdown(empire.activeResearchEndsAtMs - nowMs), "ASKHELP_RESEARCH")
         else -> null
     }
@@ -830,7 +835,8 @@ private fun buildDioramaStateJson(
 /** One running timer shown at the top-left of the citadel. */
 private class QueuePill(
     val key: String, val icon: androidx.compose.ui.graphics.vector.ImageVector, val title: String, val endsAtMs: Long,
-    val color: Color, val onBody: () -> Unit, val onSpeedup: () -> Unit, val tag: String
+    val color: Color, val onBody: () -> Unit, val onSpeedup: () -> Unit, val tag: String,
+    val onHelp: (() -> Unit)? = null   // issue #198: ask the alliance from the timer too
 )
 
 @Composable
@@ -841,7 +847,8 @@ private fun FloatingQueuePill(
     accentColor: Color,
     onBodyClick: () -> Unit,
     onSpeedupClick: () -> Unit,
-    speedupTag: String
+    speedupTag: String,
+    onHelpClick: (() -> Unit)? = null
 ) {
     Surface(
         color = BasaltSlate.copy(alpha = 0.92f),
@@ -874,6 +881,18 @@ private fun FloatingQueuePill(
                     style = MonoStatStyle.copy(fontSize = 11.sp),
                     color = accentColor
                 )
+            }
+            if (onHelpClick != null) {   // issue #198
+                Surface(
+                    onClick = onHelpClick,
+                    color = Color(0xFF2E7D4F),
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier.height(36.dp).testTag(speedupTag.replace("_speedup", "_help"))
+                ) {
+                    Box(Modifier.padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
+                        Text("🤝 Help", style = MaterialTheme.typography.labelSmall, color = Color.White, fontWeight = FontWeight.Bold)
+                    }
+                }
             }
             Surface(
                 onClick = onSpeedupClick,

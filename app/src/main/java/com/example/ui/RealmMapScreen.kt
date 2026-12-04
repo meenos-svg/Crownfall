@@ -16,6 +16,8 @@ import android.graphics.BitmapFactory
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -355,7 +357,8 @@ fun RealmMapScreen(
     // Tapping open ground (part 126): ring menu, then build / teleport / invite
     var spotRing by remember { mutableStateOf<Pair<Long, Long>?>(null) }
     var buildSpot by remember { mutableStateOf<Pair<Long, Long>?>(null) }
-    var teleportSpot by remember { mutableStateOf<Pair<Long, Long>?>(null) }
+    // Teleport placement (part 129): a see-through castle you drag around; squares go green where it can land
+    var placing by remember { mutableStateOf<Pair<Long, Long>?>(null) }
     var inviteSpot by remember { mutableStateOf<Pair<Long, Long>?>(null) }
     LaunchedEffect(empire.allianceId) {
         while (empire.allianceId.isNotBlank()) { onLoadTeleportInvites(); kotlinx.coroutines.delay(60_000L) }
@@ -630,6 +633,51 @@ fun RealmMapScreen(
         return (sceneData.scene.gx[e] + n / 2f) to (sceneData.scene.gy[e] + n / 2f)
     }
 
+    // ---- teleport placement (part 129): same rules as cf_castle_spot_ok + the zone pass
+    val myCastleIdx = sceneData.targets.indexOfFirst { it is MapTarget.PlayerCastle && it.kingdom.ownerUid == empire.userId }
+    fun blocksCastle(e: Int): Boolean {
+        if (e < 0 || e == myCastleIdx) return false
+        val t = sceneData.targets.getOrNull(e) ?: return true
+        return if (t is MapTarget.SpawnSite) t.spawn.gatherer != null   // idle monsters and tiles make way
+        else true
+    }
+    /** Per-square ok flags for a castle at (sx, sy), and why it can't land, if it can't. */
+    fun checkSpot(sx: Long, sy: Long): Pair<BooleanArray, String?> {
+        val g = grid
+        val n = 2
+        val ok = BooleanArray(n * n) { true }
+        var reason: String? = null
+        for (dy in 0 until n) for (dx in 0 until n) {
+            val x = (sx + dx).toInt(); val y = (sy + dy).toInt()
+            if (x < 6 || y < 6 || x > 293 || y > 293) { ok[dy * n + dx] = false; reason = reason ?: "Too close to the edge of the realm."; continue }
+            if (g != null && g.isBlocked(x, y)) { ok[dy * n + dx] = false; reason = reason ?: "Can't land on water, lava or mountains."; continue }
+            if (g != null) {
+                var hit = false
+                for (yy in y - 1..y + 1) for (xx in x - 1..x + 1) if (blocksCastle(g.entityAt(xx, yy))) hit = true
+                if (hit) { ok[dy * n + dx] = false; reason = reason ?: "Too close to another castle or site." }
+            }
+        }
+        val ux = sx * com.example.data.SERVER_MAP_SCALE + com.example.data.SERVER_MAP_SCALE / 2
+        val uy = sy * com.example.data.SERVER_MAP_SCALE + com.example.data.SERVER_MAP_SCALE / 2
+        if (ux in 2040..2160 && uy in 2040..2160) { ok.fill(false); reason = "The Black Soil can't be settled." }
+        val zone = com.example.data.RealmGrid.zone(com.example.data.RealmGrid.tileOf(ux), com.example.data.RealmGrid.tileOf(uy))
+        val pass = when (zone) { 2 -> 10; 3 -> 16; 4 -> 22; else -> 1 }
+        if (homeEmpire.keepLevel < pass && reason == null) { ok.fill(false); reason = "${com.example.data.RealmGrid.zoneName(zone)} needs Castle level $pass." }
+        return ok to reason
+    }
+    val placeCheck = placing?.let { (px, py) -> checkSpot(px, py) }
+    val ghost = placing?.let { (px, py) ->
+        val tier = when { homeEmpire.keepLevel >= 13 -> 3; homeEmpire.keepLevel >= 6 -> 2; else -> 1 }
+        TeleportGhost(px.toInt(), py.toInt(), 2, placeCheck!!.first, "castle$tier", 300f * (1f + 0.12f * (tier - 1)), 0.72f)
+    }
+    /** The castle spot whose footprint centre sits under screen point [p]. */
+    fun ghostSpotAt(p: Offset): Pair<Long, Long> {
+        val w = camera.screenToWorld(p.x, p.y, canvasSize.width.toFloat(), canvasSize.height.toFloat(), localDensity)
+        val gx = Math.round(IsoMath.gridXOf(w.x, w.y) - 1f).toLong().coerceIn(0L, REALM_SQUARES - 2)
+        val gy = Math.round(IsoMath.gridYOf(w.x, w.y) - 1f).toLong().coerceIn(0L, REALM_SQUARES - 2)
+        return gx to gy
+    }
+
     val myMarches = remember(activeMarches, empire.userId) {
         activeMarches.filter { it.ownerUid == empire.userId }
     }
@@ -686,7 +734,7 @@ fun RealmMapScreen(
         val pickedIndex = if (demo != null) debugPicked else (ringTarget ?: selectedTarget)?.let { t -> sceneData.targets.indexOf(t) } ?: -1
         val frame = grid?.let {
             RealmFrame(it, ground, chunkCache, decals, mapArt?.decals ?: emptyArray(), mapArt?.sprites ?: emptyMap(), sceneData.scene, sceneData.visuals, territoryData?.first, territoryData?.second ?: emptyArray(),
-                marchVisuals, pickedIndex)
+                marchVisuals, pickedIndex, ghost)
         }
         Canvas(
             modifier = Modifier
@@ -709,6 +757,7 @@ fun RealmMapScreen(
                             else if (!visiting && (canBanner || Territory.rivalsAt(banners, empire.allianceId, spot.first, spot.second).isNotEmpty())) bannerSpot = spot
                         }
                     ) { tap ->
+                        if (placing != null) { placing = ghostSpotAt(tap); return@detectTapGestures }
                         val f = frame ?: return@detectTapGestures
                         val i = pickEntity(f, camera, size.width.toFloat(), size.height.toFloat(), localDensity, tap.x, tap.y)
                         val hit = sceneData.targets.getOrNull(i)
@@ -716,12 +765,34 @@ fun RealmMapScreen(
                             if (hit is MapTarget.PlayerCastle || hit is MapTarget.CampSite || hit is MapTarget.NpcSite) ringTarget = hit
                             else selectedTarget = hit
                         } else {
-                            if (ringTarget == null && spotRing == null && !visiting) {
+                            if (ringTarget == null && spotRing == null && !visiting && placing == null) {
                                 val spot = screenToWorld(tap, canvasSize)
                                 if (spot.first in 0 until REALM_SQUARES && spot.second in 0 until REALM_SQUARES) spotRing = spot
                             } else spotRing = null
                             ringTarget = null
                             debugPicked = i
+                        }
+                    }
+                }
+                .pointerInput(placing != null) {
+                    if (placing == null) return@pointerInput
+                    // part 129: drag the see-through castle (grab it on or just above its footprint); elsewhere the map pans
+                    awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = false)
+                        val spot = placing ?: return@awaitEachGesture
+                        val c = worldToScreenF(spot.first + 1f, spot.second + 1f, canvasSize)
+                        val reach = 64.dp.toPx()
+                        val near = (down.position - c).getDistance() < reach ||
+                            (down.position - (c - Offset(0f, reach))).getDistance() < reach
+                        if (!near) return@awaitEachGesture
+                        down.consume()
+                        val grab = c - down.position
+                        while (true) {
+                            val ev = awaitPointerEvent()
+                            val ch = ev.changes.firstOrNull { it.id == down.id } ?: break
+                            ch.consume()
+                            if (!ch.pressed) break
+                            placing = ghostSpotAt(ch.position + grab)
                         }
                     }
                 }
@@ -921,7 +992,7 @@ fun RealmMapScreen(
             val actions = buildList {
                 if (canBanner || canFound) add(RingAction("🏗", "Build", "ring_build") { spotRing = null; buildSpot = spot })
                 if (canBanner) add(RingAction("📨", "Teleport Invite", "ring_invite") { spotRing = null; inviteSpot = spot })
-                add(RingAction("🌀", "Teleport", "ring_teleport") { spotRing = null; teleportSpot = spot })
+                add(RingAction("🌀", "Teleport", "ring_teleport") { spotRing = null; placing = spot; centerOn(sx + 1, sy + 1) })
             }
             CastleRing(
                 center = centreOnScreen(sx, sy),
@@ -930,6 +1001,37 @@ fun RealmMapScreen(
                 actions = actions,
                 onDismiss = { spotRing = null }
             )
+        }
+
+        placing?.let { (px, py) ->
+            val have = homeEmpire.items[com.example.data.GemItem.TELEPORT_PRECISE.name] ?: 0L
+            val price = com.example.data.GemItem.TELEPORT_PRECISE.gems
+            val reason = placeCheck?.second
+            Surface(
+                color = BasaltSlate.copy(alpha = 0.95f),
+                border = BorderStroke(1.dp, CrownGold.copy(alpha = 0.7f)),
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                    .padding(start = 12.dp, end = 12.dp, bottom = hudPadding.calculateBottomPadding() + 10.dp)
+                    .testTag("teleport_place_panel")
+            ) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("🌀 Teleport to X: $px, Y: $py", color = CrownGold, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Text(reason?.let { "✖ $it" } ?: "✔ Open ground: your castle can land here.",
+                        color = if (reason == null) Color(0xFF7CE36A) else Color(0xFFFF8A7A), fontSize = 13.sp)
+                    Text("Drag the castle, or tap the map to move it.", color = WeatheredAsh, fontSize = 12.sp)
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        androidx.compose.material3.OutlinedButton(onClick = { placing = null }, modifier = Modifier.weight(1f).testTag("teleport_cancel"),
+                            border = BorderStroke(1.dp, WeatheredAsh)) { Text("Cancel", color = ParchmentIvory) }
+                        androidx.compose.material3.Button(
+                            onClick = { onTeleportHere(px, py); placing = null },
+                            enabled = reason == null && (have > 0 || homeEmpire.gems >= price),
+                            colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = CrownGold, contentColor = Color(0xFF1A140C)),
+                            modifier = Modifier.weight(1f).testTag("teleport_confirm")
+                        ) { Text(if (have > 0) "Teleport (📍 $have)" else "Teleport (💎 ${formatCompact(price)})", fontWeight = FontWeight.Bold) }
+                    }
+                }
+            }
         }
 
         ringTarget?.let { t ->
@@ -1213,27 +1315,6 @@ fun RealmMapScreen(
             },
             confirmButton = {},
             dismissButton = { androidx.compose.material3.TextButton(onClick = { buildSpot = null }) { Text("Close", color = WeatheredAsh) } }
-        )
-    }
-    teleportSpot?.let { (tx, ty) ->
-        val have = homeEmpire.items[com.example.data.GemItem.TELEPORT_PRECISE.name] ?: 0L
-        val price = com.example.data.GemItem.TELEPORT_PRECISE.gems
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest = { teleportSpot = null },
-            containerColor = ForgedIron,
-            title = { Text("Teleport here?", color = CrownGold) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("Move your castle to X:$tx Y:$ty.", color = ParchmentIvory)
-                    Text(if (have > 0) "📍 Uses 1 Precise Teleport (you have $have)." else "💎 ${formatCompact(price)} Gems (you have ${formatCompact(homeEmpire.gems)}).", color = ParchmentIvory)
-                    Text("All armies must be home. Inner zones need a higher Castle.", color = WeatheredAsh, fontSize = 12.sp)
-                }
-            },
-            confirmButton = {
-                androidx.compose.material3.TextButton(onClick = { onTeleportHere(tx, ty); teleportSpot = null },
-                    modifier = Modifier.testTag("teleport_confirm")) { Text(if (have > 0) "Teleport (1)" else "Teleport", color = CrownGold) }
-            },
-            dismissButton = { androidx.compose.material3.TextButton(onClick = { teleportSpot = null }) { Text("Cancel", color = WeatheredAsh) } }
         )
     }
     inviteSpot?.let { (ix, iy) ->

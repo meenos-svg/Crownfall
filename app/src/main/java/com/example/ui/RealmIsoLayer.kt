@@ -79,8 +79,36 @@ class RealmFrame(
     val territory: TerritoryPaths?,
     val territoryColors: Array<Color>,
     val marches: List<MarchVisual>,
-    val selected: Int
+    val selected: Int,
+    /** Teleport placement (part 129): the see-through castle and its green / red footprint squares. */
+    val ghost: TeleportGhost? = null
 )
+
+/** A castle being placed: top-left square [gx], [gy] of an [n] x [n] footprint; [ok] per square, row by row. */
+class TeleportGhost(val gx: Int, val gy: Int, val n: Int, val ok: BooleanArray, val sprite: String?, val spriteW: Float, val anchorY: Float)
+
+/** Green / red diamonds under the footprint, then the castle at half strength. World space. */
+fun DrawScope.drawTeleportGhost(frame: RealmFrame, g: TeleportGhost, px: Float, pulse: Float) {
+    val good = Color(0xFF3FD07A); val bad = Color(0xFFE0402A)
+    for (dy in 0 until g.n) for (dx in 0 until g.n) {
+        val x = (g.gx + dx).toFloat(); val y = (g.gy + dy).toFloat()
+        val path = Path().apply {
+            moveTo(IsoMath.worldX(x, y), IsoMath.worldY(x, y))
+            lineTo(IsoMath.worldX(x + 1, y), IsoMath.worldY(x + 1, y))
+            lineTo(IsoMath.worldX(x + 1, y + 1), IsoMath.worldY(x + 1, y + 1))
+            lineTo(IsoMath.worldX(x, y + 1), IsoMath.worldY(x, y + 1))
+            close()
+        }
+        val c = if (g.ok.getOrElse(dy * g.n + dx) { false }) good else bad
+        drawPath(path, c.copy(alpha = 0.38f + 0.12f * pulse))
+        drawPath(path, c, style = Stroke(2.5f * px * 2f))
+    }
+    val cx = footCx(g.gx, g.gy, g.n); val cy = footCy(g.gx, g.gy, g.n)
+    val art = g.sprite?.let { frame.sprites[it] } ?: return
+    val dw = g.spriteW; val dh = dw * art.height / art.width
+    drawImage(art, IntOffset.Zero, IntSize(art.width, art.height), IntOffset((cx - dw / 2).toInt(), (cy - dh * g.anchorY).toInt()),
+        IntSize(dw.toInt(), dh.toInt()), alpha = 0.55f, filterQuality = FilterQuality.Low)
+}
 
 /** Vector ground (and grid) from this zoom up; the baked bitmap below it. */
 private const val VECTOR_GROUND_ZOOM = 0.5f
@@ -219,6 +247,7 @@ fun DrawScope.drawRealmIso(painter: IsoPainter, frame: RealmFrame, camera: IsoCa
             drawDecalsUpTo(Float.MAX_VALUE)
         }
         drawMarchesUpTo(Float.MAX_VALUE)
+        frame.ghost?.let { drawTeleportGhost(frame, it, px, pulse) }
         // 5. fog of war: a later part
     }
 

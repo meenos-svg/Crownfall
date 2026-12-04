@@ -108,6 +108,8 @@ fun AllianceScreen(
     onRequestAid: (ResourceType, Long) -> Unit,
     onDonateAid: (ResourceAidRequest) -> Unit,
     onContributeTech: () -> Unit,
+    allianceTech: com.example.data.AllianceTechState? = null,
+    onLoadTech: () -> Unit = {},
     onInviteLord: (RealmKingdom) -> Unit,
     onToggleOfficer: (String) -> Unit,
     onTransferLeadership: (String) -> Unit,
@@ -171,10 +173,15 @@ fun AllianceScreen(
                 AlliancePageBar(openPage.title) { page = null }
                 Box(Modifier.weight(1f)) {
                     when (openPage) {
-                        AlliancePage.HOME -> AllianceHomePanel(
-                            overview = overview, myRank = myRank, nowEpochMs = nowEpochMs,
-                            onEditSettings = { showSettings = true }, onEditAnnouncement = { showAnnouncement = true }
-                        )
+                        AlliancePage.HOME -> {
+                            androidx.compose.runtime.LaunchedEffect(Unit) { onLoadTech() }   // issue #181: show the Recommended tech
+                            AllianceHomePanel(
+                                overview = overview, myRank = myRank, nowEpochMs = nowEpochMs,
+                                onEditSettings = { showSettings = true }, onEditAnnouncement = { showAnnouncement = true },
+                                recommendedTech = allianceTech?.recommended?.let { allianceTech.node(it) },
+                                onOpenTech = onContributeTech
+                            )
+                        }
                         AlliancePage.CHAT -> AllianceChatPanel(
                             messages = messages, currentUserId = empire.userId, onSendMessage = onSendMessage,
                             members = members, overview = overview, myRank = myRank, nowEpochMs = nowEpochMs,

@@ -49,6 +49,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.data.AllianceApplication
 import com.example.data.AllianceMemberInfo
 import com.example.data.AllianceOverview
@@ -114,7 +115,9 @@ fun AllianceHomePanel(
     myRank: Int,
     nowEpochMs: Long,
     onEditSettings: () -> Unit,
-    onEditAnnouncement: () -> Unit
+    onEditAnnouncement: () -> Unit,
+    recommendedTech: com.example.data.TechNodeState? = null,
+    onOpenTech: () -> Unit = {}
 ) {
     if (overview == null) {
         Box(Modifier.fillMaxSize().padding(24.dp)) {
@@ -128,6 +131,28 @@ fun AllianceHomePanel(
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item { AnnouncementCard(overview, canEdit = myRank >= 4, nowEpochMs = nowEpochMs, onEdit = onEditAnnouncement) }
+        // Issue #181: the tech the leaders marked Recommended, so everyone knows what to donate to.
+        recommendedTech?.let { n ->
+            item {
+                ObsidianCard(highlightBorder = CrownGold) {
+                    Row(verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenTech).testTag("alliance_recommended_tech")) {
+                        Text(n.def.icon, fontSize = 26.sp)
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text("★ RECOMMENDED TECH", style = MaterialTheme.typography.labelMedium, color = CrownGold)
+                            Text("${n.def.title} • Lv ${n.level}/${n.def.maxLevel}", style = MaterialTheme.typography.titleSmall, color = ParchmentIvory)
+                            Text(when {
+                                n.maxed -> "Maxed"
+                                n.full -> "Full • waiting for a leader to research"
+                                else -> "${(n.progress * 100).toInt()}% filled • tap to donate"
+                            }, style = MaterialTheme.typography.bodySmall, color = WeatheredAsh)
+                        }
+                        Text("Donate ›", color = CrownGold, style = MaterialTheme.typography.labelLarge)
+                    }
+                }
+            }
+        }
 
         item {
             ObsidianCard(highlightBorder = crestColor(overview.crest)) {

@@ -97,9 +97,8 @@ NODES = [
       text="+100% storehouse protection and +20% Mage and wall trap damage when defending, for 2 hours."),
 ]
 
-# Stats with no server hook yet: shown, marked "arrives in a later update".
-UNWIRED = {"siege_vs_walls", "load", "stamina_regen", "monster_march_speed", "pve_dmg", "heal_cost",
-           "trap_build_speed", "garrison_def", "heal_speed"}
+# Stats with no server hook yet: shown, marked "arrives in a later update" (none since part 136).
+UNWIRED: set = set()   # part 136 wired the last ones
 
 def check():
     ids = {x["id"] for x in NODES}

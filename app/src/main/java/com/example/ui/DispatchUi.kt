@@ -101,7 +101,7 @@ fun DispatchScreen(
     // Part 128: every pick stays within the march cap (the server refuses bigger marches), and gathering
     // sends just enough load for what's left on the tile.
     val cap = com.example.data.Research.marchCap(empire).coerceAtLeast(1L)
-    val loadPct = com.example.data.Research.stat(empire, "load")
+    val loadPct = com.example.data.Research.stat(empire, "load") + com.example.data.TalentTree.stat(empire, "load")   // + Caravan Load Capacity
     fun loadOf(a: Army): Long = Math.round(com.example.data.TroopRoster.armyLoad(empire, a) * (1 + loadPct / 100.0))
     fun fitCap(a: Army): Army = if (a.units <= cap) a else a.scaled(((cap - 6).coerceAtLeast(1L).toDouble() / a.units).toFloat())
     fun gatherPick(): Army {

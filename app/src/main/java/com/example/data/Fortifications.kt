@@ -63,7 +63,7 @@ object Fortifications {
 
     /** Percent of the healing price you pay: VIP and Herbology lower it, never below 25% (cf_heal_price_pct). */
     fun healPricePct(e: PlayerEmpire, nowMs: Long): Long =
-        maxOf(100L - Vip.live(e, VipPerk.HEAL, nowMs) - Research.bonusPct(e, ResearchType.HERBOLOGY), 25L)
+        maxOf(100L - Vip.live(e, VipPerk.HEAL, nowMs) - Research.bonusPct(e, ResearchType.HERBOLOGY) + kotlin.math.round(TalentTree.stat(e, "heal_cost")).toLong(), 25L)
     private fun ceilDiv(a: Long, b: Long) = (a + b - 1) / b
     fun healFood(n: Long, e: PlayerEmpire, nowMs: Long) = ceilDiv(n * 6L * healPricePct(e, nowMs), 100L)
     fun healGold(n: Long, e: PlayerEmpire, nowMs: Long) = ceilDiv(n * 3L * healPricePct(e, nowMs), 100L)
@@ -79,7 +79,7 @@ object Fortifications {
     fun healSeconds(n: Long, e: PlayerEmpire): Long {
         if (n <= 0) return 0
         val base = healSeconds(n, e.hospitalLevel)
-        return maxOf(kotlin.math.ceil(base * (1 - Research.stat(e, "heal_speed").coerceAtMost(90.0) / 100.0) - 1e-9).toLong(), 10L)
+        return maxOf(kotlin.math.ceil(base * (1 - (Research.stat(e, "heal_speed") + TalentTree.stat(e, "heal_speed")).coerceAtMost(90.0) / 100.0) - 1e-9).toLong(), 10L)
     }
 
     /** Hourglasses to finish s seconds of healing: 1 per 30 minutes, at least 1 (cf_heal_hourglasses). */
@@ -140,7 +140,7 @@ object Fortifications {
 
     /** Seconds to build [qty] traps: -2% per Workshop level (to -50%), then / (1 + trap build speed) (build_traps, part 53). */
     fun trapSeconds(e: PlayerEmpire, t: TrapType, qty: Long): Long =
-        maxOf(kotlin.math.ceil(qty * t.secs * maxOf(1.0 - (e.siegeLevel - 1) * 0.02, 0.5) / (1 + Research.stat(e, "trap_build_speed") / 100.0) - 1e-9).toLong(), 1L)
+        maxOf(kotlin.math.ceil(qty * t.secs * maxOf(1.0 - (e.siegeLevel - 1) * 0.02, 0.5) / (1 + (Research.stat(e, "trap_build_speed") + TalentTree.stat(e, "trap_build_speed")) / 100.0) - 1e-9).toLong(), 1L)
 
     fun brokenTotal(e: PlayerEmpire): Long = e.brokenTraps.values.sumOf { it.coerceAtLeast(0L) }
 
@@ -158,7 +158,7 @@ object Fortifications {
             f += n * Math.round(t.food * m); w += n * Math.round(t.timber * m); st += n * Math.round(t.stone * m); g += n * Math.round(t.gold * m)
             raw += n * t.secs * 0.5
         }
-        val secs = if (raw == 0.0) 0L else maxOf(kotlin.math.ceil(raw / (1 + (Research.stat(e, "trap_build_speed") + Research.stat(e, "trap_repair_speed")) / 100.0) - 1e-9).toLong(), 1L)
+        val secs = if (raw == 0.0) 0L else maxOf(kotlin.math.ceil(raw / (1 + ((Research.stat(e, "trap_build_speed") + TalentTree.stat(e, "trap_build_speed")) + Research.stat(e, "trap_repair_speed")) / 100.0) - 1e-9).toLong(), 1L)
         return ResourceCost(food = f, timber = w, stone = st, gold = g) to secs
     }
 

@@ -212,6 +212,7 @@ fun CrownfallMainShell(
     var vipOpen by rememberSaveable { mutableStateOf(false) }
     var gemShopOpen by rememberSaveable { mutableStateOf(false) }
     var allianceTechOpen by rememberSaveable { mutableStateOf(false) }
+    val allianceTechState by viewModel.allianceTech.collectAsStateWithLifecycle()
     var honorShopOpen by rememberSaveable { mutableStateOf(false) }
     var bagOpen by rememberSaveable { mutableStateOf(false) }
     var shieldOpen by rememberSaveable { mutableStateOf(false) }
@@ -739,6 +740,8 @@ fun CrownfallMainShell(
                                         onRequestAid = viewModel::requestAllianceAid,
                                         onDonateAid = viewModel::donateAllianceAid,
                                         onContributeTech = { allianceTechOpen = true },
+                                        allianceTech = allianceTechState,
+                                        onLoadTech = viewModel::loadAllianceTech,
                                         onInviteLord = viewModel::inviteLord,
                                         onToggleOfficer = viewModel::toggleOfficer,
                                         onTransferLeadership = viewModel::transferLeadership,

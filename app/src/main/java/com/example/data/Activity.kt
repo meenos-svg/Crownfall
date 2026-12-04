@@ -7,7 +7,7 @@ import kotlinx.serialization.json.JsonPrimitive
 /** Daily quest tasks (part 123, cf_act_task): a card each, worth 10-30 points. `art` is a drawable name, `icon` the fallback. */
 enum class ActivityTask(val title: String, val hint: String, val art: String, val icon: String, val target: Long, val pts: Int) {
     LOGIN("Daily Log-in", "Log in today", "activity_login", "🌅", 1, 20),
-    COLLECT("Collect Resources", "Collect from your city plots 5 times", "activity_collect", "🌾", 5, 10),
+    // COLLECT was dropped (issue #187): city resources bank themselves, so there was nothing to collect.
     BUILD("Building Upgrade", "Start an upgrade, or speed one up", "quest_build", "🔨", 1, 30),
     RESEARCH("Technology Research", "Start research, or speed it up", "quest_research", "📜", 1, 30),
     TRAIN_INF("Infantry Training", "Train 100 infantry or pikemen", "troop_infantry_2", "⚔", 100, 20),

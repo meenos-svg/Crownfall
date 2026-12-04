@@ -1129,3 +1129,6 @@ Most need a second Google account (a friend or a second phone).
 - [ ] Drag the castle to move it (grab it or just above it); dragging elsewhere still pans; tapping the map moves the castle there
 - [ ] The panel shows X/Y, why it's red, Cancel and Teleport (📍 count, or 💎 1,500); Teleport is greyed while anything is red
 - [ ] Teleport lands the castle on the shown squares
+## Locked internal functions (SQL 129)
+- [ ] Run SQL part 129; it ends with anon_still_open = 0
+- [ ] Play normally for a few minutes: marches resolve, the Wyrm and chat rooms still work, rallies show their cap

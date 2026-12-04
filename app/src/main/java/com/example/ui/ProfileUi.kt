@@ -40,7 +40,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -351,7 +353,7 @@ private fun ProfileBody(
         }
 
         // ---- red banner: rank, level, title progress, id, motto
-        RankBanner(profile, motto, isMe, onEditMotto)
+        RankBanner(profile, motto, isMe, onEditMotto, if (isMe) empire else null)
 
         // ---- bottom row
         Row(
@@ -451,7 +453,7 @@ private fun PowerRibbon(power: Long, modifier: Modifier) {
 }
 
 @Composable
-private fun RankBanner(profile: LordProfile, motto: String, isMe: Boolean, onEditMotto: () -> Unit) {
+private fun RankBanner(profile: LordProfile, motto: String, isMe: Boolean, onEditMotto: () -> Unit, empire: PlayerEmpire? = null) {
     val level = Lord.level(profile.honor)
     val atMax = level >= Lord.MAX_LEVEL
     val lvFrom = Lord.honorForLevel(level)
@@ -478,6 +480,22 @@ private fun RankBanner(profile: LordProfile, motto: String, isMe: Boolean, onEdi
                 barColor = CrownGold,
                 label = if (nextTitle == null) "Highest title reached" else "${lordTitle(nextTitle)} at ${formatCompact(nextTitle)} honor"
             )
+            // Stamina (issue #189), on your own profile only.
+            if (empire != null) {
+                var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+                LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(1000); now = System.currentTimeMillis() } }
+                val st = com.example.data.Stamina.now(empire, now)
+                val full = com.example.data.Stamina.fullInSecs(empire, now)
+                val regen = com.example.data.Stamina.regenPct(empire, now)
+                BarRow(
+                    badge = "⚡", badgeColor = Color(0xFF1F8A70),
+                    progress = (st.toFloat() / com.example.data.Stamina.MAX).coerceIn(0f, 1f),
+                    barColor = Color(0xFF2BB58F),
+                    label = "Stamina $st / ${com.example.data.Stamina.MAX}" +
+                        (if (full > 0) " • full in ${com.example.data.formatCountdown(full * 1000)}" else "") +
+                        (if (regen > 0) " • +${if (regen % 1.0 == 0.0) regen.toLong().toString() else String.format(Locale.ROOT, "%.1f", regen)}% recovery" else "")
+                )
+            }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                 val shortId = profile.id.take(8).uppercase(Locale.ROOT)
                 Text("ID: $shortId", color = ParchmentIvory.copy(alpha = 0.8f), fontSize = 13.sp)

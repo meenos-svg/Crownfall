@@ -44,4 +44,4 @@ internal val TALENT_NODES: List<TalentNodeDef> = listOf(
     TalentNodeDef("ACT_B03", TalentTreeTab.BALANCE, LordSkillType.SUPPORT_ACTIVE, 8, 2.0f, "Sovereign's Sanctuary", 1, listOf("PAS_B07" to 15), false, null, emptyMap(), 86400L, 7200L, "+100% storehouse protection and +20% Mage and wall trap damage when defending, for 2 hours."),
 )
 
-internal val TALENT_UNWIRED: Set<String> = setOf("garrison_def", "heal_cost", "heal_speed", "load", "monster_march_speed", "pve_dmg", "siege_vs_walls", "stamina_regen", "trap_build_speed")
+internal val TALENT_UNWIRED: Set<String> = setOf()

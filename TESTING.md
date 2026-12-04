@@ -1180,9 +1180,23 @@ Most need a second Google account (a friend or a second phone).
 ## Command Sanctum (SQL 135, app + SQL)
 
 1. City: the round plaza in the middle of the castle shows an empty pad. Under Castle 6 it says "Castle 6"; tapping it says it opens at Castle 6.
-2. Castle 6+: the pad says "Build Command Sanctum"; tap → the upgrade screen; build it. A gilded spire stands on the plaza.
+2. Castle 6+: the pad says "Build Command Sanctum"; tap → the upgrade screen; build it. The Command Sanctum stands on the plaza (its own art from PR #194: 4 stages, 1-5, 6-12, 13-20, 21-25).
 3. Tap it: Info / Upgrade / **Skills** bubbles. **Skills** opens the Command Sanctum: level, "Skill cooldowns: -0.4%", next level, Upgrade, "Open Lord Talent Trees", Page 1/2/3.
 4. **Skills** tab = the same cast grid as the 👑 drawer. Cooldowns there show the cut (Lv 25: Bumper Harvest 10h 48m instead of 12h).
 5. **Skill Book** tab: filters All [39], Offensive & Active [10], Passive [29], Mage Skills; "Your passive bonuses" adds up what you have; each entry shows Now / Max and **Jump ›** opens the tree on that node.
 6. The 👑 drawer header says "Command Sanctum Lv N: -x% Skill CD".
 7. Power goes up when the Sanctum levels.
+
+## Stamina bar and the last talent passives (SQL 136, app + SQL)
+
+1. City HUD: under the Lv / XP bar by your portrait, a green ⚡ bar and "N/100" (issue #189).
+2. Your Lord profile: a ⚡ row under the honor bars: "Stamina N / 100 • full in …", plus "+x% recovery" with VIP 3+ or Stamina Recovery I. Other lords' profiles don't show it.
+3. Learn Stamina Recovery I (5 ranks = +15%): a point comes every ~4m 21s instead of 5m; the hunt panel's "+1 in" and the profile's "full in" agree.
+4. Talent tree: no node says "arrives in a later update" any more.
+5. Caravan Load Capacity: the gather picker's load and the amount brought home grow by 2% per rank.
+6. Monster Slayer March: marches to monsters and dragons are faster; hunts and boss rallies hit harder (the report's attacker power).
+7. Expanded Infirmary: healing food/gold drop 1% per rank. Field Medic: heals finish 1.75% faster per rank.
+8. Bastion Engineer: trap building time drops.
+9. Garrison Arcane Watch: defending your own castle, every troop class gets +1.2% DEF per rank (not when you attack).
+10. Siege Demolition: your siege breaks more wall and wall traps when you attack a castle.
+11. Sovereign's Sanctuary: while it runs, Mages hit 20% harder when your castle is attacked.

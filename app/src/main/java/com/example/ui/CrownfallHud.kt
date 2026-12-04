@@ -139,6 +139,22 @@ fun CrownfallTopResourceHud(
                         Box(Modifier.fillMaxHeight().fillMaxWidth(xp).background(Brush.horizontalGradient(listOf(Color(0xFF2E6BD6), Color(0xFF6FB6FF)))))
                     }
                 }
+                // Stamina (issue #189): hunts and rallies spend it; it refills over time.
+                if (empire != null) {
+                    val st = com.example.data.Stamina.now(empire, nowEpochMs)
+                    val frac = (st.toFloat() / com.example.data.Stamina.MAX).coerceIn(0f, 1f)
+                    Spacer(Modifier.height(2.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.testTag("hud_stamina")) {
+                        Text("⚡", color = Color(0xFF7FE3C4), fontSize = 8.sp)
+                        Spacer(Modifier.width(2.dp))
+                        Box(
+                            Modifier.width(40.dp).height(5.dp).clip(RoundedCornerShape(3.dp)).background(Color(0xCC15100C))
+                        ) {
+                            Box(Modifier.fillMaxHeight().fillMaxWidth(frac).background(Brush.horizontalGradient(listOf(Color(0xFF1F8A70), Color(0xFF7FE3C4)))))
+                        }
+                    }
+                    Text("$st/${com.example.data.Stamina.MAX}", color = Color(0xFF7FE3C4), fontSize = 8.sp, fontWeight = FontWeight.Bold, lineHeight = 9.sp)
+                }
             }
             Spacer(Modifier.width(4.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {

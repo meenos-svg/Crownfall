@@ -132,18 +132,33 @@ object Tiles {
         kotlin.math.ceil(amount / (ratePerSec(resource) * (1 + gatherPct / 100.0)) - 1e-9).toLong()
 }
 
-/** Stamina: 100 max, +1 every 5 minutes (cf_stamina_now). */
+/** Stamina: 100 max, +1 every 5 minutes, faster with VIP and Stamina Recovery (cf_stamina_now / cf_stamina_secs). */
 object Stamina {
     const val MAX = 100
     const val SECS_PER_POINT = 300L
+    /** Seconds per point: 300 / (1 + VIP stamina % + Stamina Recovery %). */
+    fun secsPerPoint(e: PlayerEmpire, nowMs: Long): Double =
+        SECS_PER_POINT / (1 + (Vip.live(e, VipPerk.STAMINA, nowMs) + TalentTree.stat(e, "stamina_regen")) / 100.0)
+    /** Recovery bonus in percent (VIP + talents). */
+    fun regenPct(e: PlayerEmpire, nowMs: Long): Double = Vip.live(e, VipPerk.STAMINA, nowMs) + TalentTree.stat(e, "stamina_regen")
+    private fun elapsed(e: PlayerEmpire, nowMs: Long): Double = (nowMs - e.staminaAtMs).coerceAtLeast(0L) / 1000.0
     fun now(e: PlayerEmpire, nowMs: Long): Int {
         if (e.stamina >= MAX) return e.stamina.toInt()
-        val gained = ((nowMs - e.staminaAtMs).coerceAtLeast(0L) / 1000L / SECS_PER_POINT).toInt()
+        val gained = kotlin.math.floor(elapsed(e, nowMs) / secsPerPoint(e, nowMs)).toInt()
         return (e.stamina.toInt() + gained).coerceAtMost(MAX)
     }
     /** Seconds until the next point (0 when full). */
-    fun nextInSecs(e: PlayerEmpire, nowMs: Long): Long =
-        if (now(e, nowMs) >= MAX) 0L else SECS_PER_POINT - ((nowMs - e.staminaAtMs).coerceAtLeast(0L) / 1000L) % SECS_PER_POINT
+    fun nextInSecs(e: PlayerEmpire, nowMs: Long): Long {
+        if (now(e, nowMs) >= MAX) return 0L
+        val per = secsPerPoint(e, nowMs)
+        return kotlin.math.ceil(per - elapsed(e, nowMs) % per).toLong().coerceAtLeast(1L)
+    }
+    /** Seconds until full (0 when full). */
+    fun fullInSecs(e: PlayerEmpire, nowMs: Long): Long {
+        val have = now(e, nowMs)
+        if (have >= MAX) return 0L
+        return nextInSecs(e, nowMs) + kotlin.math.ceil((MAX - have - 1) * secsPerPoint(e, nowMs)).toLong()
+    }
 }
 
 /** Timed speed-ups (part 57): 5, 15 and 60 minutes. The old hourglasses are the 60-minute ones.

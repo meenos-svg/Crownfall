@@ -30,6 +30,6 @@ class PowerSpecTest {
         assertEquals(31_500L, PowerSpec.building(BuildingType.MINT, 25))
         assertEquals(0L, PowerSpec.building(BuildingType.MAGE_SPIRE, 0))
         // one of each building in this game at Lv 25
-        assertEquals(1_653_750L, BuildingType.entries.sumOf { PowerSpec.building(it, 25) })
+        assertEquals(1_653_750L + 78_750L, BuildingType.entries.sumOf { PowerSpec.building(it, 25) })   // + the Command Sanctum (part 135)
     }
 }

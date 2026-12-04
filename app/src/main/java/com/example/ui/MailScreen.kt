@@ -142,7 +142,11 @@ fun MailScreen(
     // part 105: War reports split into your own battles and your alliance's (the old War tab's list)
     var warAlliance by rememberSaveable { mutableStateOf(false) }
     fun logs(f: MailFolder) = battleLogs.filter {
-        Mail.folderOf(it) == f && it.id !in hidden && (f != MailFolder.WAR || Mail.isMine(it, myUid) != warAlliance)
+        Mail.folderOf(it) == f && it.id !in hidden && when (f) {
+            MailFolder.WAR -> Mail.isMine(it, myUid) != warAlliance
+            MailFolder.HARVEST -> Mail.isMine(it, myUid)   // issue #180: your gathering is your own business
+            else -> true
+        }
     }
         .sortedWith(compareByDescending<BattleLog> { it.id in starred }.thenByDescending { it.createdAt.ms() })
     val scouts = scoutReports.filter { it.id !in hidden }

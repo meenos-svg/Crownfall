@@ -633,6 +633,7 @@ fun CrownfallMainShell(
                                         onRepairWall = viewModel::repairWall,
                                         onReviveSanctuary = viewModel::reviveSanctuary,
                                         onOpenVip = { vipOpen = true },
+                                        onOpenTavern = { tavernOpen = true },
                                         hudPadding = if (fullBleed) innerPadding else PaddingValues(0.dp)
                                     )
 

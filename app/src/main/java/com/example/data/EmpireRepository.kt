@@ -614,8 +614,9 @@ class EmpireRepository(
     suspend fun savePreset(name: String): Result<Unit> = supabaseResult { act("save_preset", buildJsonObject { put("p_name", name) }); Unit }
     suspend fun applyPreset(name: String): Result<Unit> = supabaseResult { act("apply_preset", buildJsonObject { put("p_name", name) }); Unit }
 
-    suspend fun learnTalent(t: LordTalent): Result<Unit> = supabaseResult {
-        act("learn_talent", buildJsonObject { put("p_key", t.name) }); Unit
+    /** Spend [count] points on a talent node (part 133); the server caps it at free points and the node's max. */
+    suspend fun learnTalentNode(id: String, count: Int): Result<Unit> = supabaseResult {
+        act("learn_talent_node", buildJsonObject { put("p_node", id); put("p_count", count) }); Unit
     }
 
     suspend fun resetTalents(): Result<Unit> = supabaseResult { act("reset_talents"); Unit }

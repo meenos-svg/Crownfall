@@ -70,7 +70,7 @@ data class PlayerEmpire(
     val mageSpireLevel: Long = 1L,
     /** Lord gear rarity per slot (WEAPON -> 2 means Rare). Missing = Unforged. */
     val gear: Map<String, Long> = emptyMap(),
-    /** Lord talent ranks by LordTalent name. */
+    /** Lord talent ranks by node id (part 133: TalentTree). */
     val talents: Map<String, Long> = emptyMap(),
     /** Campaign stages cleared (0..30). */
     val campaignStage: Long = 0L,

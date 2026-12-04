@@ -33,7 +33,8 @@ object Fortifications {
     /** Beds including the Field Surgeons talent (floor, like the server). */
     fun beds(e: PlayerEmpire): Long = (beds(e.hospitalLevel) + Plots.extras(e, BuildingType.HOSPITAL).sumOf { beds(it) }) *   // every Field Hospital (part 75)
         (100L + Research.bonusPct(e, ResearchType.FIELD_MEDICINE)) / 100L +
-        Research.stat(e, "beds").toLong()   // Ward Expansion and Sanctuary Wards add flat beds (cf_player_beds)
+        Research.stat(e, "beds").toLong() +   // Ward Expansion and Sanctuary Wards add flat beds (cf_player_beds)
+        TalentTree.stat(e, "beds_flat").toLong()   // Expanded Infirmary (part 133)
     /** What the Storehouse hides of food & timber, with Hidden Cellars and Obsidian Vaults (cf_vault_safe). */
     fun vaultSafe(e: PlayerEmpire): Long = vaultSafe(e, ResourceType.FOOD)
     fun vaultSafe(e: PlayerEmpire, resource: ResourceType): Long =

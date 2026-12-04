@@ -1,28 +1,9 @@
 package com.example.data
 
-enum class TalentBranch(val title: String) { WAR("War"), ECONOMY("Economy") }
-
 /**
- * Lord talents (part 55). Each rank costs 1 point; 215 points at Lord Lv 50.
- * War (122 points to max): +45% ATK, +45% DEF, +40% HP, +15,000 march capacity.
- * Economy (105): +55% construction, +55% research, +50% training, +60% production & gathering.
+ * Lord levels and talent points. The talents themselves are three trees since part 133 (TalentTree);
+ * each rank costs 1 point; 215 points at Lord Lv 50.
  */
-enum class LordTalent(val branch: TalentBranch, val title: String, val icon: String, val perRank: Double, val maxRank: Int, val effect: String, val flat: Boolean = false) {
-    WARLORD(TalentBranch.WAR, "Warlord's Aura", "⚔", 1.5, 30, "all troop attack"),
-    SHIELDWALL(TalentBranch.WAR, "Iron Shieldwall", "🛡", 1.5, 30, "all troop defence"),
-    VITALITY(TalentBranch.WAR, "Battle Hardened", "❤", 1.25, 32, "all troop health"),
-    MARSHAL(TalentBranch.WAR, "Grand Marshal", "🚩", 500.0, 30, "troops per march", flat = true),
-    MASONS(TalentBranch.ECONOMY, "Master Masons", "🔨", 2.2, 25, "construction speed"),
-    SCHOLARS(TalentBranch.ECONOMY, "Royal Scholars", "📜", 2.2, 25, "research speed"),
-    DRILLMASTERS(TalentBranch.ECONOMY, "Drillmasters", "📯", 2.0, 25, "troop training speed"),
-    STEWARDS(TalentBranch.ECONOMY, "Royal Stewards", "🌾", 2.0, 30, "production and gathering speed");
-
-    /** Text for [n] ranks, e.g. "+4.5%" or "+1,500". */
-    fun valueText(n: Long): String = if (flat) "+" + "%,d".format(Math.round(n * perRank)) else "+" + "%.1f".format(n * perRank).removeSuffix(".0") + "%"
-
-    companion object { fun fromRaw(raw: String?): LordTalent? = entries.firstOrNull { it.name == raw } }
-}
-
 object Lord {
     const val MAX_LEVEL = 50
     const val RESET_GEMS = 1000L   // a Talent Reset Tome (part 61)
@@ -39,21 +20,24 @@ object Lord {
     fun pointsForLevel(level: Int): Long = POINTS[level.coerceIn(1, MAX_LEVEL) - 1]
 
     fun pointsEarned(e: PlayerEmpire): Long = pointsForLevel(level(e.honor))
-    fun pointsSpent(e: PlayerEmpire): Long = LordTalent.entries.sumOf { rank(e, it) }
+    fun pointsSpent(e: PlayerEmpire): Long = TalentTree.spent(e)
     fun pointsFree(e: PlayerEmpire): Long = (pointsEarned(e) - pointsSpent(e)).coerceAtLeast(0L)
 
-    fun rank(e: PlayerEmpire, t: LordTalent): Long = (e.talents[t.name] ?: 0L).coerceIn(0L, t.maxRank.toLong())
-    fun pct(e: PlayerEmpire?, t: LordTalent): Double = if (e == null) 0.0 else rank(e, t) * t.perRank
+    /** An old talent hook (WARLORD, MASONS, ...), fed by the trees. Same as cf_talent_pct. */
+    fun pct(e: PlayerEmpire?, key: String): Double = TalentTree.legacy(e, key)
 
     /** Daily quest XP by level bracket (cf_quest_xp). */
     fun questXp(level: Int): Long = when { level <= 10 -> 500L; level <= 20 -> 1500L; level <= 30 -> 4000L; level <= 40 -> 8000L; else -> 12000L }
 
     /** Talent bonus that stacks onto a research bonus (see cf_research_bonus). */
     fun researchExtra(e: PlayerEmpire?, r: ResearchType): Double = when (r) {
-        ResearchType.MASONRY -> pct(e, LordTalent.MASONS)
-        ResearchType.DRILL_DOCTRINE -> pct(e, LordTalent.DRILLMASTERS)
-        ResearchType.WEAPON_FORGING -> pct(e, LordTalent.WARLORD)
-        ResearchType.FOOD_YIELD, ResearchType.TIMBER_YIELD, ResearchType.STONE_YIELD, ResearchType.GOLD_YIELD -> pct(e, LordTalent.STEWARDS)
+        ResearchType.MASONRY -> pct(e, "MASONS")
+        ResearchType.DRILL_DOCTRINE -> pct(e, "DRILLMASTERS")
+        ResearchType.WEAPON_FORGING -> pct(e, "WARLORD")
+        ResearchType.FOOD_YIELD -> TalentTree.stat(e, "yield_food")
+        ResearchType.TIMBER_YIELD -> TalentTree.stat(e, "yield_timber")
+        ResearchType.STONE_YIELD -> TalentTree.stat(e, "yield_stone")
+        ResearchType.GOLD_YIELD -> TalentTree.stat(e, "yield_gold")
         else -> 0.0
     }
 }

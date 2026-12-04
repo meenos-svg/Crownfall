@@ -29,22 +29,23 @@ object StatSnapshot {
         val r = e.research
         val legacyAtk = (r["WEAPON_FORGING"] ?: 0L) * 3.0
         val legacyDef = (r["IRON_DISCIPLINE"] ?: 0L) * 3.0
-        val atkAll = legacyAtk + Lord.pct(e, LordTalent.WARLORD) + Gear.stat(e, "atk_all") + Research.stat(r, "atk_global")
-        val defAll = legacyDef + Lord.pct(e, LordTalent.SHIELDWALL) + Gear.stat(e, "def_all") + Research.stat(r, "def_global")
-        val hpAll = Lord.level(e.honor) + Research.stat(r, "hp_global") + Gear.stat(e, "hp_all") + Lord.pct(e, LordTalent.VITALITY)
+        val atkAll = legacyAtk + Lord.pct(e, "WARLORD") + Gear.stat(e, "atk_all") + Research.stat(r, "atk_global")
+        val defAll = legacyDef + Lord.pct(e, "SHIELDWALL") + Gear.stat(e, "def_all") + Research.stat(r, "def_global")
+        val hpAll = Lord.level(e.honor) + Research.stat(r, "hp_global") + Gear.stat(e, "hp_all") + Lord.pct(e, "VITALITY")
         val heroes = 0.0
         val types = TroopType.entries.filter { it != TroopType.PIKEMEN }
         fun k(t: TroopType) = t.firestoreField
-        val stewards = Lord.pct(e, LordTalent.STEWARDS) + Gear.stat(e, "gather_speed")
+        val stewards = Lord.pct(e, "STEWARDS") + Gear.stat(e, "gather_speed")
         // Lv 25 plots (part 56): Sawmill +1.5% ranged & siege DEF, Quarry +1.5% infantry HP, Gold Mine +1.5% cavalry & mage ATK
         fun cap(b: BuildingType) = 1.5 * Plots.atLeast(e, b, 25L)   // per Lv 25 plot (part 75)
         val capAtk = mapOf(TroopType.CAVALRY to cap(BuildingType.MINT), TroopType.MAGES to cap(BuildingType.MINT))
         val capDef = mapOf(TroopType.ARCHERS to cap(BuildingType.LUMBER), TroopType.SIEGE to cap(BuildingType.LUMBER))
         val capHp = mapOf(TroopType.INFANTRY to cap(BuildingType.QUARRY))
         return PlayerStatSnapshot(
-            atk = types.associateWith { atkAll + Research.stat(r, "atk_${k(it)}") + Gear.stat(e, "atk_${k(it)}") + (capAtk[it] ?: 0.0) + heroes },
-            def = types.associateWith { defAll + Research.stat(r, "def_${k(it)}") + Gear.stat(e, "def_${k(it)}") + (capDef[it] ?: 0.0) + heroes },
-            hp = types.associateWith { hpAll + Research.stat(r, "hp_${k(it)}") + (capHp[it] ?: 0.0) + heroes },
+            // + the talent trees' class stats (part 133), as cf_talent_battle
+            atk = types.associateWith { atkAll + Research.stat(r, "atk_${k(it)}") + Gear.stat(e, "atk_${k(it)}") + (capAtk[it] ?: 0.0) + heroes + TalentTree.stat(e, "atk_${k(it)}") },
+            def = types.associateWith { defAll + Research.stat(r, "def_${k(it)}") + Gear.stat(e, "def_${k(it)}") + (capDef[it] ?: 0.0) + heroes + TalentTree.stat(e, "def_${k(it)}") },
+            hp = types.associateWith { hpAll + Research.stat(r, "hp_${k(it)}") + (capHp[it] ?: 0.0) + heroes + TalentTree.stat(e, "hp_${k(it)}") },
             buildSpeed = Research.bonusPct(e, ResearchType.MASONRY).toDouble(),
             researchSpeed = Research.speedPct(e),
             trainSpeed = Research.bonusPct(e, ResearchType.DRILL_DOCTRINE).toDouble(),
@@ -52,10 +53,10 @@ object StatSnapshot {
             marchCap = Research.marchCap(e), rallyCap = Research.rallyCap(e),
             gather = listOf("food", "timber", "stone", "gold").associateWith { Research.stat(r, "gather_$it") + stewards },
             lethality = Research.stat(r, "pierce") + Gear.stat(e, "lethality"),
-            trapAtk = Gear.stat(e, "trap_atk"), heroes = heroes,
+            trapAtk = Gear.stat(e, "trap_atk") + TalentTree.stat(e, "trap_atk"), heroes = heroes,
             sources = mapOf(
                 "research" to Research.stat(r, "atk_global"), "equipment" to Gear.stat(e, "atk_all"),
-                "talents" to Lord.pct(e, LordTalent.WARLORD), "heroes" to heroes, "passives" to Research.academyPassive(e, true).toDouble()
+                "talents" to Lord.pct(e, "WARLORD"), "heroes" to heroes, "passives" to Research.academyPassive(e, true).toDouble()
             )
         )
     }

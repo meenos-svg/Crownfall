@@ -117,6 +117,18 @@ internal fun String?.toTimestamp(): Timestamp? =
     this.toEpochMs().takeIf { it > 0 }?.let { Timestamp(Date(it)) }
 
 /**
+ * Issue #182: a rally takes your best troops at home, but never more than [cap] (the server refuses
+ * bigger ones). Same fill as the Dispatch screen: highest tier first.
+ */
+fun rallyArmy(empire: PlayerEmpire, cap: Long): Army {
+    val home = Army.of(empire)
+    val c = cap.coerceAtLeast(1L)
+    if (home.units <= c) return home
+    return if (home.tiers.isNotEmpty()) TierPicks.highestFirst(home, c)
+    else home.scaled(((c - 6).coerceAtLeast(1L).toDouble() / home.units).toFloat())
+}
+
+/**
  * Alliances live in Supabase. Every change goes through a server function
  * (part 5 SQL) that checks rank and rules; the app only reads and polls.
  */
@@ -350,10 +362,7 @@ class AllianceRepository(
 
     // ------------------------------------------------------------------ war rallies
 
-    /** Sends every troop at home; the server checks the counts. */
-    private fun allHomeTroops(empire: PlayerEmpire) = buildJsonObject {
-        put("p_troops", Army.of(empire).toJson())
-    }
+    private fun troopsParam(army: Army) = buildJsonObject { put("p_troops", army.toJson()) }
 
     suspend fun launchRally(
         empire: PlayerEmpire,
@@ -371,7 +380,8 @@ class AllianceRepository(
         val params = buildJsonObject {
             put("p_target_type", targetType)
             put("p_target_id", targetId)
-            allHomeTroops(empire).forEach { (k, v) -> put(k, v) }
+            val cap = minOf(Research.marchCap(empire), Research.rallyCap(empire))
+            troopsParam(rallyArmy(empire, cap)).forEach { (k, v) -> put(k, v) }
             put("p_wait_seconds", waitSeconds)
         }
         rpc("launch_rally", params)
@@ -385,11 +395,19 @@ class AllianceRepository(
         committedPower: Long
     ): Result<Unit> = supabaseResult {
         if (empire.garrisonPower() <= 0L) error("You have no troops at home to send.")
-        val params = buildJsonObject {
+        fun params(cap: Long) = buildJsonObject {
             put("p_rally", rally.id)
-            allHomeTroops(empire).forEach { (k, v) -> put(k, v) }
+            troopsParam(rallyArmy(empire, cap)).forEach { (k, v) -> put(k, v) }
         }
-        rpc("join_rally", params)
+        val marchCap = Research.marchCap(empire)
+        try {
+            rpc("join_rally", params(marchCap))
+        } catch (e: Exception) {
+            // The rally is nearly full: the server says how much room is left, so send just that.
+            val room = Regex("room for (\\d+) more").find(e.message.orEmpty())?.groupValues?.get(1)?.toLongOrNull()
+            if (room == null || room <= 0L || room >= marchCap) throw e
+            rpc("join_rally", params(room))
+        }
         afterChange()
     }
 

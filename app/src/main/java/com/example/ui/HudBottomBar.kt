@@ -144,7 +144,8 @@ fun CrownfallBottomBar(
                     val shield = namedArt("navshield_" + item.tag.removePrefix("nav_"))
                     if (shield != 0) {
                         ShieldButton(shield, item.label, shieldW, shieldH, selected, if (item.index == 4) mailBadge else 0,
-                            Modifier.offset(x = w * SHIELD_X[n + 1] - shieldW / 2).testTag(item.tag), onTap)
+                            Modifier.offset(x = w * SHIELD_X[n + 1] - shieldW / 2).testTag(item.tag),
+                            openArt = namedArt("navshield_" + item.tag.removePrefix("nav_") + "_open"), onClick = onTap)
                         return@forEachIndexed
                     }
                     Slot(n + 1, item.tag, { when (item.index) { -2 -> onHeroes(); -3 -> onBag(); -1 -> onLord(); else -> onSelect(item.index) } }) {
@@ -178,8 +179,9 @@ fun CrownfallBottomBar(
 @Composable
 private fun ShieldButton(
     art: Int, label: String, width: androidx.compose.ui.unit.Dp, height: androidx.compose.ui.unit.Dp,
-    selected: Boolean, badge: Int, modifier: Modifier = Modifier, onClick: () -> Unit
+    selected: Boolean, badge: Int, modifier: Modifier = Modifier, openArt: Int = 0, onClick: () -> Unit
 ) {
+    val opened = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(0f) }
     val rest = if (selected) 0.35f else 0f
     val glow = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(rest) }
     val press = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(1f) }
@@ -196,6 +198,11 @@ private fun ShieldButton(
                     press.animateTo(0.92f, androidx.compose.animation.core.tween(90))
                     press.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.45f))
                 }
+                if (openArt != 0) scope.launch {   // e.g. the bag's flap swings open, then shuts
+                    opened.animateTo(1f, androidx.compose.animation.core.tween(180))
+                    kotlinx.coroutines.delay(550)
+                    opened.animateTo(0f, androidx.compose.animation.core.tween(260))
+                }
                 scope.launch {
                     glow.animateTo(1f, androidx.compose.animation.core.tween(120))
                     glow.animateTo(rest, androidx.compose.animation.core.tween(650))
@@ -211,6 +218,8 @@ private fun ShieldButton(
                 .blur(7.dp, androidx.compose.ui.draw.BlurredEdgeTreatment.Unbounded)
         )
         Image(painterResource(art), label, modifier = Modifier.matchParentSize())
+        if (openArt != 0 && opened.value > 0.01f)
+            Image(painterResource(openArt), null, modifier = Modifier.matchParentSize().graphicsLayer { alpha = opened.value })
         if (badge > 0) {
             Box(
                 Modifier.align(Alignment.TopEnd).offset(x = (-2).dp, y = 10.dp).size(19.dp).clip(CircleShape)

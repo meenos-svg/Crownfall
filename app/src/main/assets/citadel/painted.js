@@ -58,9 +58,9 @@
     MAGE_SPIRE: { label: "Mage Spire", sprites: ["spire_1.webp", "spire_2.webp", "spire_3.webp", "spire_4.webp"], w: [240, 250, 260, 270], ground: 44 },
     EMBASSY: { label: "Embassy", sprites: ["embassy_1.webp", "embassy_2.webp", "embassy_3.webp", "embassy_4.webp"], w: [240, 250, 260, 270], ground: 44 },
     MINT: { label: "Gold Mine", sprites: ["mint_1.webp", "mint_2.webp", "mint_3.webp", "mint_4.webp"], w: [240, 250, 260, 270], resource: "GOLD", ground: 44 },
-    // Part 135: the Command Sanctum on the central plaza; built like a plot (an empty pad until level 1), the spire's art in gold.
-    SANCTUM: { label: "Command Sanctum", sprites: ["spire_1.webp", "spire_2.webp", "spire_3.webp", "spire_4.webp"], w: [170, 180, 190, 200],
-               ground: 24, plot: { kind: "SANCTUM", n: 1 }, tint: "sanctum" }
+    // Part 135: the Command Sanctum on the central plaza; built like a plot (an empty pad until level 1).
+    SANCTUM: { label: "Command Sanctum", sprites: ["sanctum_1.webp", "sanctum_2.webp", "sanctum_3.webp", "sanctum_4.webp"], w: [210, 220, 230, 240],
+               ground: 48, plot: { kind: "SANCTUM", n: 1 } }
   };
 
   // Extra plots 2-4 (part 75) share their first building's pictures.

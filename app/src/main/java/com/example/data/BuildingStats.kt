@@ -184,7 +184,8 @@ object BuildingStats {
             BuildingType.STOREHOUSE -> "storehouse"
             BuildingType.MINT -> "mint"
             BuildingType.EMBASSY -> "embassy"
-            BuildingType.MAGE_SPIRE, BuildingType.SANCTUM -> "spire"
+            BuildingType.MAGE_SPIRE -> "spire"
+            BuildingType.SANCTUM -> "sanctum"
         }
         return "file:///android_asset/citadel/painted/${name}_$stage.webp"
     }

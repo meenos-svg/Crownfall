@@ -31,13 +31,13 @@ class GearTest {
 
     @Test fun wornStatsAndSnapshot() {
         val e = PlayerEmpire(gear = mapOf("MAIN_HAND" to 1L), gearStats = mapOf("atk_infantry" to 3.5, "atk_cavalry" to 3.2, "lethality" to 1.3, "power" to 1200.0, "research_speed" to 10.5),
-            talents = mapOf("WARLORD" to 1L), academyLevel = 6)
+            talents = mapOf("PAS_W14" to 1L), academyLevel = 6)   // All-Troop Lethality 1: +0.6% ATK (part 133)
         assertEquals(GearRarity.COMMON, Gear.rarity(e, GearSlot.MAIN_HAND))
         assertEquals(GearRarity.UNFORGED, Gear.rarity(e, GearSlot.HELMET))
         assertEquals(1200L, Gear.power(e))
         val s = StatSnapshot.of(e)
-        assertEquals(5.0, s.atk[TroopType.INFANTRY]!!, 1e-9)          // 1.5 talent + 3.5 gear (same as the server's snapshot)
-        assertEquals(1.5, s.atk[TroopType.ARCHERS]!!, 1e-9)
+        assertEquals(4.1, s.atk[TroopType.INFANTRY]!!, 1e-9)          // 0.6 talent + 3.5 gear (same as the server's snapshot)
+        assertEquals(0.6, s.atk[TroopType.ARCHERS]!!, 1e-9)
         assertEquals(16.5, s.researchSpeed, 1e-9)                       // Academy passive 6 (+1% a level, part 56) + gear 10.5
         assertEquals(1.5, StatSnapshot.of(e.copy(mintLevel = 25)).atk[TroopType.CAVALRY]!! - s.atk[TroopType.CAVALRY]!!, 1e-9)   // Lv 25 Gold Mine
         assertEquals(1.3, s.lethality, 1e-9)

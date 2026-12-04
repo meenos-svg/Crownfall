@@ -659,7 +659,8 @@ fun RealmMapScreen(
         }
         val ux = sx * com.example.data.SERVER_MAP_SCALE + com.example.data.SERVER_MAP_SCALE / 2
         val uy = sy * com.example.data.SERVER_MAP_SCALE + com.example.data.SERVER_MAP_SCALE / 2
-        if (ux in 2040..2160 && uy in 2040..2160) { ok.fill(false); reason = "The Black Soil can't be settled." }
+        // Same square range as the server (cf_in_black_soil: 1918..2323 units = squares 137..165); it used to be too small.
+        if (com.example.data.BlackSoil.contains(ux.toDouble(), uy.toDouble())) { ok.fill(false); reason = "The Black Soil can't be settled." }
         val zone = com.example.data.RealmGrid.zone(com.example.data.RealmGrid.tileOf(ux), com.example.data.RealmGrid.tileOf(uy))
         val pass = when (zone) { 2 -> 10; 3 -> 16; 4 -> 22; else -> 1 }
         if (homeEmpire.keepLevel < pass && reason == null) { ok.fill(false); reason = "${com.example.data.RealmGrid.zoneName(zone)} needs Castle level $pass." }

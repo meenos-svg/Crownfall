@@ -11,6 +11,7 @@ sealed class QuickAction {
     object Realm : QuickAction()
     object Talents : QuickAction()
     object Vip : QuickAction()
+    object Tavern : QuickAction()
 }
 
 /** BUSY = working on something; IDLE = free, could be put to work; READY = something to collect/do now; INFO = nothing to do. */
@@ -105,6 +106,7 @@ object QuickFind {
                     if (questsReady > 0) QuickState.READY else QuickState.INFO, QuickAction.Quests),
                 QuickRow("campaign", "🗺", "Campaign", "Stage ${e.campaignStage + 1}", QuickState.INFO, QuickAction.Campaign),
                 QuickRow("events", "🏆", "Weekly Event", "See standings and prizes", QuickState.INFO, QuickAction.Events),
+                QuickRow("tavern", "🍺", "Tavern", "Summon heroes • free pulls every day", QuickState.INFO, QuickAction.Tavern),
                 QuickRow("vip", "♛", "VIP ${Vip.level(e.vipPoints)}", if (Vip.chestReady(e)) "Daily VIP chest ready" else if (vipOn) "Always on • ${Vip.toNext(e.vipPoints)} pts to next" else "200 points for VIP 1",
                     if (Vip.chestReady(e)) QuickState.READY else QuickState.INFO, QuickAction.Vip)
             ))

@@ -296,6 +296,57 @@
     return a;
   }
 
+  // Issue #178: building pictures are rectangles with see-through corners that overlap their
+  // neighbours (Academy / Archery Range / Mage Spire). A tap goes to the building whose painted
+  // pixels are under the finger; if none, to the one whose base is closest.
+  var alphaCache = {};
+  function alphaOf(img) {
+    var src = img.currentSrc || img.src;
+    if (!src || !img.naturalWidth) return null;
+    if (alphaCache[src] !== undefined) return alphaCache[src];
+    var a = null;
+    try {
+      var w = Math.min(160, img.naturalWidth), h = Math.max(1, Math.round(w * img.naturalHeight / img.naturalWidth));
+      var c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      var g = c.getContext("2d");
+      g.drawImage(img, 0, 0, w, h);
+      var d = g.getImageData(0, 0, w, h).data, m = new Uint8Array(w * h);
+      for (var i = 0; i < m.length; i++) m[i] = d[i * 4 + 3];
+      a = { w: w, h: h, m: m };
+    } catch (e) { a = null; }
+    alphaCache[src] = a;
+    return a;
+  }
+  function solidAt(n, r, x, y) {
+    var a = alphaOf(n.img);
+    if (!a) return true;   // can't read the picture: count the whole box
+    var u = Math.floor((x - r.left) / r.width * a.w), v = Math.floor((y - r.top) / r.height * a.h);
+    // a little slack: any solid pixel within 1 cell counts
+    for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) {
+      var uu = u + dx, vv = v + dy;
+      if (uu >= 0 && vv >= 0 && uu < a.w && vv < a.h && a.m[vv * a.w + uu] > 40) return true;
+    }
+    return false;
+  }
+  function pickAt(x, y) {
+    var solid = null, near = null, nearD = Infinity;
+    KEYS.forEach(function (k) {
+      var n = nodes[k];
+      if (!n || !n.sprite || n.sprite.style.display === "none") return;
+      var r = n.sprite.getBoundingClientRect();
+      if (!r.width || x < r.left || x > r.right || y < r.top || y > r.bottom) return;
+      var by = r.bottom;   // the building's base on screen
+      if (solidAt(n, r, x, y)) {
+        if (!solid || by > solid.by) solid = { k: k, by: by };   // the one in front wins
+      } else {
+        var d = Math.hypot(x - (r.left + r.width / 2), y - by);
+        if (d < nearD) { nearD = d; near = k; }
+      }
+    });
+    return solid ? solid.k : near;
+  }
+
   KEYS.forEach(function (key) {
     var b = BUILDINGS[key];
     var node = { key: key, stage: 0, sprite: null, img: null, hit: null };
@@ -307,7 +358,7 @@
       img.alt = "";
       img.draggable = false;
       sp.appendChild(img);
-      sp.addEventListener("click", function (ev) { ev.stopPropagation(); tapBuilding(key); });
+      sp.addEventListener("click", function (ev) { ev.stopPropagation(); tapBuilding(pickAt(ev.clientX, ev.clientY) || key); });
       spriteLayer.appendChild(sp);
       node.sprite = sp;
       node.img = img;

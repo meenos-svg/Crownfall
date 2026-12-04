@@ -49,6 +49,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -260,7 +261,8 @@ fun CitadelScreen(
     onOpenHeroes: () -> Unit = {},
     onRepairWall: () -> Unit = {},
     onReviveSanctuary: () -> Unit = {},
-    onOpenVip: () -> Unit = {}
+    onOpenVip: () -> Unit = {},
+    onOpenTavern: () -> Unit = {}
 ) {
     val scope = rememberCoroutineScope()
     var selectedBuilding by remember { mutableStateOf<BuildingType?>(null) }
@@ -274,6 +276,7 @@ fun CitadelScreen(
     var allianceHelpOpen by remember { mutableStateOf(false) }
     var hallTroop by remember { mutableStateOf<TroopType?>(null) }
     var quickOpen by remember { mutableStateOf(false) }
+    var pillsOpen by rememberSaveable { mutableStateOf(false) }
     var dioramaReady by remember { mutableStateOf(false) }
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
     // First-time tutorial (part 126): the finger in the city, and marking steps done when the player acts
@@ -466,16 +469,31 @@ fun CitadelScreen(
             }
         )
 
-        // 2. Top-Left Floating Queue Timer Pills (Construction & Training)
-        val buildRemaining = (empire.activeBuildEndsAtMs - nowEpochMs).coerceAtLeast(0L)
-        val trainLive = empire.liveTrainQueues(nowEpochMs)
-        val researchRemaining = (empire.activeResearchEndsAtMs - nowEpochMs).coerceAtLeast(0L)
-        val build2Remaining = (empire.build2EndsAtMs - nowEpochMs).coerceAtLeast(0L)
-        if ((empire.activeBuildKey.isNotBlank() && buildRemaining > 0L) ||
-            (empire.build2Key.isNotBlank() && build2Remaining > 0L) ||
-            trainLive.isNotEmpty() ||
-            (empire.activeResearchKey.isNotBlank() && researchRemaining > 0L)
-        ) {
+        // 2. Top-Left Floating Queue Timer Pills (Construction, Training, Research).
+        // Issue #178: folded by default to the one finishing soonest, so they don't cover the city.
+        val pills = buildList {
+            if (empire.activeBuildKey.isNotBlank() && empire.activeBuildEndsAtMs > nowEpochMs) {
+                val bType = BuildingType.fromRaw(empire.activeBuildKey)
+                add(QueuePill("build", Icons.Filled.Construction, com.example.data.Plots.name(empire.activeBuildKey), empire.activeBuildEndsAtMs, CrownGold,
+                    { (bType ?: com.example.data.Plots.parse(empire.activeBuildKey)?.first)?.let { selectedBuilding = it } }, onSpeedupBuilding,
+                    "courtyard_queue_build_speedup"))
+            }
+            if (empire.build2Key.isNotBlank() && empire.build2EndsAtMs > nowEpochMs) {   // the 2nd builder (part 61)
+                val b2 = BuildingType.fromRaw(empire.build2Key)
+                add(QueuePill("build2", Icons.Filled.Construction, "2nd: " + com.example.data.Plots.name(empire.build2Key), empire.build2EndsAtMs, CrownGold,
+                    { (b2 ?: com.example.data.Plots.parse(empire.build2Key)?.first)?.let { selectedBuilding = it } }, onSpeedupBuild2,
+                    "courtyard_queue_build2_speedup"))
+            }
+            empire.liveTrainQueues(nowEpochMs).forEach { q ->   // part 130: a pill per training building
+                add(QueuePill("train_${q.troop.name}", Icons.Filled.SportsMartialArts, "${q.qty} ${q.troop.displayName.substringBefore(" ")}", q.endsAtMs, EmberCrimson,
+                    { selectedBuilding = q.troop.building }, { onSpeedupTraining(q.troop) }, "courtyard_queue_train_speedup_${q.troop.name}"))
+            }
+            if (empire.activeResearchKey.isNotBlank() && empire.activeResearchEndsAtMs > nowEpochMs) {
+                add(QueuePill("research", Icons.Filled.School, ResearchType.fromRaw(empire.activeResearchKey)?.title ?: "Research", empire.activeResearchEndsAtMs,
+                    Color(0xFF3FA0E8), { researchOpen = true }, onSpeedupResearch, "courtyard_queue_research_speedup"))
+            }
+        }.sortedBy { it.endsAtMs }
+        if (pills.isNotEmpty()) {
             Column(
                 modifier = Modifier
                     .align(Alignment.TopStart)
@@ -483,52 +501,30 @@ fun CitadelScreen(
                     .padding(start = 12.dp, top = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                if (empire.activeBuildKey.isNotBlank() && buildRemaining > 0L) {
-                    val bType = BuildingType.fromRaw(empire.activeBuildKey)
+                (if (pillsOpen) pills else pills.take(1)).forEach { q ->
                     FloatingQueuePill(
-                        icon = Icons.Filled.Construction,
-                        title = com.example.data.Plots.name(empire.activeBuildKey),
-                        countdown = formatCountdown(buildRemaining),
-                        accentColor = CrownGold,
-                        onBodyClick = { (bType ?: com.example.data.Plots.parse(empire.activeBuildKey)?.first)?.let { selectedBuilding = it } },
-                        onSpeedupClick = onSpeedupBuilding,
-                        speedupTag = "courtyard_queue_build_speedup"
-                    )
-                }
-                if (empire.build2Key.isNotBlank() && build2Remaining > 0L) {   // the 2nd builder (part 61)
-                    val b2 = BuildingType.fromRaw(empire.build2Key)
-                    FloatingQueuePill(
-                        icon = Icons.Filled.Construction,
-                        title = "2nd: " + com.example.data.Plots.name(empire.build2Key),
-                        countdown = formatCountdown(build2Remaining),
-                        accentColor = CrownGold,
-                        onBodyClick = { (b2 ?: com.example.data.Plots.parse(empire.build2Key)?.first)?.let { selectedBuilding = it } },
-                        onSpeedupClick = onSpeedupBuild2,
-                        speedupTag = "courtyard_queue_build2_speedup"
-                    )
-                }
-                trainLive.forEach { q ->   // part 130: a pill per training building
-                    FloatingQueuePill(
-                        icon = Icons.Filled.SportsMartialArts,
-                        title = "${q.qty} ${q.troop.displayName.substringBefore(" ")}",
+                        icon = q.icon,
+                        title = q.title,
                         countdown = formatCountdown(q.endsAtMs - nowEpochMs),
-                        accentColor = EmberCrimson,
-                        onBodyClick = { selectedBuilding = q.troop.building },
-                        onSpeedupClick = { onSpeedupTraining(q.troop) },
-                        speedupTag = "courtyard_queue_train_speedup_${q.troop.name}"
+                        accentColor = q.color,
+                        onBodyClick = q.onBody,
+                        onSpeedupClick = q.onSpeedup,
+                        speedupTag = q.tag
                     )
                 }
-                if (empire.activeResearchKey.isNotBlank() && researchRemaining > 0L) {
-                    val rType = ResearchType.fromRaw(empire.activeResearchKey)
-                    FloatingQueuePill(
-                        icon = Icons.Filled.School,
-                        title = rType?.title ?: "Research",
-                        countdown = formatCountdown(researchRemaining),
-                        accentColor = Color(0xFF3FA0E8),
-                        onBodyClick = { researchOpen = true },
-                        onSpeedupClick = onSpeedupResearch,
-                        speedupTag = "courtyard_queue_research_speedup"
-                    )
+                if (pills.size > 1) {
+                    Surface(
+                        color = BasaltSlate.copy(alpha = 0.92f),
+                        border = BorderStroke(1.dp, CrownGold.copy(alpha = 0.5f)),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.clickable { pillsOpen = !pillsOpen }.testTag("courtyard_queue_toggle")
+                    ) {
+                        Text(
+                            if (pillsOpen) "▴ Hide" else "▾ ${pills.size - 1} more",
+                            color = CrownGold, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        )
+                    }
                 }
             }
         }
@@ -627,6 +623,7 @@ fun CitadelScreen(
                     com.example.data.QuickAction.Realm -> onOpenRealm()
                     com.example.data.QuickAction.Talents -> onOpenTalents()
                     com.example.data.QuickAction.Vip -> onOpenVip()
+                    com.example.data.QuickAction.Tavern -> onOpenTavern()
                 }
             }
         )
@@ -837,6 +834,12 @@ private fun buildDioramaStateJson(
         put("burning", com.example.data.City.burning(empire, nowEpochMs))   // flames and smoke over the Keep
     }.toString()
 }
+
+/** One running timer shown at the top-left of the citadel. */
+private class QueuePill(
+    val key: String, val icon: androidx.compose.ui.graphics.vector.ImageVector, val title: String, val endsAtMs: Long,
+    val color: Color, val onBody: () -> Unit, val onSpeedup: () -> Unit, val tag: String
+)
 
 @Composable
 private fun FloatingQueuePill(

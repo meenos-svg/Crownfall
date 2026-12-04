@@ -36,6 +36,13 @@ class QuickFindTest {
         assertTrue(rows.none { it.status.startsWith("Waiting") })
     }
 
+    @Test fun tavernIsInQuickFind() {
+        // issue #178: the Tavern was hard to find
+        val (daily, _) = QuickFind.sections(PlayerEmpire(), now, emptyList())
+        val row = daily.flatMap { it.rows }.first { it.key == "tavern" }
+        assertEquals(QuickAction.Tavern, row.action)
+    }
+
     @Test fun threeMarchSlots() {
         // 1 slot to start, +1 per Signal Runners (part 51)
         val m = WorldMarch(id = "m", ownerUid = "me", targetName = "Bastion", status = "MARCHING", arrivesAtEpochMs = now + 30_000)

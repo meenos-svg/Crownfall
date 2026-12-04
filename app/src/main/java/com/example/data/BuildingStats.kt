@@ -43,6 +43,8 @@ object BuildingStats {
         BuildingType.LUMBER -> "Cuts Wood every hour and holds up to 10 hours of it. At level 25: +1.5% Ranged & Siege DEF."
         BuildingType.QUARRY -> "Cuts Stone at 0.45x a Farm's rate. Works from Castle level 5. At level 25: +1.5% Infantry & trap HP."
         BuildingType.MINT -> "Mines Gold at 0.12x a Farm's rate. Works from Castle level 12. At level 25: +1.5% Cavalry & Mage ATK."
+        BuildingType.SANCTUM -> "The war council of your Lord. Each level cuts every Lord skill's cooldown by 0.4% (10% at level 25). " +
+            "Cast skills, open the talent trees and read the Skill Book from here. Opens at Castle level 6."
     }
 
     /** Power this building is worth at a level (cf_bld_power, part 56). */
@@ -182,7 +184,7 @@ object BuildingStats {
             BuildingType.STOREHOUSE -> "storehouse"
             BuildingType.MINT -> "mint"
             BuildingType.EMBASSY -> "embassy"
-            BuildingType.MAGE_SPIRE -> "spire"
+            BuildingType.MAGE_SPIRE, BuildingType.SANCTUM -> "spire"
         }
         return "file:///android_asset/citadel/painted/${name}_$stage.webp"
     }

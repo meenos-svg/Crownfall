@@ -28,7 +28,8 @@
     LUMBER: [[1918, 700], [1718, 800], [1928, 930], [1878, 1200]],
     HOSPITAL: [[450, 1470], [240, 1580], [480, 1700], [260, 1840]],
     FARM: [[880, 1520], [1060, 1640], [880, 1780], [1080, 1900]],
-    DRILL: [[1600, 1470], [1810, 1580], [1570, 1700], [1790, 1840]]
+    DRILL: [[1600, 1470], [1810, 1580], [1570, 1700], [1790, 1840]],
+    SANCTUM: [[1024, 1112]]   // the round plaza in the middle of the castle (part 135)
   };
   var GROUND = 30;         // map px from a pad's centre down to where a building stands
 
@@ -56,7 +57,10 @@
     STOREHOUSE: { label: "Storehouse", sprites: ["storehouse_1.webp", "storehouse_2.webp", "storehouse_3.webp", "storehouse_4.webp"], w: [240, 250, 260, 270], ground: 44 },
     MAGE_SPIRE: { label: "Mage Spire", sprites: ["spire_1.webp", "spire_2.webp", "spire_3.webp", "spire_4.webp"], w: [240, 250, 260, 270], ground: 44 },
     EMBASSY: { label: "Embassy", sprites: ["embassy_1.webp", "embassy_2.webp", "embassy_3.webp", "embassy_4.webp"], w: [240, 250, 260, 270], ground: 44 },
-    MINT: { label: "Gold Mine", sprites: ["mint_1.webp", "mint_2.webp", "mint_3.webp", "mint_4.webp"], w: [240, 250, 260, 270], resource: "GOLD", ground: 44 }
+    MINT: { label: "Gold Mine", sprites: ["mint_1.webp", "mint_2.webp", "mint_3.webp", "mint_4.webp"], w: [240, 250, 260, 270], resource: "GOLD", ground: 44 },
+    // Part 135: the Command Sanctum on the central plaza; built like a plot (an empty pad until level 1), the spire's art in gold.
+    SANCTUM: { label: "Command Sanctum", sprites: ["spire_1.webp", "spire_2.webp", "spire_3.webp", "spire_4.webp"], w: [170, 180, 190, 200],
+               ground: 24, plot: { kind: "SANCTUM", n: 1 }, tint: "sanctum" }
   };
 
   // Extra plots 2-4 (part 75) share their first building's pictures.
@@ -171,6 +175,8 @@
   ICONS.EMBASSY = '<svg viewBox="0 0 40 40"><path d="M5 16l8-5 7 4 7-4 8 5-6 9-9 6-9-6z" fill="#e7b98f" stroke="#5a3a1a" stroke-width="1.3" stroke-linejoin="round"/>' +
     '<path d="M13 11l7 8 7-8" fill="none" stroke="#5a3a1a" stroke-width="1.2"/><path d="M4 15l4 9M36 15l-4 9" stroke="#2f5aa8" stroke-width="3.5" stroke-linecap="round"/></svg>';
   ICONS.HELP = ICONS.EMBASSY;
+  ICONS.SANCTUM = '<svg viewBox="0 0 40 40"><path d="M8 30l3-14 6 6 3-12 3 12 6-6 3 14z" fill="#ffd54f" stroke="#6b4a10" stroke-width="1.4" stroke-linejoin="round"/>' +
+    '<circle cx="20" cy="9" r="3" fill="#b388ff" stroke="#3a2470" stroke-width="1.2"/></svg>';
   // a war banner (Drill Grounds: Troop Details)
   ICONS.TROOPS = '<svg viewBox="0 0 40 40"><rect x="9" y="4" width="3" height="33" rx="1" fill="#7a5a34" stroke="#2a1c10"/>' +
     '<path d="M12 6c7-2 12 2 22 0v15c-10 2-15-2-22 0z" fill="#b42222" stroke="#3a0808" stroke-width="1.2"/>' +
@@ -215,6 +221,7 @@
     if (d.chests > 0) list.push({ action: "CHESTS", label: "Chests (" + d.chests + ")", cls: "green" });
     if (d.traps) list.push({ action: "TRAPS", label: "Traps", cls: "red" });
     if (/^DRILL\d?$/.test(key)) list.push({ action: "TROOPS", label: "Troops", cls: "" });
+    if (d.sanctum) list.push({ action: "SANCTUM", label: "Skills", cls: "green" });   // part 135
     return list;
   }
 
@@ -353,7 +360,7 @@
 
     if (b.sprites) {
       var sp = document.createElement("div");
-      sp.className = "sprite";
+      sp.className = "sprite" + (b.tint ? " " + b.tint : "");
       var img = document.createElement("img");
       img.alt = "";
       img.draggable = false;

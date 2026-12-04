@@ -53,3 +53,17 @@ class LordSkillsTest {
         assertEquals(Math.round(Research.marchCap(base) * 1.1), Research.marchCap(on))
     }
 }
+
+class CommandSanctumTest {
+    @Test fun sanctumCutsCooldowns() {
+        assertEquals(6L, com.example.data.BuildingCurves.unlockCastle(com.example.data.BuildingType.SANCTUM))
+        assertEquals(0.0, LordSkills.cdrPct(PlayerEmpire()), 1e-9)
+        assertEquals(10.0, LordSkills.cdrPct(PlayerEmpire(sanctumLevel = 25)), 1e-9)
+        assertEquals(10.0, LordSkills.cdrPct(PlayerEmpire(sanctumLevel = 40)), 1e-9)
+        val slot = LordSkills.slots(PlayerEmpire(sanctumLevel = 25), 0L).first { it.node.id == "ACT_E01" }
+        assertEquals(43_200L, slot.baseCooldownSec)
+        assertEquals(38_880L, slot.effectiveCooldownSec)   // 12h - 10%, same as cast_lord_skill
+        assertEquals(Math.round(2000 * 0.35), com.example.data.PowerSpec.building(com.example.data.BuildingType.SANCTUM, 6))
+        assertEquals(0L, com.example.data.PowerSpec.building(com.example.data.BuildingType.SANCTUM, 0))
+    }
+}

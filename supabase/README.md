@@ -3,7 +3,7 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `134` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `135` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -129,3 +129,4 @@ throwaway project, never on the live game.
 | 132 | **Realm 1 land map**: the server's realm-1 land mask was cut short, so it judged water by the old map and refused teleports the app showed green |
 | 133 | **Lord talent trees** (stage 1): Warfare, Economy and Balance, 39 nodes in `talent_nodes` (from `tools/talents/tree.py`), `learn_talent_node`; old talents refunded for free |
 | 134 | **Lord active skills** (stage 2): `cast_lord_skill`, `players.skill_state`; Immediate Return, Total Mobilization, Rescue, Arcane Cataclysm, Bumper Harvest, Crazy Gathering, Instant Gather, Energetic Surge, Trap & Mana Surge, Sovereign's Sanctuary |
+| 135 | **Command Sanctum** (stage 3): new building on the central plaza, Castle 6, levels 1-25; -0.4% Lord skill cooldown per level (`cf_skill_cdr`) |

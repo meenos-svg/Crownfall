@@ -830,6 +830,7 @@ internal fun buildingDrawerIcon(type: BuildingType): ImageVector = when (type) {
     BuildingType.MINT -> Icons.Filled.AccountBalance
     BuildingType.EMBASSY -> Icons.Filled.Groups
     BuildingType.MAGE_SPIRE -> Icons.Filled.School
+    BuildingType.SANCTUM -> Icons.Filled.Visibility
 }
 
 internal fun resourceIcon(type: ResourceType): ImageVector = when (type) {

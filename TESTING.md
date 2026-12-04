@@ -1176,3 +1176,13 @@ Most need a second Google account (a friend or a second phone).
 8. **Energetic Surge**: +50 stamina (can pass 100, up to 200). **Trap & Mana Surge**: +500 traps (room allowing), training +20% for 1h.
 9. **Sovereign's Sanctuary**: storehouse protection doubles for 2h.
 10. Casting a skill on cooldown or not learned shows the reason.
+
+## Command Sanctum (SQL 135, app + SQL)
+
+1. City: the round plaza in the middle of the castle shows an empty pad. Under Castle 6 it says "Castle 6"; tapping it says it opens at Castle 6.
+2. Castle 6+: the pad says "Build Command Sanctum"; tap → the upgrade screen; build it. A gilded spire stands on the plaza.
+3. Tap it: Info / Upgrade / **Skills** bubbles. **Skills** opens the Command Sanctum: level, "Skill cooldowns: -0.4%", next level, Upgrade, "Open Lord Talent Trees", Page 1/2/3.
+4. **Skills** tab = the same cast grid as the 👑 drawer. Cooldowns there show the cut (Lv 25: Bumper Harvest 10h 48m instead of 12h).
+5. **Skill Book** tab: filters All [39], Offensive & Active [10], Passive [29], Mage Skills; "Your passive bonuses" adds up what you have; each entry shows Now / Max and **Jump ›** opens the tree on that node.
+6. The 👑 drawer header says "Command Sanctum Lv N: -x% Skill CD".
+7. Power goes up when the Sanctum levels.

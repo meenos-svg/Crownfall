@@ -159,7 +159,7 @@ fun SkillGrid(empire: PlayerEmpire, onCast: (String) -> Unit, onOpenTalents: (St
                 Text("Lord Active Skills", color = DBright, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold, fontSize = 19.sp)
                 val cdr = LordSkills.cdrPct(empire)
                 Surface(color = DSlate, shape = RoundedCornerShape(50)) {
-                    Text(if (cdr > 0) "Command Sanctum: -${"%.1f".format(cdr)}% skill cooldown" else "Command Sanctum: cooldown cuts coming soon",
+                    Text(if (cdr > 0) "Command Sanctum Lv ${empire.sanctumLevel}: -${"%.1f".format(cdr)}% Skill CD" else "Build the Command Sanctum (Castle 6) to cut cooldowns",
                         color = DMuted, fontSize = 11.sp, modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp))
                 }
             }

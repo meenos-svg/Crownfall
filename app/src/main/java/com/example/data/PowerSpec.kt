@@ -29,7 +29,7 @@ object PowerSpec {
         BuildingType.WALL, BuildingType.ACADEMY -> 0.65
         BuildingType.ALLIANCE_HALL, BuildingType.EMBASSY -> 0.45
         BuildingType.BARRACKS, BuildingType.STABLES, BuildingType.ARCHERY, BuildingType.SIEGE, BuildingType.MAGE_SPIRE -> 0.42
-        BuildingType.WATCHTOWER, BuildingType.STOREHOUSE, BuildingType.FORGE -> 0.35
+        BuildingType.WATCHTOWER, BuildingType.STOREHOUSE, BuildingType.FORGE, BuildingType.SANCTUM -> 0.35
         BuildingType.HOSPITAL, BuildingType.DRILL -> 0.22
         BuildingType.FARM, BuildingType.LUMBER, BuildingType.QUARRY, BuildingType.MINT -> 0.14
     }

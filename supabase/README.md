@@ -3,7 +3,7 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `131` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `132` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -126,3 +126,4 @@ throwaway project, never on the live game.
 | 129 | **Security**: internal `cf_` helpers can no longer be called straight from the API (anyone with the app's public key could call e.g. `cf_spawn_wyrm`) |
 | 130 | **Training queues**: every troop building (Barracks, Stables, Archery, Siege Workshop, Mage Spire) trains at the same time (`players.train_queues`) |
 | 131 | **Daily task fixes**: alliance tech donations count for "Alliance Donation" (#184); "Collect Resources" dropped from the pool, since city resources bank themselves (#187) |
+| 132 | **Realm 1 land map**: the server's realm-1 land mask was cut short, so it judged water by the old map and refused teleports the app showed green |

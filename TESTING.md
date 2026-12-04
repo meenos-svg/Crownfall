@@ -1145,3 +1145,8 @@ Most need a second Google account (a friend or a second phone).
 2. "Collect Resources" is no longer in the daily task list (#187).
 3. In an alliance, start a building upgrade. A **"Ask for help"** bubble shows over the building (estate plots too, and the Academy while researching). Tap it: "Your alliance has been asked for help." and the bubble goes away (#186).
 4. With the 2nd builder busy, its building gets its own bubble.
+
+## Teleport anywhere the map shows green (SQL 132, app + SQL)
+
+1. Realm 1: tap open ground → **Teleport**. Wherever the castle shows green, **Teleport** works (no "You can't land there").
+2. Drag it next to the Black Soil: squares 137–165 around the Citadel now show red in the app, as the server says.

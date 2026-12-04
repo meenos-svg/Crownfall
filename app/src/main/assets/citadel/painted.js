@@ -198,6 +198,7 @@
   // spikes (Wall: traps)
   ICONS.TRAPS = '<svg viewBox="0 0 40 40"><path d="M4 33h32" stroke="#3a2a18" stroke-width="3"/>' +
     '<path d="M7 33l4-20 4 20M15 33l5-25 5 25M25 33l4-20 4 20" fill="#9aa2ab" stroke="#25292e" stroke-width="1.3" stroke-linejoin="round"/></svg>';
+  ICONS.ASKHELP_BUILD = ICONS.ASKHELP_BUILD2 = ICONS.ASKHELP_RESEARCH = ICONS.HELP;   // issue #198
   var lastData = {};
   var stateSeen = false;   // the first update only sets things up; bursts play on later changes
   var menuKey = null;
@@ -209,6 +210,8 @@
     list.push({ action: "UPGRADE", label: d.isUpgrading ? "Upgrading" : "Upgrade", cls: d.canUpgrade && !d.isUpgrading ? "green" : "", off: !!d.isUpgrading });
     var busy = d.isUpgrading || d.isTraining || d.isResearching || d.isHealing;
     if (busy) list.push({ action: "SPEEDUP", label: "Speed Up", cls: "" });   // only while a timer runs here
+    if (typeof d.taskAction === "string" && d.taskAction.indexOf("ASKHELP") === 0)   // issue #198: ask the alliance from the menu too
+      list.push({ action: d.taskAction, label: "Ask Help", cls: "green" });
     if (d.trains) list.push({ action: "RECRUIT", label: d.isTraining ? "Training" : "Recruit", cls: "red" });
     if (d.scouts) list.push({ action: "REPORTS", label: "Reports", cls: "" });
     if (d.heals) list.push({ action: "HEAL", label: d.isHealing ? "Healing" : "Heal", cls: "red" });

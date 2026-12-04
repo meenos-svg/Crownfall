@@ -989,9 +989,9 @@ class CrownfallViewModel(
     fun savePreset(name: String) = gearAction("${name.lowercase().replaceFirstChar { it.uppercase() }} preset saved.") { empireRepository.savePreset(name) }
     fun applyPreset(name: String) = gearAction("${name.lowercase().replaceFirstChar { it.uppercase() }} preset on.") { empireRepository.applyPreset(name) }
 
-    fun learnTalent(t: com.example.data.LordTalent) {
+    fun learnTalentNode(id: String, count: Int) {
         runAction {
-            empireRepository.learnTalent(t).onFailure { postMessage(it.localizedMessage ?: "Couldn't learn that talent.") }
+            empireRepository.learnTalentNode(id, count).onFailure { postMessage(it.localizedMessage ?: "Couldn't learn that talent.") }
         }
     }
 

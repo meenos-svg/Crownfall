@@ -1150,3 +1150,16 @@ Most need a second Google account (a friend or a second phone).
 
 1. Realm 1: tap open ground → **Teleport**. Wherever the castle shows green, **Teleport** works (no "You can't land there").
 2. Drag it next to the Black Soil: squares 137–165 around the Citadel now show red in the app, as the server says.
+
+## Lord talent trees (SQL 133, app + SQL)
+
+1. Profile → **Talents**: three tabs, Warfare (18 nodes), Economy (11), Balance (10), with points per tree. Header shows `★ TP: free / earned`.
+2. Lords who had old talents got a "New talent trees" mail and all their points back.
+3. Tap **March Capacity I** → inspector: Now / Next (green) / Max. **+1 Point** spends 1; **Max (+N)** fills it.
+4. Tap a locked node (e.g. Vanguard Might): red "Requires Immediate Return Lv 1/1", no buttons.
+5. Lines turn the tree colour when a prerequisite is met, gold when both ends are maxed.
+6. Warfare bottom: Rescue **OR** Arcane Cataclysm. Learn one; the other shows a red lock and can't be learned.
+7. Row 4 of Warfare fits five medallions side by side on a 360dp phone.
+8. Active skills (SKILL banner) can be learned; casting arrives in the next stage.
+9. Stats: Cavalry Charge 10/10 → Cavalry ATK +15% on the stat sheet; Expanded Infirmary adds beds; Timber & Harvest raises Food and Wood output only.
+10. Page 1/2/3: tap → save current / activate. Page 3 shows 🔒 under VIP 9. **Reset** asks first (Tome or 1,000 gems).

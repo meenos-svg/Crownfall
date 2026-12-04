@@ -318,7 +318,7 @@ object Research {
 
     /** Research speed in percent: Drafting Tables (and Grand Architecture) plus the Academy passive. Same as cf_research_speed. */
     fun speedPct(empire: PlayerEmpire): Double = stat(empire, "research_speed") + academyPassive(empire, true) +
-        Lord.pct(empire, LordTalent.SCHOLARS) + Gear.stat(empire, "research_speed")
+        Lord.pct(empire, "SCHOLARS") + Gear.stat(empire, "research_speed")
 
     /** Time for [level] with this lord's research speed. Same as start_research. */
     fun timeMs(empire: PlayerEmpire, type: ResearchType, level: Long): Long {
@@ -387,7 +387,7 @@ object Research {
     /** Troops one march can hold: the Castle's row (part 56) + Banner Command + Marshal, then VIP 11's +10% (part 72). Same as cf_march_cap. */
     fun marchCap(empire: PlayerEmpire): Long =
         minOf(Math.round((BuildingCurves.marchBase(empire.keepLevel) + stat(empire, "march_cap").toLong() +
-            Math.round(Lord.pct(empire, LordTalent.MARSHAL))) * (1 + VipPerk.MARCH_CAP.at(Vip.level(empire.vipPoints)) / 100.0)), StatCaps.MARCH_CAP)
+            Math.round(Lord.pct(empire, "MARSHAL"))) * (1 + VipPerk.MARCH_CAP.at(Vip.level(empire.vipPoints)) / 100.0)), StatCaps.MARCH_CAP)
 
     /** Troops a rally led by this lord can hold: the Hall of War's row + War Standards (part 56). Same as cf_rally_cap. */
     fun rallyCap(empire: PlayerEmpire): Long =

@@ -351,11 +351,16 @@ fun CrownfallMainShell(
     }
     // Lord talents (from Iron Crown), opened from your own profile
     if (talentsOpen && empire != null) {
-        TalentsScreen(
+        LordTalentTreeScreen(   // part 133: the three trees
             empire = empire,
-            onLearn = viewModel::learnTalent,
+            onLearn = viewModel::learnTalentNode,
             onReset = viewModel::resetTalents,
-            onDismiss = { talentsOpen = false }
+            onDismiss = { talentsOpen = false },
+            savedPresets = gearState.presets,
+            activePreset = empire.activePreset,
+            onLoadPresets = viewModel::loadGear,
+            onSavePreset = viewModel::savePreset,
+            onApplyPreset = viewModel::applyPreset
         )
     }
     if (courtOpen) {

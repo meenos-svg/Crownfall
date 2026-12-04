@@ -58,18 +58,16 @@ object QuickFind {
     }
 
     fun training(e: PlayerEmpire, now: Long): List<QuickRow> {
-        val active = TroopType.fromRaw(e.activeTrainKey)?.takeIf { e.activeTrainEndsAtMs > now }
         return TRAINING_BUILDINGS.mapNotNull { b ->
+            val q = e.trainingIn(b, now)   // part 130: each building trains on its own
             val troops = GameCatalog.troopTypesFor(b)
             if (troops.isEmpty()) return@mapNotNull null
             val unlocked = troops.filter { it.isUnlocked(e) }
             val name = b.displayName
             when {
-                active != null && active.building == b -> QuickRow("train_${b.name}", troopIcon(active), name,
-                    "Training ${e.activeTrainQty} ${active.displayName} • ${left(e.activeTrainEndsAtMs - now)}", QuickState.BUSY, QuickAction.Hall(active))
+                q != null -> QuickRow("train_${b.name}", troopIcon(q.troop), name,
+                    "Training ${q.qty} ${q.troop.displayName} • ${left(q.endsAtMs - now)}", QuickState.BUSY, QuickAction.Hall(q.troop))
                 unlocked.isEmpty() -> QuickRow("train_${b.name}", troopIcon(troops.first()), name, troops.first().unlockText, QuickState.INFO, QuickAction.Hall(troops.first()))
-                active != null -> QuickRow("train_${b.name}", troopIcon(unlocked.first()), name,
-                    "Waiting • ${active.displayName} are training", QuickState.INFO, QuickAction.Hall(unlocked.first()))
                 else -> QuickRow("train_${b.name}", troopIcon(unlocked.first()), name, "Idle • ready to train", QuickState.IDLE, QuickAction.Hall(unlocked.first()))
             }
         }

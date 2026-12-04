@@ -143,6 +143,7 @@ data class PlayerRow(
     @SerialName("train_key") val trainKey: String? = null,
     @SerialName("train_qty") val trainQty: Int? = null,
     @SerialName("train_ends_at") val trainEndsAt: String? = null,
+    @SerialName("train_queues") val trainQueues: Map<String, TrainQueueRow> = emptyMap(),
     val power: Long = 0,
     val honor: Long = 0,
     @SerialName("shield_until") val shieldUntil: String? = null,
@@ -268,9 +269,10 @@ fun PlayerRow.toEmpire(): PlayerEmpire = PlayerEmpire(
     mages = mages,
     activeBuildKey = buildKey.orEmpty(),
     activeBuildEndsAtMs = buildEndsAt.toEpochMs(),
-    activeTrainKey = trainKey.orEmpty(),
-    activeTrainQty = (trainQty ?: 0).toLong(),
-    activeTrainEndsAtMs = trainEndsAt.toEpochMs(),
+    activeTrainKey = queues().firstOrNull()?.troop?.name.orEmpty(),
+    activeTrainQty = queues().firstOrNull()?.qty ?: 0L,
+    activeTrainEndsAtMs = queues().firstOrNull()?.endsAtMs ?: 0L,
+    trainQueues = queues(),
     allianceId = allianceId.orEmpty(),
     allianceTag = "",
     allianceRole = allianceRole,
@@ -304,3 +306,14 @@ fun PlayerRow.toKingdom(): RealmKingdom = RealmKingdom(
     avatar = avatar,
     avatarUrl = avatarUrl.orEmpty()
 )
+
+/** A training queue as stored in players.train_queues (part 130). */
+@Serializable
+data class TrainQueueRow(val q: Long = 0, val t: Int = 1, val e: String? = null)
+
+/** Every building's queue, soonest first; an old single queue (train_key) is shown too. */
+private fun PlayerRow.queues(): List<TrainQueue> = buildList {
+    trainQueues.forEach { (k, v) -> TroopType.fromRaw(k.uppercase())?.let { add(TrainQueue(it, v.q, v.t, v.e.toEpochMs())) } }
+    val legacy = trainKey?.let { TroopType.fromRaw(it.uppercase()) }
+    if (legacy != null && none { it.troop == legacy }) add(TrainQueue(legacy, (trainQty ?: 0).toLong(), 1, trainEndsAt.toEpochMs()))
+}.sortedBy { it.endsAtMs }

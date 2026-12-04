@@ -580,11 +580,12 @@ class CrownfallViewModel(
             }
         }
 
-        if (emp.activeTrainKey.isNotBlank() && emp.activeTrainEndsAtMs in 1..now && !completingTrain) {
+        val doneTrain = emp.trainQueues.firstOrNull { it.endsAtMs in 1..now }   // part 130: each building on its own
+        if (doneTrain != null && !completingTrain) {
             completingTrain = true
             viewModelScope.launch {
                 try {
-                    empireRepository.completeTroopTraining(emp, useSpeedup = false)
+                    empireRepository.completeTroopTraining(emp, useSpeedup = false, troop = doneTrain.troop)
                         .onSuccess { postMessage(it) }
                 } finally {
                     completingTrain = false
@@ -1572,10 +1573,10 @@ class CrownfallViewModel(
         }
     }
 
-    fun speedupTraining() {
+    fun speedupTraining(troop: TroopType? = null) {
         val emp = currentEmpireOrWarn() ?: return
         runAction {
-            empireRepository.completeTroopTraining(emp, useSpeedup = true)
+            empireRepository.completeTroopTraining(emp, useSpeedup = true, troop = troop)
                 .onSuccess { postMessage(it) }
                 .onFailure { postMessage(it.localizedMessage ?: "Speedup failed.") }
         }

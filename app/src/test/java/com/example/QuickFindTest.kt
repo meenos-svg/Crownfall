@@ -1,5 +1,6 @@
 package com.example
 
+import com.example.data.TrainQueue
 import com.example.data.BuildingType
 import com.example.data.PlayerEmpire
 import com.example.data.QuickAction
@@ -26,10 +27,13 @@ class QuickFindTest {
         assertTrue(row.status.startsWith(BuildingType.FARM.displayName))
     }
 
-    @Test fun oneTrainingQueueForEveryBuilding() {
-        val rows = QuickFind.training(PlayerEmpire(activeTrainKey = "INFANTRY", activeTrainQty = 50, activeTrainEndsAtMs = now + 60_000), now)
+    @Test fun eachBuildingTrainsOnItsOwn() {
+        // part 130: a queue in the Barracks doesn't hold up the other buildings
+        val q = TrainQueue(com.example.data.TroopType.INFANTRY, 50, 1, now + 60_000)
+        val rows = QuickFind.training(PlayerEmpire(trainQueues = listOf(q)), now)
         assertEquals(1, rows.count { it.state == QuickState.BUSY })
-        assertTrue(rows.none { it.state == QuickState.IDLE })   // the single queue is busy, so nothing else is "idle"
+        assertTrue(rows.first { it.state == QuickState.BUSY }.key.endsWith(BuildingType.BARRACKS.name))
+        assertTrue(rows.none { it.status.startsWith("Waiting") })
     }
 
     @Test fun threeMarchSlots() {

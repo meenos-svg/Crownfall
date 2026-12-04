@@ -63,6 +63,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.example.R
+import com.example.data.trainQueue
+import com.example.data.trainingIn
+import com.example.data.liveTrainQueues
 import com.example.data.Alliance
 import com.example.data.BuildingType
 import com.example.data.GameCatalog
@@ -219,7 +222,7 @@ fun CitadelScreen(
     onUnpackUpgrade: (BuildingType) -> Unit = {},
     onUpgradePlot: (BuildingType, Int) -> Unit = { _, _ -> },
     onTrainTroops: (TroopType, Long) -> Unit,
-    onSpeedupTraining: () -> Unit,
+    onSpeedupTraining: (TroopType?) -> Unit,
     onStartResearch: (ResearchType) -> Unit = {},
     onSpeedupResearch: () -> Unit = {},
     onOpenScoutReports: () -> Unit = {},
@@ -291,14 +294,13 @@ fun CitadelScreen(
     val latestBuildingAction by rememberUpdatedState { bType: BuildingType, action: String ->
         val now = System.currentTimeMillis()
         val upgradingThis = empire.activeBuildKey == bType.name && empire.activeBuildEndsAtMs > now
-        val trainingHere = TroopType.entries.firstOrNull { it.name == empire.activeTrainKey }?.building == bType &&
-            empire.activeTrainEndsAtMs > now
+        val trainingHere = empire.trainingIn(bType, now)
         when (action) {
             "UPGRADE" -> { upgradeOf = bType to 1 }
             "SPEEDUP" -> {
                 if (upgradingThis) onSpeedupBuilding()
                 else if (empire.build2Key == bType.name && empire.build2EndsAtMs > now) onSpeedupBuild2()
-                else if (trainingHere) onSpeedupTraining()
+                else if (trainingHere != null) onSpeedupTraining(trainingHere.troop)
                 else if (bType == BuildingType.ACADEMY && empire.activeResearchKey.isNotBlank()) onSpeedupResearch()
                 else if (bType == BuildingType.HOSPITAL && com.example.data.Fortifications.isHealing(empire, now)) healOpen = true
                 else { selectedBuilding = bType }
@@ -316,7 +318,7 @@ fun CitadelScreen(
             "REPORTS" -> onOpenScoutReports()
             "RECRUIT" -> {
                 val troops = GameCatalog.troopTypesFor(bType)
-                if (troops.isNotEmpty()) hallTroop = troops.firstOrNull { it.name == empire.activeTrainKey } ?: troops.first()
+                if (troops.isNotEmpty()) hallTroop = troops.firstOrNull { empire.trainQueue(it) != null } ?: troops.first()
                 else selectedBuilding = bType
             }
             else -> { selectedBuilding = bType }
@@ -466,12 +468,12 @@ fun CitadelScreen(
 
         // 2. Top-Left Floating Queue Timer Pills (Construction & Training)
         val buildRemaining = (empire.activeBuildEndsAtMs - nowEpochMs).coerceAtLeast(0L)
-        val trainRemaining = (empire.activeTrainEndsAtMs - nowEpochMs).coerceAtLeast(0L)
+        val trainLive = empire.liveTrainQueues(nowEpochMs)
         val researchRemaining = (empire.activeResearchEndsAtMs - nowEpochMs).coerceAtLeast(0L)
         val build2Remaining = (empire.build2EndsAtMs - nowEpochMs).coerceAtLeast(0L)
         if ((empire.activeBuildKey.isNotBlank() && buildRemaining > 0L) ||
             (empire.build2Key.isNotBlank() && build2Remaining > 0L) ||
-            (empire.activeTrainKey.isNotBlank() && trainRemaining > 0L) ||
+            trainLive.isNotEmpty() ||
             (empire.activeResearchKey.isNotBlank() && researchRemaining > 0L)
         ) {
             Column(
@@ -505,16 +507,15 @@ fun CitadelScreen(
                         speedupTag = "courtyard_queue_build2_speedup"
                     )
                 }
-                if (empire.activeTrainKey.isNotBlank() && trainRemaining > 0L) {
-                    val tType = TroopType.fromRaw(empire.activeTrainKey)
+                trainLive.forEach { q ->   // part 130: a pill per training building
                     FloatingQueuePill(
                         icon = Icons.Filled.SportsMartialArts,
-                        title = "${empire.activeTrainQty} ${tType?.displayName?.substringBefore(" ") ?: "Troops"}",
-                        countdown = formatCountdown(trainRemaining),
+                        title = "${q.qty} ${q.troop.displayName.substringBefore(" ")}",
+                        countdown = formatCountdown(q.endsAtMs - nowEpochMs),
                         accentColor = EmberCrimson,
-                        onBodyClick = { if (tType != null) selectedBuilding = tType.building },
-                        onSpeedupClick = onSpeedupTraining,
-                        speedupTag = "courtyard_queue_train_speedup"
+                        onBodyClick = { selectedBuilding = q.troop.building },
+                        onSpeedupClick = { onSpeedupTraining(q.troop) },
+                        speedupTag = "courtyard_queue_train_speedup_${q.troop.name}"
                     )
                 }
                 if (empire.activeResearchKey.isNotBlank() && researchRemaining > 0L) {
@@ -721,7 +722,7 @@ fun CitadelScreen(
             empire = empire, nowEpochMs = nowEpochMs, start = t,
             onTrain = { tr, q, tier -> tutorialDid(com.example.data.TutorialStep.TRAIN); onTrainTier(tr, q, tier) },
             onQuickTrain = { tr, q, tier -> tutorialDid(com.example.data.TutorialStep.TRAIN); onQuickTrainTier(tr, q, tier) },
-            onSpeedup = onSpeedupTraining,
+            onSpeedup = { tr -> onSpeedupTraining(tr) },
             onPromote = onPromoteTroops, onDismiss = { hallTroop = null }, onUpgrade = onUpgradeTroops
         )
     }
@@ -739,8 +740,8 @@ internal fun dioramaTask(empire: PlayerEmpire, b: BuildingType, nowMs: Long): Di
             DioramaTask("${formatCompact(F.woundedTotal(empire))} wounded", "HEAL", "Tap to heal", "HEAL")
         b == BuildingType.ACADEMY && empire.activeResearchKey.isNotBlank() && empire.activeResearchEndsAtMs > nowMs ->
             DioramaTask("Researching…", "RESEARCH", formatCountdown(empire.activeResearchEndsAtMs - nowMs), "RESEARCH")
-        empire.activeTrainEndsAtMs > nowMs && TroopType.entries.firstOrNull { it.name == empire.activeTrainKey }?.building == b ->
-            DioramaTask("Training… ${formatCompact(empire.activeTrainQty)}", "RECRUIT", formatCountdown(empire.activeTrainEndsAtMs - nowMs), "RECRUIT")
+        empire.trainingIn(b, nowMs) != null -> empire.trainingIn(b, nowMs)!!.let { q ->
+            DioramaTask("Training… ${formatCompact(q.qty)}", "RECRUIT", formatCountdown(q.endsAtMs - nowMs), "RECRUIT") }
         else -> null
     }
 }
@@ -781,8 +782,7 @@ private fun buildDioramaStateJson(
             put("isResearching", bType == BuildingType.ACADEMY && empire.activeResearchKey.isNotBlank() && empire.activeResearchEndsAtMs > nowEpochMs)
             put(
                 "isTraining",
-                TroopType.entries.firstOrNull { it.name == empire.activeTrainKey }?.building == bType &&
-                    empire.activeTrainEndsAtMs > nowEpochMs
+                empire.trainingIn(bType, nowEpochMs) != null
             )
             put("pendingAmount", pending)
             put("pendingFormatted", formatCompact(pending))

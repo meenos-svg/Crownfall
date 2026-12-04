@@ -23,18 +23,20 @@ fun AlertTimers(empire: PlayerEmpire?, marches: List<WorldMarch>, myUid: String)
 
     if (empire == null) return
 
-    val trainKey = empire.activeTrainKey
-    val trainEnds = empire.activeTrainEndsAtMs
-    LaunchedEffect(trainKey, trainEnds) {
-        val troop = TroopType.entries.firstOrNull { it.name == trainKey }
-        if (troop != null && trainEnds > System.currentTimeMillis()) {
-            AlertScheduler.scheduleTimer(
-                ctx, "train", trainEnds, AlertKind.PROGRESS,
-                "Troops ready",
-                "${empire.activeTrainQty} ${troop.displayName} have finished training. Muster them in.",
-            )
-        } else {
-            AlertScheduler.cancel(ctx, "train")
+    // part 130: one alert per training building
+    val queues = empire.trainQueues
+    LaunchedEffect(queues) {
+        AlertScheduler.cancel(ctx, "train")   // the old single-queue alert
+        val now = System.currentTimeMillis()
+        TroopType.entries.forEach { troop ->
+            val q = queues.firstOrNull { it.troop == troop }
+            if (q != null && q.endsAtMs > now) {
+                AlertScheduler.scheduleTimer(
+                    ctx, "train_${troop.name}", q.endsAtMs, AlertKind.PROGRESS,
+                    "Troops ready",
+                    "${q.qty} ${troop.displayName} have finished training. Muster them in.",
+                )
+            } else AlertScheduler.cancel(ctx, "train_${troop.name}")
         }
     }
 

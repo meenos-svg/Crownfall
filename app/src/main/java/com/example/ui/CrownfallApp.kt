@@ -264,6 +264,7 @@ fun CrownfallMainShell(
     var talentsOpen by rememberSaveable { mutableStateOf(false) }
     var talentFocus by rememberSaveable { mutableStateOf<String?>(null) }   // a node to open the tree on (part 134)
     var skillDrawerOpen by rememberSaveable { mutableStateOf(false) }
+    var sanctumOpen by rememberSaveable { mutableStateOf(false) }   // part 135
     var heroesOpen by rememberSaveable { mutableStateOf(false) }
     var tavernOpen by rememberSaveable { mutableStateOf(false) }
     var arenaOpen by rememberSaveable { mutableStateOf(false) }
@@ -352,6 +353,15 @@ fun CrownfallMainShell(
             onClearResults = viewModel::clearPulls, onDismiss = { tavernOpen = false })
     }
     // Lord talents (from Iron Crown), opened from your own profile
+    if (sanctumOpen && empire != null) {
+        CommandSanctumDialog(
+            empire = empire, onDismiss = { sanctumOpen = false },
+            onCast = viewModel::castLordSkill,
+            onOpenTalents = { focus -> sanctumOpen = false; talentFocus = focus; talentsOpen = true },
+            onUpgrade = { viewModel.upgradeBuilding(com.example.data.BuildingType.SANCTUM) },
+            savedPresets = gearState.presets, activePreset = empire.activePreset, onApplyPreset = viewModel::applyPreset
+        )
+    }
     if (talentsOpen && empire != null) {
         LordTalentTreeScreen(   // part 133: the three trees
             empire = empire,
@@ -643,6 +653,7 @@ fun CrownfallMainShell(
                                         onReviveSanctuary = viewModel::reviveSanctuary,
                                         onOpenVip = { vipOpen = true },
                                         onOpenTavern = { tavernOpen = true },
+                                        onOpenSanctum = { sanctumOpen = true },
                                         hudPadding = if (fullBleed) innerPadding else PaddingValues(0.dp)
                                     )
 

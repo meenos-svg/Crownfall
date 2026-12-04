@@ -93,6 +93,10 @@ enum class BuildingType(
         "mageSpireLevel", "Mage Spire", "Trains Mages. +1% mage training speed per level, bigger batches.",
         BuildingCategory.CORE_MILITARY, 240, 260, 240, 180, 18
     ),
+    SANCTUM(   // part 135
+        "sanctumLevel", "Command Sanctum", "Cuts Lord skill cooldowns: -0.4% per level (-10% at 25). Opens at Castle 6.",
+        BuildingCategory.CORE_MILITARY, 240, 260, 240, 180, 18
+    ),
     FARM(
         "farmLevel", "Farm", "Grows Food every hour (holds 10 hours of output).",
         BuildingCategory.ECONOMY, 120, 180, 120, 40, 12

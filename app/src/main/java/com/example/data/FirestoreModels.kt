@@ -68,6 +68,8 @@ data class PlayerEmpire(
     val storehouseLevel: Long = 1L,
     val embassyLevel: Long = 1L,
     val mageSpireLevel: Long = 1L,
+    /** Part 135: the Command Sanctum (0 = not built). */
+    val sanctumLevel: Long = 0L,
     /** Lord gear rarity per slot (WEAPON -> 2 means Rare). Missing = Unforged. */
     val gear: Map<String, Long> = emptyMap(),
     /** Lord talent ranks by node id (part 133: TalentTree). */
@@ -190,6 +192,7 @@ data class PlayerEmpire(
         BuildingType.STOREHOUSE -> storehouseLevel
         BuildingType.EMBASSY -> embassyLevel
         BuildingType.MAGE_SPIRE -> mageSpireLevel
+        BuildingType.SANCTUM -> sanctumLevel
         BuildingType.FARM -> farmLevel
         BuildingType.LUMBER -> lumberLevel
         BuildingType.QUARRY -> quarryLevel

@@ -139,7 +139,7 @@ private class CitadelDioramaBridge(
     @JavascriptInterface
     fun onBuildingAction(rawKey: String?, action: String?) {
         val (building, n) = rawKey?.let { com.example.data.Plots.parse(it) } ?: return
-        val act = action?.takeIf { it in setOf("INFO", "UPGRADE", "SPEEDUP", "RECRUIT", "RESEARCH", "REPORTS", "HEAL", "FORGE", "HEROES", "EMBASSY", "HELP", "CHESTS", "TRAPS", "TROOPS", "ASKHELP_BUILD", "ASKHELP_BUILD2", "ASKHELP_RESEARCH") } ?: return
+        val act = action?.takeIf { it in setOf("INFO", "UPGRADE", "SPEEDUP", "RECRUIT", "RESEARCH", "REPORTS", "HEAL", "FORGE", "HEROES", "EMBASSY", "HELP", "CHESTS", "TRAPS", "TROOPS", "ASKHELP_BUILD", "ASKHELP_BUILD2", "ASKHELP_RESEARCH", "SANCTUM") } ?: return
         // Extra plots on the estate ring (part 85): "FARM3" etc.
         if (n > 1) { mainHandler.post { onPlotActionCallback(building, n, act) }; return }
         mainHandler.post { onBuildingActionCallback(building, act) }
@@ -262,7 +262,8 @@ fun CitadelScreen(
     onRepairWall: () -> Unit = {},
     onReviveSanctuary: () -> Unit = {},
     onOpenVip: () -> Unit = {},
-    onOpenTavern: () -> Unit = {}
+    onOpenTavern: () -> Unit = {},
+    onOpenSanctum: () -> Unit = {}
 ) {
     val scope = rememberCoroutineScope()
     var selectedBuilding by remember { mutableStateOf<BuildingType?>(null) }
@@ -317,6 +318,7 @@ fun CitadelScreen(
             "HELP" -> { help.onLoad(); allianceHelpOpen = true }
             "ASKHELP_BUILD", "ASKHELP_BUILD2", "ASKHELP_RESEARCH" -> help.onRequest(action.removePrefix("ASKHELP_"))   // issue #186
             "CHESTS" -> help.onOpenChests()
+            "SANCTUM" -> onOpenSanctum()   // part 135
             "TRAPS" -> { selectedBuilding = BuildingType.WALL }   // the Wall's panel builds and repairs traps
             "TROOPS" -> { troopsOpen = true }   // the Drill Yard flag / Troops bubble (part 120)
             "REPORTS" -> onOpenScoutReports()
@@ -825,6 +827,12 @@ private fun buildDioramaStateJson(
                 put("chests", chests)
             }
             put("traps", bType == BuildingType.WALL)
+            if (bType == BuildingType.SANCTUM) {   // part 135: built like a plot, an empty pad until level 1
+                put("sanctum", level >= 1)
+                put("locked", empire.keepLevel < com.example.data.BuildingCurves.unlockCastle(bType))
+                put("unlockAt", com.example.data.BuildingCurves.unlockCastle(bType))
+                put("blocker", GameCatalog.upgradeBlocker(empire, bType) ?: "")
+            }
             put("isHealing", bType == BuildingType.HOSPITAL && com.example.data.Fortifications.isHealing(empire, nowEpochMs))
             val task = askHelpTask(empire, bType.name, help, nowEpochMs) ?: dioramaTask(empire, bType, nowEpochMs)
             put("task", task?.text ?: "")

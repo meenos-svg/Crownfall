@@ -38,8 +38,8 @@ object LordSkills {
         else -> SkillDrawerCategory.COMBAT
     }
 
-    /** Cooldown cut in percent: the Command Sanctum (part 135); 0 until then. Same as cf_skill_cdr. */
-    fun cdrPct(e: PlayerEmpire?): Double = 0.0
+    /** Cooldown cut in percent: -0.4% per Command Sanctum level, 10% at 25 (part 135). Same as cf_skill_cdr. */
+    fun cdrPct(e: PlayerEmpire?): Double = (e?.sanctumLevel ?: 0L).coerceIn(0L, 25L) * 0.4
 
     fun state(e: PlayerEmpire?, id: String): LordSkillState = e?.skillState?.get(id) ?: LordSkillState()
 

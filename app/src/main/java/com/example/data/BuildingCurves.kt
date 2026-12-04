@@ -87,6 +87,7 @@ object BuildingCurves {
     /** Castle level a building opens at: Quarry 5, Gold Mine 12. */
     fun unlockCastle(type: BuildingType): Long = when (type) {
         BuildingType.QUARRY -> 5L
+        BuildingType.SANCTUM -> 6L   // part 135
         BuildingType.MINT -> 12L
         else -> 1L
     }

@@ -619,9 +619,7 @@ fun RealmMapScreen(
                 if (it.kind == "CITADEL") ISO_MAP_CONFIG.CITADEL_TERRITORY_RADIUS else ISO_MAP_CONFIG.LANDMARK_TERRITORY_RADIUS)
         }
         banners.filter { (it.realmId.isBlank() || it.realmId == shownRealmId) && it.allianceId.isNotBlank() }.forEach { b ->
-            val sx0 = Math.floorDiv(b.gx - 4 - 3 + 5, 6); val sx1 = Math.floorDiv(b.gx + 4 - 3, 6)
-            val sy0 = Math.floorDiv(b.gy - 4 - 3 + 5, 6); val sy1 = Math.floorDiv(b.gy + 4 - 3, 6)
-            for (y in sy0..sy1) for (x in sx0..sx1) g.claim(slot(b.allianceId), x, y, 0)
+            g.claim(slot(b.allianceId), b.sqX, b.sqY, Territory.BANNER_RADIUS)   // 5 x 5 squares (part 140)
         }
         buildTerritoryPaths(g, slots.size) to Array(slots.size) { i -> allianceColor(slots.keys.elementAt(i)) }
     }
@@ -1286,7 +1284,8 @@ fun RealmMapScreen(
             onMine = { res -> onBuildMine(bx, by, res); bannerSpot = null },
             onDismiss = { bannerSpot = null },
             canPlant = canBanner,
-            onBurn = { b -> burnBanner = b; bannerSpot = null })
+            onBurn = { b -> burnBanner = b; bannerSpot = null },
+            ownStrongholds = strongholdsHere.filter { it.allianceId == empire.allianceId && empire.allianceId.isNotBlank() }.map { it.coordX to it.coordY })
     }
     burnBanner?.let { b ->
         val bx = (b.gx / 6).toLong(); val by = (b.gy / 6).toLong()

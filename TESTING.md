@@ -1231,3 +1231,13 @@ Most need a second Google account (a friend or a second phone).
 4. Use a second one while the first runs: the countdown grows by 1 or 7 days.
 5. Stock one into the bag, then use it from Items → Others.
 6. Alliance Store (Honor Coins) sells the 1-day boosts for 20,000 / 30,000.
+
+## Turf, banners and the Alliance Mine (SQL 140, app + SQL)
+
+1. As leader or officer, long-press inside your stronghold's drawn land (up to 6 squares out): the dialog now offers the four Alliance Mine buttons; build one and it appears there.
+2. Send a gather march to the mine: troops bring resources home and the mine never runs dry.
+3. Plant a banner just outside the stronghold's land (up to 9 squares from it): it costs 25,000 Stone and its 5 x 5 squares turn your colour on the map.
+4. Try a spot far from your land: the dialog says it's too far and the button is off; the server refuses it too.
+5. Try planting on top of one of your banners: refused with "plant further out".
+6. A banner next to another alliance's land is refused.
+7. Your castle on your turf gets the +15% output; tiles on your turf gather +20%.

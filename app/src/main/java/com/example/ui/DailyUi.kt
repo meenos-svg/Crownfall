@@ -1,5 +1,6 @@
 package com.example.ui
 
+import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -71,9 +72,15 @@ fun DailyQuestsScreen(
     chapter: com.example.data.ChapterState? = null,
     onLoadChapter: () -> Unit = {},
     onClaimChapter: () -> Unit = {},
-    onOpenRise: (() -> Unit)? = null
+    onOpenRise: (() -> Unit)? = null,
+    onClaimChapterTask: (String) -> Unit = {},
+    growth: List<com.example.data.GrowthQuest> = emptyList(),
+    onLoadGrowth: () -> Unit = {},
+    onClaimGrowth: (String) -> Unit = {},
+    onGo: (com.example.data.QuickAction) -> Unit = {}
 ) {
-    androidx.compose.runtime.LaunchedEffect(Unit) { onLoadActivity(); onLoadChapter() }
+    androidx.compose.runtime.LaunchedEffect(Unit) { onLoadActivity(); onLoadChapter(); onLoadGrowth() }
+    var tab by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableIntStateOf(0) }
     val m = Daily.multiplier(empire)
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF1A120B), Color(0xFF070504))))) {
@@ -90,18 +97,33 @@ fun DailyQuestsScreen(
                     }
                     IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, "Close", tint = CrownGold, modifier = Modifier.size(30.dp)) }
                 }
+                // part 137: Main Quests (the chapter), Growth Quests, Daily Quests
+                QuestTabs(tab, mainBadge = (chapter?.tasks?.count { it.done && !it.claimed } ?: 0) + (if (chapter?.ready == true) 1 else 0),
+                    growthBadge = growth.count { it.done && !it.complete }, dailyBadge = com.example.data.Daily.badge(empire, nowEpochMs)) { tab = it }
                 Column(
                     Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    val st = activity ?: com.example.data.ActivityState()
-                    DailyQuestBoard(st, nowEpochMs, onClaimActivity, onClaimExquisite, onClaimWeekly)
-                    LoginCalendar(empire, nowEpochMs, onClaimLogin)
-                    ChapterCard(chapter, onClaimChapter, onOpenRise)
-                    Text(
-                        "Points reset at midnight UTC; the weekly bar on Monday. Crates grow with your Castle (×1 / ×3 / ×8 / ×18).",
-                        color = QDim, fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()
-                    )
+                    when (tab) {
+                        0 -> {
+                            MainQuestPanel(chapter, onClaimTask = onClaimChapterTask, onClaimChapter = onClaimChapter, onGo = onGo)
+                            onOpenRise?.let { open ->
+                                androidx.compose.material3.OutlinedButton(onClick = open, modifier = Modifier.fillMaxWidth().testTag("open_rise")) {
+                                    Text("🏰 Rise of the Citadel (7-day event)", color = QGold)
+                                }
+                            }
+                        }
+                        1 -> GrowthQuestList(growth, onClaim = onClaimGrowth, onGo = onGo)
+                        else -> {
+                            val st = activity ?: com.example.data.ActivityState()
+                            DailyQuestBoard(st, nowEpochMs, onClaimActivity, onClaimExquisite, onClaimWeekly)
+                            LoginCalendar(empire, nowEpochMs, onClaimLogin)
+                            Text(
+                                "Points reset at midnight UTC; the weekly bar on Monday. Crates grow with your Castle (×1 / ×3 / ×8 / ×18).",
+                                color = QDim, fontSize = 12.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                    }
                 }
             }
         }

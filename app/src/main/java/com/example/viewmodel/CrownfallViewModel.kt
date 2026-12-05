@@ -1207,6 +1207,22 @@ class CrownfallViewModel(
                 .onFailure { postMessage(it.localizedMessage ?: "Not yet.") }
         }
     }
+    // part 137: per-task chapter rewards and Growth Quests
+    private val _growth = MutableStateFlow<List<com.example.data.GrowthQuest>>(emptyList())
+    val growth: StateFlow<List<com.example.data.GrowthQuest>> = _growth
+    fun loadGrowth() { viewModelScope.launch { empireRepository.myGrowth().onSuccess { _growth.value = it } } }
+    fun claimChapterTask(key: String) {
+        runAction {
+            empireRepository.claimChapterTask(key).onSuccess { _chapter.value = it; postMessage("Quest reward claimed!") }
+                .onFailure { postMessage(it.localizedMessage ?: "Not yet.") }
+        }
+    }
+    fun claimGrowth(track: String) {
+        runAction {
+            empireRepository.claimGrowth(track).onSuccess { _growth.value = it; postMessage("Growth reward claimed!") }
+                .onFailure { postMessage(it.localizedMessage ?: "Not yet.") }
+        }
+    }
     fun loadRise() { viewModelScope.launch { empireRepository.myRise().onSuccess { _rise.value = it } } }
     fun claimRise(day: Int, key: String) {
         runAction {

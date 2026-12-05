@@ -3,7 +3,7 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `136` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `137` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -131,3 +131,4 @@ throwaway project, never on the live game.
 | 134 | **Lord active skills** (stage 2): `cast_lord_skill`, `players.skill_state`; Immediate Return, Total Mobilization, Rescue, Arcane Cataclysm, Bumper Harvest, Crazy Gathering, Instant Gather, Energetic Surge, Trap & Mana Surge, Sovereign's Sanctuary |
 | 135 | **Command Sanctum** (stage 3): new building on the central plaza, Castle 6, levels 1-25; -0.4% Lord skill cooldown per level (`cf_skill_cdr`) |
 | 136 | **Talent passives wired**: stamina recovery, troop load, monster march speed and damage, heal cost and speed, trap building speed, castle defenders' DEF, siege vs walls; Sanctuary's +20% Mage damage |
+| 137 | **Main & Growth Quests**: every chapter task claims its own reward (Core quest = the Castle task); chapter reward pays any unclaimed ones; 17 Growth tracks (troops & combat, economy, power & heroes, alliance) with tiered rewards: my_growth / claim_growth / claim_chapter_task |

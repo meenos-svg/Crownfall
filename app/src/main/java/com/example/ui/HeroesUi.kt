@@ -134,11 +134,11 @@ private fun HeroesHeader(medals: Long, tomes: Long, onTavern: () -> Unit, onClos
 }
 
 /** The painted card for each rarity (blue Rare, purple Epic, gold Legendary, red Sovereign). */
-private fun cardArt(r: HeroRarity) = when (r) {
-    HeroRarity.RARE -> R.drawable.hero_card_rare
-    HeroRarity.EPIC -> R.drawable.hero_card_epic
-    HeroRarity.LEGENDARY -> R.drawable.hero_card_legendary
-    HeroRarity.SOVEREIGN -> R.drawable.hero_card_sovereign
+private fun cardArt(r: com.example.data.HeroRarity) = when (r) {
+    com.example.data.HeroRarity.RARE -> R.drawable.hero_card_rare
+    com.example.data.HeroRarity.EPIC -> R.drawable.hero_card_epic
+    com.example.data.HeroRarity.LEGENDARY -> R.drawable.hero_card_legendary
+    com.example.data.HeroRarity.SOVEREIGN -> R.drawable.hero_card_sovereign
 }
 
 // hero_card_*.webp, 300 x 450: the portrait window, five star centres, the level plaque

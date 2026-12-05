@@ -1222,3 +1222,12 @@ Most need a second Google account (a friend or a second phone).
 7. Items → Loot Log shows your last 50 drops, newest first, coloured by best rarity.
 8. A lucky Legendary/Sovereign drop (e.g. grade-4 material from a Lv 21+ monster) posts a Herald line in realm chat and alliance chat.
 9. Empty a resource tile: sometimes a material and/or a random family material (shown in the Loot Log).
+
+## Production & Training Boosts (SQL 139, app + SQL)
+
+1. Gem Shop: a new Boosts section at the top lists Production Boost (1 day 400, 7 days 2,000) and Training Boost (1 day 600, 7 days 3,000).
+2. Buy a Production Boost: the buff strip shows "+25% production" with a countdown, and the estate's hourly rates go up by 25 points.
+3. Buy a Training Boost: "+30% training" appears; a new training batch takes noticeably less time (also for a lord already at the training-speed cap).
+4. Use a second one while the first runs: the countdown grows by 1 or 7 days.
+5. Stock one into the bag, then use it from Items → Others.
+6. Alliance Store (Honor Coins) sells the 1-day boosts for 20,000 / 30,000.

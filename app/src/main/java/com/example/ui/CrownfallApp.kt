@@ -757,10 +757,6 @@ fun CrownfallMainShell(
                                         hudPadding = if (fullBleed) innerPadding else PaddingValues(0.dp),
                                         questsBadge = com.example.data.Daily.badge(emp, nowEpochMs),
                                         onOpenQuests = { questsOpen = true },
-                                        pendingGo = questGo,
-                                        questBadge = com.example.data.Quests.ready(chapterState, growthState),
-                                        onGoConsumed = { questGo = null },
-                                        onGoElsewhere = goQuest,
                                         onOpenCampaign = { campaignOpen = true },
                                         onOpenEvents = { eventCenterOpen = true }
                                     )

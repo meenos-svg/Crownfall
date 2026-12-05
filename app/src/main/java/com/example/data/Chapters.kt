@@ -75,7 +75,7 @@ object Quests {
         fun troop(c: String) = TroopType.entries.firstOrNull { it.name.equals(c, true) } ?: TroopType.INFANTRY
         return when (a[0]) {
             "KEEP", "POWER" -> QuickAction.Building(BuildingType.KEEP)
-            "BLD" -> BuildingType.fromRaw(a.getOrNull(1))?.let { QuickAction.Building(it) }
+            "BLD" -> a.getOrNull(1)?.let { BuildingType.fromRaw(it) }?.let { QuickAction.Building(it) }
             "TIER" -> QuickAction.Hall(troop(a.getOrElse(1) { "infantry" }))
             "RES", "SLOTS" -> QuickAction.Research
             "ALLIANCE" -> QuickAction.Alliance

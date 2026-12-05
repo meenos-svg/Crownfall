@@ -248,7 +248,7 @@ fun ArenaScreen(
 
             // ---- team picker
             if (picking) EaSheet("Choose your team", onDismiss = { picking = false }) {
-                Text("Tap up to 5 heroes in order. The first 2 hold the front row.", color = EaDim, fontSize = 12.sp)
+                Text("Tap up to 5 heroes in order. The first 2 hold the front row.", color = EaIvory, fontSize = 14.sp)
                 Heroes.ROSTER.filter { heroes.of(it.key).summoned }.forEach { d ->
                     val i = pick.indexOf(d.key)
                     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(if (i >= 0) Color(0x33E6C47A) else Color(0x22000000))
@@ -264,15 +264,32 @@ fun ArenaScreen(
             }
             when (sheet) {
                 "SHOP" -> EaSheet("Arena Shop", onDismiss = { sheet = null }) {
-                    Text("${formatCompact(st?.coins ?: 0)} Arena Coins • each item costs ${ArenaState.SHOP_PRICE}", color = EaDim, fontSize = 12.sp)
+                    Text("${formatCompact(st?.coins ?: 0)} Arena Coins • each item costs ${ArenaState.SHOP_PRICE}", color = EaIvory, fontSize = 15.sp)
                     val can = (st?.coins ?: 0) >= ArenaState.SHOP_PRICE
                     EaButton("Legendary hero shard", can, Modifier.fillMaxWidth()) { onShop("LEG_SHARD") }
                     EaButton("Epic forge material", can, Modifier.fillMaxWidth()) { onShop("EPIC_MAT") }
                 }
                 "RULES" -> EaSheet("How the Arena works", onDismiss = { sheet = null }) {
                     Text("Five heroes fight, each leading 1,000 troops of its class (tier by stars). Nobody is wounded. A win takes rating from your rival.",
-                        color = EaIvory, fontSize = 13.sp)
-                    ArenaState.TIERS.forEach { (t, at, what) -> Text("$t ($at): $what", color = if (t == st?.tier) EaGold else EaDim, fontSize = 12.sp) }
+                        color = EaIvory, fontSize = 15.sp, lineHeight = 21.sp)
+                    Serif("Tier rewards", 16.sp, modifier = Modifier.padding(top = 4.dp))
+                    ArenaState.TIERS.forEach { (t, at, what) ->
+                        val mine = t == st?.tier
+                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(if (mine) Color(0x33E6C47A) else Color(0x33000000))
+                            .border(1.dp, if (mine) EaGold else Color(0x33E6C47A), RoundedCornerShape(8.dp)).padding(10.dp),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            Image(painterResource(tierCrest(t)), null, modifier = Modifier.size(40.dp))
+                            Spacer(Modifier.width(10.dp))
+                            Column(Modifier.weight(1f)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(t.lowercase().replaceFirstChar { it.uppercase() }, color = tierColor(t), fontSize = 16.sp, fontWeight = FontWeight.Bold,
+                                        fontFamily = FontFamily.Serif)
+                                    Text("  rating $at" + if (mine) "  • you" else "", color = EaDim, fontSize = 12.sp)
+                                }
+                                Text(what, color = EaIvory, fontSize = 14.sp, lineHeight = 19.sp)
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -315,13 +332,19 @@ private fun RivalRow(name: String, rating: Int, power: Long, canFight: Boolean, 
 /** A painted pop-up: the tall panel with a title and content. */
 @Composable
 private fun EaSheet(title: String, onDismiss: () -> Unit, content: @Composable () -> Unit) {
+    // A solid dark card with a gold rim: the ornate frame's border ate the text on narrow phones.
     Dialog(onDismissRequest = onDismiss) {
-        Framed(R.drawable.arena_panel_tall, Modifier.fillMaxWidth(), androidx.compose.foundation.layout.PaddingValues(horizontal = 26.dp, vertical = 40.dp)) {
-            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Serif(title, 19.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
-                content()
-                EaButton("Close", true, Modifier.fillMaxWidth()) { onDismiss() }
-            }
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+                .background(Brush.verticalGradient(listOf(Color(0xFF1E1813), Color(0xFF120E0B))))
+                .border(2.dp, EaGold.copy(alpha = 0.8f), RoundedCornerShape(14.dp))
+                .verticalScroll(rememberScrollState()).padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Serif(title, 20.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
+            Box(Modifier.fillMaxWidth().height(1.dp).background(Brush.horizontalGradient(listOf(Color.Transparent, EaGold, Color.Transparent))))
+            content()
+            EaButton("Close", true, Modifier.fillMaxWidth()) { onDismiss() }
         }
     }
 }

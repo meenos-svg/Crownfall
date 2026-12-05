@@ -246,6 +246,19 @@ class EmpireRepository(
         (o["per_hour"] as? kotlinx.serialization.json.JsonPrimitive)?.content?.toDoubleOrNull() ?: 0.0
     }
 
+    // ---------------------------------------------------------------- Loot (part 138)
+
+    /** What [source] (MONSTER, BOSS, GATHER) at [level] can drop. */
+    suspend fun lootPreview(source: String, level: Int): Result<List<LootChance>> = supabaseResult {
+        Loot.parsePreview(client.postgrest.rpc("loot_preview", buildJsonObject { put("p_source", source); put("p_level", level) })
+            .decodeAs<kotlinx.serialization.json.JsonArray>())
+    }
+
+    /** My last 50 drops, newest first. */
+    suspend fun myLootLog(): Result<List<LootLogEntry>> = supabaseResult {
+        Loot.parseLog(client.postgrest.rpc("my_loot_log").decodeAs<kotlinx.serialization.json.JsonArray>())
+    }
+
     // ---------------------------------------------------------------- Gems (part 61)
 
     /** Accept (free teleport) or decline an alliance teleport invite (part 126). */

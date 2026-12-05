@@ -307,7 +307,9 @@ fun RealmMapScreen(
     onRallyWyrm: (com.example.data.WyrmInfo) -> Unit = {},
     onLoadWyrmShop: () -> Unit = {},
     onBuyWyrm: (String) -> Unit = {},
-    onSetCosmetics: (String?, String?) -> Unit = { _, _ -> }
+    onSetCosmetics: (String?, String?) -> Unit = { _, _ -> },
+    lootPreview: Map<String, List<com.example.data.LootChance>> = emptyMap(),
+    onLoadLoot: (String, Int) -> Unit = { _, _ -> }
 ) {
     val homeRealmId = homeEmpire.homeRealmId
     val shownRealmId = viewedRealmId.ifBlank { homeRealmId }
@@ -1223,7 +1225,8 @@ fun RealmMapScreen(
             onHunt = { selectedTarget = null; dispatchTarget = MapTarget.SpawnSite(live) },
             onGather = { selectedTarget = null; dispatchTarget = MapTarget.SpawnSite(live) },
             onRally = { ten -> selectedTarget = null; onRallyBoss(live, ten) },
-            onDismiss = { selectedTarget = null }
+            onDismiss = { selectedTarget = null },
+            lootPreview = lootPreview, onLoadLoot = onLoadLoot
         )
     }
 

@@ -127,9 +127,13 @@ fun ItemsScreen(
     onOpenCrate: (String, Long, Int?) -> Unit,
     onUseItem: (GemItem, JsonObject) -> Unit,
     onOpenStore: () -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    lootLog: List<com.example.data.LootLogEntry>? = null,
+    onLoadLootLog: () -> Unit = {}
 ) {
     LaunchedEffect(Unit) { onLoad() }
+    var logOpen by remember { mutableStateOf(false) }
+    if (logOpen) LootLogSheet(lootLog, onLoadLootLog) { logOpen = false }
     var tab by remember { mutableStateOf(ItemTab.ALL) }
     var picked by remember { mutableStateOf<String?>(null) }
     val all = stacks(empire)
@@ -153,9 +157,11 @@ fun ItemsScreen(
             }
             // My Items / Store on the dark gold-rimmed bar
             Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).itemsPanel().height(52.dp), verticalAlignment = Alignment.CenterVertically) {
-                listOf(true to "My Items", false to "Store").forEachIndexed { i, (mine, label) ->
+                listOf(0 to "My Items", 1 to "Store", 2 to "Loot Log").forEachIndexed { i, (which, label) ->
+                    val mine = which == 0
                     if (i > 0) Box(Modifier.width(1.dp).fillMaxHeight(0.6f).background(ItemsGold.copy(alpha = 0.5f)))
-                    Column(Modifier.weight(1f).fillMaxHeight().clickable { if (!mine) onOpenStore() }.testTag(if (mine) "items_mine" else "items_store"),
+                    Column(Modifier.weight(1f).fillMaxHeight().clickable { when (which) { 1 -> onOpenStore(); 2 -> logOpen = true } }
+                        .testTag(when (which) { 0 -> "items_mine"; 1 -> "items_store"; else -> "items_loot_log" }),
                         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                         Text(label, color = if (mine) ItemsGold else Color(0xFFD8D2C4), fontSize = 19.sp, fontFamily = FontFamily.Serif)
                         if (mine) GoldUnderline(110.dp)

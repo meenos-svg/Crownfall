@@ -294,10 +294,16 @@ private fun ForgeTab(e: PlayerEmpire, a: ArmoryActions) {
         }
         Text("Economy pieces roll construction, research, training and gathering where the slot allows.", color = WeatheredAsh, fontSize = 11.sp)
     }
-    val blocker = Gear.forgeBlocker(e, grade, a.state.items.size)
+    val blocker = Gear.forgeBlocker(e, grade, a.state.items.size, slot)
     Panel {
         Text("Cost: ${Gear.MATERIALS_PER_FORGE} grade-$grade materials (have ${Gear.materials(e, grade)}) + ${"%,d".format(Gear.forgeGold(e, grade))} Gold" +
             " (Forge Lv ${e.forgeLevel}: -${e.forgeLevel.coerceIn(1L, 25L)}%)", color = ParchmentIvory, fontSize = 12.sp)
+        val fam = com.example.data.Loot.slotFamily(slot)
+        val famNeed = com.example.data.Loot.familyCost(grade)
+        if (famNeed > 0) Text("+ $famNeed ${fam.icon} ${fam.title} (have ${com.example.data.Loot.have(e, fam.key)}) from ${fam.monster} monsters",
+            color = ParchmentIvory, fontSize = 12.sp)
+        if (grade >= 5) Text("+ 1 👑 Sovereign Sigil (have ${com.example.data.Loot.have(e, com.example.data.Loot.SIGIL)}) from the Sovereign Behemoth",
+            color = ParchmentIvory, fontSize = 12.sp)
         blocker?.let { Text(it, color = EmberCrimson, fontSize = 12.sp) }
         Box(Modifier.fillMaxWidth().height(46.dp).clip(RoundedCornerShape(8.dp))
             .background(if (blocker == null) Brush.verticalGradient(listOf(Color(0xFFE0A040), Color(0xFF9C5A1A))) else Brush.verticalGradient(listOf(Color(0xFF4A4238), Color(0xFF2E2820))))
@@ -312,6 +318,23 @@ private fun ForgeTab(e: PlayerEmpire, a: ArmoryActions) {
 private fun MaterialsTab(e: PlayerEmpire, a: ArmoryActions) {
     Text("Materials drop from monster hunts (bastions): stronger monsters drop better grades. Fuse 4 into 1 of the next grade.",
         color = ParchmentIvory, fontSize = 12.sp)
+    // part 138: each monster family drops its own material; forging grade 2+ needs the slot's one
+    Panel {
+        Text("Family materials", color = CrownGold, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        com.example.data.Loot.FAMILIES.forEach { f ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("${f.icon} ${f.title}", color = ParchmentIvory, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                Text(formatCompact(com.example.data.Loot.have(e, f.key)), color = CrownGold, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            }
+            Text("From ${f.monster} • for " + com.example.data.GearSlot.entries.filter { com.example.data.Loot.slotFamily(it) == f }.joinToString { it.title },
+                color = WeatheredAsh, fontSize = 10.sp)
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("👑 Sovereign Sigil", color = Color(0xFFE8534A), fontSize = 13.sp, modifier = Modifier.weight(1f))
+            Text(formatCompact(com.example.data.Loot.have(e, com.example.data.Loot.SIGIL)), color = CrownGold, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        }
+        Text("Sovereign Behemoth only • needed for every Sovereign piece", color = WeatheredAsh, fontSize = 10.sp)
+    }
     var now by remember { mutableStateOf(System.currentTimeMillis()) }
     androidx.compose.runtime.LaunchedEffect(e.fuseEndsAtMs) { while (true) { now = System.currentTimeMillis(); kotlinx.coroutines.delay(1000) } }
     val fusing = e.fuseGrade > 0

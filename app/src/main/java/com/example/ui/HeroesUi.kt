@@ -1,5 +1,12 @@
 package com.example.ui
 
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.graphics.Shadow
+import com.example.R
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -81,14 +88,8 @@ fun HeroesScreen(actions: HeroActions, onDismiss: () -> Unit) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(color = ForgedIron, modifier = Modifier.fillMaxSize()) {
             Column(Modifier.padding(14.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Heroes", color = CrownGold, fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                    OutlinedButton(onClick = actions.onOpenTavern, border = BorderStroke(1.dp, CrownGold), modifier = Modifier.testTag("heroes_tavern")) { Text("🍺 Tavern", color = CrownGold) }
-                    Spacer(Modifier.width(6.dp))
-                    OutlinedButton(onClick = onDismiss, border = BorderStroke(1.dp, CrownGold)) { Text("Close", color = CrownGold) }
-                }
-                Text("🎖 ${formatCompact(st.medals)} medals • 📘 ${formatCompact(st.tomes)} XP tomes • leading ${st.march.size}/${st.slots}",
-                    color = WeatheredAsh, fontSize = 12.sp)
+                HeroesHeader(st.medals, st.tomes, actions.onOpenTavern, onDismiss)
+                Text("Leading ${st.march.size}/${st.slots} heroes", color = CrownGold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 Text("Leading heroes add their bonuses to every battle and march. Castle 10 and 20 open more slots.",
                     color = WeatheredAsh, fontSize = 11.sp)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -96,7 +97,7 @@ fun HeroesScreen(actions: HeroActions, onDismiss: () -> Unit) {
                     OutlinedButton(onClick = actions.onOpenExpedition, border = BorderStroke(1.dp, CrownGold), modifier = Modifier.weight(1f).testTag("heroes_expedition")) { Text("🗺 Expedition", color = CrownGold) }
                 }
                 Spacer(Modifier.height(8.dp))
-                LazyVerticalGrid(columns = GridCells.Fixed(3), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                LazyVerticalGrid(columns = GridCells.Fixed(3), horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(Heroes.ROSTER, key = { it.key }) { d ->
                         HeroCard(d, st.of(d.key), leading = d.key in st.march) { open = d.key }
@@ -108,26 +109,77 @@ fun HeroesScreen(actions: HeroActions, onDismiss: () -> Unit) {
     open?.let { key -> Heroes.def(key)?.let { d -> HeroDetail(d, st, actions, onDismiss = { open = null }) } }
 }
 
+// heroes_header.webp, 1767 x 582: medals and tomes plaques (left), Tavern and Close (right)
+private const val HH_W = 1767f
+private const val HH_H = 582f
+
+/** The painted title bar: medals and XP tomes (live), Tavern and Close. */
+@Composable
+private fun HeroesHeader(medals: Long, tomes: Long, onTavern: () -> Unit, onClose: () -> Unit) {
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(HH_W / HH_H)) {
+        val w = maxWidth; val h = maxHeight
+        fun bx(x0: Float, y0: Float, x1: Float, y1: Float) =
+            Modifier.offset(x = w * (x0 / HH_W), y = h * (y0 / HH_H)).size(w * ((x1 - x0) / HH_W), h * ((y1 - y0) / HH_H))
+        Image(painterResource(R.drawable.heroes_header), "Heroes", contentScale = ContentScale.FillBounds, modifier = Modifier.matchParentSize())
+        @Composable
+        fun Num(v: Long, m: Modifier) = Box(m, contentAlignment = Alignment.CenterStart) {
+            Text(formatCompact(v), color = Color(0xFFF2D272), fontSize = 15.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif, maxLines = 1,
+                style = TextStyle(shadow = Shadow(Color.Black, blurRadius = 4f)))
+        }
+        Num(medals, bx(335f, 165f, 490f, 255f).testTag("heroes_medals"))
+        Num(tomes, bx(345f, 322f, 490f, 410f).testTag("heroes_tomes"))
+        Box(bx(1255f, 145f, 1590f, 290f).clickable(onClick = onTavern).testTag("heroes_tavern"))
+        Box(bx(1255f, 310f, 1590f, 450f).clickable(onClick = onClose).testTag("heroes_close"))
+    }
+}
+
+/** The painted card for each rarity (blue Rare, purple Epic, gold Legendary, red Sovereign). */
+private fun cardArt(r: HeroRarity) = when (r) {
+    HeroRarity.RARE -> R.drawable.hero_card_rare
+    HeroRarity.EPIC -> R.drawable.hero_card_epic
+    HeroRarity.LEGENDARY -> R.drawable.hero_card_legendary
+    HeroRarity.SOVEREIGN -> R.drawable.hero_card_sovereign
+}
+
+// hero_card_*.webp, 300 x 450: the portrait window, five star centres, the level plaque
+private const val HC_W = 300f
+private const val HC_H = 450f
+private val HC_STARS = floatArrayOf(91f, 120f, 150f, 179f, 208f)
+
 @Composable
 private fun HeroCard(d: HeroDef, h: OwnedHero, leading: Boolean, onClick: () -> Unit) {
-    val c = Color(d.rarity.color)
-    Column(Modifier.background(Color(0xFF1E1A24), RoundedCornerShape(10.dp)).border(2.dp, if (leading) CrownGold else c.copy(alpha = 0.7f), RoundedCornerShape(10.dp))
-        .clickable(onClick = onClick).padding(8.dp).testTag("hero_${d.key}"), horizontalAlignment = Alignment.CenterHorizontally) {
+    androidx.compose.foundation.layout.BoxWithConstraints(
+        Modifier.fillMaxWidth().aspectRatio(HC_W / HC_H).clickable(onClick = onClick).testTag("hero_${d.key}")
+    ) {
+        val w = maxWidth; val ht = maxHeight
+        fun bx(x0: Float, y0: Float, x1: Float, y1: Float) =
+            Modifier.offset(x = w * (x0 / HC_W), y = ht * (y0 / HC_H)).size(w * ((x1 - x0) / HC_W), ht * ((y1 - y0) / HC_H))
+        Image(painterResource(cardArt(d.rarity)), null, contentScale = ContentScale.FillBounds, modifier = Modifier.matchParentSize())
+        // the portrait fills the card's window
         val art = heroArt(d.key)
-        if (art != 0) {
-            Image(painterResource(art), d.name, contentScale = ContentScale.Crop,
+        Box(bx(46f, 66f, 256f, 276f).clip(RoundedCornerShape(3.dp)), contentAlignment = Alignment.Center) {
+            if (art != 0) Image(painterResource(art), d.name, contentScale = ContentScale.Crop,
                 colorFilter = if (h.summoned) null else ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) }),
-                alpha = if (h.summoned) 1f else 0.6f,
-                modifier = Modifier.size(64.dp).clip(RoundedCornerShape(8.dp)).border(1.dp, c.copy(alpha = 0.8f), RoundedCornerShape(8.dp)))
-        } else {
-            Box(Modifier.size(48.dp).background(c.copy(alpha = if (h.summoned) 0.35f else 0.12f), RoundedCornerShape(24.dp)), contentAlignment = Alignment.Center) {
-                Text(d.icon, fontSize = 24.sp)
-            }
+                alpha = if (h.summoned) 1f else 0.55f, modifier = Modifier.fillMaxSize())
+            else Text(d.icon, fontSize = 30.sp)
         }
-        Text(d.name.substringBefore(","), color = if (h.summoned) ParchmentIvory else WeatheredAsh, fontSize = 11.sp, textAlign = TextAlign.Center, maxLines = 2)
-        Text(if (h.summoned) "★".repeat(h.stars) + " Lv ${h.level}" else "${h.shards}/${Heroes.starCost(d, 1)} shards",
-            color = c, fontSize = 10.sp)
-        if (leading) Text("LEADING", color = CrownGold, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+        // name across the foot of the portrait
+        Text(d.name.substringBefore(","), color = if (h.summoned) ParchmentIvory else WeatheredAsh, fontSize = 10.sp,
+            fontWeight = FontWeight.Bold, maxLines = 1, textAlign = TextAlign.Center,
+            modifier = bx(46f, 250f, 256f, 276f).background(Color(0xAA000000)).wrapContentHeight(Alignment.CenterVertically))
+        // the painted stars: the ones not earned yet are darkened
+        HC_STARS.forEachIndexed { i, cx ->
+            if (i >= h.stars) Box(bx(cx - 12f, 296f, cx + 12f, 320f).clip(CircleShape).background(Color(0xB80B0806)))
+        }
+        Box(bx(70f, 322f, 232f, 352f), contentAlignment = Alignment.Center) {
+            Text(
+                if (h.summoned) "Lv. ${h.level} / ${d.rarity.maxLevel}" else "${h.shards}/${Heroes.starCost(d, 1)} shards",
+                color = Color(0xFFF2E6C8), fontSize = 10.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif, maxLines = 1
+            )
+        }
+        if (leading) Text("LEADING", color = Color(0xFF1A120B), fontSize = 8.sp, fontWeight = FontWeight.Bold,
+            modifier = Modifier.align(Alignment.TopStart).offset(x = w * (40f / HC_W), y = ht * (64f / HC_H))
+                .background(CrownGold, RoundedCornerShape(3.dp)).padding(horizontal = 4.dp))
     }
 }
 

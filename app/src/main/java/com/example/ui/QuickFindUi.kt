@@ -116,7 +116,7 @@ fun BoxScope.QuickFindPanel(
             // part 137: the painted frame (stretched by its edges), painted title, tabs, rows and Go buttons
             Box(Modifier.fillMaxHeight().width(350.dp)) {
             QfFrame(Modifier.matchParentSize())
-            Column(Modifier.fillMaxSize().padding(start = 30.dp, end = 30.dp, top = 50.dp, bottom = 50.dp)) {
+            Column(Modifier.fillMaxSize().padding(start = 22.dp, end = 22.dp, top = 44.dp, bottom = 46.dp)) {
                 Image(painterResource(R.drawable.qf_title), "Overview", contentScale = ContentScale.Fit,
                     modifier = Modifier.fillMaxWidth(0.7f).height(40.dp).align(Alignment.CenterHorizontally))
                 Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -188,9 +188,9 @@ private fun QfFrame(modifier: Modifier) {
     val d = androidx.compose.ui.platform.LocalDensity.current
     Canvas(modifier) {
         val sw = img.width; val sh = img.height
-        // source borders (qf_frame.webp 600 x 1078): left 108, right 120, top 176, bottom 171
-        val sl = 108; val sr = 120; val st = 176; val sb = 171
-        val dl = with(d) { 36.dp.toPx() }.toInt(); val dr = (dl * sr / sl.toFloat()).toInt()
+        // source borders (qf_frame.webp 600 x 1067, the thin frame): left 51, right 51, top 248, bottom 161
+        val sl = 51; val sr = 51; val st = 248; val sb = 161
+        val dl = with(d) { 22.dp.toPx() }.toInt(); val dr = (dl * sr / sl.toFloat()).toInt()
         val dt = (dl * st / sl.toFloat()).toInt(); val db = (dl * sb / sl.toFloat()).toInt()
         val w = size.width.toInt(); val h = size.height.toInt()
         val xs = intArrayOf(0, sl, sw - sr, sw); val ys = intArrayOf(0, st, sh - sb, sh)

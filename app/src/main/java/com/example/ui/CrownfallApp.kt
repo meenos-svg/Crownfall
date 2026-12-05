@@ -835,6 +835,16 @@ fun CrownfallMainShell(
                                             .padding(bottom = if (fullBleed) innerPadding.calculateBottomPadding() else 0.dp)
                                             .padding(start = 8.dp, bottom = 8.dp))
                                 }
+                                // Part 138: Rise of the Citadel floats over the city and realm for new lords (days 1-10)
+                                val riseState by viewModel.rise.collectAsStateWithLifecycle()
+                                val riseWindow = emp.createdAtMs == 0L || System.currentTimeMillis() - emp.createdAtMs < 10L * 86_400_000L
+                                LaunchedEffect(riseWindow) { if (riseWindow) viewModel.loadRise() }
+                                if ((selectedTab == 0 || selectedTab == 1) && riseWindow && riseState?.open != false) {
+                                    RiseFloatingButton(riseState, nowEpochMs, onClick = { riseOpen = true },
+                                        modifier = Modifier.align(Alignment.BottomEnd)
+                                            .padding(bottom = if (fullBleed) innerPadding.calculateBottomPadding() else 0.dp)
+                                            .padding(end = 8.dp, bottom = 268.dp))
+                                }
                                 // Part 134: Lord skill quick-cast on the city and realm screens
                                 if (selectedTab == 0 || selectedTab == 1) {
                                     LordSkillHudButton(

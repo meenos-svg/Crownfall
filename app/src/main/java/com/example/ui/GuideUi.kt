@@ -1,5 +1,15 @@
 package com.example.ui
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -103,5 +113,41 @@ fun RiseScreen(st: RiseState?, nowMs: Long, onLoad: () -> Unit, onClaim: (Int, S
                 }
             }
         }
+    }
+}
+
+/** Rewards waiting in Rise of the Citadel: finished-but-unclaimed tasks in open days, and reached milestones. */
+fun riseClaimable(st: com.example.data.RiseState?): Int {
+    if (st == null || !st.open) return 0
+    val tasks = st.days.filter { it.open }.sumOf { d -> d.tasks.count { it.done && !it.claimed } }
+    val miles = st.milestones.count { !it.claimed && st.points >= it.at }
+    return tasks + miles
+}
+
+/** The floating Rise of the Citadel button on the main screen (part 138): castle medallion, day, countdown, red badge. */
+@Composable
+fun RiseFloatingButton(st: com.example.data.RiseState?, nowMs: Long, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val ready = riseClaimable(st)
+    val pulse by androidx.compose.animation.core.rememberInfiniteTransition(label = "rise").animateFloat(
+        1f, if (ready > 0) 1.08f else 1f,
+        androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(700), androidx.compose.animation.core.RepeatMode.Reverse), label = "p")
+    Column(modifier.clickable(onClick = onClick).testTag("rise_float"), horizontalAlignment = Alignment.CenterHorizontally) {
+        androidx.compose.foundation.layout.Box(Modifier.size(58.dp).graphicsLayer { scaleX = pulse; scaleY = pulse }) {
+            androidx.compose.foundation.layout.Box(
+                Modifier.matchParentSize().clip(CircleShape)
+                    .border(2.5.dp, androidx.compose.ui.graphics.Brush.linearGradient(listOf(Color(0xFFFFE8A0), CrownGold, Color(0xFF7A5A20))), CircleShape)
+            ) {
+                Image(painterResource(com.example.R.drawable.thumb_citadel), "Rise of the Citadel", contentScale = ContentScale.Crop,
+                    modifier = Modifier.matchParentSize().padding(3.dp).clip(CircleShape))
+            }
+            if (ready > 0) androidx.compose.foundation.layout.Box(
+                Modifier.align(Alignment.TopEnd).size(20.dp).clip(CircleShape).background(Color(0xFFD7263D)).border(1.dp, Color.White, CircleShape),
+                contentAlignment = Alignment.Center
+            ) { Text(if (ready > 9) "9+" else "$ready", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold) }
+        }
+        Text("Rise", color = CrownGold, fontSize = 11.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif,
+            modifier = Modifier.background(Color(0xCC0B0806), RoundedCornerShape(6.dp)).padding(horizontal = 6.dp))
+        if (st != null && st.open) Text("Day ${st.day.coerceAtMost(7)}/7 • ${formatCountdown(st.closesAtMs - nowMs)}", color = ParchmentIvory, fontSize = 9.sp,
+            modifier = Modifier.background(Color(0xAA0B0806), RoundedCornerShape(4.dp)).padding(horizontal = 4.dp))
     }
 }

@@ -102,11 +102,16 @@ object Gear {
         Math.round(GearRarity.of(grade).forgeGold * (1.0 - e.forgeLevel.coerceIn(1L, 25L) / 100.0))   // -1% per Forge level (part 56)
 
     /** Why a piece of this grade can't be forged now, or null. */
-    fun forgeBlocker(e: PlayerEmpire, grade: Int, armorySize: Int = 0): String? {
+    fun forgeBlocker(e: PlayerEmpire, grade: Int, armorySize: Int = 0, slot: GearSlot? = null): String? {
         val r = GearRarity.of(grade)
+        val fam = slot?.let { Loot.slotFamily(it) }
+        val famNeed = Loot.familyCost(grade)
         return when {
             Lord.level(e.honor) < r.lordLevel -> "${r.title} needs Lord Lv ${r.lordLevel}"
             materials(e, grade) < MATERIALS_PER_FORGE -> "Needs $MATERIALS_PER_FORGE grade-$grade materials (have ${materials(e, grade)})"
+            fam != null && Loot.have(e, fam.key) < famNeed ->
+                "Needs $famNeed ${fam.title} (have ${Loot.have(e, fam.key)}): hunt ${fam.monster} monsters"
+            grade >= 5 && Loot.have(e, Loot.SIGIL) < 1 -> "Needs a Sovereign Sigil: only the Sovereign Behemoth drops them"
             e.gold < forgeGold(e, grade) -> "Needs ${"%,d".format(forgeGold(e, grade))} Gold"
             armorySize >= 60 -> "Armory full (60): dismantle some pieces"
             else -> null

@@ -233,7 +233,8 @@ fun CrownfallMainShell(
         val upkeep by viewModel.upkeep.collectAsStateWithLifecycle()
         ItemsScreen(empire = empire, upkeepPerHour = upkeep, onLoad = viewModel::loadUpkeep, onOpenCrate = viewModel::openCrates,
             onUseItem = { item, arg -> viewModel.buyGemItem(item, arg, useItem = true) },
-            onOpenStore = { gemShopOpen = true }, onDismiss = { bagOpen = false })
+            onOpenStore = { gemShopOpen = true }, onDismiss = { bagOpen = false },
+            lootLog = viewModel.lootLog.collectAsStateWithLifecycle().value, onLoadLootLog = viewModel::loadLootLog)
     }
     if (allianceTechOpen && empire != null) {
         val tech by viewModel.allianceTech.collectAsStateWithLifecycle()
@@ -753,6 +754,8 @@ fun CrownfallMainShell(
                                         onLoadWyrmShop = viewModel::loadWyrmShop,
                                         onBuyWyrm = { viewModel.buyWyrmItem(it) },
                                         onSetCosmetics = viewModel::setCosmetics,
+                                        lootPreview = viewModel.lootPreview.collectAsStateWithLifecycle().value,
+                                        onLoadLoot = viewModel::loadLootPreview,
                                         onScoutCastle = viewModel::scoutCastle,
                                         hudPadding = if (fullBleed) innerPadding else PaddingValues(0.dp),
                                         questsBadge = com.example.data.Daily.badge(emp, nowEpochMs),

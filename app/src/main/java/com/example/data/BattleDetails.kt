@@ -30,6 +30,11 @@ class BattleDetails(private val d: JsonObject) {
     val defTile get() = xy("def_tile") ?: defXY?.let { (x, y) -> x * 6 + 3 to y * 6 + 3 }
     /** A solo monster hunt: its loot went into the bag as crates (part 79). */
     val monster: Boolean get() = obj("monster") != null
+    /** Everything the hunt dropped (part 138), and the one-time first-kill bonus. Empty for older reports. */
+    val monsterLoot: List<LootDrop> get() = Loot.parseDrops(obj("monster")?.get("loot"))
+    val firstKill: List<LootDrop> get() = Loot.parseDrops(obj("monster")?.get("first"))
+    /** The boss rally's MVP (part 138), or null. */
+    val bossMvp: String? get() = (obj("boss")?.get("mvp") as? JsonPrimitive)?.contentOrNull
     val attSent get() = troops("att_sent")
     val attLeft get() = troops("att_left")
     val defBefore get() = troops("def_before")

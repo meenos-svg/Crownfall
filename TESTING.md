@@ -1210,3 +1210,15 @@ Most need a second Google account (a friend or a second phone).
 5. GROWTH: tracks by category (Troops & Combat, Economy, Power & Heroes, Alliance), ready ones first; claiming moves the track to its next tier.
 6. Go buttons: buildings open on the city, troops open their hall, research opens the Academy, monsters/gathering go to the realm, alliance/heroes/arena/tavern open their screens.
 7. City: a quest bar at the bottom-left shows the next Main Quest (or one to claim); Go / Claim work from it, tapping its text opens Quests.
+
+## Loot Engine (SQL 138, app + SQL)
+
+1. Tap a monster on the realm map: the sheet lists **Possible drops** with amounts, chances and rarity colours; a level you've never beaten shows a gold "First kill" block on top.
+2. Beat it: the battle report shows every drop (and the first-kill bonus). Beat the same level again: no first-kill block.
+3. Family materials: Lv 1/6/11.. drop Beast Hide, Lv 2/7/.. Stolen Silver, Lv 3/8/.. Harpy Feather, Lv 4/9/.. Golem Ore, Lv 5/10/.. Outpost Rune.
+4. Armory → Forge: grade 2+ shows the slot's family material cost (2/4/6/8); without enough, forging says which monster to hunt. Grade 1 needs none.
+5. Grade 5 asks for a Sovereign Sigil (tier-5 boss only).
+6. Boss sheet lists each member's drops plus the MVP extras; after a win, alliance chat names the MVP.
+7. Items → Loot Log shows your last 50 drops, newest first, coloured by best rarity.
+8. A lucky Legendary/Sovereign drop (e.g. grade-4 material from a Lv 21+ monster) posts a Herald line in realm chat and alliance chat.
+9. Empty a resource tile: sometimes a material and/or a random family material (shown in the Loot Log).

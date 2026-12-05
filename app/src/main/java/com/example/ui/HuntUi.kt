@@ -54,8 +54,14 @@ fun SpawnSheet(
     onHunt: () -> Unit,
     onGather: () -> Unit,
     onRally: (tenMinutes: Boolean) -> Unit,
-    onDismiss: () -> Unit
+    onDismiss: () -> Unit,
+    lootPreview: Map<String, List<com.example.data.LootChance>> = emptyMap(),
+    onLoadLoot: (String, Int) -> Unit = { _, _ -> }
 ) {
+    // part 138: the drop table for this spawn (tiles: what emptying it can add)
+    val lootKey = when { spawn.isMonster -> "MONSTER"; spawn.isBoss -> "BOSS"; else -> "GATHER" } + ":" + spawn.level
+    androidx.compose.runtime.LaunchedEffect(lootKey) { onLoadLoot(lootKey.substringBefore(':'), spawn.level) }
+    val drops = lootPreview[lootKey]
     val stamina = Stamina.now(empire, nowEpochMs)
     val gx = spawn.gridX.toLong(); val gy = spawn.gridY.toLong()
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
@@ -78,10 +84,7 @@ fun SpawnSheet(
                     val unlocked = Monsters.unlocked(empire, lv)
                     Line("Power", formatCompact(spawn.power))
                     Line("Weak to", "${weak.displayName} (takes 1.25x from them)")
-                    Line("Lord XP", formatCompact(Monsters.xp(lv)))
-                    Line("Crate", "${formatCompact(Monsters.crate(lv) / 2)} Food + ${formatCompact(Monsters.crate(lv) - Monsters.crate(lv) / 2)} Wood")
-                    Line("Speed-ups", "${Monsters.speedupCount(lv)}x ${Monsters.speedupMinutes(lv)}m")
-                    Line("Materials", Monsters.materialsText(lv))
+                    PossibleDrops(drops)
                     Text("Every fallen troop goes to the hospital. Costs $cost stamina. $staminaLine", color = WeatheredAsh,
                         style = MaterialTheme.typography.bodySmall)
                     val why = when {
@@ -98,9 +101,10 @@ fun SpawnSheet(
                     Line("Boss tier", "${b.tier}")
                     Line("Power", formatCompact(b.power))
                     Line("Recommended", b.recommended)
-                    Line("Each member's loot", "${formatCompact(b.res)} resources, ${b.speedCount}x ${b.speedMin}m, ${b.mats}")
-                    Line("Lord XP", formatCompact(b.xp))
                     Line("Alliance chest", "${b.chest} chest to every member")
+                    PossibleDrops(drops)
+                    Text("Each member's drops scale with their share of the rally (0.5x to 2x).", color = WeatheredAsh,
+                        style = MaterialTheme.typography.bodySmall)
                     Text("Alliance rally only, at least 2 members. Leader ${Bosses.LEADER_STAMINA} stamina, joiners ${Bosses.JOINER_STAMINA} " +
                         "(back if it's called off). $staminaLine", color = WeatheredAsh, style = MaterialTheme.typography.bodySmall)
                     val why = when {
@@ -121,8 +125,9 @@ fun SpawnSheet(
                     Line("Left", "${formatCompact(spawn.remaining)} / ${formatCompact(spawn.reserve)}")
                     Line("Gathering", "${formatCompact(Math.round(Tiles.ratePerSec(res) * 3600))} an hour before buffs")
                     Line("Full clear", formatCountdown(Tiles.gatherSecs(res, spawn.remaining, 0.0) * 1000))
-                    Text("Your army brings home what it can carry. Emptying the tile gives +10% and a chance at a forge material; " +
+                    Text("Your army brings home what it can carry. Emptying the tile gives +10% and a roll on the drops below; " +
                         "a half-gathered tile vanishes after 30 idle minutes.", color = WeatheredAsh, style = MaterialTheme.typography.bodySmall)
+                    PossibleDrops(drops)
                     val why = when {
                         visiting -> "Gather from your home realm."
                         spawn.gatherer != null -> "Someone is already gathering here."

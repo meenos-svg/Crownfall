@@ -104,6 +104,18 @@ fun BattleReportScreen(log: BattleLog, myUid: String, starred: Boolean, onStar: 
                             color = WinGreen, fontSize = 15.sp, modifier = Modifier.fillMaxWidth().padding(10.dp), textAlign = TextAlign.Center)
                         else res.forEachIndexed { i, (ic, n, v) -> PaperRow(ic, n, (if (lost && v > 0) "-" else "") + "%,d".format(v), shaded = i % 2 == 1) }
                     }
+                    // ---- part 138: everything the hunt dropped, and the first-kill bonus
+                    if (d.monsterLoot.isNotEmpty() || d.firstKill.isNotEmpty()) {
+                        TanHeader("Loot")
+                        PaperPanel {
+                            (d.monsterLoot.filter { !it.item.startsWith("CRATE_") } + d.firstKill).forEachIndexed { i, x ->
+                                PaperRow(com.example.data.Loot.icon(x.item),
+                                    (if (x.rarity >= 3) "${com.example.data.Loot.rarityName(x.rarity)} • " else "") + x.label +
+                                        (if (x in d.firstKill) " (first kill)" else ""),
+                                    "×" + "%,d".format(x.qty), shaded = i % 2 == 1)
+                            }
+                        }
+                    }
                     if (!harvest) {
 
                     // ---- attacker VS defender

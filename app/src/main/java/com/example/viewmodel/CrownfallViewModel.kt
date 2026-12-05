@@ -765,6 +765,18 @@ class CrownfallViewModel(
     val upkeep: StateFlow<Double?> = _upkeep
     fun loadUpkeep() { viewModelScope.launch { empireRepository.myUpkeep().onSuccess { _upkeep.value = it } } }
 
+    // Loot (part 138): "Possible drops" by "SOURCE:level", and the Loot Log.
+    private val _lootPreview = MutableStateFlow<Map<String, List<com.example.data.LootChance>>>(emptyMap())
+    val lootPreview: StateFlow<Map<String, List<com.example.data.LootChance>>> = _lootPreview
+    fun loadLootPreview(source: String, level: Int) {
+        viewModelScope.launch {
+            empireRepository.lootPreview(source, level).onSuccess { list -> _lootPreview.value = _lootPreview.value + ("$source:$level" to list) }
+        }
+    }
+    private val _lootLog = MutableStateFlow<List<com.example.data.LootLogEntry>?>(null)
+    val lootLog: StateFlow<List<com.example.data.LootLogEntry>?> = _lootLog
+    fun loadLootLog() { viewModelScope.launch { empireRepository.myLootLog().onSuccess { _lootLog.value = it } } }
+
     fun openCrates(res: String, size: Long, count: Int?) {
         runAction {
             empireRepository.openCrates(res, size, count)

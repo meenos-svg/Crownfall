@@ -3,7 +3,7 @@
 Every SQL change the game's server needs, in the order to run it.
 
 **Rebuilding from scratch** (for example a new Supabase project): open SQL Editor and run the files
-`01` → `137` in order, one per query. A few are long, so run each one on its own and wait for "Success".
+`01` → `138` in order, one per query. A few are long, so run each one on its own and wait for "Success".
 
 **After running:**
 - `13_scheduler.sql` turns on the **pg_cron** extension itself. If it complains, enable pg_cron under Database → Extensions and run it again.
@@ -132,3 +132,4 @@ throwaway project, never on the live game.
 | 135 | **Command Sanctum** (stage 3): new building on the central plaza, Castle 6, levels 1-25; -0.4% Lord skill cooldown per level (`cf_skill_cdr`) |
 | 136 | **Talent passives wired**: stamina recovery, troop load, monster march speed and damage, heal cost and speed, trap building speed, castle defenders' DEF, siege vs walls; Sanctuary's +20% Mage damage |
 | 137 | **Main & Growth Quests**: every chapter task claims its own reward (Core quest = the Castle task); chapter reward pays any unclaimed ones; 17 Growth tracks (troops & combat, economy, power & heroes, alliance) with tiered rewards: my_growth / claim_growth / claim_chapter_task |
+| 138 | **Loot Engine**: every monster, boss and emptied tile rolls from one `loot_tables` table (tunable live) via `cf_roll_loot`; family materials (Beast Hide, Stolen Silver, Harpy Feather, Golem Ore, Outpost Rune) needed to forge grade 2+; Sovereign Sigil (tier-5 boss only) needed for grade 5; rare finished gear drops; bad-luck protection; first-kill bonus per monster level; boss loot by rally share + MVP roll; VIP luck; `loot_events` multipliers; `loot_log` (last 50) via `my_loot_log`; `loot_preview` for the app; lucky Legendary+ drops announced in realm and alliance chat |

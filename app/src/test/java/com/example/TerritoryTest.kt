@@ -13,7 +13,8 @@ class TerritoryTest {
 
     @Test fun bannersCover9x9Tiles() {
         assertEquals(129, Territory.tileOf(21))
-        assertTrue(Territory.covers(b, 21, 21)); assertFalse(Territory.covers(b, 22, 21))   // square 22 is tile 135: 6 tiles off
+        // part 140: a banner claims 2 squares each way (5 x 5)
+        assertTrue(Territory.covers(b, 21, 21)); assertTrue(Territory.covers(b, 23, 19)); assertFalse(Territory.covers(b, 24, 21))
     }
 
     @Test fun ownTurfOnly() {
@@ -32,5 +33,16 @@ class TerritoryTest {
     @Test fun mineName() {
         assertEquals("Alliance Wood Mine", WorldSpawn(kind = "TILE", resource = "TIMBER", allianceId = "A").name)
         assertEquals("Stone tile Lv 3", WorldSpawn(kind = "TILE", resource = "STONE", level = 3).name)
+    }
+
+    @Test fun strongholdTurfAndTouchingBanners() {
+        val sh = listOf(201L to 114L)
+        assertTrue(Territory.inTurf(emptyList(), "A", 207, 108, sh))     // 6 squares out: still ours
+        assertFalse(Territory.inTurf(emptyList(), "A", 208, 114, sh))    // 7 out: not
+        assertTrue(Territory.touchesLand(emptyList(), "A", 210, 114, sh))  // banner land would touch the stronghold's
+        assertFalse(Territory.touchesLand(emptyList(), "A", 211, 114, sh))
+        assertTrue(Territory.touchesLand(emptyList(), "A", 50, 50))       // no land yet: anywhere
+        assertTrue(Territory.touchesLand(listOf(b), "A", 26, 21))          // next to our banner at square 21
+        assertFalse(Territory.touchesLand(listOf(b), "A", 27, 21))
     }
 }

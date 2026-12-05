@@ -800,7 +800,8 @@ fun CrownfallMainShell(
                                         onDelete = viewModel::deleteMail,
                                         onSend = viewModel::sendMail,
                                         composeTo = mailComposeTo,
-                                        onComposeConsumed = { mailComposeTo = null }
+                                        onComposeConsumed = { mailComposeTo = null },
+                                        onClose = { selectedTab = 0 }
                                     )
                                 }
                                 // Part 134: Lord skill quick-cast on the city and realm screens

@@ -45,7 +45,11 @@ enum class GemItem(
     VIP_1000("⭐", "1,000 VIP Points", "Adds 1,000 VIP points (10% off).", 900, "Other"),
     RATION_SEAL("🍞", "Ration Seal", "-10% army Food upkeep for 24 h.", 300, "Other", honor = 15_000),
     BUILDER_HAMMER("🔨", "2nd Builder Hammer", "A second construction queue for 48 h (free forever at VIP 6).", 250, "Other", honor = 12_000),
-    TALENT_RESET("📕", "Talent Reset Tome", "Refunds every Lord Talent point.", 1_000, "Other", honor = 40_000);
+    TALENT_RESET("📕", "Talent Reset Tome", "Refunds every Lord Talent point.", 1_000, "Other", honor = 40_000),
+    PROD_BOOST_1D("📈", "Production Boost (1 day)", "+25% food, wood, stone and gold from your estate for 24 h. Using another adds its time.", 400, "Boosts", honor = 20_000),
+    PROD_BOOST_7D("📈", "Production Boost (7 days)", "+25% food, wood, stone and gold from your estate for 7 days. Using another adds its time.", 2_000, "Boosts"),
+    TRAIN_BOOST_1D("🎖", "Training Boost (1 day)", "+30% troop training speed for 24 h, on top of the training-speed cap. Using another adds its time.", 600, "Boosts", honor = 30_000),
+    TRAIN_BOOST_7D("🎖", "Training Boost (7 days)", "+30% troop training speed for 7 days, on top of the training-speed cap. Using another adds its time.", 3_000, "Boosts");
 
     val direct get() = usedFrom == null
 
@@ -53,7 +57,7 @@ enum class GemItem(
     val stockable get() = section != "Speed-ups" && section != "Typed speed-ups" && !name.startsWith("VIP_")
 
     companion object {
-        val SECTIONS = listOf("Protection", "War buffs", "Teleports", "Marches", "Speed-ups", "Typed speed-ups", "Other")
+        val SECTIONS = listOf("Boosts", "Protection", "War buffs", "Teleports", "Marches", "Speed-ups", "Typed speed-ups", "Other")
     }
 }
 
@@ -79,5 +83,15 @@ object GemShop {
         if (e.cloakUntilMs > nowMs) add("🌫 Cloak ${formatCountdown(e.cloakUntilMs - nowMs)}")
         if (e.hammerUntilMs > nowMs) add("🔨 2nd builder ${formatCountdown(e.hammerUntilMs - nowMs)}")
         if (e.rationUntilMs > nowMs) add("🍞 -10% upkeep ${formatCountdown(e.rationUntilMs - nowMs)}")
+        if (e.prodBoostUntilMs > nowMs) add("📈 +${Boosts.PROD_PCT}% production ${formatCountdown(e.prodBoostUntilMs - nowMs)}")
+        if (e.trainBoostUntilMs > nowMs) add("🎖 +${Boosts.TRAIN_PCT}% training ${formatCountdown(e.trainBoostUntilMs - nowMs)}")
     }
+}
+
+/** Production and Training Boosts (part 139, cf_boost_pct): on top of the stat ceilings. */
+object Boosts {
+    const val PROD_PCT = 25L
+    const val TRAIN_PCT = 30L
+    fun prodPct(e: PlayerEmpire?, nowMs: Long = System.currentTimeMillis()): Long = if ((e?.prodBoostUntilMs ?: 0L) > nowMs) PROD_PCT else 0L
+    fun trainPct(e: PlayerEmpire?, nowMs: Long = System.currentTimeMillis()): Long = if ((e?.trainBoostUntilMs ?: 0L) > nowMs) TRAIN_PCT else 0L
 }

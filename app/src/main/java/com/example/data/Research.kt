@@ -291,6 +291,10 @@ object Research {
                 ResearchType.DRILL_DOCTRINE -> minOf(it, StatCaps.TRAIN_SPEED.toLong())
                 else -> it
             }
+        } + when (type) {   // boost items (part 139) ride on top of the ceilings
+            ResearchType.DRILL_DOCTRINE -> Boosts.trainPct(empire)
+            ResearchType.FOOD_YIELD, ResearchType.TIMBER_YIELD, ResearchType.STONE_YIELD, ResearchType.GOLD_YIELD -> Boosts.prodPct(empire)
+            else -> 0L
         }
 
     /** Cost to reach [level]. Same as cf_node_cost (and cf_research_cost for Mastery). */

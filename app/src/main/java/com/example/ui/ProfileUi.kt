@@ -1,5 +1,7 @@
 package com.example.ui
 
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.ui.draw.alpha
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -314,11 +316,13 @@ private fun ProfileBody(
             AllianceBanner(
                 tag = profile.allianceTag,
                 color = if (ally || isMe) Color(0xFF1F3A6B) else BannerRed,
-                modifier = Modifier.align(Alignment.TopCenter).fillMaxWidth(0.42f).fillMaxHeight(0.62f)
+                modifier = (if (empire != null) Modifier.align(Alignment.TopEnd).padding(end = 40.dp) else Modifier.align(Alignment.TopCenter))
+                    .fillMaxWidth(0.42f).fillMaxHeight(0.62f)
             )
             Image(painterResource(skin.res), "Lord ${profile.username}", contentScale = ContentScale.Fit,
                 alignment = Alignment.BottomCenter,
-                modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(0.86f).fillMaxHeight(0.94f)
+                modifier = Modifier.align(if (empire != null) Alignment.BottomEnd else Alignment.BottomCenter)
+                    .fillMaxWidth(if (empire != null) 0.72f else 0.86f).fillMaxHeight(0.94f)
                     .let { if (isMe) it.clickable(onClick = onLord) else it }.testTag("profile_lord"))
             if (isMe) {
                 Text("⇄ Change lord", color = ProfileGold, fontSize = 12.sp, fontWeight = FontWeight.Bold,
@@ -332,10 +336,9 @@ private fun ProfileBody(
                     modifier = Modifier.align(Alignment.TopCenter).padding(top = 6.dp)
                         .background(Color(0xAA000000), RoundedCornerShape(6.dp)).padding(horizontal = 8.dp, vertical = 2.dp))
             }
-            val tile = (maxHeight * 0.17f).coerceAtMost(86.dp).coerceAtLeast(56.dp)
             if (empire != null) {
-                GearColumn(LeftSlots, empire, tile, onGear, Modifier.align(Alignment.CenterStart).padding(start = 10.dp))
-                GearColumn(RightSlots, empire, tile, onGear, Modifier.align(Alignment.CenterEnd).padding(end = 10.dp))
+                // part 137: all six pieces in one painted column down the left
+                PaintedGearColumn(empire, maxHeight * 0.97f, onGear, Modifier.align(Alignment.CenterStart).padding(start = 6.dp))
             } else {
                 // another lord: their face in a small frame, war record at a glance
                 Column(Modifier.align(Alignment.TopStart).padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -348,29 +351,23 @@ private fun ProfileBody(
                     MiniStat("Rallies", "${profile.ralliesJoined}")
                 }
             }
-            // power ribbon across the lord's knees
-            PowerRibbon(profile.power, Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp))
         }
 
-        // ---- red banner: rank, level, title progress, id, motto
-        RankBanner(profile, motto, isMe, onEditMotto, if (isMe) empire else null)
+        // ---- painted stats panel (part 137): power, kills, honor | level, title, stamina; then id and motto
+        ProfileStatsPanel(profile, if (isMe) empire else null)
+        IdAndMotto(profile, motto, isMe, onEditMotto)
 
-        // ---- bottom row
-        Row(
+        // ---- bottom row: the painted action bar on your own profile; Mail / Invite on another lord's
+        if (isMe) {
+            val free = empire?.let { Lord.pointsFree(it) } ?: 0L
+            ProfileActionBar(free, onRecord, onTalents, onRankings, onAvatar, onSettings)
+        } else Row(
             Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.SpaceEvenly
         ) {
             RoundAction("⚔", "War Record", onClick = onRecord)
-            if (isMe) {
-                val free = empire?.let { Lord.pointsFree(it) } ?: 0L
-                RoundAction("✦", if (free > 0) "Talents: $free" else "Talents", highlight = free > 0, onClick = onTalents)
-                RoundAction("🏆", "Rankings", onClick = onRankings)   // part 102: Heroes is on the bottom bar now
-                RoundAction("🎭", "Avatar", onClick = onAvatar)
-                RoundAction("⚙", "Settings", onClick = onSettings)
-            } else {
-                if (!profile.isBot) RoundAction("✉", "Mail", onClick = onMail)
-                if (canInvite) RoundAction("🤝", "Invite", onClick = onInvite)
-            }
+            if (!profile.isBot) RoundAction("✉", "Mail", onClick = onMail)
+            if (canInvite) RoundAction("🤝", "Invite", onClick = onInvite)
         }
     }
 }
@@ -400,10 +397,157 @@ private fun AllianceBanner(tag: String?, color: Color, modifier: Modifier) {
     }
 }
 
+// profile_gearcol.webp, 410 x 1360: the six stone faces, top to bottom
+private const val COL_W = 410f
+private const val COL_H = 1360f
+private val COL_FACES = listOf(168f to 296f, 346f to 474f, 523f to 650f, 700f to 830f, 880f to 1008f, 1058f to 1192f)
+private const val COL_X0 = 90f
+private const val COL_X1 = 322f
+private val ColumnSlots = listOf(GearSlot.MAIN_HAND, GearSlot.HELMET, GearSlot.CHEST, GearSlot.OFF_HAND, GearSlot.BOOTS, GearSlot.ACCESSORY)
+
+/** All six worn pieces in the painted column: a glow in the grade's colour, the piece, its grade underneath. */
 @Composable
-private fun GearColumn(slots: List<GearSlot>, e: PlayerEmpire, tile: androidx.compose.ui.unit.Dp, onGear: (GearSlot) -> Unit, modifier: Modifier) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        slots.forEach { GearTile(it, e, tile) { onGear(it) } }
+private fun PaintedGearColumn(e: PlayerEmpire, height: androidx.compose.ui.unit.Dp, onGear: (GearSlot) -> Unit, modifier: Modifier) {
+    val h = height.coerceAtMost(560.dp)
+    val w = h * (COL_W / COL_H)
+    Box(modifier.size(w, h)) {
+        Image(painterResource(R.drawable.profile_gearcol), null, contentScale = ContentScale.FillBounds, modifier = Modifier.matchParentSize())
+        ColumnSlots.forEachIndexed { i, slot ->
+            val (y0, y1) = COL_FACES[i]
+            val r = Gear.rarity(e, slot)
+            val empty = r == GearRarity.UNFORGED
+            val c = Color(r.color)
+            val fw = w * ((COL_X1 - COL_X0) / COL_W); val fh = h * ((y1 - y0) / COL_H)
+            Box(
+                Modifier.offset(x = w * (COL_X0 / COL_W), y = h * (y0 / COL_H)).size(fw, fh).clip(RoundedCornerShape(6.dp))
+                    .clickable { onGear(slot) }.testTag("gear_${slot.name.lowercase()}"),
+                contentAlignment = Alignment.Center
+            ) {
+                if (!empty) Box(Modifier.matchParentSize().background(Brush.radialGradient(listOf(c.copy(alpha = 0.45f), Color.Transparent))))
+                GearArt(slot, r, minOf(fw, fh) * 0.86f, Modifier.padding(bottom = 8.dp).let { if (empty) it.alpha(0.45f) else it })
+                Text(
+                    if (empty) slot.title else r.title,
+                    color = if (empty) WeatheredAsh else c, fontSize = 8.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                    modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Color(0x99000000)),
+                    textAlign = TextAlign.Center
+                )
+            }
+        }
+    }
+}
+
+// profile_stats.webp, 1518 x 986: the six value boxes
+private const val ST_W = 1518f
+private const val ST_H = 986f
+
+/** Power, kills, honor on the left; level (bar), title, stamina (bar, your own only) on the right. */
+@Composable
+private fun ProfileStatsPanel(profile: LordProfile, empire: PlayerEmpire?) {
+    val level = Lord.level(profile.honor)
+    val atMax = level >= Lord.MAX_LEVEL
+    val lvFrom = Lord.honorForLevel(level)
+    val lvTo = if (atMax) lvFrom else Lord.honorForLevel(level + 1)
+    val xp = if (atMax) 1f else ((profile.honor - lvFrom).toFloat() / (lvTo - lvFrom).coerceAtLeast(1)).coerceIn(0f, 1f)
+    val nextTitle = nextTitleAt(profile.honor)
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    if (empire != null) LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(1000); now = System.currentTimeMillis() } }
+    BoxWithConstraints(
+        Modifier.fillMaxWidth().padding(horizontal = 8.dp).aspectRatio(ST_W / ST_H).testTag("profile_stats")
+    ) {
+        val w = maxWidth; val h = maxHeight
+        fun bx(x0: Float, y0: Float, x1: Float, y1: Float) =
+            Modifier.offset(x = w * (x0 / ST_W), y = h * (y0 / ST_H)).size(w * ((x1 - x0) / ST_W), h * ((y1 - y0) / ST_H))
+        Image(painterResource(R.drawable.profile_stats), null, contentScale = ContentScale.FillBounds, modifier = Modifier.matchParentSize())
+        @Composable
+        fun Value(text: String, m: Modifier, color: Color = ProfileGold, size: androidx.compose.ui.unit.TextUnit = 13.sp) =
+            Box(m, contentAlignment = Alignment.Center) {
+                Text(text, color = color, fontSize = size, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif, maxLines = 1,
+                    overflow = TextOverflow.Ellipsis, style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Color.Black, blurRadius = 4f)))
+            }
+        @Composable
+        fun Bar(frac: Float, colors: List<Color>, label: String, m: Modifier) = Box(m.padding(horizontal = 6.dp, vertical = 5.dp)) {
+            Box(Modifier.matchParentSize().clip(RoundedCornerShape(4.dp)).background(Color(0xCC0B0806))) {
+                Box(Modifier.fillMaxHeight().fillMaxWidth(frac.coerceIn(0f, 1f)).background(Brush.horizontalGradient(colors)))
+            }
+            Value(label, Modifier.matchParentSize(), ParchmentIvory, 11.sp)
+        }
+        Value("%,d".format(profile.power), bx(300f, 315f, 680f, 378f))
+        Value("%,d".format(profile.troopsSlain), bx(300f, 498f, 680f, 565f))
+        Value("%,d".format(profile.honor), bx(300f, 685f, 680f, 752f))
+        Bar(xp, listOf(Color(0xFF2E6BD6), Color(0xFF6FB6FF)),
+            if (atMax) "Lv $level • max" else "Lv $level • ${formatCompact(profile.honor - lvFrom)} / ${formatCompact(lvTo - lvFrom)}",
+            bx(860f, 318f, 1355f, 380f))
+        Column(bx(860f, 492f, 1355f, 592f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            Text(profile.title, color = ProfileGold, fontSize = 14.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif, maxLines = 1)
+            Text(if (nextTitle == null) "Highest title" else "${lordTitle(nextTitle)} at ${formatCompact(nextTitle)}",
+                color = ParchmentIvory.copy(alpha = 0.7f), fontSize = 9.sp, maxLines = 1)
+        }
+        if (empire != null) {
+            val st = com.example.data.Stamina.now(empire, now)
+            val full = com.example.data.Stamina.fullInSecs(empire, now)
+            Bar(st.toFloat() / com.example.data.Stamina.MAX, listOf(Color(0xFF1F8A70), Color(0xFF7FE3C4)),
+                "$st / ${com.example.data.Stamina.MAX}" + (if (full > 0) " • full ${com.example.data.formatCountdown(full * 1000)}" else ""),
+                bx(860f, 698f, 1355f, 760f).testTag("profile_stamina"))
+        } else Value("—", bx(860f, 698f, 1355f, 760f), WeatheredAsh)
+    }
+}
+
+/** The lord's id (tap to copy) and the motto (tap to edit your own). */
+@Composable
+private fun IdAndMotto(profile: LordProfile, motto: String, isMe: Boolean, onEditMotto: () -> Unit) {
+    val clipboard = LocalClipboardManager.current
+    Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("ID: ${profile.id.take(8).uppercase(Locale.ROOT)}", color = ParchmentIvory.copy(alpha = 0.8f), fontSize = 12.sp)
+            Text("  ⧉", color = CrownGold, fontSize = 14.sp, modifier = Modifier.clickable { clipboard.setText(AnnotatedString(profile.id)) })
+            sinceText(profile.createdAt)?.let { Text("   •   $it", color = ParchmentIvory.copy(alpha = 0.6f), fontSize = 11.sp) }
+        }
+        Row(
+            Modifier.let { if (isMe) it.clickable(onClick = onEditMotto) else it },
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                when {
+                    motto.isNotBlank() -> "“$motto”"
+                    isMe -> "Tap to stitch a motto for your house…"
+                    else -> "This lord keeps their own counsel."
+                },
+                color = if (motto.isBlank()) ParchmentIvory.copy(alpha = 0.5f) else ProfileGold,
+                fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic, fontSize = 13.sp, textAlign = TextAlign.Center,
+                maxLines = 1, overflow = TextOverflow.Ellipsis
+            )
+            if (isMe) Icon(Icons.Filled.Edit, "Edit motto", tint = CrownGold.copy(alpha = 0.7f), modifier = Modifier.padding(start = 6.dp).size(13.dp))
+        }
+    }
+}
+
+// profile_actions.webp, 1752 x 595: the five painted buttons (centres), the bar's body starts at y 180
+private const val AB_W = 1752f
+private const val AB_H = 595f
+private val AB_X = floatArrayOf(332f, 600f, 873f, 1138f, 1403f)
+
+/** War Record, Talents, Rankings, Avatar, Settings: the painted bar with its crest. */
+@Composable
+private fun ProfileActionBar(
+    freePoints: Long, onRecord: () -> Unit, onTalents: () -> Unit, onRankings: () -> Unit, onAvatar: () -> Unit, onSettings: () -> Unit
+) {
+    BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(AB_W / AB_H)) {
+        val w = maxWidth
+        val top = 0.dp
+        Image(painterResource(R.drawable.profile_actions), null, contentScale = ContentScale.FillBounds, modifier = Modifier.matchParentSize())
+        val actions = listOf(onRecord to "profile_record", onTalents to "profile_talents", onRankings to "profile_rankings",
+            onAvatar to "profile_avatar", onSettings to "profile_settings")
+        actions.forEachIndexed { i, (go, tag) ->
+            Box(
+                Modifier.offset(x = w * ((AB_X[i] - 125f) / AB_W), y = top + w * (225f / AB_W))
+                    .size(w * (250f / AB_W), w * (275f / AB_W)).clip(CircleShape).clickable(onClick = go).testTag(tag)
+            )
+        }
+        if (freePoints > 0) Box(
+            Modifier.offset(x = w * ((AB_X[1] + 55f) / AB_W), y = top + w * (245f / AB_W)).size(20.dp).clip(CircleShape)
+                .background(Color(0xFFD7263D)).border(1.dp, Color.White, CircleShape),
+            contentAlignment = Alignment.Center
+        ) { Text(if (freePoints > 99) "99" else "$freePoints", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold) }
     }
 }
 

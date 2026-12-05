@@ -1,5 +1,12 @@
 package com.example.ui
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import com.example.R
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.ui.platform.testTag
@@ -101,104 +108,130 @@ fun CrownfallTopResourceHud(
     val lvTo = com.example.data.Lord.honorForLevel((level + 1).coerceAtMost(com.example.data.Lord.MAX_LEVEL))
     val xp = if (lvTo <= lvFrom) 1f else ((honor - lvFrom).toFloat() / (lvTo - lvFrom)).coerceIn(0f, 1f)
 
+    // Painted HUD (part 137): the portrait frame on the left; the resource bar and the power / VIP / gems / shield
+    // plaques on the right. The art is blank; every number is drawn here. Positions are fractions of each picture.
     Box(
         modifier = modifier
             .fillMaxWidth()
             .background(Brush.verticalGradient(listOf(Color(0xE6000000), Color(0x99000000), Color.Transparent)))
             .statusBarsPadding()
-            .padding(start = 6.dp, end = 8.dp, top = 4.dp, bottom = 10.dp)
+            .padding(start = 4.dp, end = 4.dp, top = 2.dp, bottom = 6.dp)
     ) {
         Row(verticalAlignment = Alignment.Top) {
-            // ---- portrait with keep level and lord XP
-            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(70.dp)) {
-                Box(Modifier.size(66.dp).clip(CircleShape).clickable(onClick = onAvatarClick).testTag("hud_avatar")) {
-                    Box(
-                        Modifier.fillMaxSize().clip(CircleShape)
-                            .border(BorderStroke(2.5.dp, frameBrush(empire?.frame) ?: Brush.linearGradient(listOf(GildedHighlight, CrownGold, Color(0xFF7A5A20)))), CircleShape)
-                            .padding(3.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        LordAvatar(avatar = empire?.avatar ?: "crest:1", avatarUrl = empire?.avatarUrl, size = 60.dp)
-                    }
-                    Box(
-                        Modifier.align(Alignment.BottomStart).size(24.dp).clip(CircleShape)
-                            .background(Brush.linearGradient(listOf(WarCrimson, ObsidianVoid)))
-                            .border(1.5.dp, CrownGold, CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text("${empire?.keepLevel ?: 1}", style = MaterialTheme.typography.labelMedium, color = GildedHighlight, fontWeight = FontWeight.Bold)
-                    }
+            // ---- portrait frame: avatar, Castle level (red shield), lord level (plaque), stamina (red bar)
+            BoxWithConstraints(Modifier.width(112.dp).aspectRatio(FRAME_W / FRAME_H)) {
+                val w = maxWidth; val h = maxHeight
+                fun fx(px: Float) = w * (px / FRAME_W)
+                fun fy(px: Float) = h * (px / FRAME_H)
+                // the avatar sits in the frame's dark window (drawn first so the frame's rim overlaps it)
+                Image(painterResource(R.drawable.hud_frame), null, contentScale = ContentScale.FillBounds, modifier = Modifier.matchParentSize())
+                Box(
+                    Modifier.offset(x = fx(FRAME_CX - FRAME_R), y = fy(FRAME_CY - FRAME_R)).size(fx(FRAME_R * 2))
+                        .clip(CircleShape).clickable(onClick = onAvatarClick).testTag("hud_avatar"),
+                    contentAlignment = Alignment.Center
+                ) { LordAvatar(avatar = empire?.avatar ?: "crest:1", avatarUrl = empire?.avatarUrl, size = fx(FRAME_R * 2)) }
+                HudText("${empire?.keepLevel ?: 1}", fx(980f), fy(360f), fx(230f), fy(220f), 17.sp, GildedHighlight)
+                HudText("Lv$level", fx(155f), fy(795f), fx(250f), fy(150f), 12.sp, GildedHighlight)
+                // lord XP: a thin blue line under the level plaque
+                Box(Modifier.offset(x = fx(45f), y = fy(880f)).width(fx(220f)).height(3.dp).clip(RoundedCornerShape(2.dp)).background(Color(0xCC15100C))) {
+                    Box(Modifier.fillMaxHeight().fillMaxWidth(xp).background(Brush.horizontalGradient(listOf(Color(0xFF2E6BD6), Color(0xFF6FB6FF)))))
                 }
-                Spacer(Modifier.height(3.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Lv$level", color = GildedHighlight, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.width(3.dp))
-                    Box(
-                        Modifier.width(40.dp).height(5.dp).clip(RoundedCornerShape(3.dp)).background(Color(0xCC15100C))
-                    ) {
-                        Box(Modifier.fillMaxHeight().fillMaxWidth(xp).background(Brush.horizontalGradient(listOf(Color(0xFF2E6BD6), Color(0xFF6FB6FF)))))
-                    }
-                }
-                // Stamina (issue #189): hunts and rallies spend it; it refills over time.
-                if (empire != null) {
+                if (empire != null) {   // stamina (issue #189): the painted red bar, darkened past what you have
                     val st = com.example.data.Stamina.now(empire, nowEpochMs)
                     val frac = (st.toFloat() / com.example.data.Stamina.MAX).coerceIn(0f, 1f)
-                    Spacer(Modifier.height(2.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.testTag("hud_stamina")) {
-                        Text("⚡", color = Color(0xFF7FE3C4), fontSize = 8.sp)
-                        Spacer(Modifier.width(2.dp))
-                        Box(
-                            Modifier.width(40.dp).height(5.dp).clip(RoundedCornerShape(3.dp)).background(Color(0xCC15100C))
-                        ) {
-                            Box(Modifier.fillMaxHeight().fillMaxWidth(frac).background(Brush.horizontalGradient(listOf(Color(0xFF1F8A70), Color(0xFF7FE3C4)))))
-                        }
-                    }
-                    Text("$st/${com.example.data.Stamina.MAX}", color = Color(0xFF7FE3C4), fontSize = 8.sp, fontWeight = FontWeight.Bold, lineHeight = 9.sp)
+                    Box(
+                        Modifier.offset(x = fx(BAR_X0 + (BAR_X1 - BAR_X0) * frac), y = fy(BAR_Y0))
+                            .width(fx((BAR_X1 - BAR_X0) * (1f - frac))).height(fy(BAR_Y1 - BAR_Y0))
+                            .clip(RoundedCornerShape(topEnd = 4.dp, bottomEnd = 4.dp)).background(Color(0xE60E0A08))
+                    )
+                    HudText("$st/${com.example.data.Stamina.MAX}", fx(585f), fy(1022f), fx(500f), fy(80f), 9.sp, ParchmentIvory,
+                        Modifier.testTag("hud_stamina"))
+                    HudText("STAMINA", fx(585f), fy(946f), fx(380f), fy(50f), 6.sp, CrownGold)
                 }
             }
-            Spacer(Modifier.width(4.dp))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                // ---- resources across a slim strip
-                Row(
-                    Modifier.fillMaxWidth()
-                        .background(Brush.horizontalGradient(listOf(Color(0xCC15100C), Color(0x9915100C))), RoundedCornerShape(6.dp))
-                        .border(BorderStroke(1.dp, CrownGold.copy(alpha = 0.25f)), RoundedCornerShape(6.dp))
-                        .padding(horizontal = 6.dp, vertical = 5.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    HudResource(Icons.Filled.Grass, FoodAmber, (empire?.food ?: 0L) + (pending?.food ?: 0L), "Food")
-                    HudResource(Icons.Filled.Forest, TimberMoss, (empire?.timber ?: 0L) + (pending?.timber ?: 0L), "Timber")
-                    HudResource(Icons.Filled.Landscape, StoneSilver, (empire?.stone ?: 0L) + (pending?.stone ?: 0L), "Stone")
-                    HudResource(Icons.Filled.MonetizationOn, GoldCoin, (empire?.gold ?: 0L) + (pending?.gold ?: 0L), "Gold")
-                }
-                // ---- power plaque, hourglasses, shield
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Row(
-                        Modifier
-                            .background(Brush.horizontalGradient(listOf(Color(0xE63A100E), Color(0xCC5A1A17), Color(0x663A100E))), RoundedCornerShape(6.dp))
-                            .border(BorderStroke(1.dp, CrownGold.copy(alpha = 0.5f)), RoundedCornerShape(6.dp))
-                            .padding(horizontal = 10.dp, vertical = 3.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text("⚔", color = GildedHighlight, fontSize = 14.sp)
-                        Spacer(Modifier.width(6.dp))
-                        Text("%,d".format(empire?.power ?: 0L), color = GildedHighlight, fontWeight = FontWeight.Bold, fontSize = 16.sp,
-                            fontFamily = androidx.compose.ui.text.font.FontFamily.Serif)
+            Column(Modifier.weight(1f).padding(top = 2.dp)) {
+                // ---- resource bar: the painted icons, live amounts beside them
+                BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(RES_W / RES_H)) {
+                    val w = maxWidth; val h = maxHeight
+                    Image(painterResource(R.drawable.hud_res), null, contentScale = ContentScale.FillBounds, modifier = Modifier.matchParentSize())
+                    val amounts = listOf(
+                        (empire?.food ?: 0L) + (pending?.food ?: 0L), (empire?.timber ?: 0L) + (pending?.timber ?: 0L),
+                        (empire?.stone ?: 0L) + (pending?.stone ?: 0L), (empire?.gold ?: 0L) + (pending?.gold ?: 0L)
+                    )
+                    RES_TEXT_X.forEachIndexed { i, (x0, x1) ->
+                        HudText(formatCompact(amounts[i]), w * ((x0 + x1) / 2f / RES_W), h * (292f / RES_H), w * ((x1 - x0) / RES_W), h * (150f / RES_H),
+                            11.sp, GildedHighlight, Modifier.testTag("hud_res_$i"))
                     }
-                    if (empire != null) VipBadge(empire, nowEpochMs, onClick = onVipClick)
-                    if (empire != null) GemBadge(empire, onClick = onGemsClick)
-                    Spacer(Modifier.weight(1f))
-                    if (empire != null) {   // tap to stack more shield time
+                }
+                // ---- power, VIP, gems, peace shield
+                Row(
+                    Modifier.fillMaxWidth().offset(y = (-8).dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Image(painterResource(R.drawable.hud_power), "Power", modifier = Modifier.height(28.dp).aspectRatio(706f / 987f))
+                        Spacer(Modifier.width(2.dp))
+                        Text(formatCompact(empire?.power ?: 0L), color = GildedHighlight, fontWeight = FontWeight.Bold, fontSize = 12.sp,
+                            fontFamily = androidx.compose.ui.text.font.FontFamily.Serif, maxLines = 1,
+                            style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Color.Black, blurRadius = 4f)))
+                    }
+                    if (empire != null) PlaqueText(R.drawable.hud_vip, 779f, 396f, 30.dp, "VIP ${com.example.data.Vip.level(empire.vipPoints)}",
+                        390f, 240f, if (com.example.data.Vip.active(empire, nowEpochMs)) GildedHighlight else WeatheredAsh,
+                        Modifier.clickable(onClick = onVipClick).testTag("hud_vip"))
+                    if (empire != null) PlaqueText(R.drawable.hud_gem, 759f, 230f, 24.dp, formatCompact(empire.gems), 445f, 118f, ParchmentIvory,
+                        Modifier.clickable(onClick = onGemsClick).testTag("hud_gems"))
+                    if (empire != null) {   // tap to stack more shield time; a live countdown while a shield is up (part 102)
                         val on = empire.shieldUntilEpochMs > nowEpochMs
-                        HudChip(Icons.Filled.Shield, if (on) ArcaneEmerald else WeatheredAsh,
-                            // part 102: a live countdown in hours (e.g. 30:15:22) while a shield is up
-                            if (on) com.example.data.formatCountdown(empire.shieldUntilEpochMs - nowEpochMs) else "+", "Peace Shield",
+                        PlaqueText(R.drawable.hud_green, 636f, 273f, 24.dp,
+                            if (on) com.example.data.formatCountdown(empire.shieldUntilEpochMs - nowEpochMs) else "+",
+                            415f, 140f, if (on) ParchmentIvory else WeatheredAsh,
                             Modifier.clickable(onClick = onShieldClick).testTag("hud_shield"))
                     }
                 }
             }
         }
+    }
+}
+
+// hud_frame.webp, cropped art 1161 x 1355: the avatar window, the stamina bar
+private const val FRAME_W = 1161f
+private const val FRAME_H = 1355f
+private const val FRAME_CX = 585f
+private const val FRAME_CY = 560f
+private const val FRAME_R = 342f
+private const val BAR_X0 = 155f
+private const val BAR_X1 = 1015f
+private const val BAR_Y0 = 985f
+private const val BAR_Y1 = 1060f
+// hud_res.webp, 1764 x 516: where each amount goes (right of its icon)
+private const val RES_W = 1764f
+private const val RES_H = 516f
+private val RES_TEXT_X = listOf(305f to 480f, 705f to 865f, 1090f to 1250f, 1490f to 1640f)
+
+/** Text centred on a point inside painted art. */
+@Composable
+private fun HudText(
+    text: String, cx: androidx.compose.ui.unit.Dp, cy: androidx.compose.ui.unit.Dp, w: androidx.compose.ui.unit.Dp, h: androidx.compose.ui.unit.Dp,
+    size: androidx.compose.ui.unit.TextUnit, color: Color, modifier: Modifier = Modifier
+) {
+    Box(modifier.offset(x = cx - w / 2, y = cy - h / 2).size(w, h), contentAlignment = Alignment.Center) {
+        Text(text, color = color, fontSize = size, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false,
+            fontFamily = androidx.compose.ui.text.font.FontFamily.Serif,
+            style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Color.Black, blurRadius = 4f)))
+    }
+}
+
+/** A painted plaque [artW] x [artH] shown [height] tall, with [text] centred on (tx, ty) in the art's pixels. */
+@Composable
+private fun PlaqueText(
+    art: Int, artW: Float, artH: Float, height: androidx.compose.ui.unit.Dp, text: String, tx: Float, ty: Float, color: Color,
+    modifier: Modifier = Modifier
+) {
+    val width = height * (artW / artH)
+    Box(modifier.size(width, height)) {
+        Image(painterResource(art), null, contentScale = ContentScale.FillBounds, modifier = Modifier.matchParentSize())
+        HudText(text, width * (tx / artW), height * (ty / artH), width * 0.62f, height * 0.6f, 10.sp, color)
     }
 }
 

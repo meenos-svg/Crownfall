@@ -134,19 +134,11 @@ private fun EaButton(label: String, enabled: Boolean = true, modifier: Modifier 
 
 // ============================================================================================ Arena
 
-/** The tier crest's colour: one painted crest, recoloured per tier (Gold is the painting itself). */
-private fun tierFilter(tier: String): ColorFilter? {
-    val (r, g, b) = when (tier) {
-        "BRONZE" -> Triple(1.25f, 0.82f, 0.55f); "SILVER" -> Triple(1.05f, 1.08f, 1.18f)
-        "DIAMOND" -> Triple(0.75f, 1.05f, 1.45f); "SOVEREIGN" -> Triple(1.5f, 0.55f, 0.5f)
-        else -> return null
-    }
-    // grey the crest, then tint: each channel = luminance x tier colour
-    return ColorFilter.colorMatrix(ColorMatrix(floatArrayOf(
-        0.3f * r, 0.59f * r, 0.11f * r, 0f, 0f,
-        0.3f * g, 0.59f * g, 0.11f * g, 0f, 0f,
-        0.3f * b, 0.59f * b, 0.11f * b, 0f, 0f,
-        0f, 0f, 0f, 1f, 0f)))
+/** Each tier's painted crest. */
+private fun tierCrest(tier: String) = when (tier) {
+    "SILVER" -> R.drawable.arena_crest_silver; "GOLD" -> R.drawable.arena_crest_gold
+    "DIAMOND" -> R.drawable.arena_crest_diamond; "SOVEREIGN" -> R.drawable.arena_crest_sovereign
+    else -> R.drawable.arena_crest_bronze
 }
 
 private fun tierColor(tier: String) = when (tier) {
@@ -193,7 +185,7 @@ fun ArenaScreen(
                     androidx.compose.foundation.layout.PaddingValues(start = 22.dp, end = 22.dp, top = 22.dp, bottom = 18.dp)) {
                     Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(0.9f)) {
-                            Image(painterResource(R.drawable.arena_crest), st.tier, colorFilter = tierFilter(st.tier),
+                            Image(painterResource(tierCrest(st.tier)), st.tier,
                                 modifier = Modifier.fillMaxWidth(0.95f).aspectRatio(420f / 512f).testTag("arena_crest"))
                             Serif(st.tier, 20.sp, tierColor(st.tier))
                         }
@@ -338,9 +330,16 @@ private fun EaSheet(title: String, onDismiss: () -> Unit, content: @Composable (
 
 private const val PER_CHAPTER = 5
 private val ChapterNames = listOf(
-    "The Ashen Wastes", "Cinder Road", "The Burning Breach", "Obsidian Steps", "Molten Bastion", "The Black Crag",
-    "Ember Hollow", "Drake's Watch", "Lava Pass", "The Core Gate", "Smoulder Keep", "Heart of Flame"
+    "The Ashen Wastes", "Cinder Road", "The Burning Breach",
+    "The Frozen Pass", "Rimeguard Ruins", "The Howling Tower",
+    "The Poisoned Fen", "Sunken Temples", "The Rotting Spires",
+    "The Black Crag", "Bloodstone Road", "The Dread Citadel"
 )
+
+/** Three chapters per land: ash wastes, frozen pass, poisoned swamp, black crag. */
+private fun chapterMap(chapter: Int) = when (chapter / 3) {
+    0 -> R.drawable.exp_map_ash; 1 -> R.drawable.exp_map_frost; 2 -> R.drawable.exp_map_swamp; else -> R.drawable.exp_map_crag
+}
 private val StageNames = listOf("Outpost", "Ridge Camp", "Scorched Ford", "Watchfire", "Stronghold")
 
 /** Where the five stages of a chapter sit on the map (fractions of the map box), bottom-left up to the fortress. */
@@ -372,7 +371,7 @@ fun ExpeditionScreen(st: ExpeditionState?, empire: PlayerEmpire, onLoad: () -> U
                 // ================= the chapter map
                 BoxWithConstraints(Modifier.fillMaxWidth().aspectRatio(720f / 1000f)) {
                     val w = maxWidth; val h = maxHeight
-                    Image(painterResource(R.drawable.exp_map_ash), null, contentScale = ContentScale.Crop, alignment = Alignment.TopCenter,
+                    Image(painterResource(chapterMap(chapter)), null, contentScale = ContentScale.Crop, alignment = Alignment.TopCenter,
                         modifier = Modifier.matchParentSize())
                     Box(Modifier.matchParentSize().background(Brush.verticalGradient(0f to Color(0xB3000000), 0.25f to Color.Transparent,
                         0.85f to Color.Transparent, 1f to Color(0xFF0B0806))))
@@ -395,7 +394,8 @@ fun ExpeditionScreen(st: ExpeditionState?, empire: PlayerEmpire, onLoad: () -> U
                         Spacer(Modifier.width(8.dp))
                         Column(Modifier.weight(1f)) {
                             Serif("EXPEDITION", 22.sp)
-                            Text("Chapter ${chapter + 1}: ${ChapterNames[chapter]}", color = Color(0xFFFF8A6A), fontSize = 13.sp, fontFamily = FontFamily.Serif,
+                            Text("Chapter ${chapter + 1}: ${ChapterNames[chapter]}", color = when (chapter / 3) {
+                                1 -> Color(0xFFA8D4FF); 2 -> Color(0xFF9FE08A); else -> Color(0xFFFF8A6A) }, fontSize = 13.sp, fontFamily = FontFamily.Serif,
                                 style = EaShadow)
                         }
                         if (st != null) IdleChest(st, onClaimIdle)
@@ -486,8 +486,9 @@ private fun StageNode(stage: Int, boss: Boolean, cleared: Boolean, isCurrent: Bo
     val locked = !cleared && !isCurrent
     Box(modifier.offset(x = -size / 2, y = -size / 2).size(size), contentAlignment = Alignment.Center) {
         if (isCurrent) Box(Modifier.size(size * 1.35f).alpha(pulse).background(Brush.radialGradient(listOf(Color(0xCCFFB040), Color.Transparent)), CircleShape))
-        Image(painterResource(if (boss) R.drawable.exp_boss else R.drawable.exp_medal), null, colorFilter = if (locked) Greyed else null,
-            modifier = Modifier.fillMaxSize().alpha(if (locked) 0.6f else 1f))
+        val medal = when { boss -> R.drawable.exp_boss; isCurrent -> R.drawable.exp_medal_glow; locked -> R.drawable.exp_medal_locked; else -> R.drawable.exp_medal }
+        Image(painterResource(medal), null, colorFilter = if (locked && boss) Greyed else null,
+            modifier = Modifier.fillMaxSize().alpha(if (locked && boss) 0.6f else 1f))
         if (cleared) Image(painterResource(R.drawable.exp_check), "Cleared", modifier = Modifier.size(size * if (boss) 0.38f else 0.5f)
             .let { if (boss) it.align(Alignment.BottomEnd) else it })
         else if (!boss) Serif("$stage", (size.value * 0.26f).sp, if (locked) EaDim else EaIvory)

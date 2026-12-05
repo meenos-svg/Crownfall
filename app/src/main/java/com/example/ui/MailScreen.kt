@@ -1,5 +1,6 @@
 package com.example.ui
 
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import com.example.R
 import androidx.compose.ui.res.painterResource

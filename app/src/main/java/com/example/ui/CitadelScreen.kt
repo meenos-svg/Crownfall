@@ -221,6 +221,11 @@ fun CitadelScreen(
     onSpeedupResearch: () -> Unit = {},
     onOpenScoutReports: () -> Unit = {},
     onOpenQuests: () -> Unit = {},
+    /** Part 137: a quest's Go button from outside (opened on the city), and Go targets that live outside the city. */
+    pendingGo: com.example.data.QuickAction? = null,
+    questBadge: Int = 0,
+    onGoConsumed: () -> Unit = {},
+    onGoElsewhere: (com.example.data.QuickAction) -> Unit = {},
     onOpenCampaign: () -> Unit = {},
     onOpenEvents: () -> Unit = {},
     onHealWounded: () -> Unit = {},
@@ -546,7 +551,7 @@ fun CitadelScreen(
             modifier = Modifier.align(Alignment.TopEnd).padding(top = hudPadding.calculateTopPadding()).padding(top = 12.dp, end = 12.dp)
         ) {
             QuestsButton(
-                badge = com.example.data.Daily.badge(empire, nowEpochMs),
+                badge = com.example.data.Daily.badge(empire, nowEpochMs) + questBadge,
                 onClick = onOpenQuests,
                 label = "Quests"
             )
@@ -569,6 +574,24 @@ fun CitadelScreen(
 
         // (Part 137: the zoom +/- and recenter buttons are gone; pinch to zoom, drag to move.)
 
+        // Where a Go button leads (Quick Find and quests)
+        fun goTo(a: com.example.data.QuickAction) {
+            when (a) {
+                is com.example.data.QuickAction.Building -> selectedBuilding = a.type
+                is com.example.data.QuickAction.Hall -> hallTroop = a.troop
+                com.example.data.QuickAction.Research -> researchOpen = true
+                com.example.data.QuickAction.Quests -> onOpenQuests()
+                com.example.data.QuickAction.Campaign -> onOpenCampaign()
+                com.example.data.QuickAction.Events -> onOpenEvents()
+                com.example.data.QuickAction.Realm -> onOpenRealm()
+                com.example.data.QuickAction.Talents -> onOpenTalents()
+                com.example.data.QuickAction.Vip -> onOpenVip()
+                com.example.data.QuickAction.Tavern -> onOpenTavern()
+                com.example.data.QuickAction.Alliance, com.example.data.QuickAction.Heroes, com.example.data.QuickAction.Arena -> onGoElsewhere(a)
+            }
+        }
+        LaunchedEffect(pendingGo) { pendingGo?.let { goTo(it); onGoConsumed() } }
+
         // Quick Find panel, over everything in the citadel
         QuickFindPanel(
             visible = quickOpen,
@@ -578,21 +601,7 @@ fun CitadelScreen(
             topPad = hudPadding.calculateTopPadding(),
             bottomPad = hudPadding.calculateBottomPadding(),
             onClose = { quickOpen = false },
-            onGo = { a ->
-                quickOpen = false
-                when (a) {
-                    is com.example.data.QuickAction.Building -> selectedBuilding = a.type
-                    is com.example.data.QuickAction.Hall -> hallTroop = a.troop
-                    com.example.data.QuickAction.Research -> researchOpen = true
-                    com.example.data.QuickAction.Quests -> onOpenQuests()
-                    com.example.data.QuickAction.Campaign -> onOpenCampaign()
-                    com.example.data.QuickAction.Events -> onOpenEvents()
-                    com.example.data.QuickAction.Realm -> onOpenRealm()
-                    com.example.data.QuickAction.Talents -> onOpenTalents()
-                    com.example.data.QuickAction.Vip -> onOpenVip()
-                    com.example.data.QuickAction.Tavern -> onOpenTavern()
-                }
-            }
+            onGo = { a -> quickOpen = false; goTo(a) }
         )
     }
 

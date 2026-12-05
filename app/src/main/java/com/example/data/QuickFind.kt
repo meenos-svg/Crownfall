@@ -12,6 +12,10 @@ sealed class QuickAction {
     object Talents : QuickAction()
     object Vip : QuickAction()
     object Tavern : QuickAction()
+    // part 137: quest Go buttons
+    object Alliance : QuickAction()
+    object Heroes : QuickAction()
+    object Arena : QuickAction()
 }
 
 /** BUSY = working on something; IDLE = free, could be put to work; READY = something to collect/do now; INFO = nothing to do. */

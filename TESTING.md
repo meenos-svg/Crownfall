@@ -1200,3 +1200,13 @@ Most need a second Google account (a friend or a second phone).
 9. Garrison Arcane Watch: defending your own castle, every troop class gets +1.2% DEF per rank (not when you attack).
 10. Siege Demolition: your siege breaks more wall and wall traps when you attack a castle.
 11. Sovereign's Sanctuary: while it runs, Mages hit 20% harder when your castle is attacked.
+
+## Main & Growth Quests (SQL 137, app + SQL)
+
+1. Quests (top-right) now has three tabs: MAIN, GROWTH, DAILY, each with a red badge for rewards ready.
+2. MAIN: the chapter title, the Core Quest (Castle level) highlighted, side quests below; each shows progress, rewards (gems / food / wood / speed-ups) and Go or Claim.
+3. Claim a finished quest: rewards arrive (crates in the bag, speed-ups, gems); it turns to "✓ Claimed".
+4. Chapter Rewards: once every quest is done, "Claim & open Chapter N+1" pays the chapter reward plus any quest rewards you didn't claim.
+5. GROWTH: tracks by category (Troops & Combat, Economy, Power & Heroes, Alliance), ready ones first; claiming moves the track to its next tier.
+6. Go buttons: buildings open on the city, troops open their hall, research opens the Academy, monsters/gathering go to the realm, alliance/heroes/arena/tavern open their screens.
+7. City: a quest bar at the bottom-left shows the next Main Quest (or one to claim); Go / Claim work from it, tapping its text opens Quests.

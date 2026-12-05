@@ -442,6 +442,17 @@ class EmpireRepository(
     suspend fun claimChapter(): Result<ChapterState> = supabaseResult {
         val s = ChapterState.parse(client.postgrest.rpc("claim_chapter").decodeAs<JsonObject>()); runCatching { refreshOwnEmpire() }; s
     }
+    suspend fun claimChapterTask(key: String): Result<ChapterState> = supabaseResult {
+        val s = ChapterState.parse(client.postgrest.rpc("claim_chapter_task", buildJsonObject { put("p_key", key) }).decodeAs<JsonObject>())
+        runCatching { refreshOwnEmpire() }; s
+    }
+    suspend fun myGrowth(): Result<List<GrowthQuest>> = supabaseResult {
+        GrowthQuest.parseList(client.postgrest.rpc("my_growth").decodeAs<kotlinx.serialization.json.JsonArray>())
+    }
+    suspend fun claimGrowth(track: String): Result<List<GrowthQuest>> = supabaseResult {
+        val s = GrowthQuest.parseList(client.postgrest.rpc("claim_growth", buildJsonObject { put("p_track", track) }).decodeAs<kotlinx.serialization.json.JsonArray>())
+        runCatching { refreshOwnEmpire() }; s
+    }
     suspend fun myRise(): Result<RiseState> = supabaseResult { RiseState.parse(client.postgrest.rpc("my_rise").decodeAs<JsonObject>()) }
     suspend fun claimRise(day: Int, key: String): Result<RiseState> = supabaseResult {
         val s = RiseState.parse(client.postgrest.rpc("claim_rise", buildJsonObject { put("p_day", day); put("p_key", key) }).decodeAs<JsonObject>())

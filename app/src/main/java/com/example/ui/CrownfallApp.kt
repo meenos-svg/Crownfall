@@ -418,6 +418,21 @@ fun CrownfallMainShell(
     }
     // Daily quests and login calendar: opens by itself once per launch when a login reward is waiting
     var questsOpen by rememberSaveable { mutableStateOf(false) }
+    // Part 137: a quest's Go button: some targets live on the city, some elsewhere
+    var questGo by remember { mutableStateOf<com.example.data.QuickAction?>(null) }
+    val goQuest: (com.example.data.QuickAction) -> Unit = { a ->
+        questsOpen = false
+        when (a) {
+            com.example.data.QuickAction.Realm -> selectedTab = 1
+            com.example.data.QuickAction.Alliance -> selectedTab = 2
+            com.example.data.QuickAction.Heroes -> heroesOpen = true
+            com.example.data.QuickAction.Arena -> arenaOpen = true
+            com.example.data.QuickAction.Tavern -> tavernOpen = true
+            else -> { selectedTab = 0; questGo = a }
+        }
+    }
+    val growthState by viewModel.growth.collectAsStateWithLifecycle()
+    LaunchedEffect(empire?.id) { if (empire != null) { viewModel.loadChapter(); viewModel.loadGrowth() } }
     var loginPopupShown by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(empire != null) {
         val e = empire
@@ -446,6 +461,11 @@ fun CrownfallMainShell(
             chapter = chapterState,
             onLoadChapter = viewModel::loadChapter,
             onClaimChapter = viewModel::claimChapter,
+            onClaimChapterTask = viewModel::claimChapterTask,
+            growth = growthState,
+            onLoadGrowth = viewModel::loadGrowth,
+            onClaimGrowth = viewModel::claimGrowth,
+            onGo = goQuest,
             onOpenRise = if (System.currentTimeMillis() - empire.createdAtMs < 10L * 86_400_000L || empire.createdAtMs == 0L) ({ riseOpen = true }) else null
         )
     }
@@ -621,6 +641,10 @@ fun CrownfallMainShell(
                                         onSpeedupResearch = viewModel::speedupResearch,
                                         onOpenScoutReports = { scoutReportsOpen = true },
                                         onOpenQuests = { questsOpen = true },
+                                        pendingGo = questGo,
+                                        questBadge = com.example.data.Quests.ready(chapterState, growthState),
+                                        onGoConsumed = { questGo = null },
+                                        onGoElsewhere = goQuest,
                                         onOpenCampaign = { campaignOpen = true },
                                         onOpenEvents = { eventCenterOpen = true },
                                         onHealWounded = viewModel::healWounded,
@@ -803,6 +827,13 @@ fun CrownfallMainShell(
                                         onComposeConsumed = { mailComposeTo = null },
                                         onClose = { selectedTab = 0 }
                                     )
+                                }
+                                // Part 137: the current Main Quest floats on the city, bottom-left
+                                if (selectedTab == 0) {
+                                    QuestFloatBar(chapterState, onClaim = viewModel::claimChapterTask, onGo = goQuest, onOpen = { questsOpen = true },
+                                        modifier = Modifier.align(Alignment.BottomStart)
+                                            .padding(bottom = if (fullBleed) innerPadding.calculateBottomPadding() else 0.dp)
+                                            .padding(start = 8.dp, bottom = 8.dp))
                                 }
                                 // Part 138: Rise of the Citadel floats over the city and realm for new lords (days 1-10)
                                 val riseState by viewModel.rise.collectAsStateWithLifecycle()

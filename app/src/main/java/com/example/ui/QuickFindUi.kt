@@ -1,5 +1,6 @@
 package com.example.ui
 
+import androidx.compose.ui.res.imageResource
 import androidx.compose.foundation.Image
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -183,7 +184,7 @@ private fun qfIcon(key: String): Int = when {
 /** The tall painted frame, drawn nine-slice so its corners and borders keep their shape at any panel size. */
 @Composable
 private fun QfFrame(modifier: Modifier) {
-    val img = androidx.compose.ui.res.imageResource(R.drawable.qf_frame)
+    val img = androidx.compose.ui.graphics.ImageBitmap.imageResource(R.drawable.qf_frame)
     val d = androidx.compose.ui.platform.LocalDensity.current
     Canvas(modifier) {
         val sw = img.width; val sh = img.height

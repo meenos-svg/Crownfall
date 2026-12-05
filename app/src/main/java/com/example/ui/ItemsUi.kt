@@ -1,5 +1,8 @@
 package com.example.ui
 
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -132,31 +135,55 @@ fun ItemsScreen(
     val all = stacks(empire)
     val shown = if (tab == ItemTab.ALL) all else all.filter { it.tab == tab }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF1C1A1F), Color(0xFF101013))))
+        Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF111418), Color(0xFF0A0C0F))))
             .statusBarsPadding().navigationBarsPadding()) {
-            // title
-            Row(Modifier.fillMaxWidth().background(Color(0xFF0D0C0F)).padding(horizontal = 8.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("◀", color = CrownGold, fontSize = 22.sp, modifier = Modifier.clickable(onClick = onDismiss).padding(8.dp).testTag("items_back"))
-                Text("Items", color = ParchmentIvory, fontSize = 22.sp, fontFamily = FontFamily.Serif, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
-                Spacer(Modifier.width(40.dp))
+            // part 137: gold serif title, back chevron and the painted close medallion
+            Box(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp)) {
+                Text("‹", color = ItemsGold, fontSize = 36.sp, modifier = Modifier.align(Alignment.CenterStart).clickable(onClick = onDismiss)
+                    .padding(horizontal = 10.dp).testTag("items_back"))
+                Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("ITEMS", color = Color(0xFFEBD3A0), fontSize = 28.sp, fontFamily = FontFamily.Serif, letterSpacing = 3.sp, fontWeight = FontWeight.Bold)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.width(60.dp).height(1.dp).background(ItemsGold)); Text(" ◆ ", color = ItemsGold, fontSize = 8.sp)
+                        Box(Modifier.width(60.dp).height(1.dp).background(ItemsGold))
+                    }
+                }
+                Image(painterResource(R.drawable.items_close), "Close", modifier = Modifier.align(Alignment.CenterEnd).size(44.dp)
+                    .clip(CircleShape).clickable(onClick = onDismiss).testTag("items_close"))
             }
-            // My Items / Store
-            Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 10.dp)) {
-                listOf(true to "My Items", false to "Store").forEach { (mine, label) ->
-                    Text(label, color = if (mine) ParchmentIvory else WeatheredAsh, fontSize = 18.sp, textAlign = TextAlign.Center,
-                        modifier = Modifier.weight(1f).clip(RoundedCornerShape(6.dp))
-                            .background(if (mine) Color(0xFF2C3A48) else Color(0xFF1E2228))
-                            .clickable { if (!mine) onOpenStore() }.padding(vertical = 10.dp).testTag(if (mine) "items_mine" else "items_store"))
+            // My Items / Store on the dark gold-rimmed bar
+            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp).itemsPanel().height(52.dp), verticalAlignment = Alignment.CenterVertically) {
+                listOf(true to "My Items", false to "Store").forEachIndexed { i, (mine, label) ->
+                    if (i > 0) Box(Modifier.width(1.dp).fillMaxHeight(0.6f).background(ItemsGold.copy(alpha = 0.5f)))
+                    Column(Modifier.weight(1f).fillMaxHeight().clickable { if (!mine) onOpenStore() }.testTag(if (mine) "items_mine" else "items_store"),
+                        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                        Text(label, color = if (mine) ItemsGold else Color(0xFFD8D2C4), fontSize = 19.sp, fontFamily = FontFamily.Serif)
+                        if (mine) GoldUnderline(110.dp)
+                    }
                 }
             }
-            // category tabs
-            Row(Modifier.fillMaxWidth().background(Color(0xFF15161A))) {
-                ItemTab.entries.forEach { t ->
+            // category tabs: the painted gold icons; the chosen one gets a gold frame
+            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp).itemsPanel().padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                ItemTab.entries.forEachIndexed { i, t ->
+                    if (i > 0) Box(Modifier.width(1.dp).height(50.dp).background(ItemsGold.copy(alpha = 0.4f)))
                     val on = t == tab
-                    Column(Modifier.weight(1f).background(if (on) Color(0xFF1F5E6A) else Color.Transparent).clickable { tab = t }
-                        .padding(vertical = 8.dp).testTag("items_tab_${t.name}"), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(t.icon, fontSize = 22.sp)
-                        Text(t.title, color = if (on) ParchmentIvory else WeatheredAsh, fontSize = 11.sp, maxLines = 1)
+                    Column(Modifier.weight(1f).clip(RoundedCornerShape(8.dp))
+                        .let { if (on) it.background(Color(0xFF221C12)).border(1.dp, ItemsGold, RoundedCornerShape(8.dp)) else it }
+                        .clickable { tab = t }.padding(vertical = 6.dp).testTag("items_tab_${t.name}"),
+                        horizontalAlignment = Alignment.CenterHorizontally) {
+                        Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) {
+                            val art = when (t) { ItemTab.RESOURCES -> R.drawable.items_ic_res; ItemTab.SPEEDUP -> R.drawable.items_ic_speed
+                                ItemTab.WAR -> R.drawable.items_ic_war; ItemTab.OTHERS -> R.drawable.items_ic_dots; else -> 0 }
+                            if (art != 0) Image(painterResource(art), null, modifier = Modifier.fillMaxSize(),
+                                alpha = if (on) 1f else 0.6f)
+                            else androidx.compose.foundation.Canvas(Modifier.size(22.dp)) {   // "All": four gold squares
+                                val g = size.width * 0.12f; val c = (size.width - g) / 2
+                                for (x in 0..1) for (y in 0..1) drawRoundRect(ItemsGold.copy(alpha = if (on) 1f else 0.6f),
+                                    topLeft = androidx.compose.ui.geometry.Offset(x * (c + g), y * (c + g)), size = androidx.compose.ui.geometry.Size(c, c),
+                                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(c * 0.2f))
+                            }
+                        }
+                        Text(t.title, color = if (on) ItemsGold else Color(0xFFB8B2A4), fontSize = 11.sp, fontFamily = FontFamily.Serif, maxLines = 1)
                     }
                 }
             }
@@ -203,15 +230,33 @@ fun ItemsScreen(
     }
 }
 
+private val ItemsGold = Color(0xFFE2BC6A)
+
+/** The dark panel with a thin gold rim and clipped corners (the painted bars' look). */
+private fun Modifier.itemsPanel() = this
+    .clip(androidx.compose.foundation.shape.CutCornerShape(10.dp))
+    .background(Brush.verticalGradient(listOf(Color(0xFF1E1D20), Color(0xFF151417))))
+    .border(1.dp, ItemsGold.copy(alpha = 0.7f), androidx.compose.foundation.shape.CutCornerShape(10.dp))
+
+@Composable
+private fun GoldUnderline(width: androidx.compose.ui.unit.Dp) {
+    Box(Modifier.padding(top = 3.dp).width(width).height(2.dp)
+        .background(Brush.horizontalGradient(listOf(Color.Transparent, ItemsGold, Color(0xFFFFF0B0), ItemsGold, Color.Transparent))))
+}
+
+/** One stack in its painted slot frame: a soft glow in its rarity colour, the item, the count in a gold-rimmed tag. */
 @Composable
 private fun ItemCell(s: BagStack, onClick: () -> Unit) {
     val bg = RarityBg[s.rarity.coerceIn(0, RarityBg.size - 1)]
-    Box(Modifier.aspectRatio(1f).clip(RoundedCornerShape(6.dp)).border(BorderStroke(2.dp, Color(0xFF3A3530)), RoundedCornerShape(6.dp))
-        .background(Brush.radialGradient(bg)).clickable(onClick = onClick).testTag("item_${s.key}")) {
-        if (s.art != 0) Image(painterResource(s.art), s.title, modifier = Modifier.fillMaxSize().padding(8.dp))
+    Box(Modifier.aspectRatio(1f).clickable(onClick = onClick).testTag("item_${s.key}")) {
+        Box(Modifier.fillMaxSize().padding(7.dp).background(Brush.radialGradient(listOf(bg[0].copy(alpha = 0.55f), Color.Transparent))))
+        Image(painterResource(R.drawable.items_slot), null, contentScale = ContentScale.FillBounds, modifier = Modifier.fillMaxSize())
+        if (s.art != 0) Image(painterResource(s.art), s.title, modifier = Modifier.fillMaxSize().padding(start = 10.dp, end = 10.dp, top = 8.dp, bottom = 16.dp))
         else Text(s.emoji, fontSize = 30.sp, modifier = Modifier.align(Alignment.Center))
-        Text(formatCompact(s.count), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold,
-            modifier = Modifier.align(Alignment.BottomEnd).background(Color(0xAA000000), RoundedCornerShape(topStart = 6.dp)).padding(horizontal = 5.dp, vertical = 1.dp))
+        Text(formatCompact(s.count), color = Color(0xFFF2E6C8), fontSize = 12.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif,
+            modifier = Modifier.align(Alignment.BottomStart).padding(start = 6.dp, bottom = 6.dp)
+                .background(Color(0xE6121014), RoundedCornerShape(6.dp)).border(1.dp, ItemsGold.copy(alpha = 0.7f), RoundedCornerShape(6.dp))
+                .padding(horizontal = 6.dp, vertical = 1.dp))
     }
 }
 

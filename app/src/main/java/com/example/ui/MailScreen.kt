@@ -1,10 +1,9 @@
 package com.example.ui
 
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import com.example.R
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.imageResource
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -313,83 +312,96 @@ fun MailScreen(
     }
 }
 
-/** Each folder's painted row (its colour and emblem). */
-private fun mailRowArt(f: MailFolder) = when (f) {
-    MailFolder.MESSAGES -> R.drawable.mail_row_envelope
-    MailFolder.ALLIANCE -> R.drawable.mail_row_shield
-    MailFolder.WAR -> R.drawable.mail_row_war
-    MailFolder.SCOUT -> R.drawable.mail_row_scout
-    MailFolder.EVENTS -> R.drawable.mail_row_trophy
-    MailFolder.SYSTEM -> R.drawable.mail_row_star
-    MailFolder.DRAGON -> R.drawable.mail_row_dragon
-    MailFolder.HARVEST -> R.drawable.mail_row_harvest
+/** Each folder's icon tile and the line under its name (part 137, second look). */
+private fun mailTile(f: MailFolder) = when (f) {
+    MailFolder.MESSAGES -> R.drawable.mail_tile_message
+    MailFolder.ALLIANCE -> R.drawable.mail_tile_alliance
+    MailFolder.WAR -> R.drawable.mail_tile_battle
+    MailFolder.SCOUT -> R.drawable.mail_tile_scout
+    MailFolder.EVENTS -> R.drawable.mail_tile_events
+    MailFolder.SYSTEM -> R.drawable.mail_tile_system
+    MailFolder.DRAGON -> R.drawable.mail_tile_dragon
+    MailFolder.HARVEST -> R.drawable.mail_tile_harvest
 }
 
-private fun mailTitleColor(f: MailFolder) = when (f) {
-    MailFolder.WAR -> Color(0xFFE07A6E); MailFolder.SCOUT, MailFolder.MESSAGES -> Color(0xFF8FB4E8)
-    MailFolder.EVENTS -> Color(0xFFE8C474); MailFolder.SYSTEM -> Color(0xFFC6A2E8)
-    else -> Color(0xFFA8D08A)
+private fun mailBlurb(f: MailFolder) = when (f) {
+    MailFolder.MESSAGES -> "Private messages"
+    MailFolder.ALLIANCE -> "Alliance notifications"
+    MailFolder.WAR -> "Combat results and losses"
+    MailFolder.SCOUT -> "Scouting intelligence"
+    MailFolder.EVENTS -> "Event updates and rewards"
+    MailFolder.SYSTEM -> "System notices and announcements"
+    MailFolder.DRAGON -> "Dragon and wyrm updates"
+    MailFolder.HARVEST -> "Resource harvest summaries"
 }
 
-// mail_board.webp 720 x 1280 (from 1008 x 1792): nine-slice borders and the header band
-private const val MB_L = 79; private const val MB_R = 79; private const val MB_T = 246; private const val MB_B = 171
+private val MailGold = Color(0xFFCFAE6B)
 
-/** The Mail folder board: the painted panel, MAIL in its header, close and write buttons, one painted row per folder. */
+/** The Mail folder list: gold MAIL title, back and write buttons, a row per folder, a hint at the foot. */
 @Composable
 private fun MailBoard(unread: Map<MailFolder, Int>, onOpen: (MailFolder) -> Unit, onCompose: () -> Unit, onClose: () -> Unit) {
-    val img = androidx.compose.ui.graphics.ImageBitmap.imageResource(R.drawable.mail_board)
-    val dens = androidx.compose.ui.platform.LocalDensity.current
-    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().background(Color(0xFF0B0806))) {
-        val sc = with(dens) { maxWidth.toPx() } / img.width   // borders scale with the screen width
-        androidx.compose.foundation.Canvas(Modifier.matchParentSize()) {
-            val sw = img.width; val sh = img.height
-            val dl = (MB_L * sc).toInt(); val dr = (MB_R * sc).toInt(); val dt = (MB_T * sc).toInt(); val db = (MB_B * sc).toInt()
-            val w = size.width.toInt(); val h = size.height.toInt()
-            val xs = intArrayOf(0, MB_L, sw - MB_R, sw); val ys = intArrayOf(0, MB_T, sh - MB_B, sh)
-            val xd = intArrayOf(0, dl, w - dr, w); val yd = intArrayOf(0, dt, h - db, h)
-            for (r in 0..2) for (c in 0..2) drawImage(img,
-                srcOffset = androidx.compose.ui.unit.IntOffset(xs[c], ys[r]),
-                srcSize = androidx.compose.ui.unit.IntSize(xs[c + 1] - xs[c], ys[r + 1] - ys[r]),
-                dstOffset = androidx.compose.ui.unit.IntOffset(xd[c], yd[r]),
-                dstSize = androidx.compose.ui.unit.IntSize((xd[c + 1] - xd[c]).coerceAtLeast(0), (yd[r + 1] - yd[r]).coerceAtLeast(0)))
+    Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF0E1218), Color(0xFF0A0D12), Color(0xFF12151A))))) {
+        Box(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp)) {
+            SquareButton(Modifier.align(Alignment.CenterStart).testTag("mail_close"), onClose) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = MailGold, modifier = Modifier.size(24.dp))
+            }
+            Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("MAIL", color = MailGold, fontSize = 28.sp, fontWeight = FontWeight.Bold,
+                    fontFamily = androidx.compose.ui.text.font.FontFamily.Serif, letterSpacing = 4.sp)
+                GoldDivider(200.dp)
+            }
+            SquareButton(Modifier.align(Alignment.CenterEnd).testTag("mail_compose"), onCompose) {
+                Icon(Icons.Filled.Edit, "Write a letter", tint = MailGold, modifier = Modifier.size(22.dp))
+            }
         }
-        val unit = maxWidth / 720f
-        Text("MAIL", color = Color(0xFFE8D3A0), fontSize = 40.sp, fontWeight = FontWeight.Bold,
-            fontFamily = androidx.compose.ui.text.font.FontFamily.Serif, letterSpacing = 4.sp,
-            style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Color.Black, blurRadius = 8f)),
-            modifier = Modifier.align(Alignment.TopCenter).offset(y = unit * 92f))
-        // the painted X (top right) closes; a quill at top left writes a letter
-        Box(Modifier.align(Alignment.TopEnd).offset(x = -(unit * 20f), y = unit * 30f).size(unit * 90f).clip(CircleShape)
-            .clickable(onClick = onClose).testTag("mail_close"))
-        Box(Modifier.align(Alignment.TopStart).offset(x = unit * 24f, y = unit * 34f).size(unit * 80f).clip(CircleShape)
-            .background(Color(0x99000000)).border(1.5.dp, Color(0xFFB8924A), CircleShape).clickable(onClick = onCompose).testTag("mail_compose"),
-            contentAlignment = Alignment.Center) { Icon(Icons.Filled.Edit, "Write a letter", tint = Color(0xFFE8C474)) }
-        LazyColumn(
-            Modifier.fillMaxSize().padding(start = unit * 70f, end = unit * 70f, top = unit * 250f, bottom = unit * 150f),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            items(MailFolder.entries.toList(), key = { it.name }) { f -> PaintedFolderRow(f, unread[f] ?: 0) { onOpen(f) } }
+        LazyColumn(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            item { Spacer(Modifier.height(4.dp)) }
+            items(MailFolder.entries.toList(), key = { it.name }) { f -> CleanFolderRow(f, unread[f] ?: 0) { onOpen(f) } }
+            item {
+                Column(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    GoldDivider(320.dp)
+                    Text("Tap a category to view details", color = Color(0xFF8E8A82), fontSize = 13.sp, modifier = Modifier.padding(top = 10.dp))
+                }
+            }
         }
     }
 }
 
-// mail_row_*.webp 900 x ~108 (from 1375 x 165): text area x 255..1000, count box 1040..1245 (source px)
 @Composable
-private fun PaintedFolderRow(f: MailFolder, unread: Int, onClick: () -> Unit) {
-    androidx.compose.foundation.layout.BoxWithConstraints(
-        Modifier.fillMaxWidth().aspectRatio(1375f / 165f).clickable(onClick = onClick).testTag("mail_folder_${f.name.lowercase()}")
+private fun SquareButton(modifier: Modifier, onClick: () -> Unit, content: @Composable () -> Unit) {
+    Box(modifier.size(42.dp).border(1.dp, MailGold.copy(alpha = 0.8f)).background(Color(0x66000000)).clickable(onClick = onClick),
+        contentAlignment = Alignment.Center) { content() }
+}
+
+@Composable
+private fun GoldDivider(width: androidx.compose.ui.unit.Dp) {
+    Row(Modifier.padding(top = 4.dp).width(width), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f).height(1.dp).background(Brush.horizontalGradient(listOf(Color.Transparent, MailGold))))
+        Text(" ◇ ", color = MailGold, fontSize = 10.sp)
+        Box(Modifier.weight(1f).height(1.dp).background(Brush.horizontalGradient(listOf(MailGold, Color.Transparent))))
+    }
+}
+
+@Composable
+private fun CleanFolderRow(f: MailFolder, unread: Int, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(10.dp)
+    Row(
+        Modifier.fillMaxWidth().clip(shape).background(Brush.horizontalGradient(listOf(Color(0xFF15181E), Color(0xFF111419))))
+            .border(1.dp, MailGold.copy(alpha = 0.35f), shape).clickable(onClick = onClick).padding(6.dp)
+            .testTag("mail_folder_${f.name.lowercase()}"),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        val w = maxWidth; val h = maxHeight
-        androidx.compose.foundation.Image(painterResource(mailRowArt(f)), null, contentScale = androidx.compose.ui.layout.ContentScale.FillBounds,
-            modifier = Modifier.matchParentSize())
-        Text(f.label, color = mailTitleColor(f), fontSize = 16.sp, fontWeight = FontWeight.Bold,
-            fontFamily = androidx.compose.ui.text.font.FontFamily.Serif, maxLines = 1,
-            modifier = Modifier.align(Alignment.CenterStart).offset(x = w * (275f / 1375f)))
+        androidx.compose.foundation.Image(painterResource(mailTile(f)), null, modifier = Modifier.size(64.dp))
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(f.label, color = Color(0xFFF0EAE0), fontSize = 19.sp, fontFamily = androidx.compose.ui.text.font.FontFamily.Serif, maxLines = 1)
+            Text(mailBlurb(f), color = Color(0xFFA8A49C), fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
         if (unread > 0) Box(
-            Modifier.align(Alignment.CenterStart).offset(x = w * (1060f / 1375f)).size(h * 0.42f).clip(CircleShape)
-                .background(Color(0xFFD7263D)).border(1.dp, Color.White, CircleShape),
+            Modifier.padding(end = 6.dp).size(22.dp).clip(CircleShape).background(Color(0xFFD7263D)),
             contentAlignment = Alignment.Center
         ) { Text(if (unread > 99) "99" else "$unread", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
+        Text("›", color = MailGold, fontSize = 34.sp, modifier = Modifier.padding(end = 8.dp, bottom = 4.dp))
     }
 }
 

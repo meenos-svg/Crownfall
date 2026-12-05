@@ -1241,3 +1241,10 @@ Most need a second Google account (a friend or a second phone).
 5. Try planting on top of one of your banners: refused with "plant further out".
 6. A banner next to another alliance's land is refused.
 7. Your castle on your turf gets the +15% output; tiles on your turf gather +20%.
+
+## Upgrade requirements: Go buttons (app)
+
+1. Open the Castle's upgrade page while a required building is too low (e.g. Castle 4 → 5 with Barracks Lv 3): each building in the way has its own line with a gold Go button.
+2. Tap Go: the page switches to that building's upgrade page.
+3. On a building capped by the Castle (building level = Castle level), Go opens the Castle's upgrade page.
+4. With nothing in the way, the line reads "All buildings required are ready" with no button.

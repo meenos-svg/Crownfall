@@ -2,6 +2,7 @@ package com.example.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -61,7 +62,8 @@ private val UGold = Color(0xFFD4AF37)
 @Composable
 fun BuildingUpgradeScreen(
     building: BuildingType, empire: PlayerEmpire, nowEpochMs: Long, plot: Int = 1,
-    onUpgrade: () -> Unit, onUnpackUpgrade: () -> Unit, onSpeedup: () -> Unit, onDismiss: () -> Unit
+    onUpgrade: () -> Unit, onUnpackUpgrade: () -> Unit, onSpeedup: () -> Unit, onDismiss: () -> Unit,
+    onGoTo: ((BuildingType) -> Unit)? = null
 ) {
     BackHandler(onBack = onDismiss)
     val key = Plots.key(building, plot)
@@ -114,7 +116,11 @@ fun BuildingUpgradeScreen(
                     }
 
                     Section("REQUIREMENTS")
-                    Check(gate == null, gate ?: "All buildings required are ready")
+                    val needs = if (plot > 1 || gate == null) emptyList() else GameCatalog.upgradeNeeds(empire, building)
+                    if (needs.isNotEmpty() && onGoTo != null) needs.forEach { (b, lv) ->
+                        // one line per building in the way, with a Go straight to its upgrade page
+                        NeedLine("Needs ${b.displayName} Lv $lv (now ${empire.buildingLevel(b)})") { onGoTo(b) }
+                    } else Check(gate == null, gate ?: "All buildings required are ready")
                     Check(builderFree, if (builderFree) "A builder is free" else "Builders busy" +
                         if (!Builders.hasSecond(empire, nowEpochMs)) " (VIP 6 or a 2nd Builder Hammer adds one)" else "")
 
@@ -161,6 +167,18 @@ private fun Check(ok: Boolean, text: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(if (ok) "✔" else "✖", color = if (ok) UGreen else URed, fontSize = 15.sp, modifier = Modifier.width(24.dp))
         Text(text, color = if (ok) UText else URed, fontSize = 14.sp)
+    }
+}
+
+@Composable
+private fun NeedLine(text: String, onGo: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text("✖", color = URed, fontSize = 15.sp, modifier = Modifier.width(24.dp))
+        Text(text, color = URed, fontSize = 14.sp, modifier = Modifier.weight(1f))
+        Box(Modifier.background(Brush.verticalGradient(listOf(Color(0xFFE8C766), Color(0xFFB8892E))), RoundedCornerShape(8.dp))
+            .clickable(onClick = onGo).padding(horizontal = 14.dp, vertical = 6.dp).testTag("upgrade_need_go")) {
+            Text("Go", color = Color(0xFF2A1D0C), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+        }
     }
 }
 

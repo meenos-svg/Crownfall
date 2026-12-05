@@ -239,6 +239,19 @@ object GameCatalog {
         }
     }
 
+    /** The buildings (and levels) standing in the way of upgrading [type], for the Go buttons on the upgrade page. */
+    fun upgradeNeeds(empire: PlayerEmpire, type: BuildingType): List<Pair<BuildingType, Long>> {
+        val level = empire.buildingLevel(type)
+        val unlock = BuildingCurves.unlockCastle(type).toLong()
+        return when {
+            level >= 25L -> emptyList()
+            empire.keepLevel < unlock -> listOf(BuildingType.KEEP to unlock)
+            type != BuildingType.KEEP && level + 1 > empire.keepLevel -> listOf(BuildingType.KEEP to level + 1)
+            type == BuildingType.KEEP -> BuildingCurves.castleMissing(empire, level + 1)
+            else -> emptyList()
+        }
+    }
+
     /** Matches start_troop_training (part 52): each tier has its own unit cost. */
     fun trainingCost(type: TroopType, qty: Long, tier: Int = 1): ResourceCost {
         val s = TroopRoster.of(type, tier)

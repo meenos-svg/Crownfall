@@ -615,7 +615,8 @@ fun CitadelScreen(
             onUpgrade = { tutorialDid(com.example.data.TutorialStep.BUILD); if (n > 1) onUpgradePlot(b, n) else onUpgradeBuilding(b) },
             onUnpackUpgrade = { tutorialDid(com.example.data.TutorialStep.BUILD); if (n > 1) onUpgradePlot(b, n) else onUnpackUpgrade(b) },
             onSpeedup = { if (empire.build2Key == key && empire.build2EndsAtMs > System.currentTimeMillis()) onSpeedupBuild2() else onSpeedupBuilding() },
-            onDismiss = { upgradeOf = null }
+            onDismiss = { upgradeOf = null },
+            onGoTo = { req -> upgradeOf = req to 1 }   // jump to the building in the way
         )
     }
     if (researchOpen) {

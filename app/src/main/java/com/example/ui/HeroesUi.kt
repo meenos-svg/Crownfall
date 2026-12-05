@@ -1,5 +1,6 @@
 package com.example.ui
 
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
@@ -183,32 +184,72 @@ private fun HeroCard(d: HeroDef, h: OwnedHero, leading: Boolean, onClick: () -> 
     }
 }
 
+// hero_detail_frame.webp, 962 x 1701: the portrait window, the lower panel, seven diamonds (the middle five are stars)
+private const val HD_W = 962f
+private const val HD_H = 1701f
+private val HD_STARS = floatArrayOf(298f, 387f, 481f, 570f, 659f)
+
+/** The hero in the painted frame: portrait in the window, name and rarity under it, level and XP, stars in the diamonds. */
+@Composable
+private fun androidx.compose.foundation.layout.ColumnScope.HeroDetailCard(d: HeroDef, h: OwnedHero, st: HeroState) {
+    val c = Color(d.rarity.color)
+    androidx.compose.foundation.layout.BoxWithConstraints(
+        Modifier.fillMaxWidth(0.92f).align(Alignment.CenterHorizontally).aspectRatio(HD_W / HD_H).testTag("hero_portrait")
+    ) {
+        val w = maxWidth; val ht = maxHeight
+        fun bx(x0: Float, y0: Float, x1: Float, y1: Float) =
+            Modifier.offset(x = w * (x0 / HD_W), y = ht * (y0 / HD_H)).size(w * ((x1 - x0) / HD_W), ht * ((y1 - y0) / HD_H))
+        Image(painterResource(R.drawable.hero_detail_frame), null, contentScale = ContentScale.FillBounds, modifier = Modifier.matchParentSize())
+        val art = heroArt(d.key)
+        Box(bx(168f, 300f, 794f, 1030f).clip(RoundedCornerShape(topStart = 40.dp, topEnd = 40.dp, bottomStart = 4.dp, bottomEnd = 4.dp)),
+            contentAlignment = Alignment.Center) {
+            if (art != 0) Image(painterResource(art), d.name, contentScale = ContentScale.Crop,
+                colorFilter = if (h.summoned) null else ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) }),
+                alpha = if (h.summoned) 1f else 0.6f, modifier = Modifier.fillMaxSize())
+            else Text(d.icon, fontSize = 64.sp)
+        }
+        Column(bx(160f, 1130f, 802f, 1320f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            Text(d.name, color = ParchmentIvory, fontSize = 19.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Serif, maxLines = 1,
+                style = TextStyle(shadow = Shadow(Color.Black, blurRadius = 4f)))
+            Text("${d.rarity.title} • ${d.classLabel}", color = c, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            if (h.summoned) {
+                Text("Lv ${h.level} / ${Heroes.levelCap(d, st.lordLevel)}  •  Power ${formatCompact(Heroes.power(d, h))}",
+                    color = Color(0xFFF2E6C8), fontSize = 12.sp)
+                if (h.level < 50) {
+                    val lo = Heroes.xpFor(h.level); val hi = Heroes.xpFor(h.level + 1)
+                    Box(Modifier.padding(top = 4.dp).fillMaxWidth(0.8f).height(6.dp).clip(RoundedCornerShape(3.dp)).background(Color(0xCC000000))) {
+                        Box(Modifier.fillMaxHeight().fillMaxWidth(((h.xp - lo).toFloat() / (hi - lo).coerceAtLeast(1)).coerceIn(0f, 1f)).background(c))
+                    }
+                }
+            } else Text("${h.shards} / ${Heroes.starCost(d, 1)} shards to summon", color = WeatheredAsh, fontSize = 12.sp)
+        }
+        // stars: the middle five diamonds light up gold
+        HD_STARS.forEachIndexed { i, cx ->
+            if (i < h.stars) Box(bx(cx - 24f, 1352f, cx + 24f, 1400f), contentAlignment = Alignment.Center) {
+                Text("★", color = Color(0xFFFFD45C), fontSize = 18.sp, style = TextStyle(shadow = Shadow(Color(0xFFFFA000), blurRadius = 10f)))
+            }
+        }
+    }
+}
+
 @Composable
 private fun HeroDetail(d: HeroDef, st: HeroState, a: HeroActions, onDismiss: () -> Unit) {
     val h = st.of(d.key)
     val c = Color(d.rarity.color)
-    Dialog(onDismissRequest = onDismiss) {
-        Surface(color = ForgedIron, border = BorderStroke(2.dp, c), shape = RoundedCornerShape(12.dp)) {
-            Column(Modifier.padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                val art = heroArt(d.key)
-                if (art != 0) Image(painterResource(art), d.name, contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(10.dp)).border(2.dp, c, RoundedCornerShape(10.dp)).testTag("hero_portrait"))
-                Text("${d.icon} ${d.name}", color = ParchmentIvory, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                Text("${d.rarity.title} • ${d.title} • from ${d.source}", color = c, fontSize = 12.sp)
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(color = Color(0xFF0B0806), modifier = Modifier.fillMaxSize()) {
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                HeroDetailCard(d, h, st)   // part 137: the painted frame with portrait, name, level and stars
+                Text("${d.title} • from ${d.source}", color = c, fontSize = 12.sp)
                 if (!h.summoned) {
                     val cost = Heroes.starCost(d, 1)
                     Text("Shards ${h.shards} / $cost to summon.", color = WeatheredAsh, fontSize = 13.sp)
                     GildedButton("Summon", onClick = { a.onAscend(d.key) }, enabled = h.shards >= cost, modifier = Modifier.fillMaxWidth().testTag("hero_summon"))
                     Text("Shards drop from monsters, rally bosses and the daily chest.", color = WeatheredAsh, fontSize = 11.sp)
                 } else {
-                    Text("★".repeat(h.stars) + "☆".repeat(5 - h.stars), color = CrownGold, fontSize = 20.sp)
                     val cap = Heroes.levelCap(d, st.lordLevel)
-                    Text("Level ${h.level} / $cap" + if (cap < d.rarity.maxLevel) " (your Lord level caps it)" else "", color = ParchmentIvory, fontSize = 13.sp)
-                    if (h.level < 50) {
-                        val lo = Heroes.xpFor(h.level); val hi = Heroes.xpFor(h.level + 1)
-                        LinearProgressIndicator(progress = { ((h.xp - lo).toFloat() / (hi - lo).coerceAtLeast(1)).coerceIn(0f, 1f) },
-                            modifier = Modifier.fillMaxWidth(), color = c)
-                    }
+                    if (cap < d.rarity.maxLevel) Text("Your Lord level caps this hero at Lv $cap.", color = WeatheredAsh, fontSize = 11.sp)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         OutlinedButton(onClick = { a.onTomes(d.key, 1) }, enabled = st.tomes > 0 && h.level < cap) { Text("📘 +1", color = CrownGold) }
                         OutlinedButton(onClick = { a.onTomes(d.key, 10) }, enabled = st.tomes > 0 && h.level < cap) { Text("📘 +10", color = CrownGold) }

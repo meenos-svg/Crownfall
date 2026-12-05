@@ -118,8 +118,9 @@ fun CrownfallTopResourceHud(
             .padding(start = 4.dp, end = 4.dp, top = 2.dp, bottom = 6.dp)
     ) {
         Row(verticalAlignment = Alignment.Top) {
-            // ---- portrait frame: avatar, Castle level (red shield), lord level (plaque), stamina (red bar)
-            BoxWithConstraints(Modifier.width(112.dp).aspectRatio(FRAME_W / FRAME_H)) {
+            // ---- portrait frame: avatar, Castle level (red shield), lord level (plaque); the green stamina bar across its foot
+            Box(Modifier.width(STAM_BAR_W)) {
+            BoxWithConstraints(Modifier.align(Alignment.TopCenter).width(FRAME_BOX_W).aspectRatio(FRAME_W / FRAME_H)) {
                 val w = maxWidth; val h = maxHeight
                 fun fx(px: Float) = w * (px / FRAME_W)
                 fun fy(px: Float) = h * (px / FRAME_H)
@@ -133,21 +134,27 @@ fun CrownfallTopResourceHud(
                 HudText("${empire?.keepLevel ?: 1}", fx(980f), fy(360f), fx(230f), fy(220f), 17.sp, GildedHighlight)
                 HudText("Lv$level", fx(155f), fy(795f), fx(250f), fy(150f), 12.sp, GildedHighlight)
                 // lord XP: a thin blue line under the level plaque
-                Box(Modifier.offset(x = fx(45f), y = fy(880f)).width(fx(220f)).height(3.dp).clip(RoundedCornerShape(2.dp)).background(Color(0xCC15100C))) {
+                Box(Modifier.offset(x = fx(45f), y = fy(858f)).width(fx(220f)).height(3.dp).clip(RoundedCornerShape(2.dp)).background(Color(0xCC15100C))) {
                     Box(Modifier.fillMaxHeight().fillMaxWidth(xp).background(Brush.horizontalGradient(listOf(Color(0xFF2E6BD6), Color(0xFF6FB6FF)))))
                 }
-                if (empire != null) {   // stamina (issue #189): the painted red bar, darkened past what you have
-                    val st = com.example.data.Stamina.now(empire, nowEpochMs)
-                    val frac = (st.toFloat() / com.example.data.Stamina.MAX).coerceIn(0f, 1f)
+            }
+            if (empire != null) {   // stamina (issue #189): the painted green bar, darkened past what you have
+                val st = com.example.data.Stamina.now(empire, nowEpochMs)
+                val frac = (st.toFloat() / com.example.data.Stamina.MAX).coerceIn(0f, 1f)
+                BoxWithConstraints(
+                    Modifier.align(Alignment.TopCenter).offset(y = FRAME_BOX_W * (STAM_TOP / FRAME_W))
+                        .fillMaxWidth().aspectRatio(STAM_W / STAM_H).testTag("hud_stamina")
+                ) {
+                    val w = maxWidth; val h = maxHeight
+                    Image(painterResource(R.drawable.hud_stamina), "Stamina", contentScale = ContentScale.FillBounds, modifier = Modifier.matchParentSize())
                     Box(
-                        Modifier.offset(x = fx(BAR_X0 + (BAR_X1 - BAR_X0) * frac), y = fy(BAR_Y0))
-                            .width(fx((BAR_X1 - BAR_X0) * (1f - frac))).height(fy(BAR_Y1 - BAR_Y0))
-                            .clip(RoundedCornerShape(topEnd = 4.dp, bottomEnd = 4.dp)).background(Color(0xE60E0A08))
+                        Modifier.offset(x = w * ((STAM_X0 + (STAM_X1 - STAM_X0) * frac) / STAM_W), y = h * (STAM_Y0 / STAM_H))
+                            .width(w * ((STAM_X1 - STAM_X0) * (1f - frac) / STAM_W)).height(h * ((STAM_Y1 - STAM_Y0) / STAM_H))
+                            .background(Color(0xE10A0E0A))
                     )
-                    HudText("$st/${com.example.data.Stamina.MAX}", fx(585f), fy(1022f), fx(500f), fy(80f), 9.sp, ParchmentIvory,
-                        Modifier.testTag("hud_stamina"))
-                    HudText("STAMINA", fx(585f), fy(946f), fx(380f), fy(50f), 6.sp, CrownGold)
+                    HudText("$st/${com.example.data.Stamina.MAX}", w * (728f / STAM_W), h * (308f / STAM_H), w * 0.5f, h * 0.3f, 10.sp, Color(0xFFEFF7EA))
                 }
+            }
             }
             Column(Modifier.weight(1f).padding(top = 2.dp)) {
                 // ---- resource bar: the painted icons, live amounts beside them
@@ -204,6 +211,16 @@ private const val BAR_X0 = 155f
 private const val BAR_X1 = 1015f
 private const val BAR_Y0 = 985f
 private const val BAR_Y1 = 1060f
+// hud_stamina.webp, 1704 x 547: the green fill runs x 270..1185, y 245..370; it hangs from frame y 880
+private const val STAM_W = 1704f
+private const val STAM_H = 547f
+private const val STAM_X0 = 270f
+private const val STAM_X1 = 1185f
+private const val STAM_Y0 = 245f
+private const val STAM_Y1 = 370f
+private const val STAM_TOP = 890f   // frame-art y where the bar starts
+private val FRAME_BOX_W = 112.dp
+private val STAM_BAR_W = 124.dp
 // hud_res.webp, 1764 x 516: where each amount goes (right of its icon)
 private const val RES_W = 1764f
 private const val RES_H = 516f

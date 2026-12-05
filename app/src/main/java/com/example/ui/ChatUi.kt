@@ -1,5 +1,14 @@
 package com.example.ui
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.graphics.graphicsLayer
+import com.example.R
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -137,34 +146,31 @@ fun ChatScreen(
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Column(Modifier.fillMaxSize().background(Color(0xFF14171C)).statusBarsPadding().navigationBarsPadding().imePadding()) {
             // ---- header
-            Box(Modifier.fillMaxWidth().background(Color(0xFF0E1014)).padding(vertical = 2.dp)) {
-                IconButton(onClick = { if (roomId != null) roomId = null else onDismiss() }, modifier = Modifier.align(Alignment.CenterStart).testTag("chat_close")) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back", tint = ChatGold)
-                }
-                Text("Chat", color = ParchmentText, fontSize = 24.sp, modifier = Modifier.align(Alignment.Center))
-                Box(Modifier.align(Alignment.CenterEnd)) {
-                    IconButton(onClick = { menuOpen = true }, modifier = Modifier.testTag("chat_menu")) {
-                        Icon(Icons.Filled.Menu, "Chat options", tint = ChatGold)
-                    }
+            // part 137: the painted title bar; its round back and menu buttons are tap zones
+            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 4.dp).aspectRatio(1710f / 489f)) {
+                val w = maxWidth; val h = maxHeight
+                Image(painterResource(R.drawable.chat_header), "Chat", contentScale = ContentScale.FillBounds, modifier = Modifier.matchParentSize())
+                Box(Modifier.offset(x = w * (152f / 1710f), y = h * (180f / 489f)).size(w * (180f / 1710f)).clip(CircleShape)
+                    .clickable { if (roomId != null) roomId = null else onDismiss() }.testTag("chat_close"))
+                Box(Modifier.offset(x = w * (1387f / 1710f), y = h * (180f / 489f)).size(w * (180f / 1710f))) {
+                    Box(Modifier.matchParentSize().clip(CircleShape).clickable { menuOpen = true }.testTag("chat_menu"))
                     if (social.incoming.isNotEmpty()) Dot(social.incoming.size, Modifier.align(Alignment.TopEnd))
                 }
             }
             // ---- 2x2 tabs
-            Column(Modifier.fillMaxWidth().padding(2.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                for (row in listOf(listOf(ChatTab.WORLD, ChatTab.KINGDOM), listOf(ChatTab.ALLIANCE, ChatTab.ROOMS))) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                        row.forEach { t ->
-                            val unread = if (t == ChatTab.ROOMS) rooms.sumOf { it.unread } else 0
-                            Box(
-                                Modifier.weight(1f).clip(RoundedCornerShape(3.dp)).background(if (t == tab) TabOn else TabOff)
-                                    .border(BorderStroke(1.dp, if (t == tab) Color(0xFF4A6A8A) else Color(0xFF2A3038)), RoundedCornerShape(3.dp))
-                                    .clickable { tab = t; roomId = null }.padding(vertical = 9.dp).testTag("chat_tab_${t.name.lowercase()}"),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(t.label, color = if (t == tab) Color.White else Color(0xFFB0B8C0), fontSize = 18.sp)
-                                if (unread > 0) Dot(unread, Modifier.align(Alignment.TopEnd).padding(end = 8.dp))
-                            }
-                        }
+            Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 2.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                listOf(ChatTab.WORLD, ChatTab.KINGDOM, ChatTab.ALLIANCE, ChatTab.ROOMS).forEach { t ->
+                    val unread = if (t == ChatTab.ROOMS) rooms.sumOf { it.unread } else 0
+                    val on = t == tab
+                    Box(
+                        Modifier.weight(1f).height(52.dp).clickable { tab = t; roomId = null }.testTag("chat_tab_${t.name.lowercase()}"),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        NineSlice(if (on) R.drawable.chat_tab_on else R.drawable.chat_tab_off, 44, 44, 44, 44, 14.dp, Modifier.matchParentSize())
+                        Text(t.label, color = if (on) Color(0xFFFFF2C4) else Color(0xFFD8D2C4), fontSize = 15.sp, fontFamily = FontFamily.Serif,
+                            fontWeight = FontWeight.Bold, maxLines = 1,
+                            style = TextStyle(shadow = androidx.compose.ui.graphics.Shadow(if (on) Color(0xFF7A4A00) else Color.Black, blurRadius = 6f)))
+                        if (unread > 0) Dot(unread, Modifier.align(Alignment.TopEnd).padding(top = 2.dp, end = 4.dp))
                     }
                 }
             }
@@ -193,16 +199,18 @@ fun ChatScreen(
             val canType = when (tab) { ChatTab.ALLIANCE -> inAlliance; ChatTab.ROOMS -> roomId != null; else -> true }
             if (canType) {
                 var text by remember(tab, roomId) { mutableStateOf("") }
-                Row(Modifier.fillMaxWidth().background(Color(0xFF1C2026)).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.weight(1f).clip(RoundedCornerShape(4.dp)).background(Color(0xFFE6E0D4)).padding(horizontal = 12.dp, vertical = 11.dp)) {
-                        if (text.isEmpty()) Text("Tap to chat", color = Color(0xFF9A9288), fontSize = 18.sp)
-                        BasicTextField(text, { if (it.length <= ChatRules.MAX_BODY) text = it }, textStyle = TextStyle(color = Ink, fontSize = 18.sp),
-                            cursorBrush = SolidColor(Ink), maxLines = 4, modifier = Modifier.fillMaxWidth().testTag("chat_input"))
+                // part 137: the painted bar: type in its white field, the gold Send plaque sends
+                androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 4.dp).aspectRatio(1580f / 493f)) {
+                    val w = maxWidth; val h = maxHeight
+                    Image(painterResource(R.drawable.chat_input), null, contentScale = ContentScale.FillBounds, modifier = Modifier.matchParentSize())
+                    Box(Modifier.offset(x = w * (130f / 1580f), y = h * (160f / 493f)).size(w * (910f / 1580f), h * (195f / 493f)),
+                        contentAlignment = Alignment.CenterStart) {
+                        if (text.isEmpty()) Text("Tap to chat", color = Color(0xFF9A9288), fontSize = 17.sp)
+                        BasicTextField(text, { if (it.length <= ChatRules.MAX_BODY) text = it }, textStyle = TextStyle(color = Ink, fontSize = 17.sp),
+                            cursorBrush = SolidColor(Ink), maxLines = 3, modifier = Modifier.fillMaxWidth().testTag("chat_input"))
                     }
-                    Spacer(Modifier.width(8.dp))
                     Box(
-                        Modifier.clip(RoundedCornerShape(20.dp)).background(Brush.verticalGradient(listOf(Color(0xFFF2F2F2), Color(0xFFBDBDBD))))
-                            .border(BorderStroke(1.dp, Color(0xFF8A8A8A)), RoundedCornerShape(20.dp))
+                        Modifier.offset(x = w * (1102f / 1580f), y = h * (159f / 493f)).size(w * (387f / 1580f), h * (195f / 493f))
                             .clickable(enabled = text.isNotBlank()) {
                                 val body = text.trim(); text = ""
                                 scope.launch {
@@ -212,8 +220,8 @@ fun ChatScreen(
                                         if (error == null) lines = viewModel.chatMessages(tab, roomId)
                                     }
                                 }
-                            }.padding(horizontal = 26.dp, vertical = 10.dp).testTag("chat_send")
-                    ) { Text("Send", color = Color(0xFF2A2A2A), fontSize = 18.sp) }
+                            }.testTag("chat_send")
+                    )
                 }
             }
         }
@@ -282,9 +290,38 @@ private fun MessageList(lines: List<ChatLine>, myUid: String, onViewProfile: (St
 
 @Composable
 private fun Pill(text: String, wide: Boolean) {
-    Text(text, color = Color.White, fontSize = if (wide) 14.sp else 16.sp, textAlign = TextAlign.Center,
-        modifier = Modifier.let { if (wide) it.fillMaxWidth() else it }.clip(RoundedCornerShape(16.dp)).background(Color(0xFF9A9080))
-            .padding(horizontal = 18.dp, vertical = 5.dp))
+    if (wide) {   // a game notice: the painted dark plaque
+        Box(Modifier.fillMaxWidth()) {
+            NineSlice(R.drawable.chat_plaque, 50, 50, 50, 50, 16.dp, Modifier.matchParentSize())
+            Text(text, color = Color(0xFFF2E6C8), fontSize = 14.sp, textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 14.dp))
+        }
+    } else {      // the day: a dark pill with a gold rim
+        Text(text, color = Color(0xFFF1C760), fontSize = 14.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+            modifier = Modifier.clip(RoundedCornerShape(16.dp)).background(Color(0xFF2A2A2A))
+                .border(BorderStroke(1.5.dp, Color(0xFFE8B84A)), RoundedCornerShape(16.dp)).padding(horizontal = 18.dp, vertical = 4.dp))
+    }
+}
+
+/** Painted art drawn nine-slice: corners keep their shape, edges and middle stretch. Borders are in the art's pixels. */
+@Composable
+private fun NineSlice(res: Int, l: Int, t: Int, r: Int, b: Int, border: androidx.compose.ui.unit.Dp, modifier: Modifier, mirror: Boolean = false,
+                      tint: androidx.compose.ui.graphics.ColorFilter? = null) {
+    val img = androidx.compose.ui.graphics.ImageBitmap.imageResource(res)
+    val d = androidx.compose.ui.platform.LocalDensity.current
+    androidx.compose.foundation.Canvas(modifier.graphicsLayer { if (mirror) scaleX = -1f }) {
+        val px = with(d) { border.toPx() } / maxOf(l, t)
+        val sw = img.width; val sh = img.height
+        val w = size.width.toInt(); val h = size.height.toInt()
+        val xs = intArrayOf(0, l, sw - r, sw); val ys = intArrayOf(0, t, sh - b, sh)
+        val xd = intArrayOf(0, (l * px).toInt(), w - (r * px).toInt(), w); val yd = intArrayOf(0, (t * px).toInt(), h - (b * px).toInt(), h)
+        for (row in 0..2) for (c in 0..2) drawImage(img,
+            srcOffset = androidx.compose.ui.unit.IntOffset(xs[c], ys[row]),
+            srcSize = androidx.compose.ui.unit.IntSize(xs[c + 1] - xs[c], ys[row + 1] - ys[row]),
+            dstOffset = androidx.compose.ui.unit.IntOffset(xd[c], yd[row]),
+            dstSize = androidx.compose.ui.unit.IntSize((xd[c + 1] - xd[c]).coerceAtLeast(0), (yd[row + 1] - yd[row]).coerceAtLeast(0)),
+            colorFilter = tint)
+    }
 }
 
 @Composable
@@ -296,12 +333,14 @@ private fun ChatBubble(l: ChatLine, mine: Boolean, onViewProfile: (String) -> Un
                 if (l.vip > 0) VipTag(l.vip)
                 Text((l.tag?.let { "($it)" } ?: "") + l.name, color = Ink, fontSize = 15.sp, modifier = Modifier.padding(start = 4.dp))
             }
-            Column(
-                Modifier.padding(top = 2.dp).widthIn(max = 280.dp).background(if (mine) BubbleMine else Bubble, RoundedCornerShape(3.dp))
-                    .border(BorderStroke(1.5.dp, BubbleBorder), RoundedCornerShape(3.dp)).padding(horizontal = 12.dp, vertical = 8.dp)
-            ) {
-                Text(l.body, color = Ink, fontSize = 16.sp)
-                if (l.atMs > 0) Text(stamp(l.atMs), color = InkDim, fontSize = 11.sp, modifier = Modifier.align(Alignment.End).padding(top = 4.dp))
+            // part 137: the painted speech bubble (its tail points at the speaker; yours is mirrored and green-tinted)
+            Box(Modifier.padding(top = 2.dp).widthIn(max = 280.dp)) {
+                NineSlice(R.drawable.chat_bubble, 50, 40, 40, 70, 14.dp, Modifier.matchParentSize(), mirror = mine,
+                    tint = if (mine) androidx.compose.ui.graphics.ColorFilter.tint(Color(0xFFCFE3B4), androidx.compose.ui.graphics.BlendMode.Modulate) else null)
+                Column(Modifier.padding(start = if (mine) 14.dp else 18.dp, end = if (mine) 18.dp else 14.dp, top = 10.dp, bottom = 22.dp)) {
+                    Text(l.body, color = Ink, fontSize = 16.sp)
+                    if (l.atMs > 0) Text(stamp(l.atMs), color = InkDim, fontSize = 11.sp, modifier = Modifier.align(Alignment.End).padding(top = 4.dp))
+                }
             }
         }
         if (mine) { Spacer(Modifier.width(8.dp)); Avatar(l, onViewProfile) }
@@ -310,8 +349,10 @@ private fun ChatBubble(l: ChatLine, mine: Boolean, onViewProfile: (String) -> Un
 
 @Composable
 private fun Avatar(l: ChatLine, onViewProfile: (String) -> Unit) {
-    Box(Modifier.size(46.dp).clip(RoundedCornerShape(3.dp)).clickable(enabled = l.senderId != null) { l.senderId?.let(onViewProfile) }) {
-        LordAvatar(avatar = l.avatar, avatarUrl = null, size = 46.dp)
+    Box(Modifier.size(46.dp).clip(CircleShape).clickable(enabled = l.senderId != null) { l.senderId?.let(onViewProfile) }) {
+        // part 137: the gold-ringed shield medallion for lords without a portrait
+        if (l.avatar.startsWith("crest")) Image(painterResource(R.drawable.chat_avatar), l.name, modifier = Modifier.fillMaxSize())
+        else LordAvatar(avatar = l.avatar, avatarUrl = null, size = 46.dp)
     }
 }
 

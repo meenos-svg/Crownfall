@@ -1,5 +1,9 @@
 package com.example.ui
 
+import androidx.compose.foundation.Image
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import com.example.R
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -108,26 +112,20 @@ fun BoxScope.QuickFindPanel(
         modifier = Modifier.align(Alignment.CenterStart).padding(top = topPad + 8.dp, bottom = bottomPad + 8.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(
-                Modifier.fillMaxHeight().width(330.dp).background(QfPanel, RoundedCornerShape(topEnd = 8.dp, bottomEnd = 8.dp))
-                    .border(BorderStroke(1.5.dp, Color(0xFF4A4A50)), RoundedCornerShape(topEnd = 8.dp, bottomEnd = 8.dp))
-            ) {
-                // title
-                Box(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color(0xFF3A4A58), Color(0xFF222A32)))).padding(vertical = 10.dp)) {
-                    Text("Overview", color = Color.White, fontSize = 20.sp, modifier = Modifier.align(Alignment.Center))
-                }
-                // tabs
-                Row(Modifier.fillMaxWidth().padding(6.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                    listOf("Military", "Daily", "To-do").forEachIndexed { i, t ->
-                        val on = i == tab
-                        Box(
-                            Modifier.weight(1f).clip(RoundedCornerShape(3.dp))
-                                .background(if (on) Brush.verticalGradient(listOf(Color(0xFFEDE3C8), Color(0xFFCDBF9A))) else Brush.verticalGradient(listOf(Color(0xFF2E3238), Color(0xFF1E2126))))
-                                .border(BorderStroke(1.dp, if (on) Color(0xFFFFF2CC) else Color(0xFF3A3E46)), RoundedCornerShape(3.dp))
-                                .clickable { tab = i }.padding(vertical = 9.dp).testTag("quickfind_tab_$i"),
-                            contentAlignment = Alignment.Center
-                        ) { Text(t, color = if (on) Color(0xFF2A2418) else Color(0xFFD0D4DA), fontSize = 15.sp) }
-                    }
+            // part 137: the painted frame (stretched by its edges), painted title, tabs, rows and Go buttons
+            Box(Modifier.fillMaxHeight().width(350.dp)) {
+            QfFrame(Modifier.matchParentSize())
+            Column(Modifier.fillMaxSize().padding(start = 30.dp, end = 30.dp, top = 50.dp, bottom = 50.dp)) {
+                Image(painterResource(R.drawable.qf_title), "Overview", contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxWidth(0.7f).height(40.dp).align(Alignment.CenterHorizontally))
+                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                    listOf(R.drawable.qf_tab_military to "Military", R.drawable.qf_tab_daily to "Daily", R.drawable.qf_tab_todo to "To-do")
+                        .forEachIndexed { i, (art, label) ->
+                            val on = i == tab
+                            Image(painterResource(art), label, contentScale = ContentScale.Fit,
+                                colorFilter = if (on) null else androidx.compose.ui.graphics.ColorFilter.tint(Color(0x99000000), androidx.compose.ui.graphics.BlendMode.SrcAtop),
+                                modifier = Modifier.weight(1f).height(54.dp).clickable { tab = i }.testTag("quickfind_tab_$i"))
+                        }
                 }
                 val (daily, military) = QuickFind.sections(empire, nowMs, myMarches)
                 when (tab) {
@@ -149,6 +147,7 @@ fun BoxScope.QuickFindPanel(
                     }
                 }
             }
+            }
             // the handle travels with the panel so it can close it
             QuickFindHandle(0, open = true, onClick = onClose)
         }
@@ -160,9 +159,8 @@ private fun SectionList(sections: List<QuickSection>, onGo: (QuickAction) -> Uni
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 8.dp)) {
         sections.forEach { s ->
             item(key = "h_${s.title}") {
-                Row(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(s.icon, fontSize = 20.sp, modifier = Modifier.width(32.dp), textAlign = TextAlign.Center)
-                    Text(s.title, color = QfGold, fontSize = 17.sp)
+                Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(s.title, color = QfGold, fontSize = 16.sp, fontWeight = FontWeight.Bold, fontFamily = androidx.compose.ui.text.font.FontFamily.Serif)
                 }
             }
             items(s.rows, key = { it.key }) { QfRowView(it, onGo) }
@@ -172,34 +170,63 @@ private fun SectionList(sections: List<QuickSection>, onGo: (QuickAction) -> Uni
     }
 }
 
+/** The painted row icon for a Quick Find row. */
+private fun qfIcon(key: String): Int = when {
+    key == "build" -> R.drawable.qf_icon_mountain
+    key.startsWith("train") || key.startsWith("promo") -> R.drawable.qf_icon_horn
+    key == "research" || key == "talents" -> R.drawable.qf_icon_tree
+    key == "heal" || key == "walls" || key == "traps" -> R.drawable.qf_icon_skull
+    key.startsWith("march") || key == "campaign" -> R.drawable.qf_icon_compass
+    else -> R.drawable.qf_icon_dragon
+}
+
+/** The tall painted frame, drawn nine-slice so its corners and borders keep their shape at any panel size. */
 @Composable
-private fun QfRowView(r: QuickRow, onGo: (QuickAction) -> Unit) {
-    Row(Modifier.fillMaxWidth().background(QfRow, RoundedCornerShape(4.dp)).padding(horizontal = 6.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(34.dp), contentAlignment = Alignment.Center) {
-            Box(Modifier.size(26.dp).rotate(45f).background(Color(0xFF2A2C30)).border(BorderStroke(1.dp, Color(0xFF8A8A90))))
-            Text(r.icon, fontSize = 15.sp)
-        }
-        Spacer(Modifier.width(6.dp))
-        Column(Modifier.weight(1f)) {
-            Text(r.title, color = Color(0xFFEDEDED), fontSize = 15.sp, maxLines = 1)
-            Text(r.status, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, color = when (r.state) {
-                QuickState.BUSY -> Color(0xFF7FC4FF)
-                QuickState.IDLE -> Color(0xFFFFB35C)
-                QuickState.READY -> Color(0xFF7CE36A)
-                QuickState.INFO -> Color(0xFF9A9AA0)
-            })
-        }
-        val a = r.action
-        if (a != null) {
-            val ready = r.state == QuickState.READY
-            Box(
-                Modifier.width(62.dp).clip(RoundedCornerShape(3.dp))
-                    .background(if (ready) Brush.verticalGradient(listOf(Color(0xFF4F9A4A), Color(0xFF2E6A2A))) else Brush.verticalGradient(listOf(Color(0xFF5A7E9E), Color(0xFF3A5A78))))
-                    .clickable { onGo(a) }.padding(vertical = 8.dp).testTag("quickfind_go_${r.key}"),
-                contentAlignment = Alignment.Center
-            ) { Text("Go", color = Color.White, fontSize = 15.sp) }
+private fun QfFrame(modifier: Modifier) {
+    val img = androidx.compose.ui.res.imageResource(R.drawable.qf_frame)
+    val d = androidx.compose.ui.platform.LocalDensity.current
+    Canvas(modifier) {
+        val sw = img.width; val sh = img.height
+        // source borders (qf_frame.webp 600 x 1078): left 108, right 120, top 176, bottom 171
+        val sl = 108; val sr = 120; val st = 176; val sb = 171
+        val dl = with(d) { 36.dp.toPx() }.toInt(); val dr = (dl * sr / sl.toFloat()).toInt()
+        val dt = (dl * st / sl.toFloat()).toInt(); val db = (dl * sb / sl.toFloat()).toInt()
+        val w = size.width.toInt(); val h = size.height.toInt()
+        val xs = intArrayOf(0, sl, sw - sr, sw); val ys = intArrayOf(0, st, sh - sb, sh)
+        val xd = intArrayOf(0, dl, w - dr, w); val yd = intArrayOf(0, dt, h - db, h)
+        for (r in 0..2) for (c in 0..2) {
+            drawImage(img,
+                srcOffset = androidx.compose.ui.unit.IntOffset(xs[c], ys[r]),
+                srcSize = androidx.compose.ui.unit.IntSize(xs[c + 1] - xs[c], ys[r + 1] - ys[r]),
+                dstOffset = androidx.compose.ui.unit.IntOffset(xd[c], yd[r]),
+                dstSize = androidx.compose.ui.unit.IntSize((xd[c + 1] - xd[c]).coerceAtLeast(0), (yd[r + 1] - yd[r]).coerceAtLeast(0)))
         }
     }
 }
 
+@Composable
+private fun QfRowView(r: QuickRow, onGo: (QuickAction) -> Unit) {
+    Row(Modifier.fillMaxWidth().height(50.dp).padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+        Image(painterResource(qfIcon(r.key)), null, modifier = Modifier.size(44.dp))
+        Box(Modifier.weight(1f).fillMaxHeight()) {
+            Image(painterResource(R.drawable.qf_bar), null, contentScale = ContentScale.FillBounds, modifier = Modifier.matchParentSize())
+            Column(Modifier.align(Alignment.CenterStart).padding(horizontal = 10.dp)) {
+                Text(r.title, color = Color(0xFFF2E6C8), fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(r.status, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, color = when (r.state) {
+                    QuickState.BUSY -> Color(0xFF7FC4FF)
+                    QuickState.IDLE -> Color(0xFFFFB35C)
+                    QuickState.READY -> Color(0xFF7CE36A)
+                    QuickState.INFO -> Color(0xFFA8A49A)
+                })
+            }
+        }
+        val a = r.action
+        if (a != null) {
+            Box(Modifier.width(56.dp).fillMaxHeight().clickable { onGo(a) }.testTag("quickfind_go_${r.key}")) {
+                Image(painterResource(R.drawable.qf_go), "Go", contentScale = ContentScale.FillBounds, modifier = Modifier.matchParentSize(),
+                )
+                if (r.state == QuickState.READY) Box(Modifier.align(Alignment.TopEnd).padding(4.dp).size(8.dp).clip(RoundedCornerShape(4.dp)).background(Color(0xFF7CE36A)))
+            }
+        } else Spacer(Modifier.width(56.dp))
+    }
+}
